@@ -192,7 +192,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   --bg:#f3f5f8;--surface:#ffffff;--surface2:#eaeef4;--fg:#1c2430;--muted:#5d6b7e;--line:#d9e0ea;
   --accent:#1f6fb5;--accent-soft:#dcebf8;
   --wait:#b86e00;--wait-soft:#fdeccb;--prog:#1f6fb5;--prog-soft:#dcebf8;--done:#238a5e;--done-soft:#dcf2e7;
-  --hist:#7b8794;--hist-soft:#e7eaee;--bad:#c0392b;--bad-soft:#fbe3e0;
+  --hist:#7b8794;--hist-soft:#e7eaee;--nosub:#7a3fb0;--nosub-soft:#efe4f8;--bad:#c0392b;--bad-soft:#fbe3e0;
   --shadow:0 1px 2px rgba(20,30,50,.08),0 4px 14px rgba(20,30,50,.06);
   --f-body:'Heebo','Arial Hebrew',Arial,sans-serif;--f-head:'Rubik','Heebo',Arial,sans-serif;
 }
@@ -338,7 +338,13 @@ svg text{font-family:var(--f-body)}
 .lrow{padding:10px 0;border-bottom:1px solid var(--line)}.lr1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .lr2{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}.lr2 input.sm{width:130px;min-height:36px;padding:4px 8px}
 .phg{display:grid;gap:6px}.phg code{direction:ltr;unicode-bidi:isolate;background:var(--surface2);padding:2px 6px;border-radius:6px;font-size:13px}
-.st.pend{background:var(--hist-soft);color:var(--hist)}.kpi.pend{background:var(--hist-soft);border-color:var(--hist)}.kpi.pend b{color:var(--hist)}
+.st.pend{background:var(--hist-soft);color:var(--hist)}
+.st.nosub{background:var(--nosub-soft);color:var(--nosub)}
+.st.back{background:var(--bad-soft);color:var(--bad);font-weight:700}
+.kpi.nosub{background:var(--nosub-soft);border-color:var(--nosub)}
+.kpi.nosub b{color:var(--nosub)}
+.kpi.back{background:var(--bad-soft);border-color:var(--bad)}
+.kpi.back b{color:var(--bad)}.kpi.pend{background:var(--hist-soft);border-color:var(--hist)}.kpi.pend b{color:var(--hist)}
 .lc.pend,.sg.pend{background:var(--hist-soft);border-inline-start-color:var(--hist)!important}.lc.pend .nm,.sg.pend .nm{color:var(--hist)}tr.pend td{color:var(--hist);background:var(--hist-soft)}
 .sgn{font-size:13px;border-radius:10px;padding:6px 10px;margin-top:2px}.sgn.pend{background:var(--hist-soft);color:var(--fg)}.sgn.no{background:var(--bad-soft);color:var(--bad);font-weight:600}
 .sg{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);border-inline-start:6px solid var(--wait)}
@@ -346,7 +352,9 @@ svg text{font-family:var(--f-body)}
 .sgb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.sgb button{min-height:52px;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--fg);font-weight:700;cursor:pointer;font-family:inherit}
 .sgb .ok.on{background:var(--done);color:#fff;border-color:var(--done)}.sgb .no.on{background:var(--bad);color:#fff;border-color:var(--bad)}.sgb .mid.on{background:var(--hist);color:#fff;border-color:var(--hist)}
 .sg.done{border-inline-start-color:var(--done)}.rolebox{display:grid;gap:6px}.tmrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}.tmrow input.nmi{flex:1;min-width:140px}
-.gh{grid-column:1/-1;margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:var(--card2,#eef2f7);font-size:14px}.gh.old{background:#fff1e0;color:#8a4b00;border-right:4px solid #e08a00;margin-top:18px}
+.gh{grid-column:1/-1;margin:10px 0 2px;padding:6px 10px;border-radius:8px;background:var(--card2,#eef2f7);font-size:14px}.gh.bk{background:#fdeceb;color:var(--bad);border-right:4px solid #e9a39b}
+.lc.bk{border-top-color:#f0b4ad;border-bottom-color:#f0b4ad;border-inline-end-color:#f0b4ad;box-shadow:0 0 0 2px #fdecea}
+.gh.old{background:#fff1e0;color:#8a4b00;border-right:4px solid #e08a00;margin-top:18px}
 .dragsel,.dragsel *{user-select:none;-webkit-user-select:none;cursor:crosshair}
 .erow,.tw td[data-stop]{user-select:none}
 
@@ -442,7 +450,7 @@ const fmtSeen=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart
 const myTeam=()=>S.team.find(z=>z.id===MYID);
 function calcRole(){const t=myTeam();ROLE=IS_OWNER?'owner':(t&&ROLES[t.role]&&t.role!=='owner')?t.role:(t&&t.role==='signer')?'staff':'viewer'}
 const LVN={1:'איחור ראשון',2:'איחור שני',3:'איחור שלישי',4:'איחור רביעי ומעלה'};
-const STN={wait:'ממתין',prog:'בטיפול',pend:'ממתין לאישור',done:'הושלם'};
+const STN={wait:'ממתין להחלטה',back:'חזר ולא הגיש',prog:'בטיפול',pend:'ממתין לאישור',done:'הושלם'};
 
 /* ================= derived data ================= */
 function minutesOf(l,r){
@@ -450,7 +458,9 @@ function minutesOf(l,r){
   if(!l.arrTime)return null;
   const u=(d,t)=>{const [y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return Date.UTC(y,m-1,dd,h,mi)};
   return Math.max(0,Math.round((u(l.arrDate||r.date,l.arrTime)-u(r.date,r.time||'00:00'))/60000))}
-const statusOf=l=>l.waive?'done':l.done==='yes'?'done':l.sig==='mid'?'pend':l.letter==='yes'?'prog':'wait';
+const isSignTask=t=>!t||/מכתב|החתמ|התחייב/.test(t);
+const statusOf=l=>{if(l.waive||l.done==='yes')return'done';if(l.sig==='mid')return'pend';if(l.sig==='no')return'back';
+  if(!(l.letter==='yes'||!isSignTask(l.task)))return'wait';return'prog'};
 function derive(){
   const cfg=CFG();const R=new Map(S.returns.map(r=>[r.id,r])),ST=new Map(S.students.map(s=>[s.id,s]));
   const rows=[];S.lates.forEach(l=>{const r=R.get(l.returnId);if(r)rows.push({id:l.id,l,r,s:ST.get(l.studentId)||null})});
@@ -543,7 +553,7 @@ function sigLine(x,ro){const l=x.l;if(!x.counted)return '';
   if(l.sig==='no'&&l.done!=='yes')return `<div class="sgn no">✗ לא הגיש מכתב חתום${l.sigDate?' · '+esc(hS(l.sigDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div>`;
   return ''}
 function lateCard(x,w){
-  return `<div class="lc l${x.lk} ${x.status==='pend'?'pend':''}"><div class="hd"><span class="nm" data-act="openLate" data-id="${x.id}">${esc(stName(x))}</span>${clsTag(x)}${lvBadge(x)}${x.overdue?`<span class="od">ממתין ${x.days} ימים</span>`:''}</div>
+  return `<div class="lc l${x.lk} ${x.status==='pend'?'pend':''} ${x.status==='back'?'bk':''}"><div class="hd"><span class="nm" data-act="openLate" data-id="${x.id}">${esc(stName(x))}</span>${clsTag(x)}${lvBadge(x)}${x.overdue?`<span class="od">ממתין ${x.days} ימים</span>`:''}</div>
   <div class="tr">${esc(hW(x.r.date))}${x.r.name?' · '+esc(x.r.name):''} · ${minTxt(x)}${x.hist?` · בהיסטוריה: ${x.hist}`:''}</div>
   ${sigLine(x)}${x.counted?`<div class="tr"><b>טיפול נדרש:</b> ${esc(x.treat)}${x.l.task?` · <b>מטלה:</b> ${esc(x.l.task)}${x.l.taskFrom?` <span class="muted">(הוחלפה מ-${esc(x.l.taskFrom)})</span>`:''}`:''}${x.l.waive?` · <b>🤝 פטור</b>${x.l.waive.why?': '+esc(x.l.waive.why):''}`:''}</div>${qbtns(x,w)}`:''}</div>`}
 function kpi(label,val,cls,act,extra){return `<button class="kpi ${cls||''}" ${act?`data-act="go" ${act}`:'disabled style="cursor:default"'}><span>${label}</span><b>${val}</b>${extra?`<i>${extra}</i>`:''}</button>`}
@@ -566,25 +576,27 @@ function barChart(items,fmt){
 /* ================= views ================= */
 function vHome(){
   const d=dv(),w=canW(),cnt=d.rows.filter(x=>x.counted);
-  const W_=cnt.filter(x=>x.status==='wait'),P=cnt.filter(x=>x.status==='prog'),PN=cnt.filter(x=>x.status==='pend'),DN=cnt.filter(x=>x.status==='done'),miss=d.rows.filter(x=>x.min==null).length;
+  const lastR=(d.rets.filter(z=>z.past&&z.counted).slice(-1)[0]||{}).r,LR=lastR?cnt.filter(x=>x.r.id===lastR.id):[],lr=lastR?lastR.id:'';
+  const W_=LR.filter(x=>x.status==='wait'),P=LR.filter(x=>x.status==='prog'),PN=cnt.filter(x=>x.status==='pend'),DN=LR.filter(x=>x.status==='done'),miss=d.rows.filter(x=>x.min==null).length;
+  const BK=cnt.filter(x=>x.status==='back'),bkS=new Set(BK.map(x=>x.l.studentId)).size;
   const next=S.returns.filter(r=>r.date>=today()).sort((a,b)=>a.date<b.date?-1:1)[0];
   const od=W_.filter(x=>x.overdue).length;
   const ap=canAppr(),open_=cnt.filter(x=>x.status!=='done'&&!(ap&&x.status==='pend'));const srt=open_.slice().sort((a,b)=>(a.r.date<b.r.date?1:a.r.date>b.r.date?-1:0)||(a.status===b.status?0:a.status==='wait'?-1:1)||(b.lk-a.lk)||stName(a).localeCompare(stName(b),'he'));
-  const topD=srt.length?srt[0].r.date:'';const list=srt;
-  const grp=list.map((x,i)=>{const h=(i===0||list[i-1].r.date!==x.r.date)?`<div class="gh ${x.r.date===topD?'':'old'}"><b>${x.r.date===topD?'חזרה אחרונה':'⚠ מחזרה קודמת'}</b> · ${esc(withP(hS(x.r.date),x.r.date))}${x.r.date===topD?'':` · לפני ${daysBetween(x.r.date,today())} ימים — עדיין לא הושלם`}</div>`:'';return h+lateCard(x,w)}).join('');
+  const BKL=srt.filter(x=>x.status==='back'),list=srt.filter(x=>x.status!=='back');const topD=list.length?list[0].r.date:'';
+  const grp=(BKL.length?`<div class="gh bk"><b>חזרו ולא הגישו (${BKL.length})</b> · סומנו ע״י המשגיח</div>`+BKL.map(x=>lateCard(x,w)).join(''):'')+list.map((x,i)=>{const h=(i===0||list[i-1].r.date!==x.r.date)?`<div class="gh ${x.r.date===topD?'':'old'}"><b>${x.r.date===topD?'חזרה אחרונה':'⚠ מחזרה קודמת'}</b> · ${esc(withP(hS(x.r.date),x.r.date))}${x.r.date===topD?'':` · לפני ${daysBetween(x.r.date,today())} ימים — עדיין לא הושלם`}</div>`:'';return h+lateCard(x,w)}).join('');
   return `${next?`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:24px">🗓</span><div><b>החזרה הבאה: ${esc(hWF(next.date))}</b>${next.name?' · '+esc(next.name):''}<div class="small muted">שעה נדרשת ${esc(next.time||'—')} · ${esc(gFmt(next.date))} · בעוד ${daysBetween(today(),next.date)} ימים</div></div></div>`:''}
   ${ap&&PN.length?`<div class="sec"><h2>ממתינים לאישור שלך (${PN.length})</h2></div><div class="cards">${PN.map(x=>lateCard(x,w)).join('')}</div>`:''}
   ${trendBanner(d.trend)}
-  <div class="kpis">${kpi('ממתינים לטיפול',W_.length,'wait','data-tab="care" data-st="wait"',od?od+' ממתינים מעל '+CFG().remind+' ימים':'')}
-  ${kpi('בטיפול',P.length,'prog','data-tab="care" data-st="prog"')}${PN.length?kpi('ממתינים לאישור',PN.length,'pend','data-tab="care" data-st="pend"'):''}${kpi('הושלמו',DN.length,'done','data-tab="care" data-st="done"')}
+  <div class="kpis">${bkS?kpi('חזרו ולא הגישו',bkS,'back','data-tab="care" data-st="back"',bkS!==BK.length?BK.length+' איחורים פתוחים':''):''}${kpi('ממתינים להחלטה',W_.length,'wait',`data-tab="care" data-st="wait" data-ret="${lr}"`,od?od+' ממתינים מעל '+CFG().remind+' ימים':'')}
+  ${kpi('בטיפול',P.length,'prog',`data-tab="care" data-st="prog" data-ret="${lr}"`)}${PN.length?kpi('ממתינים לאישור',PN.length,'pend','data-tab="care" data-st="pend"'):''}${kpi('הושלמו',DN.length,'done',`data-tab="care" data-st="done" data-ret="${lr}"`)}
   ${miss?kpi('חסרה שעה או דקות',miss,'bad','data-tab="care" data-st="miss"'):''}</div>
   <div class="sec"><h2>דורש טיפול עכשיו</h2></div>
-  ${list.length?`<div class="cards">${grp}</div>`:`<div class="empty">${cnt.length?'הכול הושלם 🎉 אין איחורים פתוחים.':'עדיין לא נרשמו איחורים מתאריך ההתחלה.'}</div>`}`}
+  ${srt.length?`<div class="cards">${grp}</div>`:`<div class="empty">${cnt.length?'הכול הושלם 🎉 אין איחורים פתוחים.':'עדיין לא נרשמו איחורים מתאריך ההתחלה.'}</div>`}`}
 
 function filtered(){
   const d=dv();let a=d.rows;
   if(V.lv==='hist')a=a.filter(x=>!x.counted);else{a=a.filter(x=>x.counted);if(V.lv!=='all')a=a.filter(x=>x.lk===+V.lv)}
-  if(V.st==='miss')a=a.filter(x=>x.min==null);else if(V.st==='signno'&&V.lv!=='hist')a=a.filter(x=>x.l.sig==='no'&&x.l.done!=='yes');else if(V.st!=='all'&&V.lv!=='hist')a=a.filter(x=>x.status===V.st);
+  if(V.st==='miss')a=a.filter(x=>x.min==null);else if(V.st!=='all'&&V.lv!=='hist')a=a.filter(x=>x.status===V.st);
   if(V.ret)a=a.filter(x=>x.r.id===V.ret);
   if(V.cls)a=a.filter(x=>x.s&&x.s.cls===V.cls);
   if(V.q){const ws=norm(V.q).split(' ');a=a.filter(x=>{const n=norm(stName(x));return ws.every(w=>n.includes(w))})}
@@ -594,7 +606,7 @@ function vCare(){
   const n=k=>k==='all'?all.length:k==='hist'?d.rows.filter(x=>!x.counted).length:all.filter(x=>x.lk===+k).length;
   const a=filtered();
   const seg=[['all','הכול'],['1','ראשון'],['2','שני'],['3','שלישי'],['4','רביעי ומעלה'],['hist','היסטוריה']].map(([k,t])=>`<button class="${V.lv===k?'on':''}" data-act="setLv" data-v="${k}">${t}<span class="c">${n(k)}</span></button>`).join('');
-  const sts=[['all','הכל'],['wait','ממתין'],['prog','בטיפול'],['pend','ממתין לאישור'],['signno','לא הגישו'],['done','הושלם'],['miss','חסר נתונים']].map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t}</button>`).join('');
+  const sts=[['all','הכל'],['wait','ממתין להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים']].map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t}</button>`).join('');
   const rets=S.returns.slice().sort((a,b)=>a.date<b.date?1:-1);
   const sel=V.sel;const visIds=a.map(x=>x.id);const allSel=visIds.length&&visIds.every(i=>sel.has(i));
   const rows=a.map(x=>{const l=x.l;
@@ -638,13 +650,14 @@ function vReports(){
   let body='';
   if(V.rep==='sum'){
     const late=new Set(cnt.map(x=>x.l.studentId)),mins=d.rows.filter(x=>x.min!=null),tot=mins.reduce((a,x)=>a+x.min,0),mx=mins.length?Math.max(...mins.map(x=>x.min)):0;
-    const lvT=[1,2,3,4].map(k=>{const r=cnt.filter(x=>x.lk===k);return `<tr><td><b>${LVN[k]}</b></td><td class="n">${r.length}</td><td class="n">${r.filter(x=>x.l.letter==='yes').length}</td><td class="n">${r.filter(x=>x.l.task).length}</td><td class="n">${r.filter(x=>x.l.done==='yes').length}</td><td class="n">${r.filter(x=>x.status==='wait').length}</td><td class="n">${r.filter(x=>x.status==='prog').length}</td><td class="n">${r.filter(x=>x.status==='done').length}</td></tr>`}).join('');
+    const lvT=[1,2,3,4].map(k=>{const r=cnt.filter(x=>x.lk===k);return `<tr><td><b>${LVN[k]}</b></td><td class="n">${r.length}</td><td class="n">${r.filter(x=>x.l.letter==='yes').length}</td><td class="n">${r.filter(x=>x.l.task).length}</td><td class="n">${r.filter(x=>x.l.done==='yes').length}</td><td class="n">${r.filter(x=>x.status==='wait').length}</td><td class="n">${r.filter(x=>x.status==='back').length}</td><td class="n">${r.filter(x=>x.status==='prog').length}</td><td class="n">${r.filter(x=>x.status==='done').length}</td></tr>`}).join('');
     const past=d.rets.filter(x=>x.past);
     body=`${trendBanner(d.trend)}<div class="kpis">${kpi('סה״כ איחורים שנרשמו',d.rows.length,'')}${kpi('נספרים לטיפול',cnt.length,'')}${kpi('בהיסטוריה',d.rows.length-cnt.length,'')}${kpi('בחורים ברשימה',d.active,'')}
     ${kpi('בחורים שאיחרו (לטיפול)',late.size,'',null,pct(late.size,d.active)+'% מהבחורים')}${kpi('איחור שני ומעלה',[...late].filter(i=>(d.stu.get(i)||{}).cnt>=2).length,'')}${kpi('סה״כ דקות איחור',tot,'')}${kpi('ממוצע דקות לאיחור',mins.length?r1(tot/mins.length):0,'')}${kpi('האיחור הארוך ביותר (דקות)',mx,'')}</div>
     <div class="chart"><h3>מספר האיחורים בכל חזרה</h3>${barChart(past.slice(-14).map(x=>({v:x.n,l:hS(x.r.date),hist:!x.counted,t:withP(hF(x.r.date),x.r.date)+(x.r.name?' · '+x.r.name:'')+': '+x.n+' איחורים'})))}<div class="legend"><span><i class="dot" style="background:var(--accent)"></i>נספר לטיפול</span><span><i class="dot" style="background:var(--hist)"></i>היסטוריה</span></div></div>
     <div class="chart"><h3>דקות איחור ממוצעות בכל חזרה</h3>${barChart(past.filter(x=>x.avg!=null).slice(-14).map(x=>({v:Math.round(x.avg),l:hS(x.r.date),hist:!x.counted,t:withP(hF(x.r.date),x.r.date)+': ממוצע '+r1(x.avg)+' דקות'})),v=>v)}</div>
-    <div class="sec"><h2>מצב הטיפול לפי דרגה</h2></div><div class="tw"><table><thead><tr><th>דרגה</th><th class="n">איחורים</th><th class="n">מכתב נשלח</th><th class="n">נקבעה מטלה</th><th class="n">בוצעה</th><th class="n">ממתין</th><th class="n">בטיפול</th><th class="n">הושלם</th></tr></thead><tbody>${lvT}</tbody></table></div>${vExc()}`}
+    <div class="sec"><h2>מצב הטיפול בכל החזרות</h2></div><div class="kpis">${[['wait','ממתינים להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתינים לאישור'],['done','הושלמו']].map(([k,t])=>kpi(t,cnt.filter(x=>x.status===k).length,k,`data-tab="care" data-st="${k}"`)).join('')}</div>
+    <div class="sec"><h2>מצב הטיפול לפי דרגה</h2></div><div class="tw"><table><thead><tr><th>דרגה</th><th class="n">איחורים</th><th class="n">מכתב נשלח</th><th class="n">נקבעה מטלה</th><th class="n">בוצעה</th><th class="n">ממתין להחלטה</th><th class="n">חזרו ולא הגישו</th><th class="n">בטיפול</th><th class="n">הושלם</th></tr></thead><tbody>${lvT}</tbody></table></div>${vExc()}`}
   if(V.rep==='ret'){body=`<div class="tw"><table><thead><tr><th>תאריך</th><th>שם החזרה</th><th class="n">נספרת</th><th class="n">איחורים</th><th class="n">% מהבחורים</th><th class="n">ראשונים</th><th class="n">חוזרים</th><th class="n">סה״כ דקות</th><th class="n">ממוצע</th><th class="n">חסר</th><th class="n">שינוי</th><th class="n">מגמה</th></tr></thead><tbody>${retRows().slice().reverse().map(x=>`<tr><td title="${esc(gFmt(x.r.date))}">${esc(hF(x.r.date))}</td><td>${esc(x.r.name||'')}</td><td class="n">${x.counted?'כן':'היסטוריה'}</td><td class="n"><b>${x.past?x.n:'—'}</b></td><td class="n">${x.past?x.pct+'%':''}</td><td class="n">${x.counted&&x.past?x.first:''}</td><td class="n">${x.counted&&x.past?x.rep:''}</td><td class="n">${x.past?x.minSum:''}</td><td class="n">${x.avg!=null?r1(x.avg):''}</td><td class="n">${x.miss||''}</td><td class="n">${x.delta==null?'':(x.delta>0?'+':'')+x.delta}</td><td class="n">${esc(x.arrow)}</td></tr>`).join('')}</tbody></table></div><div class="small muted">חזרות שעדיין לא התקיימו מוצגות בלי נתונים. ההשוואה היא לחזרה הקודמת שכבר התקיימה.</div>`}
   if(V.rep==='cls'){
     const classes=cfg.classes.concat(['']);
@@ -672,7 +685,7 @@ function vSettings(){
   const chips=(arr,act)=>`<div class="chips">${arr.map((t,i)=>`<span class="chip">${esc(t)}${w?` <button class="x" data-act="${act}" data-i="${i}" title="הסר">✕</button>`:''}</span>`).join('')||'<span class="muted small">אין</span>'}</div>`;
   const full=canSet();
   const A=`<div class="card"><h3>ספירה ומדרג הטיפול</h3><div class="frm"><label class="fld"><span>תאריך תחילת ספירה לטיפול</span>${dIn('cfgCut',cfg.cutoff,'data-ch="cfgCut" '+dis)}</label>
-  <label class="fld"><span>תזכורת: ממתין מעל כמה ימים</span><input type="number" min="1" value="${cfg.remind}" data-ch="cfgRem" ${dis}></label></div>
+  <label class="fld"><span>תזכורת: ממתין להחלטה מעל כמה ימים</span><input type="number" min="1" value="${cfg.remind}" data-ch="cfgRem" ${dis}></label></div>
   <div class="small muted" style="margin:6px 0 10px">חזרה בתאריך הזה ואילך נספרת לטיפול. חזרות קודמות נשמרות כהיסטוריה ולא משפיעות על המדרג. אפשר לשנות בכל רגע.</div>
   ${cfg.ladder.map((l,i)=>`<div class="frm" style="margin-bottom:10px"><label class="fld full"><span>${LVN[i+1]}: הטיפול הנדרש</span><input value="${esc(l.text)}" data-ch="ladText" data-i="${i}" ${dis}></label>
   <label class="fld"><span>מטלה שתיבחר אוטומטית באיחור חדש</span><select data-ch="ladTask" data-i="${i}" ${dis}><option value="">ללא</option>${cfg.tasks.map(t=>`<option ${l.task===t?'selected':''}>${esc(t)}</option>`).join('')}</select></label></div>`).join('')}</div>
@@ -702,7 +715,7 @@ function matchStu(q){const ws=norm(q).split(' ').filter(Boolean);if(!ws.length)r
 const taskOpts=(sel)=>`<option value="">ללא</option>${CFG().tasks.map(t=>`<option ${sel===t?'selected':''}>${esc(t)}</option>`).join('')}${sel&&!CFG().tasks.includes(sel)?`<option selected>${esc(sel)}</option>`:''}`;
 
 ACT.tab=el=>{V.tab=el.dataset.v;V.sel.clear();render()};
-ACT.go=el=>{V.tab=el.dataset.tab;if(el.dataset.st){V.st=el.dataset.st;V.lv='all';V.ret='';V.cls='';V.q=''}render();window.scrollTo(0,0)};
+ACT.go=el=>{V.tab=el.dataset.tab;if(el.dataset.st){V.st=el.dataset.st;V.lv='all';V.ret=el.dataset.ret||'';V.cls='';V.q=''}render();window.scrollTo(0,0)};
 ACT.setLv=el=>{V.lv=el.dataset.v;V.sel.clear();render()};
 ACT.setSt=el=>{V.st=el.dataset.v;V.sel.clear();render()};
 ACT.setRep=el=>{V.rep=el.dataset.v;render()};
@@ -858,7 +871,8 @@ ACT.exportAll=()=>{
   const d=dv(),cfg=CFG(),all=d.rows.slice().sort(byDate),cnt=all.filter(x=>x.counted);const sh=[];
   sh.push({name:'יומן מלא',rows:[HDR,...all.map(lateRow)]});
   [1,2,3,4].forEach(k=>sh.push({name:LVN[k],rows:[HDR,...cnt.filter(x=>x.lk===k).map(lateRow)]}));
-  sh.push({name:'ממתינים לטיפול',rows:[HDR,...cnt.filter(x=>x.status==='wait').map(lateRow)]});
+  sh.push({name:'ממתינים להחלטה',rows:[HDR,...cnt.filter(x=>x.status==='wait').map(lateRow)]});
+  sh.push({name:'חזרו ולא הגישו',rows:[HDR,...cnt.filter(x=>x.status==='back').map(lateRow)]});
   sh.push({name:'בטיפול',rows:[HDR,...cnt.filter(x=>x.status==='prog').map(lateRow)]});
   {const wv=cnt.filter(x=>x.l.waive),cv=cnt.filter(x=>x.l.taskFrom);if(wv.length||cv.length)sh.push({name:'פטורים והחלפות',rows:[['סוג','בחור','שיעור','חזרה','פרשה','דרגה','תאריך','ע״י','פירוט'],...wv.map(x=>['פטור מהמטלה',stName(x),x.s?x.s.cls||'':'',hF(x.r.date),x.r.name||'',x.lk,hF(x.l.waive.date||''),x.l.waive.by||'',x.l.waive.why||'']),...cv.map(x=>['החלפת מטלה',stName(x),x.s?x.s.cls||'':'',hF(x.r.date),x.r.name||'',x.lk,hF(x.l.taskConvDate||''),x.l.taskConvBy||'','מ-'+x.l.taskFrom+' ל-'+(x.l.task||'ללא')])]})}
   sh.push({name:'היסטוריה',rows:[HDR,...all.filter(x=>!x.counted).map(lateRow)]});
