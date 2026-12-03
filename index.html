@@ -373,12 +373,15 @@ input.tpk{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 .dd.rt::after,.rdot{content:'';width:6px;height:6px;border-radius:50%;background:var(--wait);position:absolute;top:4px;left:5px}.rdot{position:static;display:inline-block}
 .pkf{display:flex;align-items:center;gap:8px;margin-top:12px}
 .tph{display:flex;justify-content:center;align-items:center;gap:6px;direction:ltr;margin-bottom:6px}.tph b{font-size:40px}
-.seg{font-size:42px;font-weight:700;border:0;background:var(--surface2);color:var(--fg);border-radius:12px;padding:0 14px;min-width:84px}.seg.on{background:var(--accent-soft);color:var(--accent)}
+.tph .seg{font-size:42px;font-weight:700;border:0;background:var(--surface2);color:var(--fg);border-radius:12px;padding:0 14px;min-width:84px}.tph .seg.on{background:var(--accent-soft);color:var(--accent)}
 .ampm{display:flex;gap:6px;justify-content:center;margin:4px 0 6px}.ampm button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:6px 14px;font-weight:600}.ampm button.on{background:var(--accent);color:#fff;border-color:var(--accent)}.ampm.hint{color:var(--muted);font-size:13px;min-height:34px;align-items:center}
 .dial{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .dial .bg{fill:var(--surface2)}.dial line{stroke:var(--accent);stroke-width:2.5}.dial .ctr{fill:var(--accent)}
 .dial .n circle{fill:transparent}.dial .n text{text-anchor:middle;font-size:15px;fill:var(--fg);pointer-events:none;font-family:var(--f-body)}
 .dial .n.on circle{fill:var(--accent)}.dial .n.on text{fill:#fff;font-weight:700}.dial .tk{fill:var(--muted)}.dial .tk.on{fill:var(--accent)}.dial .hd{fill:var(--accent)}
+
+#printArea{display:none}
+@media print{@page{size:A4;margin:12mm}body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff!important}#printArea .rp tr,#printArea .rp .kp{break-inside:avoid}#printArea .rp h2{break-after:avoid}#printArea .rp thead{display:table-header-group}#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -646,7 +649,7 @@ function retRows(){const d=dv();const past=d.rets.filter(x=>x.past);return d.ret
 function vReports(){
   const d=dv(),cfg=CFG(),cnt=d.rows.filter(x=>x.counted);
   if((V.rep==='log'&&!canLog()))V.rep='sum';
-  const seg=[['sum','סיכום'],['ret','לפי חזרה'],['cls','לפי שיעור'],['stu','בחורים'],['arch','ארכיון מכתבים'],...(canLog()?[['log','יומן פעולות']]:[])].map(([k,t])=>`<button class="${V.rep===k?'on':''}" data-act="setRep" data-v="${k}">${t}</button>`).join('');
+  const seg=[['print','🖨 הפקת דוחות'],['sum','סיכום'],['ret','לפי חזרה'],['cls','לפי שיעור'],['stu','בחורים'],['arch','ארכיון מכתבים'],...(canLog()?[['log','יומן פעולות']]:[])].map(([k,t])=>`<button class="${V.rep===k?'on':''}" data-act="setRep" data-v="${k}">${t}</button>`).join('');
   let body='';
   if(V.rep==='sum'){
     const late=new Set(cnt.map(x=>x.l.studentId)),mins=d.rows.filter(x=>x.min!=null),tot=mins.reduce((a,x)=>a+x.min,0),mx=mins.length?Math.max(...mins.map(x=>x.min)):0;
@@ -667,7 +670,7 @@ function vReports(){
   if(V.rep==='stu'){
     const L=S.students.filter(s=>(d.stu.get(s.id)||{}).tot).map(s=>({s,o:d.stu.get(s.id)})).sort((a,b)=>(b.o.cnt-a.o.cnt)||(b.o.tot-a.o.tot)||a.s.name.localeCompare(b.s.name,'he'));
     body=L.length?`<div class="tw"><table><thead><tr><th>בחור</th><th class="n">שיעור</th><th class="n">היסטוריה</th><th class="n">מתאריך ההתחלה</th><th class="n">סה״כ דקות</th><th>איחור אחרון</th><th class="n">מצב</th></tr></thead><tbody>${L.map(({s,o})=>`<tr class="clk" data-act="openStu" data-id="${s.id}"><td><b>${esc(s.name)}</b></td><td class="n">${esc(s.cls||'')}</td><td class="n">${o.hist||''}</td><td class="n">${o.cnt||''}</td><td class="n">${o.min||''}</td><td>${esc(hS(o.last.r.date))}</td><td class="n">${esc(stuStatus(s.id).t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין עדיין איחורים</div>'}
-  if(V.rep==='arch')body=vArchive();if(V.rep==='log')body=vLog();
+  if(V.rep==='print')body=vPrintRep();if(V.rep==='arch')body=vArchive();if(V.rep==='log')body=vLog();
   return `<div class="bar"><div class="seg">${seg}</div>${dl?'<button class="btn pri" data-act="exportAll">⬇ ייצוא מלא לאקסל</button>':''}</div>${body}`}
 function archRows(){const have=new Set(S.letters.map(a=>a.lateId));
   const A=S.letters.map(a=>({id:a.id,lateId:a.lateId,student:a.student||'',cls:a.cls||'',level:a.level,retDate:a.retDate||'',retName:a.retName||'',sent:a.sentDate||'',who:a.who||'',next:(a.vals&&a.vals['תאריך_חזרה_הבאה'])||'',tpl:a.tpl||'',ts:a.ts||0}));
@@ -884,6 +887,184 @@ ACT.exportAll=()=>{
   sh.push({name:'ארכיון מכתבים',rows:[['תאריך שליחה','לועזי','בחור','שיעור','דרגה','חזרה שבה איחר','לועזי','שם החזרה','להחזיר חתום ב','נשלח ע״י','הערה'],...archRows().map(a=>[...(a.sent?HP(a.sent):['','']),a.student,a.cls,a.level||'',...(a.retDate?HP(a.retDate):['','']),a.retName,a.next,a.who,a.old?'נשלח לפני הקמת הארכיון':''])]});
   if(canLog())sh.push({name:'יומן פעולות',rows:[['תאריך','לועזי','שעה','מי','פעולה'],...S.log.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).map(x=>{const d=new Date(x.ts||0);return[...HP(iso(d)),pad(d.getHours())+':'+pad(d.getMinutes()),x.who||'',x.text||'']})]});
   xlsxSave(sh,'מעקב-איחורים-'+today()+'.xlsx')};
+
+/* ================= printable reports (print / PDF / Excel) ================= */
+const RSTO=['back','pend','prog','wait','done'];
+const RSTN={back:'חזרו ולא הגישו',pend:'ממתינים לאישור (ביניים)',prog:'בטיפול',wait:'ממתינים להחלטה',done:'הושלם'};
+const RCSS=".rp{font-family:LetterFont,Heebo,Arial,sans-serif;color:#1c2430;direction:rtl;font-size:12px;line-height:1.35}"
++".rp .b{display:flow-root}"
++".rp h1{font-size:21px;margin:0 0 3px;font-weight:700}"
++".rp .rs{color:#46505c;font-size:12.5px;margin:0 0 3px}"
++".rp .rm{color:#6b7684;font-size:10.5px;border-bottom:2px solid #1f6fb5;padding-bottom:6px;margin:0 0 8px}"
++".rp h2{font-size:14px;margin:10px 0 5px;padding:4px 9px;background:#eef2f7;border-radius:6px;font-weight:700}"
++".rp h2.back{background:#fdeceb;color:#b3261e}.rp h2.pend{background:#e7eaee;color:#4f5964}.rp h2.wait{background:#fdeccb;color:#8a4b00}.rp h2.prog{background:#dcebf8;color:#1f6fb5}.rp h2.done{background:#dcf2e7;color:#1d7a51}"
++".rp table{width:100%;border-collapse:collapse;font-size:11px}"
++".rp th{background:#eef2f7;font-weight:700;text-align:right;padding:4px 5px;border:1px solid #c9d2de}"
++".rp td{padding:4px 5px;border:1px solid #dce3ec;vertical-align:top;text-align:right}"
++".rp tr.bk td{background:#fff1f0}.rp tr.pd td{background:#f2f3f5}.rp tr.hs td{color:#7b8794}.rp tr.tot td{font-weight:700;background:#f6f8fb}"
++".rp .kp{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 6px}"
++".rp .kp div{border:1px solid #d3dbe6;border-radius:8px;padding:4px 9px;min-width:92px}"
++".rp .kp span{display:block;color:#5d6b7e;font-size:10px}.rp .kp b{font-size:15px}"
++".rp .nt{color:#46505c;font-size:11.5px;margin:2px 0 6px}"
++".rp th,.rp td{white-space:normal;position:static}.rp h1,.rp h2{font-family:inherit;text-wrap:wrap}"
++"@media print{.rp tr,.rp .kp{break-inside:avoid}.rp h2{break-after:avoid}.rp thead{display:table-header-group}.rp,.rp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+
+function rDet(x){const l=x.l,a=[];
+  if(l.sig==='no')a.push('סומן "לא הגיש"'+(l.sigBy?' ע״י '+l.sigBy:'')+(l.sigDate?' · '+hS(l.sigDate):''));
+  if(l.sig==='mid')a.push('ביניים: '+(l.sigNote||'')+(l.sigBy?' ('+l.sigBy+(l.sigDate?', '+hS(l.sigDate):'')+')':''));
+  if(l.waive)a.push('פטור'+(l.waive.why?': '+l.waive.why:''));
+  if(l.taskFrom)a.push('המטלה הוחלפה מ"'+l.taskFrom+'"');
+  if(l.notes)a.push(l.notes);
+  return a.join(' · ')}
+const rRet=x=>hS(x.r.date)+(x.r.name?' · '+x.r.name:'');
+const rMin=x=>x.min==null?'חסר':String(x.min);
+const rLet=x=>x.l.letter==='yes'?'נשלח'+(x.l.letterDate?' '+hS(x.l.letterDate):''):'—';
+const rTreat=x=>x.l.task||x.treat||'';
+const rSort=(a,b)=>(a.r.date<b.r.date?1:a.r.date>b.r.date?-1:0)||stName(a).localeCompare(stName(b),'he');
+function rLateTable(L,o){o=o||{};
+  const cols=['בחור','שיעור'];if(!o.noRet)cols.push('חזרה');if(o.arr)cols.push('שעת הגעה','דקות');cols.push('איחור','טיפול / מטלה','מכתב');if(o.status)cols.push('מצב');cols.push('פירוט');
+  const rows=L.map(x=>{const r=[stName(x),x.s?x.s.cls||'':''];if(!o.noRet)r.push(rRet(x));if(o.arr)r.push(x.l.arrTime||'',rMin(x));
+    r.push(x.level?(ORD[x.level]||String(x.level)):'',x.counted?rTreat(x):'היסטוריה',x.counted?rLet(x):'');if(o.status)r.push(x.counted?(x.l.waive?'פטור':STN[x.status]||''):'');r.push(rDet(x));return r});
+  return{cols,rows,cls:L.map(x=>!x.counted?'hs':x.status==='back'?'bk':x.status==='pend'?'pd':'')}}
+function rDefRet(){const d=dv();const has=S.returns.filter(r=>d.rows.some(x=>x.r.id===r.id)&&r.date<=today()).sort((a,b)=>a.date<b.date?1:-1);return (has[0]||{}).id||''}
+
+const REPORTS={
+  open:{t:'בחורים שעניינם טרם הסתיים',d:'כל מי שעדיין פתוח: חזרו ולא הגישו, ביניים, בטיפול וממתינים להחלטה, עם הפירוט.',build(){
+    const L=dv().rows.filter(x=>x.counted&&x.status!=='done');
+    const secs=RSTO.filter(k=>k!=='done').map(k=>{const A=L.filter(x=>x.status===k).sort(rSort);return A.length?{h:RSTN[k]+' ('+A.length+')',tone:k,table:rLateTable(A)}:null}).filter(Boolean);
+    return{title:'בחורים שעניינם טרם הסתיים',sub:new Set(L.map(x=>x.l.studentId)).size+' בחורים · '+L.length+' איחורים פתוחים',secs:secs.length?secs:[{note:'אין כרגע בחורים שעניינם פתוח. הכול הושלם.'}]}}},
+  full:{t:'דוח מצב מלא',d:'כל האיחורים מתאריך תחילת הספירה, מחולקים לפי מצב הטיפול, כולל מה שהושלם.',build(){
+    const L=dv().rows.filter(x=>x.counted);
+    const kp=RSTO.map(k=>[RSTN[k],L.filter(x=>x.status===k).length]);
+    const secs=RSTO.map(k=>{const A=L.filter(x=>x.status===k).sort(rSort);return A.length?{h:RSTN[k]+' ('+A.length+')',tone:k,table:rLateTable(A)}:null}).filter(Boolean);
+    return{title:'דוח מצב מלא',sub:L.length+' איחורים מתאריך תחילת הספירה',secs:[{kpis:kp},...secs]}}},
+  ret:{t:'דוח לפי חזרה',d:'כל המאחרים בחזרה אחת: שעת הגעה, דקות, דרגה, מצב הטיפול והפירוט.',pick:true,build(){
+    const id=V.rptRet||rDefRet(),r=S.returns.find(z=>z.id===id);if(!r)return{title:'דוח לפי חזרה',sub:'',secs:[{note:'אין חזרות עם איחורים.'}]};
+    const d=dv(),L=d.rows.filter(x=>x.r.id===r.id).sort((a,b)=>String(a.s&&a.s.cls||'').localeCompare(String(b.s&&b.s.cls||''),'he')||stName(a).localeCompare(stName(b),'he'));
+    const z=retRows().find(q=>q.r.id===r.id)||{};
+    const kp=[['מאחרים',L.length],['מהבחורים',(z.pct||0)+'%'],['איחור ראשון',z.first||0],['איחור חוזר',z.rep||0],['סה״כ דקות',z.minSum||0],['ממוצע דקות',z.avg!=null?r1(z.avg):'—'],['חסרי נתונים',z.miss||0]];
+    return{title:'דוח חזרה: '+hWF(r.date)+(r.name?' · '+r.name:''),sub:'שעה נדרשת '+(r.time||'—')+(r.date<CFG().cutoff?' · חזרה מלפני תחילת הספירה (היסטוריה)':''),
+      secs:[{kpis:kp},L.length?{h:'המאחרים ('+L.length+')',table:rLateTable(L,{noRet:true,arr:true,status:true})}:{note:'לא נרשמו איחורים בחזרה הזו.'}]}}},
+  all:{t:'דוח כל החזרות',d:'טבלת סיכום של כל החזרות, ואחריה רשימת המאחרים בכל חזרה.',build(){
+    const d=dv(),R=retRows().filter(z=>z.past).slice().reverse();
+    const sum={h:'סיכום לפי חזרה',table:{cols:['תאריך','שם החזרה','מאחרים','מהבחורים','איחור ראשון','איחור חוזר','סה״כ דקות','ממוצע דקות','שינוי'],
+      rows:R.map(z=>[hF(z.r.date),z.r.name||'',z.n,z.pct+'%',z.counted?z.first:'',z.counted?z.rep:'',z.minSum,z.avg!=null?r1(z.avg):'',z.delta==null?'':(z.delta>0?'+':'')+z.delta]),cls:R.map(z=>z.counted?'':'hs')}};
+    const per=R.filter(z=>z.n).map(z=>{const L=d.rows.filter(x=>x.r.id===z.r.id).sort((a,b)=>stName(a).localeCompare(stName(b),'he'));
+      return{h:hWF(z.r.date)+(z.r.name?' · '+z.r.name:'')+' ('+L.length+')',sn:hS(z.r.date)+(z.r.name?' '+z.r.name.replace(/^פרשת\s+/,''):''),table:rLateTable(L,{noRet:true,arr:true,status:true})}});
+    return{title:'דוח כל החזרות',sub:R.length+' חזרות שהתקיימו · '+d.rows.length+' איחורים',secs:[sum,...per]}}},
+  stats:{t:'סיכום וסטטיסטיקה',d:'נתונים כלליים, מגמה, מצב הטיפול, לפי דרגה, לפי חזרה, לפי שיעור והבחורים עם הכי הרבה איחורים.',build(){
+    const d=dv(),cfg=CFG(),cnt=d.rows.filter(x=>x.counted),mins=d.rows.filter(x=>x.min!=null),tot=mins.reduce((a,x)=>a+x.min,0),mx=mins.length?Math.max(...mins.map(x=>x.min)):0,late=new Set(cnt.map(x=>x.l.studentId));
+    const gen=[['סה״כ איחורים',d.rows.length],['נספרים לטיפול',cnt.length],['בהיסטוריה',d.rows.length-cnt.length],['בחורים פעילים',d.active],['בחורים שאיחרו',late.size+' ('+pct(late.size,d.active)+'%)'],['איחור שני ומעלה',[...late].filter(i=>(d.stu.get(i)||{}).cnt>=2).length],['סה״כ דקות איחור',tot],['ממוצע דקות',mins.length?r1(tot/mins.length):0],['האיחור הארוך ביותר',mx+' ד׳']];
+    const lv=[1,2,3,4].map(k=>{const r=cnt.filter(x=>x.lk===k);return[LVN[k],r.length,r.filter(x=>x.l.letter==='yes').length,r.filter(x=>x.l.task).length,...RSTO.map(s=>r.filter(x=>x.status===s).length)]});
+    lv.push(['סה״כ',...lv[0].slice(1).map((_,i)=>lv.reduce((a,row)=>a+(+row[i+1]||0),0))]);
+    const R=retRows().filter(z=>z.past).slice().reverse();
+    const cls=cfg.classes.map(c=>{const ss=S.students.filter(s=>s.active!==false&&s.cls===c),ids=new Set(ss.map(s=>s.id)),rr=d.rows.filter(x=>ids.has(x.l.studentId)),cc=rr.filter(x=>x.counted),lt=new Set(cc.map(x=>x.l.studentId));
+      return[c,ss.length,lt.size,ss.length?pct(lt.size,ss.length)+'%':'',cc.length,rr.length-cc.length,rr.reduce((a,x)=>a+(x.min||0),0)]});
+    const top=S.students.map(s=>({s,o:d.stu.get(s.id)})).filter(z=>z.o&&z.o.tot).sort((a,b)=>(b.o.cnt-a.o.cnt)||(b.o.tot-a.o.tot)||(b.o.min-a.o.min)).slice(0,20)
+      .map(({s,o})=>[s.name,s.cls||'',o.cnt,o.hist,o.min,hF(o.last.r.date),stuStatus(s.id).t]);
+    return{title:'סיכום וסטטיסטיקה',sub:'ספירה לטיפול מ-'+hF(cfg.cutoff),secs:[
+      {h:'נתונים כלליים',kpis:gen},{note:d.trend.title+(d.trend.sub?' · '+d.trend.sub:'')},
+      {h:'מצב הטיפול (כל החזרות)',kpis:RSTO.map(k=>[RSTN[k],cnt.filter(x=>x.status===k).length])},
+      {h:'לפי דרגה',table:{cols:['דרגה','איחורים','מכתב נשלח','נקבעה מטלה',...RSTO.map(k=>RSTN[k])],rows:lv,cls:lv.map((_,i)=>i===lv.length-1?'tot':'')}},
+      {h:'לפי חזרה',table:{cols:['תאריך','שם החזרה','מאחרים','מהבחורים','סה״כ דקות','ממוצע דקות','מגמה'],rows:R.map(z=>[hF(z.r.date),z.r.name||'',z.n,z.pct+'%',z.minSum,z.avg!=null?r1(z.avg):'',z.arrow||'']),cls:R.map(z=>z.counted?'':'hs')}},
+      {h:'לפי שיעור',table:{cols:['שיעור','בחורים','איחרו','אחוז','איחורים לטיפול','בהיסטוריה','סה״כ דקות'],rows:cls}},
+      {h:'הבחורים עם הכי הרבה איחורים',table:{cols:['בחור','שיעור','לטיפול','בהיסטוריה','סה״כ דקות','איחור אחרון','מצב'],rows:top}}]}}}
+};
+
+/* --- html pieces --- */
+const rCell=v=>esc(v==null?'':String(v));
+const rHead=m=>`<div class="b"><h1>${rCell(m.title)}</h1>${m.sub?`<div class="rs">${rCell(m.sub)}</div>`:''}<div class="rm">${rCell(m.meta||'')}</div></div>`;
+const rTHead=t=>`<thead><tr>${t.cols.map(c=>`<th>${rCell(c)}</th>`).join('')}</tr></thead>`;
+const rTRow=(t,i)=>`<tr class="${(t.cls&&t.cls[i])||''}">${t.rows[i].map(c=>`<td>${rCell(c)}</td>`).join('')}</tr>`;
+const rKp=k=>`<div class="b"><div class="kp">${k.map(([l,v])=>`<div><span>${rCell(l)}</span><b>${rCell(v)}</b></div>`).join('')}</div></div>`;
+function rBlocks(m){const B=[{raw:rHead(m)}];
+  m.secs.forEach(s=>{if(s.h)B.push({raw:`<div class="b"><h2 class="${s.tone||''}">${rCell(s.h)}</h2></div>`,keep:!!s.table});
+    if(s.kpis)B.push({raw:rKp(s.kpis)});if(s.note)B.push({raw:`<div class="b"><div class="nt">${rCell(s.note)}</div></div>`});
+    if(s.table)B.push({tbl:s.table})});
+  return B}
+const rFullHtml=m=>`<div class="rp">${rBlocks(m).map(b=>b.raw!=null?b.raw:`<div class="b"><table>${rTHead(b.tbl)}<tbody>${b.tbl.rows.map((_,i)=>rTRow(b.tbl,i)).join('')}</tbody></table></div>`).join('')}</div>`;
+
+/* --- print --- */
+async function rPrint(m){await fontsReady();
+  let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  const sr=pa.shadowRoot||pa.attachShadow({mode:'open'});sr.innerHTML=`<style>${RCSS}</style>`+rFullHtml(m);
+  setTimeout(()=>{try{window.print()}catch(e){toast('ההדפסה אינה זמינה בתצוגה הזו','err')}},80)}
+
+/* --- PDF (A4 pages rendered as images) --- */
+async function rPdf(m){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
+  const PW=794,PH=1123,M=40,FOOT=24,W=PW-2*M,AV=PH-2*M-FOOT-8;
+  const B=rBlocks(m);
+  const host=document.createElement('div');host.style.cssText='all:initial;display:block;position:fixed;left:-30000px;top:0;width:'+W+'px;background:#fff';
+  const sh=host.attachShadow({mode:'open'});
+  sh.innerHTML=`<style>${FONT_CSS}${RCSS}</style><div class="rp">${B.map(b=>b.raw!=null?b.raw:`<div class="b"><table>${rTHead(b.tbl)}<tbody>${b.tbl.rows.map((_,i)=>rTRow(b.tbl,i)).join('')}</tbody></table></div>`).join('')}</div>`;
+  document.body.appendChild(host);
+  const els=[...sh.querySelector('.rp').children];
+  const cols=ws=>`<colgroup>${ws.map(w=>`<col style="width:${w.toFixed(2)}px"/>`).join('')}</colgroup>`;
+  B.forEach((b,i)=>{const e=els[i];if(b.raw!=null){b.h=e.offsetHeight;return}const t=e.querySelector('table');
+    b.ws=[...t.tHead.rows[0].cells].map(c=>c.getBoundingClientRect().width);t.style.tableLayout='fixed';t.insertAdjacentHTML('afterbegin',cols(b.ws));
+    b.thH=t.tHead.offsetHeight;b.rh=[...t.tBodies[0].rows].map(r=>r.offsetHeight)});
+  document.body.removeChild(host);
+  const pages=[];let cur=[],used=0;const np=()=>{pages.push(cur);cur=[];used=0};
+  B.forEach((b,bi)=>{
+    if(b.raw!=null){let need=b.h;const nx=B[bi+1];if(b.keep&&nx&&nx.tbl)need+=nx.thH+(nx.rh[0]||0);
+      if(used+need>AV&&cur.length)np();cur.push(b.raw);used+=b.h;return}
+    const t=b.tbl;let buf=[];const flush=()=>{if(buf.length)cur.push(`<div class="b"><table style="table-layout:fixed">${cols(b.ws)}${rTHead(t)}<tbody>${buf.join('')}</tbody></table></div>`);buf=[]};
+    if(used+b.thH+(b.rh[0]||0)>AV&&cur.length)np();used+=b.thH;
+    t.rows.forEach((_,i)=>{if(used+b.rh[i]>AV&&buf.length){flush();np();used+=b.thH}buf.push(rTRow(t,i));used+=b.rh[i]});flush()});
+  if(cur.length||!pages.length)pages.push(cur);
+  const jpgs=[];
+  for(let i=0;i<pages.length;i++){
+    const html=`<div xmlns="http://www.w3.org/1999/xhtml" style="width:${PW}px;height:${PH}px;background:#fff;position:relative;box-sizing:border-box;padding:${M}px ${M}px 0 ${M}px"><style>${FONT_CSS}${RCSS}</style><div class="rp">${pages[i].join('')}</div><div style="position:absolute;bottom:${M-14}px;left:${M}px;right:${M}px;display:flex;justify-content:space-between;direction:rtl;font-family:LetterFont,Arial;font-size:10px;color:#7b8794;border-top:1px solid #dce3ec;padding-top:4px"><span>${rCell(m.title)}</span><span>עמוד ${i+1} מתוך ${pages.length}</span></div></div>`;
+    jpgs.push(await rJpeg(html,PW,PH,2))}
+  return rPdfBytes(jpgs)}
+async function rJpeg(html,PW,PH,sc){
+  const xml=new XMLSerializer().serializeToString(new DOMParser().parseFromString(html,'application/xhtml+xml').documentElement);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${PW*sc}" height="${PH*sc}" viewBox="0 0 ${PW} ${PH}"><foreignObject x="0" y="0" width="${PW}" height="${PH}">${xml}</foreignObject></svg>`;
+  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('img'));img.src='data:image/svg+xml;base64,'+u8b64(new TextEncoder().encode(svg))});
+  const c=document.createElement('canvas');c.width=PW*sc;c.height=PH*sc;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.9));if(!blob)throw new Error('jpeg');
+  return{bytes:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height}}
+function rPdfBytes(pages){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+  const obj=(id,fn)=>{offs[id]=len;put(id+' 0 obj\n');fn();put('\nendobj\n')};
+  const N=pages.length,total=3+N*3,A4W=595.28,A4H=841.89;
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>put('<</Type/Pages/Kids['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']/Count '+N+'>>'));
+  pages.forEach((p,i)=>{const pid=3+i*3,cid=pid+1,iid=pid+2,cs='q '+A4W+' 0 0 '+A4H+' 0 0 cm /Im0 Do Q';
+    obj(pid,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+A4W+' '+A4H+']/Resources<</XObject<</Im0 '+iid+' 0 R>>>>/Contents '+cid+' 0 R>>'));
+    obj(cid,()=>put('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream'));
+    obj(iid,()=>{put('<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.bytes.length+'>>\nstream\n');put(p.bytes);put('\nendstream')})});
+  const xref=len;let x='xref\n0 '+total+'\n0000000000 65535 f \n';for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+'trailer\n<</Size '+total+'/Root 1 0 R>>\nstartxref\n'+xref+'\n%%EOF\n');
+  const out=new Uint8Array(len);let o=0;parts.forEach(b=>{out.set(b,o);o+=b.length});return out}
+
+/* --- Excel --- */
+function rXlsx(m,file){
+  const used={},nm=s=>{let n=String(s||'דוח').replace(/[\[\]:*?\/\\]/g,'').replace(/\s*\(\d+\)\s*$/,'').slice(0,28).trim()||'דוח';if(used[n]){used[n]++;n=n.slice(0,25)+' ('+used[n]+')'}else used[n]=1;return n};
+  const info=[[m.title],[m.sub||''],[m.meta||''],[]];m.secs.forEach(s=>{if(s.kpis){if(s.h)info.push([s.h]);s.kpis.forEach(k=>info.push(k));info.push([])}if(s.note)info.push([s.note])});
+  const sh=[{name:nm('סיכום הדוח'),rows:info}];
+  m.secs.forEach(s=>{if(s.table)sh.push({name:nm(s.sn||s.h||m.title),rows:[s.table.cols,...s.table.rows]})});
+  return xlsxSave(sh,file)}
+
+/* --- screen --- */
+function vPrintRep(){
+  const d=dv(),rets=S.returns.filter(r=>d.rows.some(x=>x.r.id===r.id)).sort((a,b)=>a.date<b.date?1:-1);
+  if(!V.rptRet||!rets.some(r=>r.id===V.rptRet))V.rptRet=rDefRet()||((rets[0]||{}).id||'');
+  const pr=!!window.__FB;
+  return `<div class="small muted" style="margin:4px 0 12px">${pr?'לכל דוח: הדפסה ישירה, קובץ PDF מעוצב להורדה, או קובץ אקסל.':'לכל דוח: קובץ PDF מעוצב או קובץ אקסל.'}</div>
+  <div class="cards">${Object.entries(REPORTS).map(([k,r])=>`<div class="card" style="margin:0"><h3>${esc(r.t)}</h3><p class="small muted" style="margin-bottom:10px">${esc(r.d)}</p>
+  ${r.pick?`<label class="fld full" style="margin-bottom:10px"><span>בחר חזרה</span><select data-ch="rptRet">${rets.map(z=>`<option value="${z.id}" ${V.rptRet===z.id?'selected':''}>${esc(retLabel(z))}</option>`).join('')}</select></label>`:''}
+  <div class="btnrow" style="margin:0">${pr?`<button class="btn pri" data-act="rpt" data-k="${k}" data-f="print">🖨 הדפסה</button>`:''}${dl?`<button class="btn" data-act="rpt" data-k="${k}" data-f="pdf">⬇ PDF</button><button class="btn" data-act="rpt" data-k="${k}" data-f="xlsx">⬇ אקסל</button>`:''}</div></div>`).join('')}</div>`}
+CHG.rptRet=v=>{V.rptRet=v.value};
+ACT.rpt=async el=>{const k=el.dataset.k,f=el.dataset.f,r=REPORTS[k];if(!r)return;let m;
+  try{m=r.build()}catch(e){console.error(e);toast('הכנת הדוח נכשלה','err');return}
+  m.meta='הופק '+hWF(today())+' · '+myName();
+  const fn=fname(m.title)+' - '+today();
+  if(f==='print')return rPrint(m);
+  if(f==='xlsx')return rXlsx(m,fn+'.xlsx');
+  busy(1);try{const pdf=await rPdf(m);await saveOut(fn+'.pdf',pdf,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
 
 /* ================= fast multi-entry ================= */
 let E=null;
@@ -1206,7 +1387,7 @@ async function letterPng(x,o,scale){const R=await letterXml(x,o),h=await fitHtml
 
 /* --- saving --- */
 const fname=s=>String(s).replace(/[\\\/:*?"<>|״]/g,'').replace(/\s+/g,' ').trim();
-const MIME={png:'image/png',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',zip:'application/zip',json:'application/json'};
+const MIME={png:'image/png',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',zip:'application/zip',json:'application/json',pdf:'application/pdf'};
 async function saveOut(name,data,ext){
   if(!dl){toast('הורדת קבצים אינה זמינה בתצוגה הזו','err');return false}
   try{await dl.save({filename:name,data:new Blob([data],{type:MIME[ext]})});toast('הקובץ נשמר ✓');return true}
