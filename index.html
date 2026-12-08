@@ -1232,27 +1232,42 @@ CHG.parImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;
   const H=rows[hi].map((h,i)=>h||'עמודה '+(i+1)),D=rows.slice(hi+1),used=new Set(),guess={};
   PF.forEach(([k,,re])=>{const i=H.findIndex((h,j)=>!used.has(j)&&re.test(norm(h)));if(i>=0){guess[k]=i;used.add(i)}});
   if(guess.email2!=null&&guess.email==null){guess.email=guess.email2;delete guess.email2}
+  if(guess.name!=null&&guess.last!=null&&guess.first==null&&/^שם$/.test(norm(H[guess.name]))){guess.first=guess.name;delete guess.name}
+  const skip=H.filter(h=>/זהות|ת\.?ז|לידה/.test(h));
   const opt=k=>`<option value="-1">—</option>`+H.map((h,i)=>`<option value="${i}" ${guess[k]===i?'selected':''}>${esc(h)}</option>`).join('');
-  const m=modal(`<h3>ייבוא פרטי הורים</h3><p class="small muted">בקובץ ${D.length} שורות. בדוק שכל שדה מקבל את העמודה הנכונה. שדות שאין להם עמודה יישארו כמו שהם אצל הבחור.</p>
+  const m=modal(`<h3>ייבוא פרטי הורים</h3><p class="small muted">בקובץ ${D.length} שורות. בדוק שכל שדה מקבל את העמודה הנכונה. שדות שאין להם עמודה יישארו כמו שהם אצל הבחור.${skip.length?' העמודות '+skip.map(esc).join(', ')+' לא נשמרות.':''}</p>
   <div class="frm">${PF.map(([k,t])=>`<label class="fld"><span>${t}</span><select data-pf="${k}">${opt(k)}</select></label>`).join('')}</div>
   <div class="btnrow"><button class="btn pri big" id="pNext">המשך להתאמת הבחורים</button><button class="btn" data-close>ביטול</button></div>`,'wide');
   $('#pNext',m).onclick=()=>{const map={};m.querySelectorAll('[data-pf]').forEach(s=>{if(+s.value>=0)map[s.dataset.pf]=+s.value});
-    if(map.name==null&&map.last==null){toast('צריך לבחור את עמודת שם הבחור','err');return}
+    if(map.name==null&&map.last==null&&map.first==null){toast('צריך לבחור את עמודת שם הבחור','err');return}
     closeEl(m);parMatch(D,map)}};
+/* close spellings: same last name (or one letter apart / without vowel letters), and the first names agree, including initials like מ"מ */
+function fzStu(nm,pool){const t=nmTok(nm);if(t.length<2)return null;const sk=x=>x.replace(/[איו]/g,''),ini=w=>w.map(x=>x[0]).join('');
+  const C=pool.map(s=>{const u=nmTok(s.name);if(u.length<2)return null;if(!(u[0]===t[0]||(sk(u[0]).length>=2&&sk(u[0])===sk(t[0]))||lev(u[0],t[0])<=1))return null;
+    const a=t.slice(1),b=u.slice(1);let sc=a.filter(x=>b.includes(x)).length;if(a.join('')===b.join(''))sc+=2;
+    const ab=(p,q)=>p.forEach(x=>{if(x.length<=2&&!q.includes(x)&&(ini(q).startsWith(x)||q.some(y=>y[0]===x)))sc+=1});ab(a,b);ab(b,a);
+    return sc>=1?{s,sc}:null}).filter(Boolean).sort((x,y)=>y.sc-x.sc);
+  return C.length&&(C.length===1||C[0].sc>C[1].sc)?C[0].s:null}
 function parMatch(D,map){
   const cell=(r,k)=>map[k]!=null?String(r[map[k]]||'').trim():'';
-  const items=D.map(r=>{const nm=map.name!=null?cell(r,'name'):[cell(r,'last'),cell(r,'first')].filter(Boolean).join(' ');const f={};
+  const items=D.map(r=>{const nN=cell(r,'name'),nL=cell(r,'last'),nF=cell(r,'first');
+    const nm=(nN&&(!nL||nmTok(nN).includes(nmTok(nL)[0]))?nN:[nL,nF||nN].filter(Boolean).join(' ')).replace(/\s+/g,' ').trim();const f={};
     ['father','mother','phone','phone2','email','email2'].forEach(k=>{const v=cell(r,k);if(v)f[k]=/^phone/.test(k)?fmtTel(v):/^email/.test(k)?v.toLowerCase():v});return{nm,f,m:findStu(nm)}}).filter(x=>x.nm);
+  {const used=new Set(items.filter(x=>x.m.s).map(x=>x.m.s.id));items.filter(x=>x.m.st==='none').forEach(x=>{const pool=S.students.filter(z=>z.active!==false&&!z.deleted&&!used.has(z.id)),c=fzStu(x.nm,pool);if(c){x.m={st:'part',s:c,c:[c]};used.add(c.id)}})}
   const ord={none:0,multi:1,part:2,ok:3};items.sort((a,b)=>ord[a.m.st]-ord[b.m.st]||a.nm.localeCompare(b.nm,'he'));
   const stus=S.students.filter(s=>s.active!==false).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   const lab={ok:['זוהה','done'],part:['זוהה חלקית · בדוק','wait'],multi:['כמה אפשרויות · בחר','wait'],none:['לא נמצא · בחר או דלג','back']};
   const cnt=k=>items.filter(x=>x.m.st===k).length;
-  const m=modal(`<h3>התאמת בחורים</h3><p class="small">זוהו: <b>${cnt('ok')}</b> · לבדיקה: <b>${cnt('part')+cnt('multi')}</b> · לא נמצאו: <b>${cnt('none')}</b></p>
-  <p class="small muted">התאמה שתבחר כאן תישמר, ובפעם הבאה השם הזה יזוהה אוטומטית.</p>
-  <div class="tl">${items.map((x,i)=>{const sel=x.m.s?x.m.s.id:'',L=lab[x.m.st];
+  const row=(x,i)=>{const sel=x.m.s?x.m.s.id:'',L=lab[x.m.st];
     return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px">${esc(x.nm)}</b><span class="st ${L[1]}">${L[0]}</span>
     <select data-pi="${i}" style="min-width:190px"><option value="">— דלג —</option>${(x.m.c||[]).map(s=>`<option value="${s.id}">★ ${esc(s.name)} ${esc(s.cls||'')}</option>`).join('')}${stus.map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${esc(s.name)} ${esc(s.cls||'')}</option>`).join('')}</select>
-    <span class="small muted" style="flex-basis:100%">${esc(Object.values(x.f).join(' · '))}</span></div>`}).join('')}</div>
+    <span class="small muted" style="flex-basis:100%">${esc(Object.entries(x.f).map(([k,v])=>/^(phone|email)/.test(k)?'\u2066'+v+'\u2069':v).join(' · '))}</span></div>`};
+  const need=items.map((x,i)=>[x,i]).filter(([x])=>x.m.st!=='ok'),okL=items.map((x,i)=>[x,i]).filter(([x])=>x.m.st==='ok');
+  const got=new Set(items.filter(x=>x.m.s).map(x=>x.m.s.id)),absent=stus.filter(s=>!got.has(s.id));
+  const m=modal(`<h3>התאמת בחורים</h3><p class="small">זוהו אוטומטית: <b>${cnt('ok')}</b> · לבדיקה: <b>${cnt('part')+cnt('multi')}</b> · לא נמצאו: <b>${cnt('none')}</b></p>
+  ${need.length?`<p class="small muted">צריך לטפל רק בשורות שכאן: לבחור את הבחור הנכון, או להשאיר "דלג". התאמה שתבחר תישמר, ובפעם הבאה השם הזה יזוהה אוטומטית.</p><div class="tl">${need.map(([x,i])=>row(x,i)).join('')}</div>`:'<p class="small" style="color:var(--done)">✓ כל השורות בקובץ זוהו. אפשר לשמור.</p>'}
+  ${okL.length?`<details style="margin-top:10px"><summary class="small"><b>${okL.length} שזוהו אוטומטית</b> (לבדיקה, לא חובה)</summary><div class="tl" style="margin-top:6px">${okL.map(([x,i])=>row(x,i)).join('')}</div></details>`:''}
+  ${absent.length?`<p class="small" style="margin-top:10px;color:var(--wait)">בחורים במערכת שלא נמצאו בקובץ (${absent.length}): ${absent.map(s=>esc(s.name)).join(', ')}</p>`:''}
   <div class="btnrow"><button class="btn pri big" id="pSave">שמור את הפרטים</button><button class="btn" data-close>ביטול</button></div>`,'wide');
   $('#pSave',m).onclick=async()=>{const list=[];
     m.querySelectorAll('[data-pi]').forEach(s=>{const x=items[+s.dataset.pi],id=s.value;if(!id)return;const st=S.students.find(z=>z.id===id);if(!st)return;
@@ -1334,7 +1349,7 @@ let _cPurged=false;function contactPurge(){if(_cPurged||!IS_OWNER||!READY||!S.st
 function telParse(p){const raw=String(p||'').trim();if(!raw)return null;let d=raw.replace(/\D/g,'');if(!d)return{intl:false,d:''};
   if(/^\s*(\+|00)/.test(raw)){d=d.replace(/^00/,'');if(!d.startsWith('972'))return{intl:true,d};d=d.slice(3)}
   else if(d.startsWith('972')&&d.length>=11)d=d.slice(3);
-  if(!d.startsWith('0'))d='0'+d;return{intl:false,d}}
+  if(!d.startsWith('0')){if(d.length>=11)return{intl:true,d};d='0'+d}return{intl:false,d}}
 function telOk(p){const t=telParse(p);if(!t)return true;if(t.intl)return t.d.length>=8&&t.d.length<=15;return /^0(5\d|7\d)\d{7}$/.test(t.d)||/^0[2-489]\d{7}$/.test(t.d)}
 function fmtTel(p){const raw=String(p||'').trim();if(!raw||!telOk(raw))return raw;const t=telParse(raw);if(t.intl)return '+'+t.d;return t.d.length===10?t.d.slice(0,3)+'-'+t.d.slice(3):t.d.slice(0,2)+'-'+t.d.slice(2)}
 function telDial(p){const t=telParse(p);return !t?'':t.intl?'+'+t.d:t.d}
