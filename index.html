@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 00:08">
+<head><meta name="app-build" content="11.12 00:22">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -664,7 +664,7 @@ function derive(){
   const cnt={},hist={};
   rows.forEach(x=>{
     x.min=minutesOf(x.l,x.r);x.counted=x.r.date>=cfg.cutoff;const sid=x.l.studentId;
-    if(x.counted){cnt[sid]=(cnt[sid]||0)+1;x.level=cnt[sid];x.lk=Math.min(x.level,4);x.hist=hist[sid]||0;x.tk=x.l.task||(cfg.ladder[x.lk-1]||{}).task||'';x.status=statusOf(x.tk===x.l.task?x.l:Object.assign({},x.l,{task:x.tk}));x.treat=x.tk||'לא נבחר טיפול';if(x.status==='prog'&&S.returns.some(z=>z.date>x.r.date&&z.date<today())){x.status='back';x.autoBack=1}}
+    if(x.counted){cnt[sid]=(cnt[sid]||0)+1;x.level=cnt[sid];x.lk=Math.min(x.level,4);x.hist=hist[sid]||0;x.tk=x.l.task||(cfg.ladder[x.lk-1]||{}).task||'';x.status=statusOf(x.tk===x.l.task?x.l:Object.assign({},x.l,{task:x.tk}));x.treat=x.tk||'לא נבחר טיפול';x.due=x.l.due||(S.returns.filter(z=>z.date>x.r.date).map(z=>z.date).sort()[0]||'');x.od2=(x.status==='prog'&&!!x.due&&x.due<today())?1:0}
     else{hist[sid]=(hist[sid]||0)+1;x.level=0;x.lk=0;x.hist=hist[sid];x.status='';x.treat='היסטוריה - לא נספר לטיפול'}
     x.overdue=x.counted&&x.status==='wait'&&daysBetween(x.r.date,today())>=cfg.remind;
     x.days=daysBetween(x.r.date,today())});
@@ -747,7 +747,8 @@ function qbtns0(x,w){
 function sigLine(x,ro){const l=x.l;if(!x.counted)return '';
   if(l.sig==='mid'&&x.status==='pend')return `<div class="sgn pend">⏳ <b>ממתין לאישור</b>${l.sigBy?' · '+esc(l.sigBy):''}${l.sigDate?' · '+esc(hS(l.sigDate)):''}: ${esc(l.sigNote||'')}${!ro&&canAppr()?`<span class="btnrow" style="margin:6px 0 0"><button class="btn sm pri" data-act="apprOk" data-id="${x.id}">אשר ✓</button><button class="btn sm" data-act="apprBack" data-id="${x.id}">החזר לטיפול</button></span>`:''}</div>`;
   if(l.sig==='no'&&l.done!=='yes')return `<div class="sgn no">✗ לא בוצע${l.sigDate?' · '+esc(hS(l.sigDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div>`;
-  if(x.autoBack)return `<div class="sgn no">⚠ החזרה הבאה כבר עברה, והטיפול עדיין לא סומן כבוצע</div>`;
+  if(x.od2)return `<div class="sgn no">⚠ עבר המועד לביצוע (${esc(hS(x.due))}). מסמנים בוצע, לא בוצע או דחייה</div>`;
+  if(l.due&&x.status==='prog')return `<div class="sgn pend">⏳ נדחה עד ${esc(hW(l.due))}${l.dueWhy?': '+esc(l.dueWhy):''}${l.dueBy?' · '+esc(l.dueBy):''}</div>`;
   return ''}
 function lateCard(x,w){
   return `<div class="lc l${x.lk} ${x.status==='pend'?'pend':''} ${x.status==='back'?'bk':''}"><div class="hd"><span class="nm" data-act="openLate" data-id="${x.id}">${esc(stName(x))}</span>${clsTag(x)}${lvBadge(x)}${x.overdue?`<span class="od">ממתין ${x.days} ימים</span>`:''}</div>
@@ -1280,7 +1281,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 00:08</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 00:22</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3561,8 +3562,8 @@ ACT.msel=el=>{const k=el.dataset.k,d=MS[k];if(!d)return;const I=d.items(),all=mv
 /* ================= late letters: open items, wording, a sentence per level, sending to parents ================= */
 
 /* ---- the care tab: "open" = every counted late whose treatment is not finished ---- */
-const stPass=(x,k)=>{k=k||V.st;return k==='all'?true:k==='miss'?x.min==null:k==='open'?x.status!=='done':x.status===k};
-const STS=[['open','פתוחים'],['wait','לשלוח מכתב'],['prog','מחכים לביצוע'],['back','חזרו ולא ביצעו'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים'],['all','הכל']];
+const stPass=(x,k)=>{k=k||V.st;return k==='all'?true:k==='miss'?x.min==null:k==='open'?x.status!=='done':k==='late'?!!x.od2:x.status===k};
+const STS=[['open','פתוחים'],['wait','לשלוח מכתב'],['prog','מחכים לביצוע'],['late','עבר המועד'],['back','חזרו ולא ביצעו'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים'],['all','הכל']];
 function stsChips(d){const base=d.rows.filter(x=>x.counted&&(V.lv==='all'||V.lv==='hist'||x.lk===+V.lv));
   return STS.map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t} <b>${base.filter(x=>stPass(x,k)).length}</b></button>`).join('')}
 
@@ -4258,7 +4259,7 @@ function qbtns(x,w){const l=x.l,st=x.status,d=w?'':'disabled',B=(act,t,cls)=>`<b
   let main='';
   if(st==='wait')main=`<button class="qb go" data-act="letter1" data-id="${x.id}">📤 שליחת המכתב להורים</button>`+B('qLetter','✉ כבר נשלח');
   else if(st==='done')main=l.waive?'':B('qDone','✔ הושלם'+(l.doneDate?' '+hS(l.doneDate):''),'on');
-  else if(st!=='pend')main=(trLocked(x)?B('sgMid','⋯ דיווח לאישור','go'):B('qDone','✔ הטיפול בוצע','go'))+B('sgNo','✗ לא בוצע',l.sig==='no'?'on':'');
+  else if(st!=='pend')main=(trLocked(x)?B('sgMid','⋯ דיווח לאישור','go'):B('qDone','✔ הטיפול בוצע','go'))+B('sgNo','✗ לא בוצע',l.sig==='no'?'on':'')+(st==='prog'?B('trPost','⏳ דחייה'):'');
   return `<div class="qrow">${main}${st!=='wait'?`<button class="qb" data-act="letter1" data-id="${x.id}">📄 מכתב</button>`:''}${w&&canAppr()&&(st!=='done'||l.waive)?B('waive','🤝 '+(l.waive?'פטור (ביטול)':'פטור'),l.waive?'on':''):''}</div>`}
 setTimeout(()=>{const g=k=>{const f=ACT[k];ACT[k]=el=>{const x=rowById(el.dataset.id);if(x&&x.l.done!=='yes'&&trLocked(x)){toast('את הטיפול הזה סוגר רק מנהל או המשגיח הראשי. אפשר לדווח ב"ביניים"','err');return}return f(el)}};g('qDone');g('sgOk')},0);
 
@@ -4285,6 +4286,19 @@ ACT.trLv=el=>{if(!canSet())return;const c=CFG(),t=c.tasks[+el.dataset.i],k=+el.d
 const trMetaSet=(v,key,val)=>{if(!canSet())return;const c=CFG(),t=c.tasks[+v.dataset.i],M=Object.assign({},c.taskMeta||{});M[t]=Object.assign({},M[t]||{},{[key]:val});NEXTLOG='עודכן הטיפול "'+t+'"';W(putCfg({taskMeta:M}),false)};
 CHG.trLet=v=>trMetaSet(v,'let',v.checked?1:0);CHG.trMgr=v=>trMetaSet(v,'mgr',v.checked?1:0);
 CHG.trChief=v=>{if(!canSet())return;const s=new Set(CFG().chief||[]);v.checked?s.add(v.dataset.id):s.delete(v.dataset.id);NEXTLOG='עודכן המשגיח הראשי במעקב האיחורים';W(putCfg({chief:[...s]}),'נשמר ✓')};
+
+/* postponing the date by which the treatment has to be done (anyone who can write); the system never decides "not done" by itself */
+ACT.trPost=el=>{const x=rowById(el.dataset.id);if(!x||!canW())return;const base=x.due&&x.due>today()?x.due:today(),nr=S.returns.filter(z=>z.date>base).sort((a,b)=>a.date<b.date?-1:1)[0];
+  const m=modal(`<h3>⏳ דחיית המועד · ${esc(stName(x))}</h3><p class="small muted">נדרש: <b>${esc(x.treat)}</b>${x.due?' · המועד עכשיו: '+esc(hW(x.due)):''}</p>
+   <div class="frm"><div class="fld full"><span>עד מתי</span><div class="chips">${nr?`<label class="chip"><input type="radio" name="tpK" value="r" checked> החזרה הבאה (${esc(hW(nr.date))})</label>`:''}<label class="chip"><input type="radio" name="tpK" value="d" ${nr?'':'checked'}> תאריך אחר</label></div></div>
+   <label class="fld" id="tpDw" ${nr?'hidden':''}><span>תאריך</span>${dIn('tpD',addDays(today(),7))}</label>
+   <label class="fld full"><span>סיבה (לא חובה)</span><input id="tpW" placeholder="למשל: עוד לא חזר מהבית, חולה"></label></div>
+   <div class="btnrow"><button class="btn pri" id="tpS">דחה</button>${x.l.due?'<button class="btn" id="tpC">בטל את הדחייה</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
+  m.addEventListener('change',e=>{if(e.target.name==='tpK')$('#tpDw',m).hidden=e.target.value!=='d'});
+  $('#tpS',m).onclick=async()=>{const k=(m.querySelector('[name=tpK]:checked')||{}).value,d=k==='r'&&nr?nr.date:$('#tpD',m).value;if(!d||d<today()){toast('צריך תאריך מהיום והלאה','err');return}
+    const why=$('#tpW',m).value.trim();NEXTLOG='דחיית מועד הטיפול של '+stName(x)+' עד '+hW(d)+(why?': '+why:'');
+    if(await W(upd('lates',x.id,Object.assign({due:d,dueWhy:why||null,dueBy:myName()||'',dueAt:Date.now()},x.l.sig==='no'?SIGCLR:{})),'נדחה ✓'))closeEl(m)};
+  const c=$('#tpC',m);if(c)c.onclick=async()=>{NEXTLOG='בוטלה דחיית מועד הטיפול של '+stName(x);if(await W(upd('lates',x.id,{due:null,dueWhy:null,dueBy:null,dueAt:null}),'הדחייה בוטלה'))closeEl(m)}};
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -4863,7 +4877,7 @@ function sgCard(x){
   <div class="tr">נדרש: <b>${esc(x.treat)}</b></div>${nr?`<div class="tr">עד החזרה: <b>${esc(hWF(nr.date))}</b>${nr.time?' · '+esc(nr.time):''}</div>`:''}
   ${sigLine(x,true)}
   ${isDone?`<div class="sgn" style="background:var(--done-soft);color:var(--done);font-weight:600">✓ הוגש${l.doneDate?' · '+esc(hS(l.doneDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div><div class="btnrow" style="margin:0"><button class="btn sm" data-act="sgOk" data-id="${x.id}">בטל סימון</button></div>`
-  :`<div class="sgb">${trLocked(x)?'':`<button class="ok" data-act="sgOk" data-id="${x.id}">✓ בוצע</button>`}<button class="no ${l.sig==='no'?'on':''}" data-act="sgNo" data-id="${x.id}">✗ לא בוצע</button><button class="mid ${l.sig==='mid'?'on':''}" data-act="sgMid" data-id="${x.id}">⋯ ביניים</button></div>`}</div>`}
+  :`<div class="sgb">${trLocked(x)?'':`<button class="ok" data-act="sgOk" data-id="${x.id}">✓ בוצע</button>`}<button class="no ${l.sig==='no'?'on':''}" data-act="sgNo" data-id="${x.id}">✗ לא בוצע</button><button class="mid" data-act="trPost" data-id="${x.id}">⏳ דחייה</button><button class="mid ${l.sig==='mid'?'on':''}" data-act="sgMid" data-id="${x.id}">⋯ ביניים</button></div>`}</div>`}
 
 ACT.sgF=el=>{V.sgf=el.dataset.v;render()};
 INP.aq=v=>{V.aq=v.value;render()};
