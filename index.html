@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="10.12 15:59">
+<head><meta name="app-build" content="10.12 21:43">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -552,6 +552,10 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 
 .aus{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0}.aub{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}.au-ok{background:var(--done-soft);color:var(--done)}.au-dup{background:rgba(220,50,50,.12);color:var(--bad)}.au-near,.au-part,.au-thin{background:var(--wait-soft);color:var(--wait)}
 .aubar{height:4px;background:var(--line);border-radius:2px;margin-top:3px;width:60px}.aubar i{display:block;height:100%;background:var(--accent);border-radius:2px}.aut td{vertical-align:top}tr.au-r-dup{background:rgba(220,50,50,.05)}.aua{white-space:nowrap}.aua .btn{margin:2px}.aug h3{font-size:16px}.gi.gna{background:var(--surface2);border-style:dashed;opacity:.75}
+
+.dlyt{border-collapse:collapse;width:100%;font-size:13px}.dlyt th,.dlyt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}.dlyt th{font-weight:600;color:var(--muted)}.dlyt input[type=time]{width:auto;min-height:0;padding:2px 4px;margin:1px}.dlyt input[type=checkbox]{width:16px;height:16px;min-height:0}
+.dlyb{border-color:var(--wait);background:var(--wait-soft)}
+.gch.gwr{border-color:var(--bad);background:rgba(220,50,50,.08)}.gch.gwr small{color:var(--bad);font-weight:700}.gwrn{border:1px solid var(--bad);background:rgba(220,50,50,.06);border-radius:10px;padding:8px 10px;margin:0 0 10px}
 
 .tml{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.tmrow.blk{opacity:.62}.tag.bad{background:var(--bad-soft);color:var(--bad)}.pwbig{font-size:21px;letter-spacing:1px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:2px 10px;background:var(--surface2);border-radius:8px}tr.bad td{background:var(--bad-soft)}td.bad{color:var(--bad)}
 
@@ -1249,7 +1253,7 @@ const TABMOD={ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'l
 
 function doRender(){
   if(!READY)return;const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null;
-  calcRole();autoSnap();ensureDir();tripSub();subjMigrate();teachJump();
+  calcRole();autoSnap();ensureDir();tripSub();subjMigrate();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
   if(!okm.length){app.innerHTML='<div class="empty" style="margin-top:40px">אין לך עדיין גישה לאף אזור במערכת. פנה לבעלים.</div>';return}
@@ -1268,7 +1272,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 15:59</div></div></nav></div>`}
+  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 21:43</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2328,7 +2332,9 @@ CHG.gImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())re
     const subs=Object.keys(by).sort((a,b)=>subjOrder(a)-subjOrder(b)).map(sj=>{const occ={},used=new Set();return{subj:sj,ex:by[sj].map((k,i)=>{const col=C.cols[k],mg=C.merges.find(x=>x.on!==false&&x.ia===k),nm=mg&&gN(C.cols[mg.ib].name).length>gN(col.name).length?C.cols[mg.ib].name:col.name;
       const nk=gN(col.name);occ[nk]=(occ[nk]||0)+1;const src=nk+'#'+occ[nk],dt=nameDate(nm,sy);
       let ex=(S.examAll||[]).find(e=>e.y===sy&&e.subj===sj&&(e.src||{})[C.c]===src&&!used.has(e.id));
-      if(!ex&&dt)ex=(S.examAll||[]).find(e=>e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!used.has(e.id));if(ex)used.add(ex.id);
+      if(!ex&&dt)ex=(S.examAll||[]).find(e=>e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!used.has(e.id));
+      if(!ex){const R=C.rows.filter(r=>r.m.s&&isN(r.vals[k]));if(R.length>=2)ex=(S.examAll||[]).find(e=>e.subj===sj&&exFor(e,C.c)&&!used.has(e.id)&&R.every(r=>gv(e,r.m.s.id)===r.vals[k]));}
+      if(ex)used.add(ex.id);
       const sd=((LBL_SEED[C.c]||{})[sj]||[]),chk=((LBL_N[C.c]||{})[sj]),seedOk=sd.length===by[sj].length&&(!chk||gN(C.cols[by[sj][0]].name).startsWith(gN(chk)));
       const lbl=seedOk?sd[i]:ex&&ex.lbl!=null?ex.lbl:exAutoLbl(nm,dt);return{k,mk:mg?mg.ib:null,name:nm,src,dt,ex,lbl}})}});return{C,ci,subs}});
   let PL=plan();const okN=x=>x.rows.filter(r=>r.m.st==='ok').length,STN={ok:['זוהה','done'],part:['זוהה חלקית · בדוק','wait'],multi:['כמה אפשרויות · בחר','wait'],none:['לא נמצא · בחר או דלג','back']};
@@ -2652,9 +2658,16 @@ ACT.shNames=()=>{const c=shScN(),L=shAll(),wr=canCoreW()||canW();
     if(!up.length){closeEl(m);return}NEXTLOG='תיקון שמות לגיליון ההערכה: '+up.length+' בחורים ('+c+')';if(await W(bulkUpd('students',up),'נשמר ✓'))closeEl(m)}};
 
 /* --- missing grades (for the checks) --- */
+/* an exam of the board is for every study group of its class in the subject: when the class has several groups, each one is checked by itself
+   (the grades from the old program were entered by group, so there only the class as a whole is checked) */
+function exGrpsC(e,c){if(typeof grpList!=='function')return[];const k=gxSn(e.subj);return grpList().filter(g=>g.t&&!g.ex&&(g.kind||'l')!=='s'&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k)}
 function gMissing(){const t=today(),from=addDays(t,-30),out=[];
-  S.exams.filter(e=>e.date&&e.date<t&&e.date>=from).forEach(e=>{(e.cls&&e.cls.length?e.cls:CFG().classes).forEach(c=>{if(clsStu(c).length&&!hasG(e,c))out.push({e,c})})});return out}
-function gRemind(e,c){const sj=subjList().find(s=>s.n===e.subj),tid=sj&&sj.t&&sj.t[c],tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!tea.phone||!telOk(tea.phone))return null;
+  S.exams.filter(e=>e.date&&e.date<t&&e.date>=from).forEach(e=>{(e.cls&&e.cls.length?e.cls:CFG().classes).forEach(c=>{if(!clsStu(c).length)return;const G=exGrpsC(e,c);
+    if(G.length>1&&!exLegacy(e,c)){G.forEach(g=>{if((e.own||{})[g.id]==='got')return;const M=[...gMemC(g,e.date,c)];if(M.length&&!M.some(sid=>gv(e,sid)!=null))out.push({e,c,g})});return}
+    if(!hasG(e,c))out.push({e,c,g:G.length===1?G[0]:null})})});return out}
+/* the teacher's own group in a class and subject, when he opens grades from a reminder */
+function ggMine(c,subj){if(studyAll()||typeof grpList!=='function')return '';const me=myTid();if(!me)return '';const L=exGrpsC({subj},c).filter(g=>g.t===me);return L.length===1?L[0].id:''}
+function gRemind(e,c,g){const sj=subjList().find(s=>s.n===e.subj),tid=g&&g.t?g.t:sj&&sj.t&&sj.t[c],tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!tea.phone||!telOk(tea.phone))return null;
   const txt='שלום '+tea.name+',\nתזכורת: עדיין לא הוזנו ציונים למבחן ב'+e.subj+' בשיעור '+c+' מ'+hW(e.date)+'.\nאפשר להזין את הציונים כאן:\n'+location.origin+location.pathname+'\nתודה,\n'+(myName()||'');
   return{name:tea.name,url:waLink(tea.phone,txt)}}
 try{if(location.hostname==='t.test')window.__SHT={shStu,shName,S,V,mailGs,shPage,SHCSS}}catch(e){}
@@ -2882,10 +2895,11 @@ function vGroups(){const w=canStudyA(),G=grpList(),cl=CFG().classes,fS=gfArr('gf
     const un=unC.map(c=>{const inG=new Set(lessonAll.flatMap(g=>gMem(g)));const U=clsStu(c).filter(s=>!inG.has(s.id));return{c,U}}).filter(x=>x.U.length||w);
     return `<div class="gsec"><h4>${esc(sj)} <span class="small muted">${L.length} קבוצות</span></h4><div class="gbd">${L.map(g=>gBox(g,w)).join('')}${un.map(x=>`<div class="gbx un" data-g="" data-subj="${esc(sj)}" data-cls="${esc(x.c)}"><div class="gbh"><b>לא משובצים · שיעור ${esc(x.c)}</b> <span class="small muted">${x.U.length}</span></div><div class="gbl">${x.U.map(s=>`<span class="gch" data-sid="${s.id}" data-g="">${esc(s.name)}</span>`).join('')||'<span class="small muted">כולם משובצים ✓</span>'}</div></div>`).join('')}</div></div>`}).join('');
   return top+(secs||'<div class="empty">אין קבוצות שמתאימות לסינון.</div>')}
-function gBox(g,w){const M=gMem(g),ex=!g.all&&!g.link,names=M.map(id=>({id,n:stuName(id)})).sort((a,b)=>a.n.localeCompare(b.n,'he'));
+function gBox(g,w){const M=gMem(g),ex=!g.all&&!g.link,names=M.map(id=>{const st=S.students.find(x=>x.id===id),wc=st&&st.cls&&!(g.cls||[]).includes(st.cls)?st.cls:'';return{id,n:stuName(id),wc}}).sort((a,b)=>a.n.localeCompare(b.n,'he'));
+  const wrT=x=>x.wc?` <small title="משיעור ${esc(x.wc)}: בשיעור של הקבוצה הוא לא מופיע">⚠ ${esc(x.wc)}</small>`:'';
   const head=`<div class="gbh">${w?`<button class="x gbe" data-act="gEd" data-id="${g.id}" title="עריכת הקבוצה">✎</button>`:''}<b>${esc(gTea(g))}</b> <span class="small muted">${esc(gTitle(g))}</span><br><span class="gkb k-${g.kind||'l'}">${GKN[g.kind||'l']}</span>${g.ex?' <span class="gkb k-x">נבחרת</span>':''} <span class="small">${esc(gCls(g))} · ${M.length}</span>${g.note?`<div class="small muted gnt" title="${esc(g.note)}">${esc(g.note)}</div>`:''}</div>`;
-  const body=g.all?`<div class="small gall">כל ${esc(gCls(g).replace('שיעור ','שיעור ').replace(/^שיעורים/,'השיעורים'))}</div>`:g.link?`<div class="small gall">כמו הקבוצה של ${esc(gTea(grpById(g.link)||{}))} ב${esc((grpById(g.link)||{}).subj||'')}</div><div class="gbl">${names.map(x=>`<span class="gch ro" data-sid="${x.id}">${esc(x.n)}</span>`).join('')}</div>`
-    :`<div class="gbl">${names.map(x=>`<span class="gch${V.gHi===x.id?' ghi':''}" data-sid="${x.id}" data-g="${g.id}">${esc(x.n)}</span>`).join('')||'<span class="small muted">אין בחורים. גוררים לכאן.</span>'}</div>`;
+  const body=g.all?`<div class="small gall">כל ${esc(gCls(g).replace('שיעור ','שיעור ').replace(/^שיעורים/,'השיעורים'))}</div>`:g.link?`<div class="small gall">כמו הקבוצה של ${esc(gTea(grpById(g.link)||{}))} ב${esc((grpById(g.link)||{}).subj||'')}</div><div class="gbl">${names.map(x=>`<span class="gch ro${x.wc?' gwr':''}" data-sid="${x.id}">${esc(x.n)}${wrT(x)}</span>`).join('')}</div>`
+    :`<div class="gbl">${names.map(x=>`<span class="gch${V.gHi===x.id?' ghi':''}${x.wc?' gwr':''}" data-sid="${x.id}" data-g="${g.id}">${esc(x.n)}${wrT(x)}</span>`).join('')||'<span class="small muted">אין בחורים. גוררים לכאן.</span>'}</div>`;
   return `<div class="gbx${ex?'':' ro'}" data-g="${g.id}" data-subj="${esc(g.subj)}" ${ex?'data-drop="1"':''}>${head}${body}</div>`}
 ACT.gF=el=>{const k=el.dataset.k,v=el.dataset.v;let a=gfArr(k).slice();if(!v)a=[];else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}V[k]=a;render()};
 ACT.gWide=()=>{document.body.classList.toggle('gwide');render()};
@@ -2901,6 +2915,7 @@ function gdMove(x,y){const d=GD;if(!d||!d.on)return;d.gh.style.left=(x+10)+'px';
 function gdEnd(cancel){const d=GD;GD=null;if(!d)return;clearTimeout(d.tm);if(!d.on){if(!cancel&&!d.moved)gHist(d.sid);return}
   d.gh.remove();d.el.classList.remove('gdrag');d.T.forEach(t=>t.classList.remove('gdt','gov'));
   if(!cancel&&d.over){const to=d.over.dataset.g||'';if(to!==d.from)gMoveAsk(d.sid,d.from||'',to||'')}}
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.gch.ro');if(el&&el.dataset.sid)gHist(el.dataset.sid)});
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.gch');if(!el||el.classList.contains('ro')||e.button>0)return;
   const box=el.closest('.gbx');if(!box)return;const w=canStudyA();
   GD={el,sid:el.dataset.sid,from:el.dataset.g||'',subj:box.dataset.subj,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,on:false,moved:false,touch:e.pointerType!=='mouse',w};
@@ -2917,9 +2932,32 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closes
 function gHist(sid){const s=S.students.find(x=>x.id===sid);if(!s)return;const d=today(),fmt=x=>x?shDay(x):'';
   const rows=[];grpList().forEach(g=>{if(g.all||g.link){if(gMem(g).includes(sid))rows.push({g,p:null});return}((g.m||{})[sid]||[]).forEach(p=>rows.push({g,p}))});
   rows.sort((a,b)=>gSubjOrder(a.g.subj)-gSubjOrder(b.g.subj)||String((a.p&&a.p.f)||'').localeCompare(String((b.p&&b.p.f)||'')));
-  modal(`<h3>${esc(s.name)} · שיעור ${esc(s.cls||'')}</h3><div class="tl">${rows.map(({g,p})=>{const now=!p||gOpen(p,d);
+  const WR=gWrong().filter(x=>x.s.id===sid),gc=g=>(g.cls||[]).join(', ');
+  const wrn=WR.length?`<div class="gwrn"><b>⚠ ${esc(s.name)} בשיעור ${esc(s.cls||'')}, אבל משובץ ${WR.length>1?'בקבוצות':'בקבוצה'} של שיעור אחר:</b> ${WR.map(x=>esc(x.g.subj+' · '+gTea(x.g)+' (שיעור '+gc(x.g)+')')).join(', ')}.
+    <div class="small" style="margin-top:4px">בשיעור עצמו הוא לא מופיע, כי השיעור הוא רק לבחורים של ${WR.length>1?'השיעורים האלה':'שיעור '+esc(gc(WR[0].g))}. כנראה בקובץ הקבוצות נכתב השם שלו במקום של בחור אחר.</div>${canStudyA()?`<div class="btnrow" style="justify-content:flex-start;margin-top:6px"><button class="btn sm pri" data-act="gWrFix" data-sid="${sid}">תיקון השיבוץ</button></div>`:''}</div>`:'';
+  const mh=modal(`<h3>${esc(s.name)} · שיעור ${esc(s.cls||'')}</h3>${wrn}<div class="tl">${rows.map(({g,p})=>{const now=!p||gOpen(p,d);
     return `<div class="it" style="${now?'':'opacity:.6'}"><b>${esc(g.subj)}</b> · ${esc(gTitle(g))} ${esc(gTea(g))} <span class="gkb k-${g.kind||'l'}">${GKN[g.kind||'l']}</span><div class="small muted">${p?(p.f?'מ־'+fmt(p.f):'מתחילת השנה')+(p.t?' עד '+fmt(p.t):' · עכשיו'):g.all?'כל השיעור':'לפי קבוצה מקושרת'}</div></div>`}).join('')||'<div class="empty">הבחור לא משובץ בקבוצות.</div>'}</div>
-  <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm')}
+  <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');const fb=mh.querySelector('[data-act="gWrFix"]');if(fb)fb.onclick=()=>ACT.gWrFix(fb)}
+
+/* ---------- a student in a group of another class ----------
+   the lessons of a group show only students of the group's classes, so such a student never appears in the lesson,
+   and the student who should have been there is missing from it. Almost always a similar name was written in the file */
+function gWrong(){const out=[];grpList().forEach(g=>{if(g.all||g.link)return;gMem(g).forEach(sid=>{const s=S.students.find(x=>x.id===sid);if(s&&s.active!==false&&s.cls&&(g.cls||[]).length&&!g.cls.includes(s.cls))out.push({g,s})})});return out}
+/* students of the group's classes who are in no group of this kind in the subject */
+function gFree(g){const k=g.kind||'l',G=grpList().filter(x=>x.subj===g.subj&&(x.kind||'l')===k&&!x.ex),inG=new Set(G.flatMap(x=>gMem(x)));
+  return S.students.filter(s=>s.active!==false&&(g.cls||[]).includes(s.cls)&&!inG.has(s.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'))}
+function gLike(a,b){const A=nmTok(a),B=nmTok(b);if(!A.length||!B.length)return 0;return (A[0]===B[0]?2:0)+A.slice(1).filter(x=>B.slice(1).includes(x)).length}
+ACT.gWrFix=el=>{if(!canStudyA())return;const sid=el.dataset.sid,s=S.students.find(x=>x.id===sid);if(!s)return;const WR=gWrong().filter(x=>x.s.id===sid);if(!WR.length){toast('השיבוץ כבר תקין','ok');return}
+  const rows=WR.map(({g})=>{const F=gFree(g),best=F.map(f=>({f,sc:gLike(s.name,f.name)})).filter(x=>x.sc>=2).sort((a,b)=>b.sc-a.sc)[0];return{g,F,best:best?best.f.id:''}});
+  const m=modal(`<h3>תיקון שיבוץ · ${esc(s.name)}</h3><p class="small">${esc(s.name)} בשיעור ${esc(s.cls)}. הוא יוצא מ${rows.length>1?'הקבוצות':'הקבוצה'} שלמטה. מי שנבחר במקומו נכנס לקבוצה מאותו תאריך שבו הוא נכנס אליה, כך שהמורה יוכל להזין לו נוכחות גם בשיעורים שעברו.</p>
+   <div class="tl">${rows.map((r,i)=>`<div class="it"><b>${esc(r.g.subj)}</b> · ${esc(gTea(r.g))} <span class="small muted">(שיעור ${esc((r.g.cls||[]).join(', '))})</span>
+    <label class="fld full" style="margin-top:6px"><span>במקומו</span><select data-wi="${i}"><option value="">— רק להוציא אותו מהקבוצה —</option>${r.F.map(f=>`<option value="${f.id}" ${f.id===r.best?'selected':''}>${esc(f.name)} · שיעור ${esc(f.cls)}</option>`).join('')}</select></label>
+    ${r.F.length?'':'<div class="small muted">אין בשיעור הזה בחורים שלא משובצים במקצוע.</div>'}</div>`).join('')}</div>
+   <div class="btnrow"><button class="btn pri" id="wGo">תקן</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  $('#wGo',m).onclick=async()=>{const U=[],txt=[];rows.forEach((r,i)=>{const good=m.querySelector(`[data-wi="${i}"]`).value,P=(((r.g.m||{})[sid])||[]).map(p=>Object.assign({},p)),d={['m.'+sid]:[]};
+      if(good){const Q=(((r.g.m||{})[good])||[]).map(p=>Object.assign({},p)).concat(P);d['m.'+good]=Q.length?Q:[{f:'',t:''}]}
+      U.push({id:r.g.id,d});txt.push(r.g.subj+' · '+gTea(r.g)+': '+(good?stuName(good)+' במקום '+s.name:s.name+' הוצא'))});
+    NEXTLOG='תיקון שיבוץ: '+txt.join('; ');if(await W(bulkUpd('groups',U),'השיבוץ תוקן ✓')){closeEl(m);document.querySelectorAll('.mb').forEach(x=>{if(x!==m)closeEl(x)})}}};
 
 /* ---------- add or edit a group ---------- */
 ACT.gEd=el=>{if(!canStudyA())return;const g=el.dataset.id?grpById(el.dataset.id):null,cl=CFG().classes,ST=ttStaff(),SB=subjList(),acts=ttCfg().acts;
@@ -3030,9 +3068,9 @@ function evIdx(a){const m=new Map();a.forEach(x=>m.set(x.id,x));S.evMap=m}
 /* ---------- which lessons happen on a day ---------- */
 function lFromE(e){return{key:e.id,d:e.d,rid:e.r||'',a:e.a,b:e.b,g:e.g||'',act:e.act||'',subj:e.subj||'',cls:e.cls||[],t:e.t||'',m:e.m||''}}
 function dayLessons(d){const out=new Map(),wd=pd(d).getDay();
-  ttRows(wd).forEach(r=>{const by={};Object.entries(r.c||{}).forEach(([c,v])=>{if(v)(by[v]=by[v]||[]).push(c)});
+  (typeof dlyRows==='function'?dlyRows(d,ttRows(wd)):ttRows(wd)).forEach(r=>{const by={};Object.entries(r.c||{}).forEach(([c,v])=>{if(v)(by[v]=by[v]||[]).push(c)});
     Object.entries(by).forEach(([v,cl])=>{const k=ttKind(v),G=grpList().filter(g=>g.subj===v&&(g.cls||[]).some(c=>cl.includes(c)));
-      const one=(g,act,t)=>{if(typeof calOff==='function'&&calOff(d,r.a))return;const key=d+'_'+r.id+'_'+(g?g.id:'a'+hashS(v));out.set(key,{key,d,rid:r.id,a:r.a,b:r.b,g:g?g.id:'',act,subj:v,cls:g?(g.cls||[]).filter(c=>cl.includes(c)):cl,t:t||'',m:r.m||''})};
+      const one=(g,act,t)=>{if(typeof calOff==='function'&&calOff(d,r.a))return;const key=d+'_'+r.id+'_'+(g?g.id:'a'+hashS(v));out.set(key,{key,d,rid:r.id,a:r.a,b:r.b,g:g?g.id:'',act,subj:v,cls:g?(g.cls||[]).filter(c=>cl.includes(c)):cl,t:t||'',m:r.m||'',dl:r.dl?1:0})};
       if(k==='l')G.filter(g=>(g.kind||'l')==='l').forEach(g=>one(g,'',g.t));
       else if(k==='a'){const GS=G.filter(g=>g.kind==='s');if(GS.length)GS.forEach(g=>one(g,v,g.t||r.m));else one(null,v,r.m)}})});
   ((S.attByD&&S.attByD.get(d))||[]).forEach(e=>out.set(e.id,lFromE(e)));
@@ -3142,7 +3180,7 @@ function lPanel(l){const e=ATT(l.key),SS=lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c
    ${SS.length?`<div class="tiles">${SS.map(s=>tile(l,s,st[s.id],w)).join('')}</div>`:'<div class="empty">אין בחורים בקבוצה הזו. אפשר לשבץ בלשונית "קבוצות לימוד".</div>'}
    ${l.g&&canTeach()&&SS.length?`<div class="small muted lq">חושב שאחד הבחורים כאן לא אמור להיות בקבוצה הזו? <button class="lnk" data-act="lAsk" data-k="${esc(l.key)}">לחץ כאן</button></div>`:''}</div>`}
 function lChip(l,cur){const e=ATT(l.key),n=e?Object.values(e.s||{}).filter(v=>v&&v.k).length:0;
-  return `<button class="lchip ${cur&&cur.key===l.key?'on':''} ${e?'ok':''}" data-act="lOpen" data-k="${esc(l.key)}"><b>${esc(l.a)}</b> ${esc(l.subj)}<small>${esc(l.g?(gTitle(grpById(l.g)||{})||''):'')} ${esc((l.cls||[]).join(', '))}${e?' · ✓'+(n?' '+n:''):''}</small></button>`}
+  return `<button class="lchip ${cur&&cur.key===l.key?'on':''} ${e?'ok':''}" data-act="lOpen" data-k="${esc(l.key)}"><b>${l.dl?'<span title="הזמנים נדחו היום">⏰</span> ':''}${esc(l.a)}</b> ${esc(l.subj)}<small>${esc(l.g?(gTitle(grpById(l.g)||{})||''):'')} ${esc((l.cls||[]).join(', '))}${e?' · ✓'+(n?' '+n:''):''}</small></button>`}
 /* a mashgiach sees first his own lessons and the ones he is in charge of; one button shows the whole yeshiva. full editors see everything */
 function bdScope(){const tid=myTid();return studyAll()&&!studyAdm()&&tid?(V.bdS||'me'):'all'}
 function boardCard(all0,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V.bdF||(isT?'now':'all'),tid=myTid(),sc=bdScope(),sw=studyAll()&&!studyAdm()&&tid;
@@ -3157,7 +3195,7 @@ function boardCard(all0,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V
 function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons(d),mine=tid?all.filter(l=>l.t===tid||(l.act&&l.m===tid)):[];
   let cur=V.myL?all.find(l=>l.key===V.myL):null;if(!cur&&!V.myPick&&d===today()){cur=nearLesson(mine);if(cur)V.myL=cur.key}
   const P=attPend();
-  return `${shabBanner()}${mashCard()}${myPullsCard()}${P.length?apprCard(P):''}${studyAdm()?taskCard():''}
+  return `${shabBanner()}${typeof dlyBan==='function'?dlyBan(d):''}${mashCard()}${myPullsCard()}${P.length?apprCard(P):''}${studyAdm()?taskCard():''}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button><input type="date" data-ch="myD" value="${esc(d)}" style="width:auto"><button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>
@@ -3691,7 +3729,7 @@ function dNoGrades(){const t=today(),a=addDays(t,-45),b=addDays(t,-3),out=[];
 
 ACT.dGo=el=>{if(typeof alGo==='function')alGo(el.dataset.go);render();window.scrollTo(0,0)};
 ACT.dMiss=el=>{V.mod='study';V.tab='my';V.myD=el.dataset.d;V.myL='';V.myPick=1;V.bdF='miss';V.bdS='all';render();window.scrollTo(0,0)};
-ACT.dGr=el=>{V.mod='study';V.tab='grades';V.gc=el.dataset.c;V.gs=el.dataset.s;render();window.scrollTo(0,0)};
+ACT.dGr=el=>{V.mod='study';V.tab='grades';V.gc=el.dataset.c;V.gs=el.dataset.s;V.gg='';V.gAud=false;render();window.scrollTo(0,0)};
 ACT.dStu=el=>{V.mod='study';V.tab='my';V.myD=today();render();setTimeout(()=>{const c=document.getElementById('attRep');if(c)c.scrollIntoView({behavior:'smooth'})},60)};
 
 function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מיועד למנהל הלימודים.</div>';
@@ -3719,6 +3757,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
   <div class="dks">${kpi(endT.length?recT+'/'+endT.length:'—','שיעורים נרשמו היום',endT.length?(recT===endT.length?'הכל נרשם':(endT.length-recT)+' עוד לא'):'עוד לא הסתיימו שיעורים',endT.length&&recT<endT.length?'w':'')}
    ${kpi(absNowN,'חסרים עכשיו',curL.length?curL.length+' שיעורים פעילים':'אין שיעור כרגע',absNowN?'w':'')}${kpi(abW,'חיסורים השבוע',ltW+' איחורים')}${kpi(grN,'ציונים הוזנו השבוע',GR.length?GR.length+' מורים':'')}</div>
   <div class="dgrid">
+   ${typeof dlyCard==='function'?dlyCard():''}
    <div class="card dc"><h3>לתשומת לבך</h3>${A.length||MB.length?`${A.slice(0,5).map(a=>row(`<span class="${a.lv==='warn'?'dwarn':''}">${a.lv==='warn'?'⚠':'ℹ'}</span> ${esc(a.text)}`,'',`data-act="dGo" data-go="${esc(a.go)}"`)).join('')}${more(A,5)}
      ${MB.length?`<div class="dsub">שיעורים שהסתיימו בלי נוכחות השבוע (${miss.length})</div>${MB.slice(0,5).map(o=>row(esc(o.w),o.n+' שיעורים',`data-act="dMiss" data-d="${o.d}"`)).join('')}${more(MB,5)}`:''}`
      :'<div class="dok">✓ אין כרגע משהו שדורש טיפול</div>'}</div>
@@ -3760,13 +3799,18 @@ function auOne(c,sj){const E=exOf(c,sj.n),GR=auGroups(c,sj),all=clsStu(c);
     X.forEach(x=>{x.also=GR.filter(o=>o!==gr&&o.L.filter(s=>gv(x.e,s.id)!=null).length>=2).map(o=>o.tea)});
     X.forEach((x,a)=>{x.k='ok';x.note='';
       for(let b=0;b<a;b++){const y=X[b],ov=x.got.filter(s=>gv(y.e,s.id)!=null),same=ov.filter(s=>gv(y.e,s.id)===gv(x.e,s.id)).length;
-        if(x.n>=2&&y.n===x.n&&ov.length===x.n&&same===x.n){x.k='dup';x.of=y;x.note='זהה למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}
+        if(x.n>=2&&y.n===x.n&&ov.length===x.n&&same===x.n){x.k='dup';x.of=y;x.note='זהה למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';x.cdup=auSameAll(x.e,y.e,all);if(x.cdup&&GR.length>1)x.note+=', בכל השיעור';break}
         if(ov.length>=3&&same>=0.9*ov.length&&ov.length>=0.7*Math.min(x.n,y.n)){x.k='near';x.of=y;x.note=same+' ציונים זהים למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}}
       x.own=gr.g?exOwn(x.e,gr.g,x.e.date||today(),c):'all';x.man=!!(gr.g&&x.e.own&&x.e.own[gr.g.id]);
       if(x.k==='ok'){if(x.cov<0.35){x.k='part';x.note='רק '+x.n+' מתוך '+n+' בחורים'}else if(x.cov<0.7){x.k='thin';x.note='חסרים '+(n-x.n)+' ציונים'}}
       const z=x.got.filter(s=>gv(x.e,s.id)===0).length;if(z>=3&&z>=0.25*x.n)x.note=(x.note?x.note+'. ':'')+z+' בחורים קיבלו בו 0';
       if(x.also.length)x.note=(x.note?x.note+'. ':'')+'משותף עם הקבוצה של '+x.also.join(', ')});
     return{c,sj:sj.n,gr,n,X,board}})}
+/* two exams with exactly the same grades for every student of the class: one is a copy of the other */
+function auSameAll(a,b,L){let n=0;for(const s of L){const x=gv(a,s.id),y=gv(b,s.id);if(x!==y)return false;if(x!=null)n++}return n>=2}
+/* remove a copy from the whole class: an imported exam of this class only is deleted; otherwise only this class's grades go */
+async function auKill(e,c){const others=Object.entries(e.g||{}).some(([sid,v])=>v!=null&&(S.students.find(s=>s.id===sid)||{}).cls!==c);
+  if(!e.date&&!others){await del('exams',e.id);return}const d={};clsStu(c).forEach(s=>{if(gv(e,s.id)!=null)d['g.'+s.id]=null});if(Object.keys(d).length)await upd('exams',e.id,d)}
 /* everything in the current selection: classes, subjects and (if chosen) groups */
 function auAll(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList().filter(s=>GS.includes(s.n)),GF=mvF('gg'),out=[];
   C.forEach(c=>SB.forEach(sj=>auOne(c,sj).forEach(r=>{if(GF&&!(r.gr.g&&GF.has(r.gr.g.id)))return;if(r.X.length)out.push(r)})));
@@ -3785,9 +3829,9 @@ ACT.auRm=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f)r
 ACT.auMg=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f||!f.x.of)return;const{r,x}=f,y=x.of;
   const a=await ask('איחוד שני עותקים של אותו מבחן','מבחן '+x.i+' ומבחן '+y.i+' נראים כמו אותו מבחן שהוזן פעמיים.<br>ציונים שיש רק במבחן '+x.i+' יעברו למבחן '+y.i+', ואחר כך מבחן '+x.i+' יוסר מהקבוצה. אם יש בחור עם ציון שונה בשניהם, נשאר הציון של מבחן '+y.i+'.',[{t:'ביטול',v:0},{t:'איחוד',v:1,c:'pri'}]);if(a.v!==1)return;
   NEXTLOG='בקרת מבחנים: אוחד מבחן '+x.i+' לתוך מבחן '+y.i+' בקבוצה של '+r.gr.tea+' ב'+r.sj+', שיעור '+r.c;busy(1);try{const o=await auMerge(x,y,r.gr,r.c);toast('אוחד ✓'+(o.moved?' · עברו '+o.moved+' ציונים':'')+(o.conf?' · '+o.conf+' ציונים שונים נשארו כמו במבחן '+y.i:''))}catch(e){toast('האיחוד נכשל: '+(e.message||''),'err')}finally{busy(-1)}};
-ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[];auAll().forEach(r=>r.X.filter(x=>x.k==='dup').forEach(x=>L.push({r,x})));if(!L.length){toast('אין מבחנים כפולים זהים');return}
+ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[],seen=new Set();auAll().forEach(r=>r.X.filter(x=>x.k==='dup').forEach(x=>{const k=x.e.id+'|'+r.c;if(x.cdup){if(seen.has(k))return;seen.add(k)}L.push({r,x})}));if(!L.length){toast('אין מבחנים כפולים זהים');return}
   const a=await ask('מחיקת המבחנים הכפולים הזהים','נמצאו <b>'+L.length+'</b> מבחנים שהם העתק מדויק של מבחן אחר באותה קבוצה: אותם בחורים ואותם ציונים בדיוק. מכל זוג יימחק העותק השני, והמקורי יישאר.<div class="small" style="margin-top:8px;max-height:200px;overflow:auto">'+L.map(({r,x})=>esc(r.gr.tea+' · '+r.sj+' · שיעור '+r.c+': מבחן '+x.i+' '+x.note)).join('<br>')+'</div><div class="small muted" style="margin-top:8px">כדאי להוריד קודם גיבוי (ניהול ← גיבוי וייצוא).</div>',[{t:'ביטול',v:0},{t:'מחיקת '+L.length+' כפולים',v:1,c:'bad'}]);if(a.v!==1)return;
-  NEXTLOG='בקרת מבחנים: נמחקו '+L.length+' מבחנים כפולים זהים';busy(1);try{for(const{r,x}of L)await auStrip(x.e,r.gr,r.c);toast('נמחקו '+L.length+' כפולים ✓')}catch(e){toast('המחיקה נכשלה: '+(e.message||''),'err')}finally{busy(-1)}};
+  NEXTLOG='בקרת מבחנים: נמחקו '+L.length+' מבחנים כפולים זהים';busy(1);try{for(const{r,x}of L){if(x.cdup)await auKill(x.e,r.c);else await auStrip(x.e,r.gr,r.c)}toast('נמחקו '+L.length+' כפולים ✓')}catch(e){toast('המחיקה נכשלה: '+(e.message||''),'err')}finally{busy(-1)}};
 
 /* --- the audit screen, inside the grades tab --- */
 ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
@@ -3806,7 +3850,7 @@ function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.
      <div class="tw"><table class="aut"><thead><tr><th>#</th><th>השם בקובץ הציונים</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th>בגיליון</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
        <td class="n"><b>${x.n}</b>/${r.n}<div class="aubar"><i style="width:${Math.round(x.cov*100)}%"></i></div></td><td class="n">${gR(x.avg)}</td><td>${badge(x.k)}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td>
        <td class="small">${x.n<r.n&&r.gr.g?(x.own==='all'?'<b>לכל הקבוצה</b><div class="muted">מי שאין לו ציון: 0</div>':'<b>רק למי שיש ציון</b><div class="muted">לשאר לא יופיע</div>')+(x.man?'<div class="muted">(נקבע ידנית)</div>':'')+(w?`<button class="btn sm" style="margin-top:4px" data-act="auOwn" data-id="${esc(x.e.id+'|'+r.gr.id)}">${x.own==='all'?'רק למי שיש ציון':'לכל הקבוצה'}</button>`:''):'<span class="muted">כולם</span>'}</td>
-       <td class="aua">${w?`${(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+       <td class="aua">${w?`${x.k==='dup'&&x.cdup?`<button class="btn sm" data-act="auDel" data-id="${esc(x.e.id+'|'+r.gr.id)}" style="border-color:var(--bad);color:var(--bad)">מחיקת ההעתק</button>`:(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
      ${r.board.length?`<div class="small muted" style="margin-top:6px">בלוח המבחנים יש עוד ${r.board.length} מבחנים בלי אף ציון בשיעור הזה (${r.board.map(e=>esc(hW(e.date))).join(', ')}). הם לא נספרים.</div>`:''}
      <details style="margin-top:8px"><summary class="small">הציונים של הקבוצה</summary>${gBlock(r.c,subjList().filter(s=>s.n===r.sj),w&&canStudyW(),false,{L:r.gr.L})}</details></div>`).join('')
      :'<div class="empty">אין מבחנים עם ציונים בבחירה הזו.</div>'}`}
@@ -3830,6 +3874,130 @@ ACT.auXlsx=()=>{const R=auAll();if(!R.length)return;const P=shCfg(),by=new Map()
 ACT.auOwn=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f||!f.r.gr.g)return;const{r,x}=f,nv=x.own==='all'?'got':'all';
   NEXTLOG='בקרת מבחנים: מבחן '+x.i+' ('+(auName(x.e,r.c)||'')+') ב'+r.sj+', שיעור '+r.c+', הקבוצה של '+r.gr.tea+': '+(nv==='all'?'נספר לכל הקבוצה':'נספר רק למי שיש ציון');
   W(upd('exams',x.e.id,{['own.'+r.gr.g.id]:nv}),'נשמר ✓')};
+
+ACT.auDel=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f||!f.x.of)return;const{r,x}=f,others=auAll().filter(z=>z.c===r.c&&z.sj===r.sj&&z.gr.id!==r.gr.id&&z.X.some(q=>q.e.id===x.e.id)).map(z=>z.gr.tea);
+  const a=await ask('מחיקת מבחן כפול','מבחן '+x.i+' הוא העתק מדויק של מבחן '+x.of.i+': אותם בחורים ואותם ציונים בדיוק'+(others.length?', גם בקבוצה של '+esc(others.join(', ')):'')+'.<br>ההעתק יימחק מכל השיעור, ומבחן '+x.of.i+' נשאר עם כל הציונים.',[{t:'ביטול',v:0},{t:'מחיקת ההעתק',v:1,c:'bad'}]);if(a.v!==1)return;
+  NEXTLOG='בקרת מבחנים: נמחק מבחן כפול ('+(auName(x.e,r.c)||'')+') ב'+r.sj+', שיעור '+r.c;W(auKill(x.e,r.c),'נמחק ✓')};
+
+/* ================= late mornings (זמנים נדחים): after a farbrengen, after a pool day, or set by hand =================
+   studycfg.main.dly = {D: the usual delay in minutes (75), L: '11:15' from this hour the day goes on as usual,
+     farb: 0 = no automatic delay after a farbrengen, trip: 0 = none after a pool day,
+     T: {timetable row id: {a,b} | {x:1} cancelled} the morning in the usual delay, TD: the delay T was written for,
+     days: {date: {D (0 = the usual), why, src: 'm' by hand | 'trip', by, at} | {off:1} no delay that day | null = automatic}}
+   On a late morning every row that starts before L moves by the delay; a row pushed past L is cancelled (or keeps only its part after L),
+   and from L everything is as usual. */
+function dlyCfg(){const x=(S.scfg&&S.scfg.dly)||{};return{D:+x.D||75,L:x.L||'11:15',farb:x.farb!==0,trip:x.trip!==0,T:x.T||null,TD:+x.TD||+x.D||75,days:x.days||{}}}
+/* sunset at the yeshiva (Or Yehuda), minutes after midnight Israel time; Shabbat is over 45 minutes after it */
+function sunsetMin(d){const D=pd(d),y=D.getFullYear(),mo=D.getMonth(),da=D.getDate(),N=Math.round((Date.UTC(y,mo,da)-Date.UTC(y,0,0))/864e5),rad=Math.PI/180,lat=32.03*rad,lng=34.85,g=2*Math.PI/365*(N-0.5);
+  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat)*Math.cos(de))-Math.tan(lat)*Math.tan(de))/rad;let off=120;
+  try{off=(+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(new Date(Date.UTC(y,mo,da,12)))%24-12)*60}catch(e){}return 720-4*(lng-ha)-eq+off}
+function motzash(){const t=ilNow();return t.wd===6&&t.h*60+t.mi>=sunsetMin(today())+45}
+const dlyW=()=>(IS_OWNER||modLv('study')>=4)&&platW()&&!yearRO()&&(!shabLock()||motzash());
+const dlyHM=n=>{n=Math.round(+n||0);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
+const dlyNm=r=>Object.values(r.c||{}).find(Boolean)||r.n||'';
+/* the farbrengen of the evening before: the morning after it starts late. A farbrengen during the day of Shabbat does not move Sunday */
+function dlyFarb(d){if(typeof calAll!=='function')return[];const p=addDays(d,-1);return calAll().filter(e=>e.k==='farb'&&e.d===p&&!/^שבת$/.test(String(e.tm||'').trim()))}
+function dlyAuto(d){if(!d||pd(d).getDay()===6)return null;const c=dlyCfg();
+  if(c.farb){const F=dlyFarb(d);if(F.length)return{D:c.D,why:'אחרי '+String(F[0].n).split(' · ')[0],src:'farb'}}
+  if(c.trip&&(S.tripAll||[]).some(t=>t.date===addDays(d,-1)))return{D:c.D,why:'אחרי יציאה לבריכה',src:'trip'};
+  return null}
+function dlyDay(d){if(!d||pd(d).getDay()===6)return null;const c=dlyCfg(),x=c.days[d];if(x&&x.off)return null;
+  if(x)return{D:+x.D||c.D,why:x.why||'',src:x.src||'m',by:x.by||''};return dlyAuto(d)}
+const dlyTxt=x=>'הזמנים נדחים ב־'+dlyHM(x.D)+' עד '+dlyCfg().L+(x.why?' · '+x.why:'');
+/* the morning in the usual delay: until it is set in the settings, from the mashgiach's message
+   (קימה 8:00, חסידות 8:45, הודו 9:30, ארוחת בוקר 10:30, עיונא 11:15) */
+function dlyTplDef(){const L=tMin(dlyCfg().L),R=ttRows(0).filter(r=>tMin(r.a)<L),f=re=>R.find(r=>re.test(dlyNm(r)));
+  const wk=f(/קימה/),ch=f(/תניא\s*(בעל\s*פה|בע"?פ)/)||f(/חסידות/),sh=f(/שחרית/),bf=f(/ארוחת\s*בוקר/);
+  /* anchors: the time in the usual timetable and the time on a late morning; between two anchors the rows shrink in proportion */
+  const P=[];if(wk)P.push([tMin(wk.a),480]);if(ch)P.push([tMin(ch.a),525]);if(sh)P.push([tMin(sh.a),570]);if(bf){P.push([tMin(bf.a),630]);P.push([tMin(bf.b),L])}
+  P.sort((x,y)=>x[0]-y[0]);if(P.length<2||P.some((p,i)=>i&&(p[0]<=P[i-1][0]||p[1]<P[i-1][1])))return {};
+  const last=P[P.length-1][0],map=t=>{if(t<=P[0][0])return t+P[0][1]-P[0][0];for(let i=1;i<P.length;i++)if(t<=P[i][0]){const[a0,b0]=P[i-1],[a1,b1]=P[i];return b0+(t-a0)*(b1-b0)/(a1-a0)}return null},r5=x=>Math.round(x/5)*5,T={};
+  R.forEach(r=>{const a=tMin(r.a),b=tMin(r.b);if(bf&&a>=last){T[r.id]={x:1};return}const a2=map(a),b2=map(Math.min(b,last));if(a2==null||b2==null)return;
+    const A=r5(a2),B=Math.min(r5(b2),L);T[r.id]=B>A?{a:tStr(A),b:tStr(B)}:{x:1}});return T}
+function dlyTpl(){const c=dlyCfg();return c.T?{T:c.T,TD:c.TD,own:true}:{T:dlyTplDef(),TD:75,own:false}}
+function dlyApply(rows,D,tp){const c=dlyCfg(),L=tMin(c.L);if(!D)return rows;tp=tp||dlyTpl();const useT=D>=tp.TD;
+  return rows.map(r=>{const a=tMin(r.a),b=tMin(r.b);if(a==null||a>=L)return r;const t=useT&&tp.T[r.id];let a2,b2;
+    if(t&&t.x)return null;if(t&&tMin(t.a)!=null&&tMin(t.b)!=null){a2=tMin(t.a)+D-tp.TD;b2=tMin(t.b)+D-tp.TD}else{a2=a+D;b2=b+D}
+    if(a2>=L)return b>L?Object.assign({},r,{a:c.L,dl:1}):null;
+    return Object.assign({},r,{a:tStr(a2),b:tStr(Math.min(b2,L)),dl:1})}).filter(Boolean)}
+function dlyRows(d,rows){const x=dlyDay(d);return x?dlyApply(rows,x.D):rows}
+/* the day a change is usually made for: tomorrow; after midnight, the morning that is about to start */
+function dlyNext(){const t=today();let d=ilNow().h<6?t:addDays(t,1);if(pd(d).getDay()===6)d=addDays(d,1);return d}
+function dlyTable(d,D){const L=tMin(dlyCfg().L),M=ttRows(pd(d).getDay()).filter(r=>tMin(r.a)<L),by=new Map(dlyApply(M,D).map(r=>[r.id,r]));
+  if(!M.length)return '<div class="small muted">אין ביום הזה שורות במערכת השעות לפני '+esc(dlyCfg().L)+'.</div>';
+  return `<table class="dlyt"><thead><tr><th></th><th>רגיל</th><th>${D?'ביום הזה':''}</th></tr></thead><tbody>${M.map(r=>{const n=by.get(r.id);
+    return `<tr><td>${esc(dlyNm(r))}</td><td>${esc(r.a)}–${esc(r.b)}</td><td>${!D?'':n?'<b>'+esc(n.a)+'–'+esc(n.b)+'</b>':'<span class="muted">מבוטל</span>'}</td></tr>`}).join('')}
+   <tr><td colspan="3" class="small muted">מ־${esc(dlyCfg().L)} הכל כרגיל</td></tr></tbody></table>`}
+
+/* ---- the card on the director's overview ---- */
+function dlyCard(){if(!studyAdm())return '';const t=today(),nx=dlyNext(),w=dlyW();
+  const line=(d,lab)=>{const x=dlyDay(d);return `<div class="drow"><span><b>${lab}</b> · ${x?'⏰ '+esc(dlyTxt(x)):'לוח זמנים רגיל'}</span><span class="dm">${w?`<button class="btn sm ${x?'':'pri'}" data-act="dlyEd" data-d="${d}">${x?'שינוי':'⏰ דחיית הזמנים'}</button>`:''}</span></div>`};
+  const up=[];for(let i=1;i<=21;i++){const d=addDays(t,i);if(d===nx)continue;const x=dlyDay(d);if(x)up.push({d,x})}
+  const noCal=dlyCfg().farb&&typeof calAll==='function'&&!calAll().some(e=>e.k==='farb');
+  return `<div class="card dc"><h3>זמני הבוקר</h3>${nx!==t&&dlyDay(t)?line(t,'היום'):''}${line(nx,nx===t?'היום':nx===addDays(t,1)?'מחר':esc(hW(nx)))}
+   ${up.length?`<div class="dsub">ימים קרובים עם קימה מאוחרת</div>${up.slice(0,5).map(o=>`<div class="drow ${w?'clk':''}" ${w?`data-act="dlyEd" data-d="${o.d}"`:''}><span>${esc(hW(o.d))}</span><span class="dm">${esc(dlyHM(o.x.D))}${o.x.why?' · '+esc(o.x.why):''}</span></div>`).join('')}${up.length>5?`<div class="small muted" style="margin-top:6px">ועוד ${up.length-5}</div>`:''}`:''}
+   ${noCal?'<div class="small muted" style="margin-top:6px">כדי שהזמנים יידחו לבד אחרי כל התוועדות, צריך לייבא את לוח השנה (נתוני בסיס ← לוח שנה).</div>':''}
+   ${w?'<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dlySet">⚙ הגדרות</button></div>':''}</div>`}
+/* the banner on the lessons screen */
+function dlyBan(d){const t=today(),x=dlyDay(d),nx=d===t&&ilNow().h>=12?dlyDay(addDays(t,1)):null;if(!x&&!nx)return '';
+  return `<div class="card dlyb">${x?`<b>⏰ ${d===t?'היום':esc(hW(d))}</b> ${esc(dlyTxt(x))}. השעות של השיעורים כאן כבר לפי הדחייה.`:''}${nx?`<div${x?' class="small" style="margin-top:4px"':''}>${x?'':'<b>⏰</b> '}מחר ${esc(dlyTxt(nx))}.</div>`:''}</div>`}
+
+/* ---- a change for one day ---- */
+ACT.dlyEd=el=>{if(!dlyW())return;const c=dlyCfg();let d=el.dataset.d||dlyNext();
+  const m=modal(`<h3>זמני הבוקר</h3><div class="frm">
+   <label class="fld"><span>יום</span>${dIn('dyD',d)}</label>
+   <label class="fld"><span>בכמה זמן נדחים הסדרים</span><select id="dyM">${Array.from({length:13},(_,i)=>i*15).map(n=>`<option value="${n}">${n?dlyHM(n):'בלי דחייה'}</option>`).join('')}</select></label>
+   <label class="fld full"><span>סיבה (לא חובה)</span><input id="dyW" placeholder="למשל: כיבוי אורות מאוחר"></label></div>
+   <div id="dyI" class="small muted" style="margin:4px 0 8px"></div><div id="dyP"></div>
+   <div class="btnrow"><button class="btn pri" id="dyS">שמור</button><button class="btn" data-close>סגור</button></div>`,'sm');
+  const sel=$('#dyM',m),pv=()=>{const D=+sel.value;$('#dyP',m).innerHTML=pd(d).getDay()===6?'':dlyTable(d,D)};
+  const fill=()=>{const x=dlyDay(d),a=dlyAuto(d),own=c.days[d];sel.value=String(x?x.D:pd(d).getDay()===6?0:c.D);$('#dyW',m).value=x&&x.src==='m'?x.why:'';
+    $('#dyI',m).innerHTML=pd(d).getDay()===6?'בשבת אין שינוי בזמנים.':a&&!own?'ביום הזה הזמנים נדחים לבד: '+esc(a.why)+'.':own&&own.off?'ביום הזה בוטלה הדחייה'+(own.by?' ('+esc(own.by)+')':'')+'.':x&&x.src==='m'?'נקבע'+(x.by?' על ידי '+esc(x.by):'')+'.':a?'בלי השינוי, הזמנים היו נדחים לבד: '+esc(a.why)+'.':'';pv()};
+  sel.onchange=pv;$('#dyD',m).onchange=()=>{d=$('#dyD',m).value||d;fill()};fill();
+  $('#dyS',m).onclick=async()=>{if(pd(d).getDay()===6){toast('בשבת אין שינוי בזמנים','err');return}if(d<today()){toast('אפשר לשנות רק מהיום והלאה','err');return}
+    const D=+sel.value,why=$('#dyW',m).value.trim(),a=dlyAuto(d),by=myName()||'';let v;
+    if(!D)v=a?{off:1,by,at:Date.now()}:null;
+    else if(a&&a.src!=='trip'&&D===a.D&&!why)v=null;
+    else v={D,why:why||(a?a.why:'כיבוי אורות מאוחר'),src:a&&a.src==='trip'&&D===a.D&&!why?'trip':'m',by,at:Date.now()};
+    LASTCOL='studycfg';NEXTLOG='זמני הבוקר '+hW(d)+': '+(D?'נדחים ב־'+dlyHM(D):'בלי דחייה');
+    if(await W(S.scfg?upd('studycfg','main',{['dly.days.'+d]:v}):put('studycfg','main',{subjects:subjList(),dly:{days:{[d]:v}}}),'נשמר ✓'))closeEl(m)}};
+
+/* ---- the settings: the usual delay, until when, what moves the times by itself, and the morning in the usual delay ---- */
+ACT.dlySet=()=>{if(!dlyW())return;const c=dlyCfg(),tp=dlyTpl(),D0=c.D;let D=c.D,L=c.L;const R0=()=>ttRows(0).filter(r=>tMin(r.a)<tMin(L));
+  /* E: each row in the delay the window opened with (D0); what is shown is moved by D-D0 and cut at L, so going back and forth loses nothing */
+  const E={},gen=r=>({a:tStr(tMin(r.a)+D0),b:tStr(tMin(r.b)+D0)});dlyApply(R0(),D0,tp).forEach(r=>{if(r.dl)E[r.id]=tp.T[r.id]&&!tp.T[r.id].x&&D0>=tp.TD?{a:tStr(tMin(tp.T[r.id].a)+D0-tp.TD),b:tStr(tMin(tp.T[r.id].b)+D0-tp.TD)}:gen(r)});
+  R0().forEach(r=>{if(!E[r.id])E[r.id]=tp.T[r.id]&&tp.T[r.id].x?{x:1}:gen(r)});
+  const show=id=>{const e=E[id],Lm=tMin(L);if(!e||e.x)return null;const a=tMin(e.a)+D-D0,b=tMin(e.b)+D-D0;if(a>=Lm)return null;return{a:tStr(a),b:tStr(Math.min(b,Lm))}};
+  const m=modal(`<h3>זמני הבוקר בימים מאוחרים</h3><div class="frm">
+   <label class="fld"><span>בכמה זמן נדחים בדרך כלל</span><select id="dsD">${Array.from({length:12},(_,i)=>(i+1)*15).map(n=>`<option value="${n}" ${n===D?'selected':''}>${dlyHM(n)}</option>`).join('')}</select></label>
+   <label class="fld"><span>מאיזו שעה הכל כרגיל</span><input type="time" step="300" id="dsL" value="${esc(L)}"></label>
+   <label class="fld full"><span><input type="checkbox" id="dsF" ${c.farb?'checked':''}> לדחות לבד בבוקר שאחרי התוועדות מלוח השנה</span></label>
+   <label class="fld full"><span><input type="checkbox" id="dsT" ${c.trip?'checked':''}> לדחות לבד בבוקר שאחרי יציאה לבריכה</span></label></div>
+   <h4 style="margin:10px 0 4px">הבוקר בדחייה של <span id="dsH">${dlyHM(D)}</span></h4>
+   <p class="small muted" style="margin:0 0 6px">${tp.own?'':'מולא לפי ההודעה של המשגיח: קימה 8:00, חסידות 8:45, הודו 9:30, ארוחת בוקר 10:30, עיונא 11:15. '}אפשר לתקן כל שורה. בדחייה ארוכה יותר הכל זז עוד, ובקצרה יותר הזמנים מחושבים מהמערכת הרגילה.</p>
+   <div id="dsR"></div>
+   <div class="btnrow"><button class="btn pri" id="dsS">שמור</button><button class="btn" data-close>סגור</button></div>`,'');
+  const draw=()=>{const R=R0();R.forEach(r=>{if(!E[r.id])E[r.id]=gen(r)});
+    $('#dsR',m).innerHTML=R.length?`<table class="dlyt"><thead><tr><th></th><th>רגיל</th><th>בדחייה</th><th></th></tr></thead><tbody>${R.map(r=>{const e=E[r.id],v=show(r.id);
+      return `<tr><td>${esc(dlyNm(r))}</td><td>${esc(r.a)}–${esc(r.b)}</td><td>${!v?'<span class="muted">מבוטל</span>':`<input type="time" step="300" data-ds="${r.id}" data-f="a" value="${esc(v.a)}"><input type="time" step="300" data-ds="${r.id}" data-f="b" value="${esc(v.b)}">`}</td><td><label class="small"><input type="checkbox" data-dx="${r.id}" ${e.x?'checked':''}> מבוטל</label></td></tr>`}).join('')}</tbody></table>`:'<div class="small muted">אין ביום ראשון שורות במערכת השעות לפני השעה הזו.</div>'};
+  m.addEventListener('change',e=>{const t=e.target;if(t.dataset.ds){const v=tMin(t.value);if(v==null)return;E[t.dataset.ds][t.dataset.f]=tStr(v-(D-D0))}
+    else if(t.dataset.dx){const r=R0().find(z=>z.id===t.dataset.dx);E[t.dataset.dx]=t.checked?{x:1}:gen(r);draw()}});
+  $('#dsD',m).onchange=()=>{D=+$('#dsD',m).value;$('#dsH',m).textContent=dlyHM(D);draw()};
+  $('#dsL',m).onchange=()=>{const v=$('#dsL',m).value;if(tMin(v)==null)return;L=v;draw()};draw();
+  $('#dsS',m).onclick=async()=>{const T={};let bad='';R0().forEach(r=>{const v=show(r.id);if(!v){T[r.id]={x:1};return}if(tMin(v.b)<=tMin(v.a))bad=dlyNm(r);T[r.id]={a:v.a,b:v.b}});
+    if(bad){toast('שעה לא תקינה: '+bad,'err');return}
+    const v={D,L,farb:$('#dsF',m).checked?1:0,trip:$('#dsT',m).checked?1:0,T,TD:D};LASTCOL='studycfg';NEXTLOG='הגדרות זמני הבוקר בימים מאוחרים: דחייה של '+dlyHM(D)+' עד '+L;
+    const ok=await W(S.scfg?upd('studycfg','main',{'dly.D':v.D,'dly.L':v.L,'dly.farb':v.farb,'dly.trip':v.trip,'dly.T':v.T,'dly.TD':v.TD}):put('studycfg','main',{subjects:subjList(),dly:v}),'נשמר ✓');if(ok)closeEl(m)}};
+
+/* the people who see the pool outings write the morning after each one into the settings, so that teachers (who do not see the outings) get it too.
+   Runs whenever the outings or the settings change: adding, moving or deleting an outing in its tab updates the late morning at once */
+const _dlyP={};function dlySync(){if(!studyAdm()||!dlyW()||!S.scfg||!S.tripAll)return;const c=dlyCfg();if(!c.trip)return;
+  const t=today(),U={},now=Date.now(),fresh=k=>_dlyP[k]&&now-_dlyP[k]<30000;
+  S.tripAll.forEach(T=>{if(!T.date)return;const nd=addDays(T.date,1);if(nd<t||pd(nd).getDay()===6||c.days[nd]||fresh('+'+nd))return;U['dly.days.'+nd]={D:0,why:'אחרי יציאה לבריכה',src:'trip',by:'',at:now}});
+  Object.entries(c.days).forEach(([d,x])=>{if(x&&x.src==='trip'&&!x.by&&d>=t&&!fresh('-'+d)&&!S.tripAll.some(T=>T.date===addDays(d,-1)))U['dly.days.'+d]=null});
+  const K=Object.keys(U);if(!K.length)return;K.forEach(k=>_dlyP[(U[k]?'+':'-')+k.slice(9)]=now);upd('studycfg','main',U).catch(e=>console.warn(e))}
+try{if(location.hostname==='t.test')window.__EV=s=>eval(s)}catch(e){}
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -3857,13 +4025,15 @@ function alerts(){
       if(studyAdm()){const tk=taskAll().filter(x=>x.k==='grp'&&x.st==='o').length;if(tk)add('warn','study',tk+(tk===1?' בקשה':' בקשות')+' לבירור שיבוץ מהמורים','my')}
       if(studyAll()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my')}
       if(typeof exPartial==='function'){const tid=typeof myTid==='function'?myTid():'',PX=exPartial().filter(x=>studyAdm()||(tid&&x.g&&x.g.t===tid));
-        PX.forEach(x=>add(x.low?'warn':'info','study',(x.low?'רק ':'')+x.n+' מתוך '+x.size+' בחורים'+(x.g?' בקבוצה של '+(typeof gTea==='function'?gTea(x.g):''):'')+' קיבלו ציון במבחן '+x.e.subj+' לשיעור '+x.c+(x.e.date?' ('+hW(x.e.date)+')':'')+'. מי שאין לו ציון יקבל 0 בגיליון','grades:'+x.c+'|'+x.e.subj))}
+        PX.forEach(x=>add(x.low?'warn':'info','study',(x.low?'רק ':'')+x.n+' מתוך '+x.size+' בחורים'+(x.g?' בקבוצה של '+(typeof gTea==='function'?gTea(x.g):''):'')+' קיבלו ציון במבחן '+x.e.subj+' לשיעור '+x.c+(x.e.date?' ('+hW(x.e.date)+')':'')+'. מי שאין לו ציון יקבל 0 בגיליון','grades:'+x.c+'|'+x.e.subj+(x.g?'|'+x.g.id:'')))}
+      if(studyAdm()&&typeof gWrong==='function'){const by=new Map();gWrong().forEach(x=>{if(!by.has(x.s.id))by.set(x.s.id,[]);by.get(x.s.id).push(x)});
+        by.forEach(L=>{const s=L[0].s;add('warn','study',s.name+' (שיעור '+s.cls+') משובץ '+(L.length>1?'בקבוצות':'בקבוצה')+' של שיעור אחר: '+L.map(x=>x.g.subj+' · '+gTea(x.g)).join(', ')+'. בשיעור עצמו הוא לא מופיע, וכנראה נכתב בטעות במקום בחור אחר','grp:'+s.id)})}
       const ap=attPend().length;if(ap)add('warn','study',ap+(ap===1?' סימון "באישור" ממתין':' סימונים "באישור" ממתינים')+' לאישור שלך','my');
       if(me&&canTeach()){const n=ilNow(),nm=n.h*60+n.mi,TL=dayLessons(t),any=TL.some(l=>ATT(l.key));if(any){const miss=TL.filter(l=>(l.t===me||(l.act&&l.m===me))&&!ATT(l.key)&&tMin(l.b)<nm);if(miss.length)add('warn','study','לא נרשמה נוכחות היום: '+miss.map(l=>l.subj+' '+l.a).join(', '),'my')}}}
     if(sw&&!S.exams.length)add('info','study','לוח המבחנים של השנה עדיין ריק','exams');else if(sw&&!fut.length)add('info','study','אין בלוח מבחנים קרובים. כדאי להוסיף את המועדים הבאים','exams');
     const sh=fut.filter(e=>pd(e.date).getDay()===6).length;if(sh)add('warn','study',sh+' מבחנים קרובים נקבעו לשבת','exams');
     const ns=fut.filter(e=>!e.scope).length;if(ns&&sw)add('info','study',ns+' מבחנים קרובים בלי הספק','exams');
-    if(sw||canStudyW())gMissing().filter(({e,c})=>!tw||mineEC(e,c)).forEach(({e,c})=>{const r=gRemind(e,c);A.push({lv:'warn',area:'study',text:'עדיין לא הוזנו ציונים: '+e.subj+' · שיעור '+c+' · '+hW(e.date)+(r?' · המורה: '+r.name:''),go:'grades:'+c+'|'+e.subj,wa:r&&r.url})})}
+    if(sw||canStudyW())gMissing().filter(({e,c,g})=>!tw||(g?g.t===me:mineEC(e,c))).forEach(({e,c,g})=>{const r=gRemind(e,c,g);A.push({lv:'warn',area:'study',text:'עדיין לא הוזנו ציונים: '+e.subj+' · שיעור '+c+(g?' · הקבוצה של '+gTea(g):'')+' · '+hW(e.date)+(r&&!g?' · המורה: '+r.name:''),go:'grades:'+c+'|'+e.subj+(g?'|'+g.id:''),wa:r&&r.url})})}
   if(S.trips&&(IS_OWNER||modLv('trip')>=1)){const T=S.trips.filter(x=>x.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];if(T)tripAlerts(T,true).forEach(a=>add(a.lv,'trip',a.text,a.go))}
   if((IS_OWNER||(typeof isAdmU==='function'&&isAdmU()))&&typeof pgSyncSub==='function'&&S.team.some(t=>t.bot==='pg')){pgSyncSub();const ps=S.pgSync;
     if(ps&&ps.err)add('warn','admin','הסנכרון מפגישונים נתקל בתקלה: '+ps.err,'users');
@@ -3884,7 +4054,8 @@ ACT.alerts=()=>{const A=alerts();try{localStorage.setItem('alDay',today())}catch
   m.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;alGo(b.dataset.go);closeEl(m);render();window.scrollTo(0,0)})};
 /* open the screen an alert points to */
 function alGo(go){const[tab,st]=String(go||'').split(':');
-    V.tab=tab;if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){if(st){const[gc,gs]=st.split('|');V.gc=gc;V.gs=gs}}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
+    V.tab=tab;if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){V.gAud=false;if(st){const[gc,gs,gg]=st.split('|');V.gc=gc;V.gs=gs;V.gg=gg||ggMine(gc,gs)}}
+    else if(tab==='grp'){V.gHi=st||'';const L=st&&typeof gWrong==='function'?gWrong().filter(x=>x.s.id===st):[];V.gfS=[...new Set(L.map(x=>x.g.subj))];V.gfK=[];V.gfC=[];V.gfT=[];if(st)setTimeout(()=>{if(typeof gHist==='function')gHist(st)},150)}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
 
 /* ================= teachers (base data) ================= */
 const telIntl=p=>{const t=telParse(p);return !t?'':t.intl?t.d:'972'+t.d.slice(1)};
@@ -4751,8 +4922,14 @@ function asExit(){if(!AS.id)return;IS_OWNER=AS.own;PLAT.w=AS.w;FBX().setRO(false
 let _pgS=false;
 function pgSyncSub(){if(_pgS||!db)return;_pgS=true;try{db.collection('syncs').doc('pg').onSnapshot(s=>{S.pgSync=s.exists?s.data():null;render()},e=>{console.warn('pgsync',e);_pgS=false})}catch(e){}}
 const agoTxt=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'עכשיו':m<60?'לפני '+m+' דקות':m<1440?'לפני '+Math.round(m/60)+' שעות':'לפני '+Math.round(m/1440)+' ימים'};
+/* the last permits that came in from Pgishonim, with what happened to each one: shows at once whether a permit arrived and why it is not in the lessons */
+function pgRecent(){if(typeof pgLatest!=='function')return '';const R=pgLatest().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);if(!R.length)return '';
+  const AL=pgAliases(),A=S.students.filter(s=>s.active!==false),f=t=>t?esc(hW(t.slice(0,10)))+' '+esc(t.slice(11)):'',now=today()+'T'+tStr(nowMin());
+  return `<div class="dsub">האישורים האחרונים שהגיעו</div><div class="tl">${R.map(x=>{const nk=nmKey(x.name||''),skip=AL.has(nk)&&!AL.get(nk),sid=skip?'':pgSid(x,AL,A),ok=pgOk(x),past=x.b&&x.b<now;
+    const res=!ok?`<span style="color:var(--bad)">לא נקלט: הסטטוס במייל הוא "${esc(x.st||'ריק')}"</span>`:skip?'<span class="muted">סומן שאינו בחור שלנו</span>':!sid?'<span style="color:var(--wait)">השם לא זוהה. בוחרים את הבחור במסך הנוכחות</span>':'✓ '+esc(stuName(sid))+(past?' <span class="muted">(כבר חזר)</span>':'');
+    return `<div class="it small"><b>${esc(x.name||'')}</b> · ${f(x.a)}${x.b?' עד '+f(x.b):''}<div>${res}<span class="muted"> · הגיע ${esc(agoTxt(x.at||Date.now()))}</span></div></div>`}).join('')}</div>`}
 function pgCard(){if(!(IS_OWNER||isAdmU())||!FBX())return '';pgSyncSub();const b=S.team.find(t=>t.bot==='pg'),st=S.pgSync;
-  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>
+  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>${pgRecent()}
    <div class="bar" style="margin-top:8px"><button class="btn" data-act="pgScript">📋 הסקריפט והוראות ההתקנה</button><button class="btn sm" style="margin-inline-start:auto" data-act="tmDel" data-id="${esc(b.id)}">נתק</button></div>`
    :`<p class="small muted">כל אישור יציאה שמגיע במייל מפגישונים לחשבון הייעודי ייכנס לכאן לבד, ובכל שיעור שבטווח הבחור יופיע מראש כחיסור באישור. בשביל זה נוצר משתמש מערכת שיכול רק לכתוב אישורים, ולא לקרוא שום דבר אחר.</p><button class="btn pri" data-act="pgMake">צור את החיבור</button>`}</div>`}
 ACT.pgMake=async()=>{if(!(IS_OWNER||isAdmU()))return;const a=new Uint8Array(15);crypto.getRandomValues(a);const pw='pg'+[...a].map(x=>x.toString(36)).join('').slice(0,18);
