@@ -2168,7 +2168,7 @@ function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!V.gc||
   const one=V.gc!=='*'&&V.gs!=='*',c=V.gc;
   const bar=`<div class="bar"><select data-ch="gc">${cl.map(x=>`<option value="${esc(x)}" ${x===V.gc?'selected':''}>שיעור ${esc(x)}</option>`).join('')}${cl.length>1?`<option value="*" ${V.gc==='*'?'selected':''}>כל השיעורים</option>`:''}</select>
   <select data-ch="gs">${SB.map(s=>{const n=C.reduce((a,k)=>a+exOf(k,s.n).length,0);return `<option value="${esc(s.n)}" ${s.n===V.gs?'selected':''}>${esc(s.n)}${n?' ('+n+')':''}</option>`}).join('')}<option value="*" ${V.gs==='*'?'selected':''}>כל המקצועות</option></select>
-  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(V.gs)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 אקסל מעוצב</button>':''}</div>`;
+  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(V.gs)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button>':''}</div>`;
   if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?'אפשר להקליד ציונים גם כאן. ':''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+C.map(k=>gBlock(k,V.gs==='*'?SB:SB.filter(s=>s.n===V.gs),w,C.length>1)).join('');
   const E=exOf(c,V.gs),P=shCfg(),D=gData(c,SB.filter(s=>s.n===V.gs)),{stu,HG}=D;
   const head=E.map((e,i)=>`<th class="gh2"><button class="gth" ${w?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:''} title="${esc(e.src&&e.src[c]?String(e.src[c]).replace(/#\d+$/,''):'')}">מבחן ${i+1}<small>${esc(shLbl(e)||' ')}</small><small class="muted">${[e.date?(shDay(e.date)!==shLbl(e)?esc(shDay(e.date)):''):'בלי תאריך',inPer(e,P)?'':'לא בתקופה'].filter(Boolean).join(' · ')||' '}</small></button>${w?`<span class="gmv">${i?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="-1" title="הזז ימינה">›</button>`:''}${i<E.length-1?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="1" title="הזז שמאלה">‹</button>`:''}</span>`:''}</th>`).join('');
@@ -2232,13 +2232,42 @@ function gxExams(D){const rows=[['שיעור','מקצוע','מבחן','פירו�
   D.forEach(d=>d.G.forEach(g=>{const sj=subjList().find(s=>s.n===g.s.n),tn=sj&&sj.t&&sj.t[d.c]&&teaName(sj.t[d.c])||'';
     g.E.forEach((e,i)=>{const a=d.L.map(s=>gv(e,s.id)).filter(v=>v!=null);rows.push(['שיעור '+d.c,g.s.n,i+1,shLbl(e)||'',e.date?hWF(e.date):'',e.date?pd(e.date):'',inPer(e,P)?'כן':'לא',a.length,d.L.length,d.L.length?a.length/d.L.length:0,a.length?g1(gAvg(a)):'',a.length?Math.max(...a):'',a.length?Math.min(...a):'',a.filter(v=>v<60).length,tn])})}));
   return{name:'מבחנים',rows}}
-function gxRaw(D){const rows=[['שיעור','בחור','מקצוע','מבחן','פירוט','תאריך','ציון']];
-  D.forEach(d=>d.stu.forEach(x=>d.G.forEach(g=>g.E.forEach((e,i)=>{if(!d.HG.has(e.id))return;const v=gv(e,x.st.id);rows.push(['שיעור '+d.c,x.st.name,g.s.n,i+1,shLbl(e)||'',e.date?pd(e.date):'',v==null?'':v])}))));
+/* who taught a student in a subject on a date: the teacher set for the subject in that class, otherwise the rabbi of the study group the student was in on that date */
+const gxSn=t=>String(t||'').replace(/["'״׳`\-–—\s]/g,'');
+function gxWho(n,c){const sj=subjList().find(s=>s.n===n),id=sj&&sj.t&&sj.t[c];if(id){const tn=teaName(id)||'';return()=>tn}
+  if(typeof grpList!=='function')return()=>'';const k=gxSn(n),A=grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k),B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A;
+  if(!G.length)return()=>'';const cache=new Map();
+  return(sid,d)=>{for(const g of G){const key=g.id+'|'+d;if(!cache.has(key))cache.set(key,new Set(gMem(g,d)));if(cache.get(key).has(sid))return teaName(g.t)||''}return ''}}
+function gxRaw(D){const rows=[['שיעור','בחור','מקצוע','מורה','מבחן','פירוט','תאריך','בתקופת הגיליון','ציון']],P=shCfg();
+  D.forEach(d=>d.G.forEach(g=>{const who=gxWho(g.s.n,d.c);g.E.forEach((e,i)=>{if(!d.HG.has(e.id))return;d.stu.forEach(x=>{const v=gv(e,x.st.id);
+    rows.push(['שיעור '+d.c,x.st.name,g.s.n,who(x.st.id,e.date||today()),i+1,shLbl(e)||'',e.date?pd(e.date):'',inPer(e,P)?'כן':'לא',v==null?'':v])})})}));
   return{name:'כל הציונים',rows}}
+/* by teacher: each teacher with the classes and subjects he teaches, counting only his own students */
+function gxTeachers(D){const P=shCfg(),NT='בלי מורה מוגדר',by=new Map();
+  const acc=(tn,c,n)=>{const k=tn+'|'+c+'|'+n;if(!by.has(k))by.set(k,{tn,c,n,stu:new Set(),ex:new Set(),exG:new Set(),exP:new Set(),a:[],miss:0});return by.get(k)};
+  D.forEach(d=>d.G.forEach(g=>{const who=gxWho(g.s.n,d.c);g.E.forEach(e=>{const has=d.HG.has(e.id),dd=e.date||today();
+    d.L.forEach(s=>{const z=acc(who(s.id,dd)||NT,d.c,g.s.n);z.stu.add(s.id);z.ex.add(e.id);if(!has)return;if(inPer(e,P))z.exP.add(e.id);const v=gv(e,s.id);if(v==null)z.miss++;else{z.a.push(v);z.exG.add(e.id)}})})}));
+  const rows=[['מורה','שיעור','מקצוע','בחורים','מבחנים','מבחנים בלי אף ציון','מבחנים בתקופת הגיליון','ציונים שהוזנו','ציונים חסרים','% הזנה','ממוצע','הגבוה','הנמוך','מתחת ל־60']];
+  const line=(tn,z)=>[tn,z.c,z.n,z.stu.size,z.ex.size,z.ex.size-z.exG.size,z.exP.size,z.a.length,z.miss,z.a.length+z.miss?z.a.length/(z.a.length+z.miss):0,z.a.length?g1(gAvg(z.a)):'',z.a.length?Math.max(...z.a):'',z.a.length?Math.min(...z.a):'',z.a.filter(v=>v<60).length];
+  const T=new Map();[...by.values()].forEach(z=>{if(!T.has(z.tn))T.set(z.tn,[]);T.get(z.tn).push(z)});
+  [...T.keys()].sort((a,b)=>a===NT?1:b===NT?-1:a.localeCompare(b,'he')).forEach(tn=>{const L=T.get(tn).sort((a,b)=>a.c.localeCompare(b.c,'he')||a.n.localeCompare(b.n,'he'));
+    L.forEach(z=>rows.push(line(tn,z)));
+    if(L.length>1){const u=f=>new Set(L.flatMap(z=>[...z[f]].map(x=>z.c+'|'+z.n+'|'+x))),t={c:'',n:'סך הכול',stu:new Set(L.flatMap(z=>[...z.stu])),ex:u('ex'),exG:u('exG'),exP:u('exP'),a:L.flatMap(z=>z.a),miss:L.reduce((a,z)=>a+z.miss,0)};
+      rows.push(line(tn,t).map((v,k)=>({v,s:k===0?'totl':k===9?'totp':k===10?'totd':'tot'})))}});
+  rows.push([]);rows.push([{v:'המורה של כל בחור נקבע לפי המורה שהוגדר למקצוע בשיעור, ואם לא הוגדר, לפי קבוצת הלימוד שהבחור היה בה בתאריך המבחן.',s:'note'}]);
+  return{name:'לפי מורה',rows,freeze:{r:1,c:1}}}
+/* the evaluation sheet of the current period, as it is printed: a missing grade counts as 0 */
+function gxSheetPer(D){const P=shCfg(),sb=[];D.forEach(d=>d.G.forEach(g=>{if(shExams(d.c,g.s.n,P).length&&!sb.includes(g.s.n))sb.push(g.s.n)}));
+  const rows=[['שיעור','בחור',...sb.flatMap(n=>[n,'ממוצע '+n]),'ממוצע כללי','ציונים חסרים (מודפסים כ־0)','הערכות מילוליות','נשלח במייל','נשלח בוואטסאפ','הודפס']];
+  D.forEach(d=>d.L.forEach(s=>{let miss=0;const avs=[],cells=sb.flatMap(n=>{const E=shExams(d.c,n,P);if(!E.length)return['',''];const v=E.map(e=>{const x=gv(e,s.id);if(x==null)miss++;return x==null?0:x});const a=gAvg(v);avs.push(a);return[v.join(' · '),g1(a)]});
+    const x=shSent(s.id),dt=o=>o?shDt(o.at):'',ev=typeof shEvs==='function'?shEvs(s).map(z=>z.name+': '+z.x).join('\n'):'';
+    rows.push(['שיעור '+d.c,s.name,...cells,avs.length?g1(gAvg(avs)):'',miss,ev,dt(x.m),[x.wf?'אבא '+dt(x.wf):'',x.wm?'אמא '+dt(x.wm):''].filter(Boolean).join(', '),dt(x.pr)])}));
+  rows.push([]);rows.push([{v:'הגיליון של התקופה "'+P.months+'". ציון חסר מודפס בגיליון כ־0, ולכן גם כאן הוא נספר כ־0 בממוצע.',s:'note'}]);
+  return{name:fname('גיליון '+P.months).replace(/[\[\]:*?\/\\]/g,'').slice(0,31),rows,freeze:{r:1,c:2}}}
 ACT.gXlsx=()=>{const cl=CFG().classes,SB=subjList(),C=V.gc==='*'?cl:[V.gc],SBs=V.gs==='*'?SB:SB.filter(s=>s.n===V.gs);
   const D=C.map(c=>gData(c,SBs)).filter(d=>d.G.length);if(!D.length){toast('אין עדיין ציונים להורדה בבחירה הזו','err');return}
   const yl=yLabel(V.year),scope=(V.gc==='*'?'כל השיעורים':'שיעור '+V.gc)+' · '+(V.gs==='*'?'כל המקצועות':V.gs);
-  xlsxSave([gxSummary(D,SBs,scope,yl),...D.map(gxClass),gxExams(D),gxRaw(D)],fname('ציונים - '+scope.replace(' · ',' - ')+' - '+yl+' - '+today())+'.xlsx')};
+  xlsxSave([gxSummary(D,SBs,scope,yl),gxTeachers(D),gxSheetPer(D),...D.map(gxClass),gxExams(D),gxRaw(D)],fname('ציונים - '+scope.replace(' · ',' - ')+' - '+yl+' - '+today())+'.xlsx')};
 
 /* --- import the grades file (edited "report 400": a sheet per class) --- */
 function gMatch(nm,c){const tk=nmTok(nm),key=tk.slice().sort().join(' '),pool=S.students.filter(s=>!s.deleted&&s.active!==false);
