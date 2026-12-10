@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 00:22">
+<head><meta name="app-build" content="11.12 00:56">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1281,7 +1281,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 00:22</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 00:56</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1590,12 +1590,16 @@ const teaName=id=>{const t=(S.teachers||[]).find(x=>x.id===id);return t?t.name:'
 const exSort=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.time||'').localeCompare(String(b.time||''))||subjIdx(a.subj)-subjIdx(b.subj)||String((a.cls||[]).join()).localeCompare(String((b.cls||[]).join())));
 const exFor=(e,c)=>!e.cls||!e.cls.length||e.cls.includes(c);
 const exOrd=c=>(a,b)=>{const x=(a.o||{})[c],y=(b.o||{})[c];return (x!=null&&y!=null)?x-y:(x!=null)?-1:(y!=null)?1:exSort(a,b)};
-const exOf=(c,subj,L)=>(L||S.exams).filter(x=>x.subj===subj&&exFor(x,c)).sort(exOrd(c));
+/* an exam of a study group (gid): its teacher creates it, and only the students of the group get it in grades and sheets */
+const exMyGrps=()=>{const t=typeof myTid==='function'?myTid():'';return t&&typeof grpList==='function'?grpList().filter(g=>g.t===t&&(g.kind||'l')!=='s'):[]};
+const exSee=e=>!e.gid||(typeof studyAll==='function'&&studyAll())||exMyGrps().some(g=>g.id===e.gid);
+const exGSubj=g=>{const k=typeof gxSn==='function'?gxSn(g.subj):g.subj,s=subjList().find(z=>(typeof gxSn==='function'?gxSn(z.n):z.n)===k);return s?s.n:g.subj};
+const exOf=(c,subj,L)=>(L||S.exams).filter(x=>x.subj===subj&&exFor(x,c)&&exSee(x)).sort(exOrd(c));
 function exNum(e,c){return exOf(c,e.subj).findIndex(x=>x.id===e.id)+1}
 function exNumLabel(e){const c1=mvF('exc')?mvOne('exc'):null;if(c1)return 'מבחן '+exNum(e,c1);const cs=e.cls&&e.cls.length?e.cls:CFG().classes;if(!cs.length)return '';
   const ns=cs.map(c=>exNum(e,c));return ns.every(n=>n===ns[0])?'מבחן '+ns[0]:'מבחן '+cs.map((c,i)=>c+'׳ '+ns[i]).join(' · ')}
 const exClsTags=e=>e.cls&&e.cls.length?e.cls.map(c=>`<span class="tag">שיעור ${esc(c)}</span>`).join(' '):'<span class="tag">כל השיעורים</span>';
-const exClsTxt=e=>e.cls&&e.cls.length?e.cls.map(c=>c+'׳').join(', '):'כל השיעורים';
+const exClsTxt=e=>{const g=e.gid&&typeof grpById==='function'&&grpById(e.gid);if(g)return 'הקבוצה של '+gTea(g)+' ('+(g.cls||[]).map(c=>c+'׳').join(', ')+')';return e.cls&&e.cls.length?e.cls.map(c=>c+'׳').join(', '):'כל השיעורים'};
 const exSubjTxt=e=>e.subj+(e.book?' · '+e.book:'');
 const exMon=d=>{const o=hp(d);return o?o.month+' '+o.year:''};
 function exFilter(){let L=S.exams.filter(e=>e.date);{const fc=mvF('exc'),fs=mvF('exs');if(fc)L=L.filter(e=>[...fc].some(c=>exFor(e,c)));if(fs)L=L.filter(e=>fs.has(e.subj))}return L.sort(exSort)}
@@ -1612,20 +1616,25 @@ function vExams(){
   const sec=(h,A)=>A.length?`<div class="sec"><h2>${h} <span class="cnt">${A.length}</span></h2></div>${exGroups(A).map(g=>`<div class="gh">${esc(g.k)}</div><div class="tl">${g.L.map(e=>exItem(e,w)).join('')}</div>`).join('')}`:'';
   return `<div class="bar">${mselBtn('exc')}
   ${sbo.length?mselBtn('exs'):''}
-  ${w?'<button class="btn pri" data-act="exEdit">＋ מבחן</button><label class="btn" style="cursor:pointer">⬆ ייבוא לוח מבחנים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="exImp" hidden></label>':''}${S.exams.length?'<button class="btn" data-act="exOut">🖨 הדפסה וקבצים</button>':''}</div>
+  ${w?'<button class="btn pri" data-act="exEdit">＋ מבחן</button>':''}${w&&studyAdm()?'<label class="btn" style="cursor:pointer">⬆ ייבוא לוח מבחנים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="exImp" hidden></label>':''}${S.exams.length?'<button class="btn" data-act="exOut">🖨 הדפסה וקבצים</button>':''}</div>
   ${S.exams.length?`<div class="small muted" style="margin:-4px 0 10px">${L.length} מבחנים${(mvF('exc')||mvF('exs'))?' בתצוגה הזו':' בשנה'} · ${up.length?up.length+' קרובים':'אין מבחנים קרובים בלוח'}${S.exams.some(e=>!e.date)?' · '+S.exams.filter(e=>!e.date).length+' מבחנים בלי תאריך (מקובץ הציונים) מופיעים בלשונית "ציונים"':''}</div>`:''}
   ${S.exams.length?(sec('מבחנים קרובים',up)||`<div class="empty" style="padding:14px">אין מבחנים קרובים${(mvF('exc')||mvF('exs'))?' בתצוגה הזו':' בלוח'}.${w?' אפשר להוסיף מבחן או לייבא לוח מעודכן.':''}</div>`)+sec('מבחנים שהיו',past)
    :`<div class="empty">עדיין אין מבחנים בלוח של שנת ${esc(yLabel(V.year))}.${w?'<br>אפשר לייבא את לוח המבחנים מקובץ אקסל, או להוסיף מבחן ידנית.':''}</div>`}`}
 CHG.exc=v=>{V.exc=v.value;render()};CHG.exs=v=>{V.exs=v.value;render()};
 
 ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.id===el.dataset.id):null,cfg=CFG(),SB=subjList(),fromG=el.dataset.c!=null;
+  /* the office picks classes; a teacher picks one of his study groups, and nothing else */
+  const MG=exMyGrps(),byG=!studyAdm()&&!(studyAll()&&!MG.length),mine=x&&x.gid&&MG.some(g=>g.id===x.gid),lockC=byG&&x&&!mine;
+  if(!x&&byG&&!MG.length){toast('אין לך קבוצות לימוד, ולכן אי אפשר ליצור מבחן. פנה למשרד','err');return}
+  const g0=byG&&!lockC?((x&&x.gid)||((MG.find(g=>(!fromG||(g.cls||[]).includes(el.dataset.c))&&exGSubj(g)===(el.dataset.s||(mvF('exs')&&mvOne('exs'))||''))||MG.find(g=>!fromG||(g.cls||[]).includes(el.dataset.c))||MG[0]||{}).id)):'';
   const cls=x?(x.cls||[]):fromG?[el.dataset.c]:(mvF('exc')?[...mvF('exc')]:[]),cur=(x&&x.subj)||el.dataset.s||(mvF('exs')&&mvOne('exs'))||'',opts=SB.map(s=>s.n);if(cur&&!opts.includes(cur))opts.push(cur);
   const m=modal(`<h3>${x?'עריכת מבחן':'מבחן חדש'}</h3><div class="frm">
-  <label class="fld"><span>מקצוע</span><select id="eS">${opts.map(n=>`<option ${cur===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+  ${byG&&!lockC?`<label class="fld full"><span>הקבוצה</span><select id="eG">${MG.map(g=>`<option value="${g.id}" ${g.id===g0?'selected':''}>${esc(exGSubj(g)+' · '+gCls(g)+' · '+gMem(g).length+' בחורים')}</option>`).join('')}</select></label>`
+   :`<label class="fld"><span>מקצוע</span><select id="eS" ${lockC?'disabled':''}>${opts.map(n=>`<option ${cur===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`}
   <label class="fld"><span>ספר או מסכת (לא חובה)</span><input id="eB" value="${esc(x?x.book||'':'')}" placeholder="למשל: פסחים"></label>
-  <label class="fld"><span>תאריך${fromG||(x&&!x.date)?' (לא חובה)':''} <b id="eDh" class="small"></b></span><input id="eD" type="date" value="${esc(x?x.date||'':'')}"></label>
+  <label class="fld"><span>תאריך${fromG||(x&&!x.date)?' (לא חובה)':''}</span>${dIn('eD',x?x.date||'':'','data-opt="1"')}</label>
   <label class="fld"><span>שעה</span><input id="eT" type="time" value="${esc(x?x.time||'':'')}"></label>
-  <div class="fld full"><span>שיעור</span><div class="chips" id="eC"><label class="chip"><input type="checkbox" value="" ${cls.length?'':'checked'}> כל השיעורים</label>${cfg.classes.map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}" ${cls.includes(c)?'checked':''}> שיעור ${esc(c)}</label>`).join('')}</div></div>
+  ${byG?(lockC?`<div class="fld full"><span>שיעור</span><div class="small">${esc(exClsTxt(x))}. את המבחנים של לוח הישיבה קובע המשרד.</div></div>`:''):`<div class="fld full"><span>שיעור</span><div class="chips" id="eC"><label class="chip"><input type="checkbox" value="" ${cls.length?'':'checked'}> כל השיעורים</label>${cfg.classes.map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}" ${cls.includes(c)?'checked':''}> שיעור ${esc(c)}</label>`).join('')}</div>${x&&x.gid&&grpById(x.gid)?`<div class="small muted" style="margin-top:4px">מבחן של ${esc(exClsTxt(x))}: רק הבחורים של הקבוצה מקבלים אותו.</div>`:''}</div>`}
   <label class="fld full"><span>הספק (החומר למבחן)</span><textarea id="eP" rows="3">${esc(x?x.scope||'':'')}</textarea></label>
   <label class="fld full"><span>הערה</span><input id="eN" value="${esc(x?x.note||'':'')}"></label>
   <label class="fld full"><span>פירוט קצר לגיליון ההערכה (למשל: פרק ד' · י"ז חשון)</span><input id="eL" value="${esc(x?x.lbl||'':'')}"></label></div>
@@ -1636,16 +1645,16 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
       NEXTLOG='נמחק מבחן שלא התקיים: '+x.subj+(x.date?' מ'+hW(x.date):'')+' (שיעור '+c+')';if(await W(del('exams',x.id),'נמחק'))closeEl(m);return}
     const r=await ask('המבחן לא התקיים','המבחן ב'+esc(x.subj)+(x.date?' מ'+esc(hW(x.date)):'')+' יוסר מהלוח ומהציונים של שיעור '+esc(c)+', ויישאר ב'+rest.map(k=>'שיעור '+esc(k)).join(', ')+'. להמשיך?',[{t:'לא',v:0},{t:'כן',v:1,c:'pri'}]);if(r.v!==1)return;
     NEXTLOG='מבחן ב'+x.subj+(x.date?' מ'+hW(x.date):'')+' סומן שלא התקיים בשיעור '+c;if(await W(upd('exams',x.id,{cls:rest}),'עודכן ✓'))closeEl(m)};
-  const dh=()=>{const v=$('#eD',m).value;$('#eDh',m).textContent=v?'· '+hWF(v):''};$('#eD',m).addEventListener('input',dh);$('#eD',m).addEventListener('change',dh);dh();
-  $('#eC',m).addEventListener('change',e=>{const b=e.target;if(!b.matches('input'))return;const all=$('#eC input[value=""]',m);
+  if($('#eC',m))$('#eC',m).addEventListener('change',e=>{const b=e.target;if(!b.matches('input'))return;const all=$('#eC input[value=""]',m);
     if(b.value===''&&b.checked)m.querySelectorAll('#eC input:not([value=""])').forEach(i=>i.checked=false);else if(b.value&&b.checked)all.checked=false;
     if(![...m.querySelectorAll('#eC input')].some(i=>i.checked))all.checked=true});
-  $('#eSv',m).onclick=async()=>{const d={subj:$('#eS',m).value,book:$('#eB',m).value.trim(),date:$('#eD',m).value,time:$('#eT',m).value,scope:$('#eP',m).value.trim(),note:$('#eN',m).value.trim(),
-      cls:[...m.querySelectorAll('#eC input:checked')].map(i=>i.value).filter(Boolean),lbl:$('#eL',m).value.trim()};
+  $('#eSv',m).onclick=async()=>{const G=$('#eG',m)&&grpById($('#eG',m).value);if(byG&&!lockC&&!G){toast('בחר קבוצה','err');return}
+    const d={subj:G?exGSubj(G):lockC?x.subj:$('#eS',m).value,book:$('#eB',m).value.trim(),date:$('#eD',m).value,time:$('#eT',m).value,scope:$('#eP',m).value.trim(),note:$('#eN',m).value.trim(),
+      cls:G?(G.cls||[]).slice():lockC?(x.cls||[]).slice():[...m.querySelectorAll('#eC input:checked')].map(i=>i.value).filter(Boolean),lbl:$('#eL',m).value.trim()};if(G)d.gid=G.id;
     if(!d.date&&!fromG&&!(x&&(x.g||x.o))){toast('חסר תאריך','err');return}d.y=d.date?schoolYear(d.date):(x&&x.y)||V.year;
     if(!x&&fromG){d.pr=shCfg().months;d.o={[el.dataset.c]:exOf(el.dataset.c,d.subj).length+1}}
     if(d.date&&pd(d.date).getDay()===6){const a=await ask('מבחן בשבת?','התאריך שבחרת הוא <b>'+esc(hWF(d.date))+'</b>. לשמור בכל זאת?',[{t:'חזרה לתיקון',v:0,c:'pri'},{t:'שמור',v:1}]);if(a.v!==1)return}
-    const clash=d.date&&S.exams.find(z=>z.id!==(x&&x.id)&&z.subj===d.subj&&z.date===d.date&&(!z.cls.length||!d.cls.length||z.cls.some(c=>d.cls.includes(c))));
+    const clash=d.date&&S.exams.find(z=>z.id!==(x&&x.id)&&z.subj===d.subj&&z.date===d.date&&(!d.gid||!z.gid||z.gid===d.gid)&&(!(z.cls||[]).length||!d.cls.length||z.cls.some(c=>d.cls.includes(c))));
     if(clash){const a=await ask('כבר קיים מבחן','באותו יום כבר יש מבחן ב'+esc(d.subj)+' ל'+esc(exClsTxt(clash))+'. לשמור בכל זאת?',[{t:'לא',v:0,c:'pri'},{t:'שמור',v:1}]);if(a.v!==1)return}
     if(x&&x.date&&d.date&&x.date!==d.date)d.moved=(x.moved||[]).concat({from:x.date,at:Date.now()});
     const F={subj:'מקצוע',book:'ספר',date:'תאריך',time:'שעה',scope:'הספק',note:'הערה',cls:'שיעור',lbl:'פירוט לגיליון'},ch=x?Object.keys(F).filter(k=>JSON.stringify(x[k]||'')!==JSON.stringify(d[k]||'')):[];
@@ -1844,10 +1853,10 @@ ACT.tNames=el=>{const T=curTrip();if(!T)return;const A=tApr(T),key=el.dataset.k;
 
 /* --- new trip, buses, delete --- */
 ACT.tripNew=()=>{if(!canTripW())return;const last=(S.tripAll||[]).slice().sort((a,b)=>a.date<b.date?1:-1)[0];
-  const m=modal(`<h3>יציאה חדשה לבריכה</h3><div class="frm"><label class="fld full"><span>תאריך <b id="tDh" class="small"></b></span><input id="tD" type="date" value=""></label></div>
+  const m=modal(`<h3>יציאה חדשה לבריכה</h3><div class="frm"><label class="fld full"><span>תאריך</span>${dIn('tD','')}</label></div>
   <p class="small muted">היציאה מתחילה נקייה: כולם נמצאים ואף אחד לא עובר אוטובוס. פרטי האוטובוסים ${last?'מועתקים מהיציאה של '+esc(hS(last.date)):'הם ברירת המחדל'}, ואפשר לערוך אותם.</p>
   <div class="btnrow"><button class="btn pri" id="tOk">פתח יציאה</button><button class="btn" data-close>ביטול</button></div>`,'sm');
-  const dh=()=>{const v=$('#tD',m).value;$('#tDh',m).textContent=v?'· '+hWF(v):''};$('#tD',m).addEventListener('input',dh);$('#tD',m).addEventListener('change',dh);
+
   $('#tOk',m).onclick=async()=>{const d=$('#tD',m).value;if(!d){toast('חסר תאריך','err');return}
     if((S.tripAll||[]).some(t=>t.date===d)){toast('כבר יש יציאה בתאריך הזה','err');return}
     const id=uid(),buses=JSON.parse(JSON.stringify((last&&last.buses)||TBUS_DEF));NEXTLOG='נפתחה יציאה לבריכה: '+hS(d);
@@ -2497,14 +2506,14 @@ function vSheets(){const w=canStudyA(),P=shCfg(),cl=CFG().classes,SB=subjList();
   const ML=mailCfg(),sM=L.filter(s=>shSent(s.id).m).length,sW=L.filter(s=>{const x=shSent(s.id);return x.wf||x.wm}).length,noC=L.filter(s=>!shMails(s).length&&!shTels(s).length),
     left=L.filter(s=>!shSent(s.id).m&&shMails(s).length);
   return `<div class="card"><h3>הגיליון של התקופה</h3>${w?`<div class="frm"><label class="fld"><span>חודשים (בגיליון ובמכתב)</span><input data-sh="months" value="${esc(P.months)}"></label>
-   <label class="fld"><span>תאריך המכתב <b class="small">${esc(shDate(P.date||today()))}</b></span><input type="date" data-sh="date" value="${esc(P.date)}"></label>
-   <label class="fld"><span>תאריך אחרון להזנת ציונים והערכות <b class="small">${P.due?esc(shDate(P.due)):''}</b></span><input type="date" data-sh="due" value="${esc(P.due||'')}"></label>
+   <label class="fld"><span>תאריך המכתב <b class="small">${esc(shDate(P.date||today()))}</b></span>${dIn('shDt',P.date,'data-sh="date"')}</label>
+   <label class="fld"><span>תאריך אחרון להזנת ציונים והערכות <b class="small">${P.due?esc(shDate(P.due)):''}</b></span>${dIn('shDue',P.due||'','data-sh="due" data-opt="1"')}</label>
    ${f('p3','ברכה וסיום (משתנה לפי עונה)',1)}<label class="fld"><span>חותם ימין</span><input data-sh="s1n" value="${esc(P.s1n)}"></label><label class="fld"><span>תפקיד</span><input data-sh="s1r" value="${esc(P.s1r)}"></label>
    <label class="fld"><span>חותם שמאל</span><input data-sh="s2n" value="${esc(P.s2n)}"></label><label class="fld"><span>תפקיד</span><input data-sh="s2r" value="${esc(P.s2r)}"></label></div>
    <details style="margin-top:8px"><summary class="small"><b>נוסח ההודעה להורים (וואטסאפ ומייל)</b></summary><div class="frm" style="margin-top:8px">${f('mbody','ההודעה',5)}${f('msub','נושא המייל')}${f('mnr','שורה בסוף המייל בלבד (אפשר להשאיר ריק)')}${f('mname','שם השולח במייל')}</div>
     <p class="small muted">{שם} מתחלף בשם הבחור, {חודשים} בחודשי התקופה, ו־{שנה} בשנה.</p></details>
    <details style="margin-top:8px"><summary class="small"><b>נוסח קבוע ומבחנים מלוח המבחנים</b></summary><div class="frm" style="margin-top:8px">${f('h1','כותרת')}${f('h2','שורה שנייה בכותרת')}${f('p1','פסקה ראשונה ({חודשים} ו־{שנה} מתמלאים לבד)',1)}${f('p2','פסקה שנייה',1)}${f('addr','כתובת')}${f('f1','שורה בתחתית')}${f('f2','שורה אחרונה')}
-    <label class="fld"><span>מבחנים מלוח המבחנים מתאריך</span><input type="date" data-sh="from" value="${esc(P.from)}"></label><label class="fld"><span>עד תאריך</span><input type="date" data-sh="to" value="${esc(P.to)}"></label></div>
+    <label class="fld"><span>מבחנים מלוח המבחנים מתאריך</span>${dIn('shFr',P.from,'data-sh="from"')}</label><label class="fld"><span>עד תאריך</span>${dIn('shTo',P.to,'data-sh="to"')}</label></div>
     <p class="small muted">נכנסים לגיליון מבחנים של התקופה "${esc(P.months)}" שיש בהם ציונים: מבחנים שיובאו מקובץ הציונים לתקופה הזו, מבחנים שנוספו בלשונית הציונים, ומבחנים מלוח המבחנים בין התאריכים האלה.</p></details>
    <div class="btnrow"><button class="btn pri" data-act="shSave">שמור</button></div>`:`<p class="small">חודשים ${esc(P.months)} · תאריך המכתב ${esc(shDate(P.date||today()))}</p>`}</div>
   ${typeof evSetCard==='function'?evSetCard():''}<div class="card"><h3>הפקת גיליונות</h3><div class="bar">${mselBtn('shc')}</div>
@@ -2669,7 +2678,7 @@ ACT.shNames=()=>{const c=shScN(),L=shAll(),wr=canCoreW()||canW();
 /* --- missing grades (for the checks) --- */
 /* an exam of the board is for every study group of its class in the subject: when the class has several groups, each one is checked by itself
    (the grades from the old program were entered by group, so there only the class as a whole is checked) */
-function exGrpsC(e,c){if(typeof grpList!=='function')return[];const k=gxSn(e.subj);return grpList().filter(g=>g.t&&!g.ex&&(g.kind||'l')!=='s'&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k)}
+function exGrpsC(e,c){if(typeof grpList!=='function')return[];if(e.gid){const g=grpById(e.gid);return g?[g]:[]}const k=gxSn(e.subj);return grpList().filter(g=>g.t&&!g.ex&&(g.kind||'l')!=='s'&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k)}
 function gMissing(){const t=today(),from=addDays(t,-7),out=[];
   S.exams.filter(e=>e.date&&e.date<t&&e.date>=from).forEach(e=>{(e.cls&&e.cls.length?e.cls:CFG().classes).forEach(c=>{if(!clsStu(c).length)return;const G=exGrpsC(e,c);
     if(G.length>1&&!exLegacy(e,c)){G.forEach(g=>{if((e.own||{})[g.id]==='got')return;const M=[...gMemC(g,e.date,c)];if(M.length&&!M.some(sid=>gv(e,sid)!=null))out.push({e,c,g})});return}
@@ -2707,13 +2716,13 @@ function exOwnAuto(e,g,d,c){let m=_exG.get(e);if(!m||m.r!==S.grps){m=new Map();m
     r=exLegacy(e,c)?(n>=Math.max(2,Math.ceil(M.length*0.2))?'all':'got'):(n>=1?'all':'got');m.set(k,r)}return r}
 const exLegacy=(e,c)=>!!(e.src&&e.src[c]);
 function exOwn(e,g,d,c){const o=(e.own||{})[g.id];return o==='all'||o==='got'?o:exOwnAuto(e,g,d,c)}
-function exFor1(e,sid,c){if(gv(e,sid)!=null)return true;const d=e.date||today(),g=stuGrp(e.subj,c,sid,d);return g?exOwn(e,g,d,c)==='all':true}
+function exFor1(e,sid,c){if(gv(e,sid)!=null)return true;const d=e.date||today();if(e.gid){const gg=grpById(e.gid);return gg?gMemC(gg,d,c).has(sid):true}const g=stuGrp(e.subj,c,sid,d);return g?exOwn(e,g,d,c)==='all':true}
 
 /* exams entered here in which only part of a group got a grade, a couple of days after the exam: for the alerts */
 function exPartial(){const t=today(),lim=addDays(t,-7),late=addDays(t,-2),now=Date.now(),out=[];
   S.exams.forEach(e=>{if(!e.g)return;(e.cls&&e.cls.length?e.cls:CFG().classes).forEach(c=>{if(!exFor(e,c)||exLegacy(e,c))return;const L=clsStu(c);if(!L.some(s=>gv(e,s.id)!=null))return;
     if(e.date){if(e.date>late||e.date<lim)return}else{const ts=Math.max(0,...L.map(s=>(e.gt||{})[s.id]||0));if(!ts||now-ts<2*864e5||now-ts>7*864e5)return}
-    const k=gxSn(e.subj),A=typeof grpList==='function'?grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k):[],B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A,d=e.date||t;
+    const k=gxSn(e.subj),A=typeof grpList!=='function'?[]:e.gid?[grpById(e.gid)].filter(Boolean):grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k),B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A,d=e.date||t;
     const parts=G.length?G.map(g=>({g,M:L.filter(s=>gMemC(g,d,c).has(s.id))})).filter(x=>x.M.length):[{g:null,M:L}];
     parts.forEach(({g,M})=>{const n=M.filter(s=>gv(e,s.id)!=null).length;if(!n||n>=M.length*0.7)return;if(g&&(e.own||{})[g.id]==='got')return;out.push({e,c,g,n,size:M.length,low:n<M.length*0.2})})})});return out}
 
@@ -3208,7 +3217,7 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
   const P=attPend();
   return `${shabBanner()}${typeof dlyBan==='function'?dlyBan(d):''}${mashCard()}${myPullsCard()}${P.length?apprCard(P):''}${studyAdm()?taskCard():''}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
-   <div class="bar"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button><input type="date" data-ch="myD" value="${esc(d)}" style="width:auto"><button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
+   <div class="bar"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}
    ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));return o?'🧳 '+esc(o.n)+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
    ${canTeach()?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px">${d===today()?'<button class="btn sm" data-act="plNew">🙋 לקחת בחורים אליי</button>':''}${(tid||all_)&&d<=today()?'<button class="btn sm" data-act="lExtra">＋ שיעור שלא במערכת השעות</button>':''}</div>`:''}</div>
@@ -3248,7 +3257,7 @@ const attPct=z=>{const den=z.n-z.exA;return den>0?Math.round(100*(den-z.ab)/den)
 function attSum(Z){const t={n:0,ab:0,exA:0,lt:0,lm:0,exL:0,dis:0,pl:0,fd:0,ex:0};Z.forEach(z=>Object.keys(t).forEach(k=>t[k]+=z[k]||0));return t}
 function shAttOf(s,P){return attStatsC(P.from||'',P.to||'')[s.id]||{}}
 function attRepCard(){const P=shCfg(),f=V.arF||P.from||iso(new Date(Date.now()-30*864e5)),t=V.arT||P.to||today();
-  return `<div class="card" id="attRep"><h3>סיכום נוכחות</h3><div class="bar"><label class="small">מ־<input type="date" data-ch="arF" value="${esc(f)}" style="width:auto"></label><label class="small">עד <input type="date" data-ch="arT" value="${esc(t)}" style="width:auto"></label><button class="btn" data-act="attXlsx">⬇ אקסל מפורט</button></div>
+  return `<div class="card" id="attRep"><h3>סיכום נוכחות</h3><div class="bar"><label class="small">מ־${dIn('arFd',f,'data-ch="arF"')}</label><label class="small">עד ${dIn('arTd',t,'data-ch="arT"')}</label><button class="btn" data-act="attXlsx">⬇ אקסל מפורט</button></div>
    <p class="small muted">בחשבון נכנסים רק שיעורים שנרשמה בהם נוכחות, כך שימי חופשה, התוועדויות ושבתות לא נספרים. חיסור או איחור שאושר "באישור", וגם בחור שרב אחר לקח אליו, לא נספרים כחיסור או כאיחור. בחור שהועבר קבוצה ברטרו נספר בקבוצה החדשה מהתאריך שנבחר.</p></div>`}
 CHG.arF=v=>{V.arF=v.value;render()};CHG.arT=v=>{V.arT=v.value;render()};
 ACT.attXlsx=()=>{const P=shCfg(),f=V.arF||P.from||iso(new Date(Date.now()-30*864e5)),t=V.arT||P.to||today();
@@ -5484,7 +5493,7 @@ function monthOf(s){const a=hm(s),start=addU(s,-(a.dn-1));let len=a.dn,t=s;while
   return{start,len,mon:a.mon,yr:a.yr,key:a.key}}
 function pkDate(inp){
   const val=inp.value||today();let cur=monthOf(val);const retDates=new Map(S.returns.map(r=>[r.date,r.name||'']));
-  const optional=['eLD','eDD'].includes(inp.id);
+  const optional=['eLD','eDD'].includes(inp.id)||inp.dataset.opt==='1';
   const {b,close}=pkOpen('');const box=b.firstElementChild;
   const draw=()=>{const dow=utc(cur.start).getUTCDay();let cells='';for(let i=0;i<dow;i++)cells+='<i></i>';
     for(let i=0;i<cur.len;i++){const s=addU(cur.start,i),g=+s.slice(8),sat=(dow+i)%7===6;const rn=retDates.get(s);
