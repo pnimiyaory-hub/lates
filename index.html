@@ -547,6 +547,12 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .wk{display:grid;gap:8px}.wkd{display:flex;gap:10px;align-items:flex-start}.wkl{min-width:92px;font-size:13px;color:var(--muted);padding-top:8px}.wkc{display:flex;flex-wrap:wrap;gap:6px;flex:1}.wkb{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:inherit;font-size:13.5px;color:inherit;cursor:pointer;text-align:right}.wkb small{font-size:11.5px}.wkb.ok{border-color:var(--done);background:var(--done-soft)}.wkb.ok small{color:var(--done)}.wkb.no{border-color:var(--wait);background:var(--wait-soft)}.wkb.no small{color:var(--wait);font-weight:700}.wkb.fut,.wkb.off{opacity:.65}
 @media (max-width:520px){.wkd{flex-direction:column;gap:4px}.wkl{padding-top:0}}
 
+.fsv{position:fixed;inset:0;z-index:5000;background:rgba(18,22,30,.94);display:flex;flex-direction:column}.fsh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}.fst{flex:1;min-width:140px;font-size:15px}.fsz,.fsa{display:flex;gap:6px;flex-wrap:wrap}.fsx{width:40px;height:40px;border-radius:50%;border:0;background:var(--surface2);color:inherit;font-size:18px;cursor:pointer;flex:0 0 auto}.fsx:hover{background:var(--line)}
+.fsb{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}.fsw{margin:0 auto;position:relative}.fsc{position:absolute;top:0;right:0;transform-origin:top right;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45)}.fsc.pg{background:none;box-shadow:none}.fsc .fsp{background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45);width:794px;height:1123px;overflow:hidden}.fsc img{width:100%;height:100%;display:block}.fsw2{background:var(--wait-soft);color:var(--wait);padding:6px 12px;font-size:13px;font-weight:600}body.fsopen{overflow:hidden}
+
+.aus{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0}.aub{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}.au-ok{background:var(--done-soft);color:var(--done)}.au-dup{background:rgba(220,50,50,.12);color:var(--bad)}.au-near,.au-part,.au-thin{background:var(--wait-soft);color:var(--wait)}
+.aubar{height:4px;background:var(--line);border-radius:2px;margin-top:3px;width:60px}.aubar i{display:block;height:100%;background:var(--accent);border-radius:2px}.aut td{vertical-align:top}tr.au-r-dup{background:rgba(220,50,50,.05)}.aua{white-space:nowrap}.aua .btn{margin:2px}.aug h3{font-size:16px}
+
 .tml{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.tmrow.blk{opacity:.62}.tag.bad{background:var(--bad-soft);color:var(--bad)}.pwbig{font-size:21px;letter-spacing:1px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:2px 10px;background:var(--surface2);border-radius:8px}tr.bad td{background:var(--bad-soft)}td.bad{color:var(--bad)}
 
 .calm{font-weight:800;margin:14px 0 6px;color:var(--muted)}.cali{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--surface)}.cali[data-act]{cursor:pointer}.cali.past{opacity:.55}.cali.now{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,111,181,.18)}
@@ -2179,7 +2185,8 @@ function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!V.gc||
   if(!V.gs||(typeof V.gs==='string'&&V.gs!=='*'&&!SB.some(s=>s.n===V.gs))){const has=SB.filter(s=>exOf(C[0],s.n).length);V.gs=(has[0]||SB[0]||{}).n||''}
   const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg'),one=!GF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
   const bar=`<div class="bar">${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}
-  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button>':''}</div>`;
+  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button>':''}${canStudyA()&&S.exams.some(e=>e.g)?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}</div>`;
+  if(V.gAud&&typeof vAudit==='function')return vAudit(bar);
   if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?'אפשר להקליד ציונים גם כאן. ':''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+(GF?ggBlocks().map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
   const E=exOf(c,gs1),P=shCfg(),D=gData(c,SB.filter(s=>s.n===gs1)),{stu,HG}=D;
   const head=E.map((e,i)=>`<th class="gh2"><button class="gth" ${w?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:''} title="${esc(e.src&&e.src[c]?String(e.src[c]).replace(/#\d+$/,''):'')}">מבחן ${i+1}<small>${esc(shLbl(e)||' ')}</small><small class="muted">${[e.date?(shDay(e.date)!==shLbl(e)?esc(shDay(e.date)):''):'בלי תאריך',inPer(e,P)?'':'לא בתקופה'].filter(Boolean).join(' · ')||' '}</small></button>${w?`<span class="gmv">${i?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="-1" title="הזז ימינה">›</button>`:''}${i<E.length-1?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="1" title="הזז שמאלה">‹</button>`:''}</span>`:''}</th>`).join('');
@@ -2258,8 +2265,8 @@ function gxTeachers(D){const P=shCfg(),NT='בלי מורה מוגדר',by=new Ma
   const acc=(tn,c,n)=>{const k=tn+'|'+c+'|'+n;if(!by.has(k))by.set(k,{tn,c,n,stu:new Set(),ex:new Set(),exG:new Set(),exP:new Set(),a:[],miss:0});return by.get(k)};
   D.forEach(d=>d.G.forEach(g=>{const who=gxWho(g.s.n,d.c);g.E.forEach(e=>{const has=d.HG.has(e.id),dd=e.date||today();
     d.L.forEach(s=>{const z=acc(who(s.id,dd)||NT,d.c,g.s.n);z.stu.add(s.id);z.ex.add(e.id);if(!has)return;if(inPer(e,P))z.exP.add(e.id);const v=gv(e,s.id);if(v==null)z.miss++;else{z.a.push(v);z.exG.add(e.id)}})})}));
-  const rows=[['מורה','שיעור','מקצוע','בחורים','מבחנים','מבחנים בלי אף ציון','מבחנים בתקופת הגיליון','ציונים שהוזנו','ציונים חסרים','% הזנה','ממוצע','הגבוה','הנמוך','מתחת ל־60']];
-  const line=(tn,z)=>[tn,z.c,z.n,z.stu.size,z.ex.size,z.ex.size-z.exG.size,z.exP.size,z.a.length,z.miss,z.a.length+z.miss?z.a.length/(z.a.length+z.miss):0,z.a.length?g1(gAvg(z.a)):'',z.a.length?Math.max(...z.a):'',z.a.length?Math.min(...z.a):'',z.a.filter(v=>v<60).length];
+  const rows=[['מורה','שיעור','מקצוע','בחורים','מבחנים עם ציונים לבחורים שלו','מבחנים בתקופת הגיליון','מבחנים בשיעור בלי ציונים לבחורים שלו','ציונים שהוזנו','ציונים חסרים','% הזנה','ממוצע','הגבוה','הנמוך','מתחת ל־60']];
+  const line=(tn,z)=>[tn,z.c,z.n,z.stu.size,z.exG.size,z.exP.size,z.ex.size-z.exG.size,z.a.length,z.miss,z.a.length+z.miss?z.a.length/(z.a.length+z.miss):0,z.a.length?g1(gAvg(z.a)):'',z.a.length?Math.max(...z.a):'',z.a.length?Math.min(...z.a):'',z.a.filter(v=>v<60).length];
   const T=new Map();[...by.values()].forEach(z=>{if(!T.has(z.tn))T.set(z.tn,[]);T.get(z.tn).push(z)});
   [...T.keys()].sort((a,b)=>a===NT?1:b===NT?-1:a.localeCompare(b,'he')).forEach(tn=>{const L=T.get(tn).sort((a,b)=>a.c.localeCompare(b.c,'he')||a.n.localeCompare(b.n,'he'));
     L.forEach(z=>rows.push(line(tn,z)));
@@ -2502,14 +2509,17 @@ const PVCSS=sc=>`<style>${SHCSS}.pv{width:${Math.round(794*sc)}px;height:${Math.
 function shPrevBtns(m,s,pfx){const p=m.querySelector(`[data-pp="${pfx}${s.id}"]`),d=m.querySelector(`[data-pd="${pfx}${s.id}"]`),x=m.querySelector(`[data-ps="${pfx}${s.id}"]`);
   if(p)p.onclick=()=>shPrint([s]);if(d)d.onclick=()=>shPdf([s],'גיליון הערכה - '+s.name);if(x)x.onclick=()=>shSendOpen(s)}
 const shPvBar=(s,pfx)=>`${window.__FB?`<button class="btn sm ${pfx?'':'pri'}" data-pp="${pfx}${s.id}">🖨 הדפסה</button>`:''}<button class="btn sm" data-pd="${pfx}${s.id}">📄 PDF</button>${canStudyA()?`<button class="btn sm" data-ps="${pfx}${s.id}">📤 שליחה להורים</button>`:''}`;
-ACT.shPrev=el=>{const s=S.students.find(x=>x.id===el.dataset.id);if(!s)return;const[a,b]=shStu(s);
-  const m=modal(`<h3>תצוגה מקדימה · ${esc(s.name)}</h3>${PVCSS(0.44)}<div class="pvr"><div class="pv">${shPage(a,1)}</div><div class="pv">${shPage(b,2)}</div></div>
-   <div class="btnrow">${shPvBar(s,'')}<button class="btn" data-close>סגור</button></div>`,'wide');shPrevBtns(m,s,'')};
+ACT.shPrev=el=>{const s=S.students.find(x=>x.id===el.dataset.id);if(s)fsSheet(s)};
+/* the two pages of a student's sheet, full screen */
+function fsSheet(s){const[a,b]=shStu(s),G=18;
+  fsOpen({title:'גיליון הערכה · '+s.name,W:794,H:1123*2+G,pages:true,html:`<style>${SHCSS}</style><div class="fsp">${shPage(a,1)}</div><div class="fsp" style="margin-top:${G}px">${shPage(b,2)}</div>`,
+    actions:[...(window.__FB?[{t:'🖨 הדפסה',fn:()=>shPrint([s])}]:[]),{t:'📄 PDF',fn:()=>shPdf([s],'גיליון הערכה - '+s.name)},...(canStudyA()?[{t:'📤 שליחה להורים',pri:1,fn:c=>{c();shSendOpen(s)}}]:[])]})}
 ACT.shAllPrev=()=>{const L=shAll();if(!L.length)return;
   const m=modal(`<h3>כל הגיליונות · ${esc(shScN())} · ${L.length} בחורים</h3>${PVCSS(0.36)}
    <div class="btnrow" style="justify-content:flex-start;margin-top:0">${window.__FB?'<button class="btn pri" id="aP">🖨 הדפסת כולם</button>':''}<button class="btn" id="aD">📄 PDF לכולם</button></div>
-   ${L.map((s,i)=>{const[a,b]=shStu(s);return `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="flex:1">${i+1}. ${esc(s.name)} · שיעור ${esc(s.cls)}</b>${shPvBar(s,'a')}</div><div class="pvr"><div class="pv">${shPage(a,1)}</div><div class="pv">${shPage(b,2)}</div></div></div>`}).join('')}
+   ${L.map((s,i)=>{const[a,b]=shStu(s);return `<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b style="flex:1">${i+1}. ${esc(s.name)} · שיעור ${esc(s.cls)}</b>${shPvBar(s,'a')}</div><div class="pvr" data-fs="${s.id}" title="לחיצה פותחת במסך מלא" style="cursor:zoom-in"><div class="pv">${shPage(a,1)}</div><div class="pv">${shPage(b,2)}</div></div></div>`}).join('')}
    <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
+  m.addEventListener('click',e=>{const p=e.target.closest('[data-fs]');if(!p||e.target.closest('button'))return;const s=S.students.find(x=>x.id===p.dataset.fs);if(s)fsSheet(s)});
   if($('#aP',m))$('#aP',m).onclick=()=>shPrint(L);$('#aD',m).onclick=()=>shPdf(L,'גיליונות הערכה - '+shScN()+' - '+shCfg().months);L.forEach(s=>shPrevBtns(m,s,'a'))};
 ACT.shSend=el=>{const s=S.students.find(x=>x.id===el.dataset.id);if(s)shSendOpen(s)};
 async function shSendOpen(s){if(!canStudyA())return;const P=shCfg(),T=shTels(s),M=shMails(s),ML=mailCfg(),mob=mobileUI();
@@ -2658,6 +2668,26 @@ function ggBlocks(){const C=mvL('gc'),SB=subjList(),used={},out=[];
       let nm=fname(String(gTea(g)).split(' ').slice(-1)[0]+' '+sj.n+' '+c).replace(/[\[\]:*?\/\\]/g,'').slice(0,28);used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm=nm.slice(0,26)+' '+used[nm];
       out.push({g,c,SBs:[sj],L,t:gTea(g)+' · '+sj.n+' · שיעור '+c,nm})})});return out}
 
+
+/* ---- the same exam twice: once from the exam board (a date, no grades in this class) and once from the grades file (grades, no date) ---- */
+function dupCands(){const out=[],t=today();CFG().classes.forEach(c=>{const L=clsStu(c);if(!L.length)return;const has=e=>L.some(s=>gv(e,s.id)!=null);
+  subjList().forEach(sj=>{const E=exOf(c,sj.n);if(E.length<2)return;const imp=E.filter(e=>!e.date&&has(e));if(!imp.length)return;
+    const brd=E.filter(e=>e.date&&e.date<=t&&!has(e)).sort((a,b)=>a.date<b.date?-1:1);if(!brd.length)return;const used=new Set();
+    /* an exam from the file sits between the dated exams that do have grades: look for its twin only in that window */
+    imp.forEach(e=>{const i=E.indexOf(e);let lo='',hi='9999';for(let k=i-1;k>=0;k--){const z=E[k];if(z.date&&has(z)){lo=z.date;break}}for(let k=i+1;k<E.length;k++){const z=E[k];if(z.date&&has(z)){hi=z.date;break}}
+      const pick=brd.find(b=>!used.has(b.id)&&b.date>lo&&b.date<hi)||null;if(pick)used.add(pick.id);out.push({c,sj:sj.n,imp:e,n:L.filter(s=>gv(e,s.id)!=null).length,brd,pick})})})});return out}
+ACT.gDup=()=>{if(!canStudyA())return;const D=dupCands();if(!D.length){toast('לא נמצאו מבחנים כפולים');return}
+  const by=new Map();D.forEach(x=>{const k=x.sj+'|'+x.c;if(!by.has(k))by.set(k,[]);by.get(k).push(x)});
+  const m=modal(`<h3>🔗 איחוד מבחנים כפולים</h3><p class="small">כאן מופיע מבחן שנכנס פעמיים: פעם מלוח המבחנים, עם תאריך והספק ובלי ציונים, ופעם מקובץ הציונים, עם ציונים ובלי תאריך. באיחוד הציונים עוברים למבחן שבלוח, והכפול נמחק.</p><p class="small muted">ההצעה מסודרת לפי סדר המבחנים. אם היא לא נכונה, בוחרים מבחן אחר או "להשאיר נפרד".</p>
+   ${[...by.values()].map(L=>`<div class="sec" style="margin-top:12px"><h2 style="font-size:15px">${esc(L[0].sj)} · שיעור ${esc(L[0].c)}</h2></div><div class="tl">${L.map(x=>`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">מבחן ${exNum(x.imp,x.c)} מקובץ הציונים <span class="muted small">(${x.n} ציונים${x.imp.lbl?' · '+esc(x.imp.lbl):''})</span></span><span class="muted">הוא בעצם</span>
+     <select data-dup="${esc(x.imp.id)}|${esc(x.c)}" style="max-width:300px"><option value="">להשאיר נפרד</option>${x.brd.map(b=>`<option value="${esc(b.id)}" ${x.pick&&x.pick.id===b.id?'selected':''}>${esc(hW(b.date))}${b.scope?' · '+esc(String(b.scope).slice(0,40)):''}</option>`).join('')}</select></div>`).join('')}</div>`).join('')}
+   <div class="btnrow"><button class="btn pri" id="dGo">איחוד המסומנים</button><button class="btn" data-close>ביטול</button></div>`,'wide');
+  $('#dGo',m).onclick=async()=>{const P=[...m.querySelectorAll('[data-dup]')].filter(s=>s.value).map(s=>{const[iid,c]=s.dataset.dup.split('|');return{I:S.exams.find(e=>e.id===iid),B:S.exams.find(e=>e.id===s.value),c}}).filter(p=>p.I&&p.B);
+    if(!P.length){toast('לא נבחר שום איחוד','err');return}const seen=new Set();for(const p of P){const k=p.B.id+'|'+p.c;if(seen.has(k)){toast('אותו מבחן מהלוח נבחר פעמיים באותו שיעור','err');return}seen.add(k)}
+    const ops=P.map(({I,B,c})=>{const d={};Object.entries(I.g||{}).forEach(([sid,v])=>{if(v!=null)d['g.'+sid]=v});Object.entries(I.gt||{}).forEach(([sid,v])=>{if(v)d['gt.'+sid]=v});
+      if(I.src&&I.src[c]!=null)d['src.'+c]=I.src[c];if(I.o&&I.o[c]!=null)d['o.'+c]=I.o[c];if(I.pr&&!B.pr)d.pr=I.pr;if(I.lbl&&!B.lbl)d.lbl=I.lbl;return{B,I,d}});
+    NEXTLOG='אוחדו '+ops.length+' מבחנים כפולים: הציונים מקובץ הציונים עברו למבחנים שבלוח המבחנים';
+    if(await W((async()=>{for(const o of ops){await upd('exams',o.B.id,o.d);await del('exams',o.I.id)}})(),'אוחדו '+ops.length+' מבחנים ✓'))closeEl(m)}};
 
 /* ================= timetable (מערכת שעות) and the Shabbat lock ================= */
 /* Shabbat: from Friday 13:00 until Sunday 06:00 (Israel time) nothing is entered in the study area */
@@ -3603,14 +3633,34 @@ function ltMsgCard(w){const P=ltM(),dis=w?'':'disabled',f=(k,lab,ta)=>`<label cl
 /* a quick look at the letter for a given level: the latest late of that level, or the latest late shown as if it were that level */
 ACT.ltPv=async el=>{const lv=+((el&&el.dataset&&el.dataset.lv)||0),L=dv().rows.filter(x=>x.counted);if(!L.length){toast('אין עדיין איחור לדוגמה','err');return}
   let x=lv?L.slice().reverse().find(y=>Math.min(y.level,4)===lv):(L.slice().reverse().find(y=>y.level>=2)||L[L.length-1]),demo=false;
-  if(!x){x=Object.assign({},L[L.length-1],{level:lv,lk:lv});demo=true}
-  const m=modal(`<h3>תצוגה מקדימה${lv?' · '+LVK[lv-1][1]:''}</h3><div class="small muted">${demo?'אין עדיין איחור בדרגה הזו, אז מוצג '+esc(stName(x))+' כאילו זה '+LVK[lv-1][1]+'. ':esc(stName(x))+' · '+esc(hW(x.r.date))}</div><div id="pvW"></div><div class="paper" id="pvI"><div class="muted small">מכין תצוגה…</div></div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
-  try{const r=await letterPng(x,ropts(x),1.5);if(!document.body.contains(m))return;$('#pvI',m).innerHTML=`<img alt="תצוגה מקדימה של המכתב" src="${URL.createObjectURL(r.blob)}">`;if(r.over)$('#pvW',m).innerHTML='<div class="lwarn">המכתב ארוך מעמוד אחד, וסופו נחתך. כדאי לקצר.</div>'}
-  catch(e){$('#pvI',m).innerHTML='<div class="od small">התצוגה המקדימה נכשלה.</div>'}};
+  if(!x){x=Object.assign({},L[L.length-1],{level:lv,lk:lv,demo:true});demo=true}
+  fsLetter(x,ropts(x),(lv?LVK[lv-1][1]+' · ':'')+stName(x)+(demo?' (לדוגמה)':''))};
 
 function vLetterSettings(w){return vLetterSettings0(w)+ltLvCard(w)+ltMsgCard(w)}
 /* for the automatic tests only */
 if(window.__TESTHOOK)window.__LT=()=>({dv,letterXml,letterDocx,ropts,rowById,tplLoad,ptext,WNS,openLetter});
+
+/* ---- full-screen view of a letter or an evaluation sheet: fits the screen; − / + or Ctrl+wheel to zoom; Esc or ✕ closes ---- */
+function fsOpen(o){const b=document.createElement('div');b.className='fsv';b.setAttribute('role','dialog');b.setAttribute('aria-label',o.title||'תצוגה');
+  b.innerHTML=`<div class="fsh"><button class="fsx" data-fx aria-label="סגירה" title="סגירה (Esc)">✕</button><b class="fst">${esc(o.title||'')}</b><span class="fsz"><button class="btn sm" data-z="-" aria-label="הקטנה">−</button><button class="btn sm" data-z="0">התאמה למסך</button><button class="btn sm" data-z="+" aria-label="הגדלה">+</button></span><span class="fsa"></span></div>
+   <div class="fsb"><div class="fsw"><div class="fsc ${o.pages?'pg':''}">${o.html||`<img src="${o.img}" alt="${esc(o.title||'')}">`}</div></div></div>`;
+  document.body.appendChild(b);document.body.classList.add('fsopen');
+  const W=o.W,H=o.H,body=b.querySelector('.fsb'),wr=b.querySelector('.fsw'),c=b.querySelector('.fsc');let z=1,auto=true;
+  const fit=()=>Math.max(0.15,Math.min((body.clientWidth-28)/W,o.fitPage?(body.clientHeight-28)/H:9));
+  const set=v=>{z=Math.max(0.15,Math.min(5,v));wr.style.width=W*z+'px';wr.style.height=H*z+'px';c.style.width=W+'px';c.style.height=H+'px';c.style.transform=`scale(${z})`};
+  const close=()=>{b.remove();if(!document.querySelector('.fsv'))document.body.classList.remove('fsopen');window.removeEventListener('keydown',key,true);window.removeEventListener('resize',rs)};
+  const key=e=>{if(!document.body.contains(b))return;const ed=e.target&&e.target.matches&&e.target.matches('input,textarea,select');
+    if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();close()}else if(!ed&&(e.key==='+'||e.key==='=')){auto=false;set(z*1.25)}else if(!ed&&e.key==='-'){auto=false;set(z/1.25)}};
+  const rs=()=>{if(auto)set(fit())};window.addEventListener('keydown',key,true);window.addEventListener('resize',rs);
+  (o.actions||[]).forEach(a=>{const x=document.createElement('button');x.className='btn sm'+(a.pri?' pri':'');x.textContent=a.t;x.onclick=()=>a.fn(close);b.querySelector('.fsa').appendChild(x)});
+  b.addEventListener('click',e=>{const zb=e.target.closest('[data-z]');if(zb){auto=zb.dataset.z==='0';set(zb.dataset.z==='+'?z*1.25:zb.dataset.z==='-'?z/1.25:fit());return}if(e.target.closest('[data-fx]'))close()});
+  body.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();auto=false;set(z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+  set(fit());setTimeout(()=>{if(auto)set(fit())},60);return{close,el:b}}
+async function fsLetter(x,o,title){if(!x)return;busy(1);let R,h,blob;try{R=await letterXml(x,o);h=await fitHtml(R.xml);blob=await htmlToPng(h,2.5)}catch(e){busy(-1);toast('התצוגה נכשלה בדפדפן הזה. אפשר להוריד את המכתב כ-Word.','err');return}busy(-1);
+  const url=URL.createObjectURL(blob),V_=fsOpen({title:title||('מכתב להורים · '+stName(x)),img:url,W:h.PW,H:h.PH,fitPage:true,actions:[
+    {t:'⬇ תמונה',fn:()=>dlOne(x,o,'png')},{t:'⬇ Word',fn:()=>dlOne(x,o,'docx')},...(canW()&&x.s&&!x.demo?[{t:'📤 שליחה להורים',pri:1,fn:c=>{c();ltSendOpen(x,o)}}]:[])]});
+  if(h.over){const w=document.createElement('div');w.className='fsw2';w.textContent='המכתב ארוך מעמוד אחד, וסופו נחתך. כדאי לקצר.';V_.el.querySelector('.fsh').after(w)}
+  const ob=new MutationObserver(()=>{if(!document.body.contains(V_.el)){URL.revokeObjectURL(url);ob.disconnect()}});ob.observe(document.body,{childList:true})}
 
 /* ================= where the app opens, the study director's overview, and the teacher's week ================= */
 
@@ -3682,6 +3732,86 @@ function myWeekCard(){const tid=myTid();if(!tid||!canTeach())return '';const t=t
    <div class="small muted" style="margin:4px 0 8px">לחיצה על שיעור פותחת אותו, ואפשר להזין או לתקן נוכחות גם בדיעבד.</div>
    <div class="wk">${D.map(x=>`<div class="wkd"><span class="wkl">${esc(hW(x.d).replace(/^יום /,''))}</span><div class="wkc">${x.L.map(l=>{const s=st(l,x.d),e=ATT(l.key),c=e?Object.values(e.s||{}).filter(Boolean):[],ab=c.filter(v=>v.k==='a').length,lt=c.filter(v=>v.k==='l').length;
      return `<button class="wkb ${s}" data-act="wkGo" data-d="${x.d}" data-k="${esc(l.key)}"><b>${esc(l.a)}</b> ${esc(l.subj)}<small>${s==='ok'?'✓ נרשם'+(ab?' · '+ab+' חיס׳':'')+(lt?' · '+lt+' איח׳':''):s==='no'||s==='off'?'לא נרשם':'עוד לא'}</small></button>`}).join('')}</div></div>`).join('')}</div></div>`}
+
+/* ================= exam audit by study group: which exams each teacher really entered, duplicates, half-entered exams ================= */
+/* the grades came from a class-wide report of another program, where teachers sometimes opened the same exam twice or left an exam
+   with a handful of grades. here every exam is looked at inside each teacher's own group. */
+const AUK={ok:['תקין','good'],dup:['כפול זהה','bad'],near:['כנראה הוזן פעמיים','miss'],part:['חלקי','miss'],thin:['חסרים ציונים','miss']};
+/* the exam's name in the grades file; when the same name appears a few times there, its number is added: "מבחן גאולה ומשיח (2)" */
+const auName=(e,c)=>{const s=String((e.src||{})[c]||'');if(!s)return e.lbl||'';const m=s.match(/^(.*?)#(\d+)$/),b=(m?m[1]:s).trim();
+  const twins=S.exams.some(x=>x!==e&&x.subj===e.subj&&String((x.src||{})[c]||'').replace(/#\d+$/,'').trim()===b);return twins&&m?b+' ('+m[2]+')':b};
+/* the groups of a subject in a class (the teacher of the subject when there are no groups), plus students that are in none */
+function auGroups(c,sj){const L=clsStu(c),k=gxSn(sj.n),T=sj.t&&sj.t[c];
+  const A=typeof grpList==='function'?grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k):[],B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A;
+  if(!G.length)return[{id:'c|'+c,tea:T?teaName(T)||'':'',L,g:null}];
+  const used=new Set(),out=G.map(g=>{const m=new Set(gMem(g)),LL=L.filter(s=>m.has(s.id));LL.forEach(s=>used.add(s.id));return{id:g.id,tea:gTea(g),L:LL,g}}).filter(x=>x.L.length);
+  const rest=L.filter(s=>!used.has(s.id));if(rest.length)out.push({id:'r|'+c+'|'+sj.n,tea:'בלי קבוצה',L:rest,g:null});return out}
+/* the audit of one subject in one class: for each group, its exams and what is wrong with them */
+function auOne(c,sj){const E=exOf(c,sj.n),GR=auGroups(c,sj),all=clsStu(c);
+  const anyG=e=>all.some(s=>gv(e,s.id)!=null),board=E.filter(e=>e.date&&!anyG(e));
+  return GR.map(gr=>{const n=gr.L.length,X=E.map((e,i)=>{const got=gr.L.filter(s=>gv(e,s.id)!=null);return{e,i:i+1,got,n:got.length,cov:n?got.length/n:0,avg:got.length?gAvg(got.map(s=>gv(e,s.id))):null}}).filter(x=>x.n);
+    /* other groups that also have grades in the same exam (the class report sometimes put two teachers' exams in one column) */
+    X.forEach(x=>{x.also=GR.filter(o=>o!==gr&&o.L.filter(s=>gv(x.e,s.id)!=null).length>=2).map(o=>o.tea)});
+    X.forEach((x,a)=>{x.k='ok';x.note='';
+      for(let b=0;b<a;b++){const y=X[b],ov=x.got.filter(s=>gv(y.e,s.id)!=null),same=ov.filter(s=>gv(y.e,s.id)===gv(x.e,s.id)).length;
+        if(x.n>=2&&y.n===x.n&&ov.length===x.n&&same===x.n){x.k='dup';x.of=y;x.note='זהה למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}
+        if(ov.length>=3&&same>=0.9*ov.length&&ov.length>=0.7*Math.min(x.n,y.n)){x.k='near';x.of=y;x.note=same+' ציונים זהים למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}}
+      if(x.k==='ok'){if(x.cov<0.35){x.k='part';x.note='רק '+x.n+' מתוך '+n+' בחורים. אם זה מבחן אמיתי, כל השאר יקבלו 0 בגיליון'}else if(x.cov<0.7){x.k='thin';x.note='חסרים '+(n-x.n)+' ציונים, והם יודפסו בגיליון כ־0'}}
+      const z=x.got.filter(s=>gv(x.e,s.id)===0).length;if(z>=3&&z>=0.25*x.n)x.note=(x.note?x.note+'. ':'')+z+' בחורים קיבלו בו 0';
+      if(x.also.length)x.note=(x.note?x.note+'. ':'')+'משותף עם הקבוצה של '+x.also.join(', ')});
+    return{c,sj:sj.n,gr,n,X,board}})}
+/* everything in the current selection: classes, subjects and (if chosen) groups */
+function auAll(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList().filter(s=>GS.includes(s.n)),GF=mvF('gg'),out=[];
+  C.forEach(c=>SB.forEach(sj=>auOne(c,sj).forEach(r=>{if(GF&&!(r.gr.g&&GF.has(r.gr.g.id)))return;if(r.X.length)out.push(r)})));
+  return out.sort((a,b)=>String(a.gr.tea).localeCompare(String(b.gr.tea),'he')||a.sj.localeCompare(b.sj,'he')||a.c.localeCompare(b.c,'he'))}
+
+/* --- fixing: take an exam out of one group (the grades of that group only), or move the missing grades into the other copy first --- */
+async function auStrip(e,gr,c){const d={};gr.L.forEach(s=>{if(gv(e,s.id)!=null){d['g.'+s.id]=null}});if(!Object.keys(d).length)return;
+  await upd('exams',e.id,d);const left=Object.entries(e.g||{}).some(([sid,v])=>v!=null&&!(('g.'+sid) in d));
+  if(!left&&!e.date){await del('exams',e.id)}}
+async function auMerge(x,y,gr,c){const d={};let conf=0;gr.L.forEach(s=>{const a=gv(x.e,s.id),b=gv(y.e,s.id);if(a==null)return;if(b==null)d['g.'+s.id]=a;else if(a!==b)conf++});
+  if(Object.keys(d).length)await upd('exams',y.e.id,d);await auStrip(x.e,gr,c);return{moved:Object.keys(d).length,conf}}
+const auFind=(id)=>{for(const r of auAll())for(const x of r.X)if(x.e.id+'|'+r.gr.id===id)return{r,x};return null};
+ACT.auRm=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f)return;const{r,x}=f;
+  const a=await ask('הוצאת המבחן מהקבוצה','להסיר את מבחן '+x.i+' ('+esc(auName(x.e,r.c)||'בלי שם')+') מהקבוצה של '+esc(r.gr.tea)+'?<br>'+x.n+' הציונים של הקבוצה במבחן הזה יימחקו. ציונים של קבוצות אחרות באותו מבחן לא ייפגעו.',[{t:'ביטול',v:0},{t:'הסרה',v:1,c:'bad'}]);if(a.v!==1)return;
+  NEXTLOG='בקרת מבחנים: הוסר מבחן '+x.i+' ('+(auName(x.e,r.c)||'')+') מהקבוצה של '+r.gr.tea+' ב'+r.sj+', שיעור '+r.c+' ('+x.n+' ציונים)';W(auStrip(x.e,r.gr,r.c),'הוסר ✓')};
+ACT.auMg=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f||!f.x.of)return;const{r,x}=f,y=x.of;
+  const a=await ask('איחוד שני עותקים של אותו מבחן','מבחן '+x.i+' ומבחן '+y.i+' נראים כמו אותו מבחן שהוזן פעמיים.<br>ציונים שיש רק במבחן '+x.i+' יעברו למבחן '+y.i+', ואחר כך מבחן '+x.i+' יוסר מהקבוצה. אם יש בחור עם ציון שונה בשניהם, נשאר הציון של מבחן '+y.i+'.',[{t:'ביטול',v:0},{t:'איחוד',v:1,c:'pri'}]);if(a.v!==1)return;
+  NEXTLOG='בקרת מבחנים: אוחד מבחן '+x.i+' לתוך מבחן '+y.i+' בקבוצה של '+r.gr.tea+' ב'+r.sj+', שיעור '+r.c;busy(1);try{const o=await auMerge(x,y,r.gr,r.c);toast('אוחד ✓'+(o.moved?' · עברו '+o.moved+' ציונים':'')+(o.conf?' · '+o.conf+' ציונים שונים נשארו כמו במבחן '+y.i:''))}catch(e){toast('האיחוד נכשל: '+(e.message||''),'err')}finally{busy(-1)}};
+ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[];auAll().forEach(r=>r.X.filter(x=>x.k==='dup').forEach(x=>L.push({r,x})));if(!L.length){toast('אין מבחנים כפולים זהים');return}
+  const a=await ask('מחיקת המבחנים הכפולים הזהים','נמצאו <b>'+L.length+'</b> מבחנים שהם העתק מדויק של מבחן אחר באותה קבוצה: אותם בחורים ואותם ציונים בדיוק. מכל זוג יימחק העותק השני, והמקורי יישאר.<div class="small" style="margin-top:8px;max-height:200px;overflow:auto">'+L.map(({r,x})=>esc(r.gr.tea+' · '+r.sj+' · שיעור '+r.c+': מבחן '+x.i+' '+x.note)).join('<br>')+'</div><div class="small muted" style="margin-top:8px">כדאי להוריד קודם גיבוי (ניהול ← גיבוי וייצוא).</div>',[{t:'ביטול',v:0},{t:'מחיקת '+L.length+' כפולים',v:1,c:'bad'}]);if(a.v!==1)return;
+  NEXTLOG='בקרת מבחנים: נמחקו '+L.length+' מבחנים כפולים זהים';busy(1);try{for(const{r,x}of L)await auStrip(x.e,r.gr,r.c);toast('נמחקו '+L.length+' כפולים ✓')}catch(e){toast('המחיקה נכשלה: '+(e.message||''),'err')}finally{busy(-1)}};
+
+/* --- the audit screen, inside the grades tab --- */
+ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
+function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.filter(x=>x.k===k).length,0),tot=R.reduce((a,r)=>a+r.X.length,0),dn=cnt('dup');
+  const badge=k=>`<span class="aub au-${k}">${AUK[k][0]}</span>`,P=shCfg();
+  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><button class="btn sm" data-act="gAud">חזרה לציונים</button></div>
+   <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם, למשל את הקבוצות של מורה אחד.</p>
+   <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span></div>
+   <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
+   ${R.length?R.map(r=>`<div class="card aug"><h3>${esc(r.gr.tea||'בלי מורה')} · ${esc(r.sj)} · שיעור ${esc(r.c)} <span class="small muted">· ${r.n} בחורים בקבוצה</span></h3>
+     <div class="tw"><table class="aut"><thead><tr><th>#</th><th>השם בקובץ הציונים</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
+       <td class="n"><b>${x.n}</b>/${r.n}<div class="aubar"><i style="width:${Math.round(x.cov*100)}%"></i></div></td><td class="n">${gR(x.avg)}</td><td>${badge(x.k)}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td>
+       <td class="aua">${w?`${(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+     ${r.board.length?`<div class="small muted" style="margin-top:6px">בלוח המבחנים יש עוד ${r.board.length} מבחנים בלי אף ציון בשיעור הזה (${r.board.map(e=>esc(hW(e.date))).join(', ')}). הם לא נספרים.</div>`:''}
+     <details style="margin-top:8px"><summary class="small">הציונים של הקבוצה</summary>${gBlock(r.c,subjList().filter(s=>s.n===r.sj),w&&canStudyW(),false,{L:r.gr.L})}</details></div>`).join('')
+     :'<div class="empty">אין מבחנים עם ציונים בבחירה הזו.</div>'}`}
+
+/* --- the audit report for Excel: a summary, and a sheet per teacher with every exam and the grades grid --- */
+ACT.auXlsx=()=>{const R=auAll();if(!R.length)return;const P=shCfg(),by=new Map();R.forEach(r=>{const k=r.gr.tea||'בלי מורה';if(!by.has(k))by.set(k,[]);by.get(k).push(r)});
+  const cnt=(r,k)=>r.X.filter(x=>x.k===k).length;
+  const sum=[['מורה','מקצוע','שיעור','בחורים בקבוצה','מבחנים עם ציונים','תקינים','כפולים זהים','כנראה הוזנו פעמיים','חלקיים (פחות משליש)','חסרים ציונים','מבחנים בתקופת הגיליון'],
+    ...R.map(r=>[r.gr.tea||'בלי מורה',r.sj,r.c,r.n,r.X.length,cnt(r,'ok'),cnt(r,'dup'),cnt(r,'near'),cnt(r,'part'),cnt(r,'thin'),r.X.filter(x=>inPer(x.e,P)).length])];
+  const used={},sheets=[...by].map(([t,L])=>{const rows=[[{v:'בקרת מבחנים · '+t,s:'title'}],[{v:'הופק '+shDay(today())+' · כל מבחן נבדק בתוך הקבוצה של המורה',s:'muted'}]];
+    L.forEach(r=>{rows.push([]);rows.push([{v:r.sj+' · שיעור '+r.c+' · '+r.n+' בחורים',s:'sec'}]);
+      rows.push(['#','השם בקובץ הציונים','תאריך / פירוט','ציונים','מתוך','%','ממוצע','מצב','הערה'].map(v=>({v,s:'hdr'})));
+      r.X.forEach(x=>{const st=AUK[x.k][1];rows.push([{v:x.i,s:'num'},{v:auName(x.e,r.c)||'',s:'txt'},{v:[x.e.date?hW(x.e.date):'',shLbl(x.e)||''].filter(Boolean).join(' · '),s:'txt'},{v:x.n,s:'num'},{v:r.n,s:'num'},{v:x.cov,s:'pct'},{v:x.avg==null?'':g1(x.avg),s:'dec'},{v:AUK[x.k][0],s:st},{v:x.note,s:'txt'}])});
+      rows.push([]);rows.push([{v:'בחור',s:'hdr2'},...r.X.map(x=>({v:'מבחן '+x.i+(auName(x.e,r.c)?'\n'+auName(x.e,r.c):''),s:'hdr2'}))]);
+      r.gr.L.forEach(s=>rows.push([{v:s.name,s:'txt'},...r.X.map(x=>{const v=gv(x.e,s.id);return{v:v==null?'':v,s:v==null?'miss':x.k==='dup'?'bad':'num'}})]))});
+    let nm=fname(t).replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'מורה';used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm=nm.slice(0,25)+' '+used[nm];
+    return{name:nm,rows,raw:true,cols:[24,26,24,9,8,8,9,16,60],heights:{}}});
+  xlsxSave([{name:'סיכום',rows:sum,freeze:{r:1,c:1}},...sheets],fname('בקרת מבחנים - '+(mvF('gg')?mvTxt('gg'):mvTxt('gc')+' - '+mvTxt('gs'))+' - '+today())+'.xlsx')};
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -4154,7 +4284,7 @@ function openLetter(x){
   <div class="frm" style="margin-top:10px"><label class="fld"><span>שם פרטי</span><input id="lF" value="${esc(np.first)}" autocomplete="off"></label><label class="fld"><span>שם משפחה</span><input id="lL" value="${esc(np.last)}" autocomplete="off"></label>
   <label class="fld full"><span>החזרה שבה הבחור מחזיר את המכתב חתום</span><select id="lN">${nOpts([x])}</select></label></div><div id="lMan">${nManHtml()}</div>
   ${x.level>=2?`<label class="fld full" style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="lH" ${LS.hist?'checked':''}><span>כלול בפירוט הקודמים גם איחורים מלפני תאריך ההתחלה</span></label>`:''}
-  <div id="lWarn"></div><div class="paper" id="lPrev"><div class="muted small">מכין תצוגה…</div></div>
+  <div id="lWarn"></div><div class="paper" id="lPrev" title="לחיצה פותחת במסך מלא" style="cursor:zoom-in"><div class="muted small">מכין תצוגה…</div></div><div class="small muted" style="text-align:center;margin-top:4px">לחיצה על המכתב פותחת אותו במסך מלא</div>
   <div class="btnrow">${canW()&&x.s?'<button class="btn pri big" id="lSend">📤 שליחה להורים</button>':''}<button class="btn ${canW()&&x.s?'':'pri'} big" id="lPng">⬇ תמונה (PNG)</button><button class="btn big" id="lDoc">⬇ Word לעריכה</button>${canW()?`<button class="btn" id="lSv">שמור את השם לבחור</button><button class="btn" id="lSent">✉ סמן כנשלח</button>`:''}<button class="btn" data-close>סגור</button></div>`,'wide');
   const cur=()=>{const o=ropts(x);o.first=$('#lF',m).value.trim();o.last=$('#lL',m).value.trim();const h=$('#lH',m);if(h)o.hist=h.checked;return o};
   let tk=0,url=null;
@@ -4166,7 +4296,7 @@ function openLetter(x){
   let dbt=null;const later=()=>{clearTimeout(dbt);dbt=setTimeout(upd,250)};
   ['lF','lL','lH'].forEach(id=>{const e=$('#'+id,m);if(e){e.addEventListener('input',later);e.addEventListener('change',later)}});
   wireNext(m,later);
-  $('#lPng',m).onclick=()=>dlOne(x,cur(),'png');const lsd=$('#lSend',m);if(lsd)lsd.onclick=()=>ltSendOpen(x,cur());$('#lDoc',m).onclick=()=>dlOne(x,cur(),'docx');
+  $('#lPrev',m).onclick=()=>fsLetter(x,cur());$('#lPng',m).onclick=()=>dlOne(x,cur(),'png');const lsd=$('#lSend',m);if(lsd)lsd.onclick=()=>ltSendOpen(x,cur());$('#lDoc',m).onclick=()=>dlOne(x,cur(),'docx');
   const sn=$('#lSent',m);if(sn)sn.onclick=async()=>{if(x.l.letter==='yes'){toast('כבר מסומן כנשלח');return}if(await W(setLetter(x,true),'✉ סומן כנשלח'))sn.disabled=true};
   const sv=$('#lSv',m);if(sv)sv.onclick=()=>{const o=cur();W(upd_('students',x.l.studentId,{first:o.first||null,last:o.last||null}),'השם נשמר לבחור ✓')};
   upd()}
@@ -4186,7 +4316,7 @@ function openLetters(rows){
     const x=byId(row.dataset.id),cur=Object.assign({},LS.nm[x.id]||nameParts(x.s));cur[t.dataset.n]=t.value.trim();LS.nm[x.id]=cur;
     if(canW())upd_('students',x.l.studentId,{first:cur.first||null,last:cur.last||null}).then(()=>toast('השם נשמר לבחור ✓'),()=>{});warn()});
   m.addEventListener('click',e=>{const row=e.target.closest('.lrow');if(!row)return;const x=byId(row.dataset.id);
-    if(e.target.closest('[data-pv]'))openLetter(x);else if(e.target.closest('[data-snd]'))ltSendOpen(x,ropts(x));else{const b=e.target.closest('[data-one]');if(b)dlOne(x,ropts(x),b.dataset.one)}});
+    if(e.target.closest('[data-pv]'))fsLetter(x,ropts(x));else if(e.target.closest('[data-snd]'))ltSendOpen(x,ropts(x));else{const b=e.target.closest('[data-one]');if(b)dlOne(x,ropts(x),b.dataset.one)}});
   $('#lAllS',m).onclick=async()=>{const L=rows.filter(x=>x.l.letter!=='yes');if(!L.length){toast('כולם כבר מסומנים כנשלחו');return}if(await W(Promise.all(L.map(x=>setLetter(x,true))),'✉ סומנו '+L.length+' מכתבים כנשלחו'))$('#lAllS',m).disabled=true};
   $('#lAllP',m).onclick=()=>dlAll(rows,ropts,'png');const lam=$('#lAllM',m);if(lam)lam.onclick=()=>ltMailAll(rows,ropts);$('#lAllD',m).onclick=()=>dlAll(rows,ropts,'docx');
   warn()}
@@ -4205,7 +4335,7 @@ CHG.importJson=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!window._
   const a=await ask('ייבוא מקובץ גיבוי','בקובץ: '+n('students')+' בחורים, '+n('returns')+' חזרות, '+n('lates')+' איחורים, '+n('letters')+' מכתבים בארכיון, '+n('log')+' פעולות ביומן'+(o.config?' והגדרות':'')+'.<br>הייבוא מוסיף ומעדכן לפי הקובץ, ולא מוחק נתונים שאינם בקובץ. להמשיך?',[{t:'לא',v:0},{t:'כן, ייבא',v:1,c:'pri'}]);if(a.v!==1)return;
   busy(1);try{const r=await window.__FB.importAll(o);toast('הייבוא הושלם ✓ ('+r+' פריטים)')}catch(e){toast('הייבוא נכשל: '+((e&&(e.message||e.code))||''),'err')}finally{busy(-1)}};
 CHG.ltEmph=v=>W(putCfg({letterEmph:+v.value}),'נשמר ✓');
-ACT.ltPrev=()=>{const d=dv(),L=d.rows.filter(x=>x.counted);const x=L.slice().reverse().find(y=>y.level>=2)||L[L.length-1];if(!x){toast('אין עדיין איחור לדוגמה','err');return}openLetter(x)};
+ACT.ltPrev=()=>{const d=dv(),L=d.rows.filter(x=>x.counted);const x=L.slice().reverse().find(y=>y.level>=2)||L[L.length-1];if(!x){toast('אין עדיין איחור לדוגמה','err');return}fsLetter(x,ropts(x))};
 ACT.ltDl=()=>saveOut('תבנית-מכתב.docx',tplBytes(),'docx');
 ACT.ltReset=async()=>{const a=await ask('שחזור המכתב המקורי','להחליף את התבנית שהועלתה במכתב המקורי של הישיבה?',[{t:'לא',v:0},{t:'כן, שחזר',v:1,c:'bad'}]);if(a.v!==1)return;W(putCfg({letterTpl:null,letterTplName:null}),'שוחזר')};
 CHG.ltUp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;
