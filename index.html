@@ -3135,11 +3135,13 @@ let _tjW=0;function teachJump(){floatBadges();if(_tj||!READY)return;
   if(!_tjW){_tjW=1;['tab','mod'].forEach(k=>{const f=ACT[k];if(f)ACT[k]=function(){_tj=true;return f.apply(this,arguments)}})}  /* the user chose a screen himself: no jumping */
   /* where the app opens: the study director and the owner on the overview, teachers and mashgichim on their lessons (the nearest one opens by itself) */
   if(Date.now()-_tj0>9000){_tj=true;return}if(!IS_OWNER&&(!S.team.length||!myTeam()))return;
-  if(!modOk('study')){_tj=true;return}
-  if(studyAdm()){_tj=true;V.mod='study';V.tab='dash';return}
-  if(modLv('study')<2){_tj=true;V.mod='study';V.tab=studyTabs()[0][0];return}
-  if(!S.scfg||!S.students.length||!(S.grpAll||[]).length)return;
-  _tj=true;V.mod='study';V.tab='my';V.myD=today();V.myPick=0;if(!mashNow().length){const tid=myTid(),l=tid&&nearLesson(dayLessons(today()).filter(x=>x.t===tid||(x.act&&x.m===tid)));if(l)V.myL=l.key}}
+  if(landNow()===false)return;_tj=true}
+/* the opening screen of whoever is using the app (also when the owner views it as someone else). false = the data is not loaded yet */
+function landNow(){if(!modOk('study'))return 'none';
+  if(studyAdm()){V.mod='study';V.tab='dash';return true}
+  if(modLv('study')<2){V.mod='study';V.tab=studyTabs()[0][0];return true}
+  if(!S.scfg||!S.students.length||!(S.grpAll||[]).length)return false;
+  V.mod='study';V.tab='my';V.myD=today();V.myPick=0;V.myL='';if(!mashNow().length){const tid=myTid(),l=tid&&nearLesson(dayLessons(today()).filter(x=>x.t===tid||(x.act&&x.m===tid)));if(l)V.myL=l.key}return true}
 let _absN=0;
 function floatBadges(){if(!READY)return;let b=document.getElementById('tFloat');const on=canTeach()&&!(V.mod==='study'&&V.tab==='my'),A=on?absNow():[],M=on?myPulls():[];
   const h=(A.length?`<button class="tfa" id="tfA"><b>${A.length}</b><small>${A.length===1?'חסר':'חסרים'} עכשיו</small></button>`:'')+(M.length?`<button class="tfp" id="tfP"><b>🙋 ${M.length}</b><small>אצלך</small></button>`:'');
@@ -4590,8 +4592,8 @@ function asEnter(t){const m=tMods(t);
   b.innerHTML=`<span>👁 כך המערכת נראית אצל <b>${esc(t.name||t.un||'')}</b>. שינויים לא נשמרים.</span><button class="btn sm" id="asX">חזרה אליי</button>`;
   b.querySelector('#asX').onclick=asExit;document.body.classList.add('asmode');
   try{logIt('צפייה במערכת כמו '+(t.name||t.un||''),'team')}catch(_){}
-  V.mod='late';V.tab='home';dirty();render();window.scrollTo(0,0)}
-function asExit(){if(!AS.id)return;IS_OWNER=AS.own;PLAT.w=AS.w;FBX().setRO(false);ACT.fbOut=AS.fo;V.pwAll=AS.pwAll;V.mod=AS.mod;V.tab=AS.tab;AS.id=null;
+  V.mod='late';V.tab='home';if(typeof landNow==='function')landNow();dirty();render();window.scrollTo(0,0)}
+function asExit(){if(!AS.id)return;IS_OWNER=AS.own;PLAT.w=AS.w;FBX().setRO(false);ACT.fbOut=AS.fo;V.pwAll=AS.pwAll;V.mod=AS.mod;V.tab=AS.tab;V.myL='';V.myD=today();AS.id=null;
   const b=document.getElementById('asBar');if(b)b.remove();document.body.classList.remove('asmode');dirty();render()}
 
 /* ---------- exit permits from Pgishonim: a small Google script in the dedicated mailbox reads each permit email and writes it here ---------- */
