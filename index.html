@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="10.12 21:43">
+<head><meta name="app-build" content="10.12 22:19">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1272,7 +1272,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 21:43</div></div></nav></div>`}
+  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 22:19</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3443,11 +3443,23 @@ const grAfter=(e,sid)=>{const t=(e.gt||{})[sid];if(!t)return false;const at=shSe
    {name, by, a, b, st: status, why, kind, code, at}; names the office matched by hand: {alias:true, nk: name key, sid} */
 const pgAll=()=>S.pgAll||[];
 const pgOk=x=>/אושר/.test(x.st||'')&&!/לא אושר|נדחה|בוטל|מבוטל/.test(x.st||'');
-function pgLatest(){const by=new Map();pgAll().forEach(x=>{if(x.alias)return;const c=x.code||x.id,o=by.get(c);if(!o||(x.at||0)>(o.at||0))by.set(c,x)});return [...by.values()]}
+/* Pgishonim's mail can come with all the fields on one line ("…ציוןמאת: …תאריך: …"): the first script then kept the whole mail as the name.
+   Each field is split again by its label, so permits that already came in are read correctly too */
+const PGLB=/(עד\s+תאריך|תאריך|עבור|מאת|סטטוס[^:\n]{0,15}|סיבה|ה?קישור(?:\s+ה?אישי)?)\s*:/g;
+function pgDt(s){const d=String(s||'').match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/),t=String(s||'').match(/(\d{1,2}):(\d{2})/);if(!d)return '';return d[3]+'-'+('0'+d[2]).slice(-2)+'-'+('0'+d[1]).slice(-2)+'T'+(t?('0'+t[1]).slice(-2)+':'+t[2]:'00:00')}
+function pgNorm(x){const raw=String(x.name||'');if(!/(מאת|תאריך|סטטוס|סיבה)\s*:/.test(raw))return x;
+  const b=('עבור: '+raw).replace(PGLB,'\n$1:'),L=re=>{const m=b.match(re);return m?m[1].trim():''};
+  return Object.assign({},x,{name:L(/(?:^|\n)\s*עבור\s*:\s*([^\n]+)/),by:L(/(?:^|\n)\s*מאת\s*:\s*([^\n]+)/)||x.by,a:pgDt(L(/(?:^|\n)\s*תאריך\s*:\s*([^\n]+)/))||x.a,
+    b:pgDt(L(/(?:^|\n)\s*עד\s+תאריך\s*:\s*([^\n]+)/))||x.b,st:L(/(?:^|\n)\s*סטטוס[^:\n]*:\s*([^\n]+)/)||x.st,why:L(/(?:^|\n)\s*סיבה\s*:\s*([^\n]+)/)||x.why})}
+function pgLatest(){const by=new Map();pgAll().forEach(x0=>{if(x0.alias)return;const x=pgNorm(x0),c=x.code||x.id,o=by.get(c);if(!o||(x.at||0)>(o.at||0))by.set(c,x)});return [...by.values()]}
 function pgAliases(){const m=new Map();pgAll().forEach(x=>{if(x.alias&&x.nk)m.set(x.nk,x.sid)});return m}
 /* Pgishonim writes "first name … last name"; our list is "last name first": the key of the name ignores the order */
 function pgSid(x,AL,A){const nk=nmKey(x.name||'');if(!nk)return '';if(AL.has(nk))return AL.get(nk)||'';const ex=A.filter(s=>nmKey(s.name)===nk);if(ex.length===1)return ex[0].id;if(ex.length>1)return '';
-  const t=nmTok(x.name);if(t.length<2)return '';const f=fzStu([t[t.length-1],...t.slice(0,-1)].join(' '),A)||fzStu(x.name,A);return f?f.id:''}
+  /* a small spelling difference only: the same words in any order (the family name can be two words), each one equal or one letter apart.
+     A name that is not clearly one student goes to the office to pick, so a permit never lands on the wrong student */
+  const t=nmTok(x.name);if(t.length<2)return '';const near=(p,q)=>p===q||(p.length>=4&&q.length>=4&&lev(p,q)<=1);
+  const C=A.filter(s=>{const u=nmTok(s.name);if(u.length!==t.length)return false;const left=u.slice();return t.every(w=>{const i=left.findIndex(v=>near(w,v));if(i<0)return false;left.splice(i,1);return true})});
+  return C.length===1?C[0].id:''}
 let _exC=null;
 function exCalc(){const M=S.exitAll||[],P=S.pgAll||[],St=S.students;if(_exC&&_exC.m===M&&_exC.p===P&&_exC.s===St)return _exC;
   const AL=pgAliases(),A=St.filter(s=>s.active!==false),pg=[],un=[];
@@ -3783,7 +3795,7 @@ function myWeekCard(){const tid=myTid();if(!tid||!canTeach())return '';const t=t
    with a handful of grades. here every exam is looked at inside each teacher's own group. */
 const AUK={ok:['תקין','good'],dup:['כפול זהה','bad'],near:['כנראה הוזן פעמיים','miss'],part:['חלקי','miss'],thin:['חסרים ציונים','miss']};
 /* the exam's name in the grades file; when the same name appears a few times there, its number is added: "מבחן גאולה ומשיח (2)" */
-const auName=(e,c)=>{const s=String((e.src||{})[c]||'');if(!s)return e.lbl||'';const m=s.match(/^(.*?)#(\d+)$/),b=(m?m[1]:s).trim();
+const auName=(e,c)=>{const s=String((e.src||{})[c]||'');if(!s)return e.lbl||e.scope||'';const m=s.match(/^(.*?)#(\d+)$/),b=(m?m[1]:s).trim();
   const twins=S.exams.some(x=>x!==e&&x.subj===e.subj&&String((x.src||{})[c]||'').replace(/#\d+$/,'').trim()===b);return twins&&m?b+' ('+m[2]+')':b};
 /* the groups of a subject in a class (the teacher of the subject when there are no groups), plus students that are in none */
 function auGroups(c,sj){const L=clsStu(c),k=gxSn(sj.n),T=sj.t&&sj.t[c];
@@ -3835,19 +3847,16 @@ ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[],seen=new Set();auAll().
 
 /* --- the audit screen, inside the grades tab --- */
 ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
-/* a cleanup tool for the grades that came from the old program: it shows only while those grades are in the current sheet period,
-   and disappears by itself when the next period is set, or when the office says it is done */
-function auVisible(){if(!canStudyA()||(S.scfg&&S.scfg.audDone))return false;const P=shCfg();return S.exams.some(e=>e.src&&Object.keys(e.src).length&&e.g&&inPer(e,P))}
-ACT.auDone=async()=>{if(!canStudyA())return;const a=await ask('סיום הבקרה','להסתיר את "בקרת מבחנים"? הכלי נועד לניקוי הציונים שהגיעו מתיק תק. ממילא הוא ייעלם לבד כשתוגדר התקופה הבאה של גיליונות ההערכה.',[{t:'ביטול',v:0},{t:'כן, סיימתי',v:1,c:'pri'}]);if(a.v!==1)return;
-  NEXTLOG='הסתיימה בקרת המבחנים של הציונים מתיק תק';if(await W(upd('studycfg','main',{audDone:true}),'✓'))V.gAud=false;render()};
+/* the audit stays in the grades screen: the exams of every teacher by his study groups, for whoever has full access */
+function auVisible(){return studyAdm()&&S.exams.some(e=>e.g&&Object.values(e.g).some(v=>v!=null))}
 function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.filter(x=>x.k===k).length,0),tot=R.reduce((a,r)=>a+r.X.length,0),dn=cnt('dup');
   const badge=k=>`<span class="aub au-${k}">${AUK[k][0]}</span>`,P=shCfg();
-  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><span class="bar" style="gap:6px">${w?'<button class="btn sm" data-act="auDone">✓ סיימתי את הבקרה</button>':''}<button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
+  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><span class="bar" style="gap:6px"><button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
    <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם, למשל את הקבוצות של מורה אחד.</p>
    <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span></div>
    <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
    ${R.length?R.map(r=>`<div class="card aug"><h3>${esc(r.gr.tea||'בלי מורה')} · ${esc(r.sj)} · שיעור ${esc(r.c)} <span class="small muted">· ${r.n} בחורים בקבוצה</span></h3>
-     <div class="tw"><table class="aut"><thead><tr><th>#</th><th>השם בקובץ הציונים</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th>בגיליון</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
+     <div class="tw"><table class="aut"><thead><tr><th>#</th><th>שם המבחן</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th>בגיליון</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
        <td class="n"><b>${x.n}</b>/${r.n}<div class="aubar"><i style="width:${Math.round(x.cov*100)}%"></i></div></td><td class="n">${gR(x.avg)}</td><td>${badge(x.k)}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td>
        <td class="small">${x.n<r.n&&r.gr.g?(x.own==='all'?'<b>לכל הקבוצה</b><div class="muted">מי שאין לו ציון: 0</div>':'<b>רק למי שיש ציון</b><div class="muted">לשאר לא יופיע</div>')+(x.man?'<div class="muted">(נקבע ידנית)</div>':'')+(w?`<button class="btn sm" style="margin-top:4px" data-act="auOwn" data-id="${esc(x.e.id+'|'+r.gr.id)}">${x.own==='all'?'רק למי שיש ציון':'לכל הקבוצה'}</button>`:''):'<span class="muted">כולם</span>'}</td>
        <td class="aua">${w?`${x.k==='dup'&&x.cdup?`<button class="btn sm" data-act="auDel" data-id="${esc(x.e.id+'|'+r.gr.id)}" style="border-color:var(--bad);color:var(--bad)">מחיקת ההעתק</button>`:(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
@@ -4929,7 +4938,7 @@ function pgRecent(){if(typeof pgLatest!=='function')return '';const R=pgLatest()
     const res=!ok?`<span style="color:var(--bad)">לא נקלט: הסטטוס במייל הוא "${esc(x.st||'ריק')}"</span>`:skip?'<span class="muted">סומן שאינו בחור שלנו</span>':!sid?'<span style="color:var(--wait)">השם לא זוהה. בוחרים את הבחור במסך הנוכחות</span>':'✓ '+esc(stuName(sid))+(past?' <span class="muted">(כבר חזר)</span>':'');
     return `<div class="it small"><b>${esc(x.name||'')}</b> · ${f(x.a)}${x.b?' עד '+f(x.b):''}<div>${res}<span class="muted"> · הגיע ${esc(agoTxt(x.at||Date.now()))}</span></div></div>`}).join('')}</div>`}
 function pgCard(){if(!(IS_OWNER||isAdmU())||!FBX())return '';pgSyncSub();const b=S.team.find(t=>t.bot==='pg'),st=S.pgSync;
-  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>${pgRecent()}
+  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(pgNorm({name:st.last}).name||st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>${pgRecent()}
    <div class="bar" style="margin-top:8px"><button class="btn" data-act="pgScript">📋 הסקריפט והוראות ההתקנה</button><button class="btn sm" style="margin-inline-start:auto" data-act="tmDel" data-id="${esc(b.id)}">נתק</button></div>`
    :`<p class="small muted">כל אישור יציאה שמגיע במייל מפגישונים לחשבון הייעודי ייכנס לכאן לבד, ובכל שיעור שבטווח הבחור יופיע מראש כחיסור באישור. בשביל זה נוצר משתמש מערכת שיכול רק לכתוב אישורים, ולא לקרוא שום דבר אחר.</p><button class="btn pri" data-act="pgMake">צור את החיבור</button>`}</div>`}
 ACT.pgMake=async()=>{if(!(IS_OWNER||isAdmU()))return;const a=new Uint8Array(15);crypto.getRandomValues(a);const pw='pg'+[...a].map(x=>x.toString(36)).join('').slice(0,18);
@@ -4964,7 +4973,7 @@ function txt_(h){return String(h).replace(/<a[^>]*href=["']([^"']+)["'][^>]*>/gi
 function line_(b,re){var m=b.match(re);return m?m[1].trim():''}
 function dt_(s){var d=s.match(/(\\d{1,2})[\\/.](\\d{1,2})[\\/.](\\d{4})/),t=s.match(/(\\d{1,2}):(\\d{2})/);if(!d)return '';
   return d[3]+'-'+('0'+d[2]).slice(-2)+'-'+('0'+d[1]).slice(-2)+'T'+(t?('0'+t[1]).slice(-2)+':'+t[2]:'00:00')}
-function parse_(body){var b=clean_(body),name=line_(b,/עבור\\s*:\\s*([^\\n]+)/);if(!name)return null;
+function parse_(body){var b=clean_(body).replace(/(עד\\s+תאריך|תאריך|עבור|מאת|סטטוס[^:\\n]{0,15}|סיבה|ה?קישור(?:\\s+ה?אישי)?)\\s*:/g,'\\n$1:'),name=line_(b,/עבור\\s*:\\s*([^\\n]+)/);if(!name)return null;
   var a=dt_(line_(b,/(?:^|\\n)\\s*תאריך\\s*:\\s*([^\\n]+)/)),e=dt_(line_(b,/עד\\s+תאריך\\s*:\\s*([^\\n]+)/)),code=line_(b,/pgishonim\\.com\\/s\\/([A-Za-z0-9]+)/);
   if(!code)code='h'+Utilities.computeDigest(Utilities.DigestAlgorithm.MD5,name+a+e).map(function(x){return ((x+256)%256).toString(16)}).join('').slice(0,12);
   return{name:name,by:line_(b,/מאת\\s*:\\s*([^\\n]+)/),a:a,b:e,st:line_(b,/סטטוס[^:\\n]*:\\s*([^\\n]+)/),why:line_(b,/סיבה\\s*:\\s*([^\\n]+)/),kind:line_(b,/(התקבלה[^\\n]*)/),code:code}}
