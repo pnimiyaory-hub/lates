@@ -533,6 +533,8 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 
 .tex{display:inline-block;border:0;border-radius:8px;background:#2e7d5b;color:#fff;font:inherit;font-size:11.5px;font-weight:700;padding:1px 7px;cursor:pointer;margin-inline-start:2px}.tex.rel{background:var(--surface2);color:#2e7d5b;border:1px solid #2e7d5b}.tile.k-exit{background:#e8f5ee;border-color:#2e7d5b}
 
+.lted{display:grid;gap:6px;max-height:62vh;overflow:auto;padding:2px}.lted textarea{width:100%;font:inherit;font-size:14px;line-height:1.5;resize:vertical}
+
 .tml{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.tmrow.blk{opacity:.62}.tag.bad{background:var(--bad-soft);color:var(--bad)}.pwbig{font-size:21px;letter-spacing:1px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:2px 10px;background:var(--surface2);border-radius:8px}tr.bad td{background:var(--bad-soft)}td.bad{color:var(--bad)}
 
 .calm{font-weight:800;margin:14px 0 6px;color:var(--muted)}.cali{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--surface)}.cali[data-act]{cursor:pointer}.cali.past{opacity:.55}.cali.now{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,111,181,.18)}
@@ -542,7 +544,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .nh{display:flex;gap:8px;align-items:center}.nic{font-size:18px}.nnew{font-size:11px;font-weight:800;color:#fff;background:#e74c3c;border-radius:8px;padding:0 6px;margin-inline-start:auto}.nt{margin-top:4px;white-space:pre-wrap;line-height:1.5}.nrows{margin-top:6px;border-collapse:collapse}.nrows td{padding:2px 8px 2px 0;font-size:14px}.nrows td:first-child{color:var(--muted);padding-inline-end:16px}
 
 .pgst{padding-inline-start:20px;line-height:1.6}.pgst li{margin-bottom:6px}.pgurl{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:6px;background:var(--surface2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
-.whob{cursor:pointer;font:inherit;font-size:13px}.whob:hover{border-color:var(--accent);color:var(--text)}#asBar{position:fixed;bottom:0;left:0;right:0;z-index:96;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;background:#5b3a8e;color:#fff;font-size:14.5px;box-shadow:0 -4px 14px #0003}#asBar .btn{background:#fff;color:#5b3a8e;border-color:#fff;font-weight:700}body.asmode{padding-bottom:64px}.asi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.asi:hover{border-color:var(--accent)}
+.whob{cursor:pointer;font:inherit;font-size:13px}.whob:hover{border-color:var(--accent);color:var(--text)}body.asmode .ft{padding-bottom:58px}#asBar{position:fixed;bottom:0;left:0;right:0;z-index:96;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;background:#5b3a8e;color:#fff;font-size:14.5px;box-shadow:0 -4px 14px #0003}#asBar .btn{background:#fff;color:#5b3a8e;border-color:#fff;font-weight:700}body.asmode{padding-bottom:64px}.asi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.asi:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -590,7 +592,7 @@ const r1=n=>Math.round(n*10)/10;
 
 /* ================= state ================= */
 const S={grpAll:[],grps:[],tripAll:[],trips:null,tcfg:null,examAll:[],exams:[],scfg:null,teachers:[],retAll:[],lateAll:[],letAll:[],stuAll:[],bin:[],students:[],returns:[],lates:[],team:[],cfg:null,letters:[],log:[]};
-const V={mod:'late',drawer:false,sgMode:false,tab:'home',lv:'all',st:'all',ret:'',cls:'',q:'',sel:new Set(),ssel:new Set(),rep:'sum',sq:'',scls:'',sfil:'all',sgf:'open',sgq:'',tmq:'',tmHits:[]};
+const V={mod:'late',drawer:false,sgMode:false,tab:'home',lv:'all',st:'open',ret:'',cls:'',q:'',sel:new Set(),ssel:new Set(),rep:'sum',sq:'',scls:'',sfil:'all',sgf:'open',sgq:'',tmq:'',tmHits:[]};
 let db=null,user=null,dl=null,me=null,IS_OWNER=false,READY=false,D=null,ROLE='viewer',MYID=null;
 const DEF={cutoff:'2026-10-25',remind:5,
   ladder:[{text:'מכתב להורים + דף התחייבות חתום',task:'החתמת מכתב'},{text:'טיפול מוגבר: שיחה עם הבחור, השעיה בבית, זימון הורים',task:''},{text:'טיפול מוגבר: זימון הורים והחלטת הנהלה',task:''},{text:'טיפול מוגבר: זימון הורים והחלטת הנהלה',task:''}],
@@ -760,17 +762,17 @@ function vHome(){
 function filtered(){
   const d=dv();let a=d.rows;
   if(V.lv==='hist')a=a.filter(x=>!x.counted);else{a=a.filter(x=>x.counted);if(V.lv!=='all')a=a.filter(x=>x.lk===+V.lv)}
-  if(V.st==='miss')a=a.filter(x=>x.min==null);else if(V.st!=='all'&&V.lv!=='hist')a=a.filter(x=>x.status===V.st);
+  if(V.st==='miss')a=a.filter(x=>x.min==null);else if(V.lv!=='hist')a=a.filter(x=>stPass(x));
   if(V.ret)a=a.filter(x=>x.r.id===V.ret);
   if(V.cls)a=a.filter(x=>x.s&&x.s.cls===V.cls);
   if(V.q){const ws=norm(V.q).split(' ');a=a.filter(x=>{const n=norm(stName(x));return ws.every(w=>n.includes(w))})}
   return a.slice().sort((a,b)=>(a.r.date<b.r.date?1:a.r.date>b.r.date?-1:0)||(b.level-a.level)||stName(a).localeCompare(stName(b),'he'))}
 function vCare(){
-  const d=dv(),w=canW(),cfg=CFG(),all=d.rows.filter(x=>x.counted);
+  const d=dv(),w=canW(),cfg=CFG(),all=d.rows.filter(x=>x.counted&&stPass(x));
   const n=k=>k==='all'?all.length:k==='hist'?d.rows.filter(x=>!x.counted).length:all.filter(x=>x.lk===+k).length;
   const a=filtered();
   const seg=[['all','הכול'],['1','ראשון'],['2','שני'],['3','שלישי'],['4','רביעי ומעלה'],['hist','היסטוריה']].map(([k,t])=>`<button class="${V.lv===k?'on':''}" data-act="setLv" data-v="${k}">${t}<span class="c">${n(k)}</span></button>`).join('');
-  const sts=[['all','הכל'],['wait','ממתין להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים']].map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t}</button>`).join('');
+  const sts=stsChips(d);
   const rets=S.returns.slice().sort((a,b)=>a.date<b.date?1:-1);
   const sel=V.sel;const visIds=a.map(x=>x.id);const allSel=visIds.length&&visIds.every(i=>sel.has(i));
   const rows=a.map(x=>{const l=x.l;
@@ -778,7 +780,7 @@ function vCare(){
     ${w?`<td data-stop><input type="checkbox" data-act="selOne" data-id="${x.id}" ${sel.has(x.id)?'checked':''}></td>`:''}
     <td><b>${esc(stName(x))}</b></td><td class="n">${esc(x.s?x.s.cls||'':'')}</td><td title="${esc(gFmt(x.r.date)+(x.r.name?' · '+x.r.name:''))}">${esc(hS(x.r.date))}${x.r.name?`<div class="small muted">${esc(x.r.name)}</div>`:''}</td><td class="n">${minTxt(x)}</td><td class="n">${lvBadge(x)}</td>
     <td class="wrap">${esc(x.treat)}${x.overdue?` <span class="od">· ממתין ${x.days} ימים</span>`:''}${x.l.sig==='mid'&&x.status==='pend'?` <span class="muted">· ⏳ ${esc(x.l.sigNote||'')}</span>`:x.l.sig==='no'&&x.l.done!=='yes'?' <span class="od">· לא הגיש</span>':''}</td>
-    <td class="n">${x.counted?(l.letter==='yes'?'✓ '+hS(l.letterDate||''):l.letter==='no'?'לא':'—'):''}</td><td>${esc(l.task||'')}</td>
+    <td class="n">${x.counted?(l.letter==='yes'?'✓ '+hS(l.letterDate||'')+(l.ls?' '+(l.ls.wf||l.ls.wm?'💬':'')+(l.ls.m?'✉':''):''):l.letter==='no'?'לא':'—'):''}</td><td>${esc(l.task||'')}</td>
     <td class="n">${x.counted?(l.done==='yes'?'✓ '+hS(l.doneDate||''):l.done==='no'?'לא':'—'):''}</td><td class="n">${stBadge(x)}</td></tr>`}).join('');
   return `<div class="bar"><div class="seg">${seg}</div></div>
   ${V.lv!=='hist'?`<div class="bar"><div class="chips">${sts}</div></div>`:''}
@@ -786,7 +788,7 @@ function vCare(){
   <select data-ch="ret"><option value="">כל החזרות</option>${rets.map(r=>`<option value="${r.id}" ${V.ret===r.id?'selected':''}>${esc(retLabel(r))}</option>`).join('')}</select>
   <select data-ch="cls"><option value="">כל השיעורים</option>${cfg.classes.map(c=>`<option ${V.cls===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
   <button class="btn" data-act="exportView">ייצוא התצוגה לאקסל</button></div>
-  ${a.length?`<div class="tw hc"><table><thead><tr>${w?`<th><input type="checkbox" data-act="selAll" ${allSel?'checked':''} title="בחר הכול"></th>`:''}<th>בחור</th><th class="n">שיעור</th><th>חזרה</th><th class="n">איחור</th><th class="n">דרגה</th><th>טיפול נדרש</th><th class="n">מכתב</th><th>מטלה</th><th class="n">בוצעה</th><th class="n">סטטוס</th></tr></thead><tbody>${rows}</tbody></table></div><div class="cc">${a.slice(0,150).map(x=>lateCard(x,w)).join('')}</div>`:'<div class="empty">אין איחורים בתצוגה הזו</div>'}
+  ${a.length?`<div class="tw hc"><table><thead><tr>${w?`<th><input type="checkbox" data-act="selAll" ${allSel?'checked':''} title="בחר הכול"></th>`:''}<th>בחור</th><th class="n">שיעור</th><th>חזרה</th><th class="n">איחור</th><th class="n">דרגה</th><th>טיפול נדרש</th><th class="n">מכתב</th><th>מטלה</th><th class="n">בוצעה</th><th class="n">סטטוס</th></tr></thead><tbody>${rows}</tbody></table></div><div class="cc">${a.slice(0,150).map(x=>lateCard(x,w)).join('')}</div>`:'<div class="empty">'+(V.st==='open'&&V.lv!=='hist'?'אין איחורים פתוחים: כל האיחורים בתצוגה הזו טופלו עד הסוף.':'אין איחורים בתצוגה הזו')+'</div>'}
   ${w&&sel.size?`<div class="bulk"><b>${sel.size} נבחרו</b><button class="btn pri" data-act="bulkLetter">✉ מכתב נשלח</button><button class="btn pri" data-act="bulkDone">✔ בוצעה</button><button class="btn" data-act="bulkLetters">📄 מכתבים</button><button class="btn" data-act="bulkTask">קבע מטלה</button><button class="btn" data-act="selClear">נקה</button></div>`:''}`}
 
 function stuStatus(sid){const o=dv().stu.get(sid);if(!o||!o.tot)return{t:'ללא איחור',c:'hist',lv:0};if(!o.cnt)return{t:'היסטוריה בלבד ('+o.hist+')',c:'hist',lv:0};return{t:'איחור '+o.cnt,c:o.cnt>=2?'bad':'wait',lv:o.cnt}}
@@ -1246,7 +1248,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`:''}</div></nav></div>`}
+  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}</div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2411,7 +2413,7 @@ const shStat=s=>{const x=shSent(s.id),o=[];if(x.m)o.push(x.m.v==='g'?'✉ נפת
 async function shMark(s,f,x){const pk=shPK(),v=Object.assign({at:new Date().toISOString(),by:myName()||''},x||{});
   try{if(S.scfg)await upd('studycfg','main',{['sent.'+pk+'.'+s.id+'.'+f]:v});
     else await put('studycfg','main',{subjects:subjList().map(z=>({n:z.n,a:z.a||[],t:z.t||{}})),sent:{[pk]:{[s.id]:{[f]:v}}}})}catch(e){console.warn(e)}}
-const MERR={auth:'הכניסה למערכת פגה. רעננו את הדף ונסו שוב.',perm:'לחשבון שלך אין הרשאה לשלוח מיילים. צריך הרשאת עריכה ב"לימודים והערכה".',
+const MERR={auth:'הכניסה למערכת פגה. רעננו את הדף ונסו שוב.',perm:'לחשבון שלך אין הרשאה לשלוח מיילים מהמערכת. אם הסקריפט של שליחת המיילים חובר לפני העדכון האחרון, צריך לעדכן אותו בהגדרות שליחת המיילים.',
   quota:'נגמרה המכסה היומית של ג\'ימייל, 100 נמענים ביום. את השאר אפשר לשלוח מחר מאותו מקום, ומי שכבר קיבל לא יקבל שוב.','no-to':'אין כתובת מייל תקינה.',
   net:'לא הצלחתי להתחבר לסקריפט השליחה. בדקו את החיבור לאינטרנט, ואת הקישור בהגדרות שליחת המיילים.'};
 async function mailPost(q,url){let tk='';try{tk=window.__FB&&window.__FB.token?await window.__FB.token():''}catch(e){}
@@ -2506,12 +2508,12 @@ ACT.shMailAll=async()=>{if(!canStudyA()||!mailCfg().url)return;const L=shAll().f
   closeEl(m);if(ok)logIt('נשלחו במייל '+ok+' גיליונות הערכה להורים ('+shScN()+')','');
   ask(ok?'נשלחו '+ok+' מיילים ✓':'לא נשלחו מיילים',(fatal?'<p style="color:var(--bad)">'+esc(fatal.message)+'</p>':'')+(bad.length?'<p>לא נשלח אל:<br>'+bad.map(esc).join('<br>')+'</p>':'')+(stop&&!fatal?'<p>השליחה נעצרה. אפשר להמשיך מאותו כפתור.</p>':''),[{t:'סגור',v:0,c:'pri'}]);render()};
 const MAIL_GS=["// שליחת גיליונות הערכה להורים במייל - מערכת הישיבה",
-"// שולח רק בבקשה ממי שנכנס למערכת ויש לו הרשאת עריכה בלימודים והערכה.",
+"// שולח רק בבקשה ממי שנכנס למערכת ויש לו הרשאת עריכה בלימודים והערכה או במעקב איחורים.",
 "var PROJECT = '__PID__';",
 "var OWNERS = __OWN__;",
 "",
 "function doGet() {",
-"  return out({ok: true, app: 'yeshiva-mail'});",
+"  return out({ok: true, app: 'yeshiva-mail', v: 2});",
 "}",
 "",
 "function doPost(e) {",
@@ -2519,7 +2521,7 @@ const MAIL_GS=["// שליחת גיליונות הערכה להורים במיי�
 "    var q = JSON.parse(e.postData.contents);",
 "    var who = check(q.token);",
 "    var left = MailApp.getRemainingDailyQuota();",
-"    if (q.test) return out({ok: true, who: who, left: left, from: Session.getEffectiveUser().getEmail()});",
+"    if (q.test) return out({ok: true, v: 2, who: who, left: left, from: Session.getEffectiveUser().getEmail()});",
 "    var to = (q.to || []).filter(function (x) { return /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(x); });",
 "    if (!to.length) return out({ok: false, err: 'no-to'});",
 "    if (left < to.length) return out({ok: false, err: 'quota', left: left});",
@@ -2541,7 +2543,8 @@ const MAIL_GS=["// שליחת גיליונות הערכה להורים במיי�
 "  while (part.length % 4) part += '=';",
 "  var p = JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(part)).getDataAsString());",
 "  var em = String(p.email || '').toLowerCase();",
-"  if (!em || p.aud !== PROJECT || !p.email_verified || p.exp * 1000 < Date.now()) throw new Error('auth');",
+"  if (!em || p.aud !== PROJECT || p.exp * 1000 < Date.now()) throw new Error('auth');",
+"  if (!p.email_verified && !/@users\\.[a-z0-9-]+\\.firebaseapp\\.com$/.test(em)) throw new Error('auth');",
 "  var cache = CacheService.getScriptCache();",
 "  var key = 'ok' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t)).slice(0, 40);",
 "  if (cache.get(key)) return em;",
@@ -2556,7 +2559,8 @@ const MAIL_GS=["// שליחת גיליונות הערכה להורים במיי�
 "    var f = JSON.parse(r.getContentText()).fields || {};",
 "    var mods = (f.mods && f.mods.mapValue && f.mods.mapValue.fields) || {};",
 "    var st = mods.study ? Number(mods.study.integerValue || mods.study.doubleValue || 0) : 0;",
-"    if (st < 2) throw new Error('perm');",
+"    var lt = mods.late ? Number(mods.late.integerValue || mods.late.doubleValue || 0) : 0;",
+"    if (st < 2 && lt < 2) throw new Error('perm');",
 "  }",
 "  cache.put(key, '1', 600);",
 "  return em;",
@@ -2579,7 +2583,7 @@ ACT.shMailSet=()=>{if(!IS_OWNER)return;const ML=mailCfg();
    <p class="small muted">אם המסכים של גוגל באנגלית, אלה השמות שם:<br><span dir="ltr">Deploy › New deployment › Web app › Execute as: Me › Who has access: Anyone</span><br><span dir="ltr">Advanced › Go to … (unsafe) › Allow</span></p>
    <div class="btnrow" style="justify-content:flex-start"><button class="btn" id="gC">📋 העתקת הקוד</button></div>
    <label class="fld full"><span>הקישור של אפליקציית האינטרנט</span><input id="gU" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(ML.url||'')}"></label>
-   <p class="small muted">הסקריפט שולח רק כשמבקש את זה מי שנכנס למערכת עם הרשאת עריכה ב"לימודים והערכה". חשבון ג'ימייל רגיל מאפשר עד 100 נמענים ביום.${ML.from?' כרגע המיילים נשלחים מ־'+esc(ML.from)+'.':''}</p>
+   <p class="small muted">הסקריפט שולח רק כשמבקש את זה מי שנכנס למערכת עם הרשאת עריכה ב"לימודים והערכה" או ב"מעקב איחורים". חשבון ג'ימייל רגיל מאפשר עד 100 נמענים ביום.${ML.from?' כרגע המיילים נשלחים מ־'+esc(ML.from)+'.':''}</p>
    <div class="btnrow"><button class="btn pri" id="gS">בדיקה ושמירה</button>${ML.url?'<button class="btn bad" id="gD">ניתוק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   $('#gC',m).onclick=async()=>{try{await navigator.clipboard.writeText(mailGs());toast('הקוד הועתק ✓')}catch(e){const t=document.createElement('textarea');t.value=mailGs();t.style.cssText='width:100%;height:160px;direction:ltr';$('#gC',m).after(t);t.select();toast('סמנו את הקוד והעתיקו אותו','err')}};
   $('#gS',m).onclick=async()=>{const u=$('#gU',m).value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){toast('הקישור צריך להתחיל ב־https://script.google.com/macros/s/ ולהיגמר ב־exec','err');return}
@@ -2920,7 +2924,9 @@ const stLv=()=>IS_OWNER?4:modLv('study');
 const canTeach=()=>(IS_OWNER||modLv('study')>=2)&&platW()&&!yearRO()&&!shabLock();
 const studyAdm=()=>stLv()>=4;
 const studyAll=()=>stLv()>=3;
-function myTid(){const t=myTeam();if(t&&t.tid)return t.tid;const x=(S.teachers||[]).find(z=>z.email&&z.email===MYID);return x?x.id:''}
+/* who I am; while the owner views the system as someone else, it is that person */
+const meId=()=>(typeof AS!=='undefined'&&AS.id)||MYID;
+function myTid(){const t=myTeam();if(t&&t.tid)return t.tid;const me=meId(),x=(S.teachers||[]).find(z=>z.email&&z.email===me);return x?x.id:''}
 const myRolesT=()=>{const t=(S.teachers||[]).find(x=>x.id===myTid());return (t&&t.roles)||[]};
 function studyTabs(){const L=stLv(),my=[['my',L===2&&myTid()?'השיעורים שלי':'נוכחות']];
   if(L===2)return[...my,['exams','לוח מבחנים'],['grades','ציונים'],['tt','מערכת שעות']];
@@ -2979,6 +2985,7 @@ ACT.lClose=()=>{V.myL='';V.myPick=1;V.myX=null;render()};
 ACT.myDay=el=>{const n=+el.dataset.n;V.myD=n?iso(new Date(pd(V.myD||today()).getTime()+n*864e5+36e5)):today();V.myL='';V.myPick=1;V.myX=null;render()};
 CHG.myD=v=>{if(v.value){V.myD=v.value;V.myL='';V.myPick=1;V.myX=null;render()}};
 ACT.bdF=el=>{V.bdF=el.dataset.v;render()};
+ACT.bdS=el=>{V.bdS=el.dataset.v;render()};
 
 /* ---------- late: a strip opens where the button was; the middle is "now", to the right earlier, to the left later ---------- */
 /* lateness counts from the start of the lesson, or 5 minutes after another rabbi released him */
@@ -3048,13 +3055,17 @@ function lPanel(l){const e=ATT(l.key),SS=lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c
    ${l.g&&canTeach()&&SS.length?`<div class="small muted lq">חושב שאחד הבחורים כאן לא אמור להיות בקבוצה הזו? <button class="lnk" data-act="lAsk" data-k="${esc(l.key)}">לחץ כאן</button></div>`:''}</div>`}
 function lChip(l,cur){const e=ATT(l.key),n=e?Object.values(e.s||{}).filter(v=>v&&v.k).length:0;
   return `<button class="lchip ${cur&&cur.key===l.key?'on':''} ${e?'ok':''}" data-act="lOpen" data-k="${esc(l.key)}"><b>${esc(l.a)}</b> ${esc(l.subj)}<small>${esc(l.g?(gTitle(grpById(l.g)||{})||''):'')} ${esc((l.cls||[]).join(', '))}${e?' · ✓'+(n?' '+n:''):''}</small></button>`}
-function boardCard(all,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V.bdF||(isT?'now':'all');
+/* a mashgiach sees first his own lessons and the ones he is in charge of; one button shows the whole yeshiva. full editors see everything */
+function bdScope(){const tid=myTid();return studyAll()&&!studyAdm()&&tid?(V.bdS||'me'):'all'}
+function boardCard(all0,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V.bdF||(isT?'now':'all'),tid=myTid(),sc=bdScope(),sw=studyAll()&&!studyAdm()&&tid;
+  const all=sc==='me'?all0.filter(l=>l.t===tid||l.m===tid):all0;
   const L=all.filter(l=>f==='all'?true:f==='now'?(isT&&n>=tMin(l.a)-10&&n<=tMin(l.b)+10):(!ATT(l.key)&&(d<today()||(isT&&tMin(l.b)<n))));
   const done=all.filter(l=>ATT(l.key)).length;
-  return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">כל השיעורים ${isT?'היום':esc(hW(d))}</h3><span class="small muted">${done} מתוך ${all.length} נרשמו</span></div>
+  return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">${sc==='me'?'השיעורים שבאחריותי':'כל השיעורים'} ${isT?'היום':esc(hW(d))}</h3><span class="small muted">${done} מתוך ${all.length} נרשמו</span></div>
+   ${sw?`<div class="bar" style="margin:6px 0">${[['me','שבאחריותי'],['all','כל הישיבה']].map(([k,tx])=>`<button class="btn sm ${sc===k?'pri':''}" data-act="bdS" data-v="${k}">${tx}</button>`).join('')}</div>`:''}
    <div class="bar" style="margin:6px 0">${(isT?[['now','עכשיו']]:[]).concat([['all','כל היום'],['miss','שהסתיימו בלי נוכחות']]).map(([k,tx])=>`<button class="btn sm ${f===k?'pri':''}" data-act="bdF" data-v="${k}">${tx}</button>`).join('')}</div>
    ${L.length?`<div class="tw"><table><thead><tr><th>שעה</th><th>מקצוע</th><th>מי</th><th>שיעור</th><th>נוכחות</th></tr></thead><tbody>${L.map(l=>{const e=ATT(l.key),s=e?Object.values(e.s||{}).filter(Boolean):[],lt=s.filter(v=>v.k==='l').length,ab=s.filter(v=>v.k==='a').length;
-     return `<tr class="clk ${cur&&cur.key===l.key?'sel':''}" data-act="lOpen" data-k="${esc(l.key)}"><td class="n">${esc(l.a)}–${esc(l.b)}</td><td>${esc(l.subj)}</td><td>${esc(lWho(l))}</td><td>${esc((l.cls||[]).join(', '))}</td><td>${e?'<span style="color:var(--done)">✓ נרשם</span>'+(lt?' · '+lt+' איח׳':'')+(ab?' · '+ab+' חיס׳':''):(isT&&tMin(l.a)>n)||d>today()?'<span class="muted">עוד לא התחיל</span>':'<span style="color:var(--wait)">לא נרשם</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="muted small">${f==='now'?'אין שיעורים ברגע זה.':f==='miss'?'אין שיעורים שהסתיימו בלי נוכחות.':'אין שיעורים ביום הזה לפי מערכת השעות.'}</div>`}</div>`}
+     return `<tr class="clk ${cur&&cur.key===l.key?'sel':''}" data-act="lOpen" data-k="${esc(l.key)}"><td class="n">${esc(l.a)}–${esc(l.b)}</td><td>${esc(l.subj)}</td><td>${esc(lWho(l))}</td><td>${esc((l.cls||[]).join(', '))}</td><td>${e?'<span style="color:var(--done)">✓ נרשם</span>'+(lt?' · '+lt+' איח׳':'')+(ab?' · '+ab+' חיס׳':''):(isT&&tMin(l.a)>n)||d>today()?'<span class="muted">עוד לא התחיל</span>':'<span style="color:var(--wait)">לא נרשם</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="muted small">${f==='now'?'אין שיעורים ברגע זה.':f==='miss'?'אין שיעורים שהסתיימו בלי נוכחות.':'אין שיעורים ביום הזה לפי מערכת השעות.'}${sc==='me'&&!all.length&&all0.length?' השיעורים שבאחריותך הם אלה שאתה מלמד, ואלה שאתה רשום בהם בעמודה "משגיח" במערכת השעות.':''}</div>`}</div>`}
 function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons(d),mine=tid?all.filter(l=>l.t===tid||(l.act&&l.m===tid)):[];
   let cur=V.myL?all.find(l=>l.key===V.myL):null;if(!cur&&!V.myPick&&d===today()){cur=nowLesson(mine);if(cur)V.myL=cur.key}
   const P=attPend();
@@ -3190,7 +3201,7 @@ const pullAll=()=>S.pullAll||[];
 function pullIdx(a){const m=new Map();a.forEach(p=>{const k=p.d+'|'+p.sid;if(!m.has(k))m.set(k,[]);m.get(k).push(p)});S.pullBy=m}
 function pullFor(l,sid){const L=(S.pullBy&&S.pullBy.get(l.d+'|'+sid))||[],st=tMin(l.a),en=tMin(l.b);let r=null;
   L.forEach(p=>{if(p.a>=en)return;if(p.b!=null&&p.b+5<=st)return;if(!r||p.a>r.a)r=p});return r}
-const myPulls=()=>pullAll().filter(p=>p.w===MYID&&p.d===today()&&p.b==null);
+const myPulls=()=>pullAll().filter(p=>p.w===meId()&&p.d===today()&&p.b==null);
 function lessonNow(sid){const n=nowMin();return dayLessons(today()).find(l=>n>=tMin(l.a)&&n<=tMin(l.b)&&lIds(l).includes(sid))||null}
 const PWHY=['שיחה אישית','חזרה למבחן','מבחן בעל פה','שיחה עם המשפיע','עזרה בסידור','בירור משמעתי','טיפול רפואי'];
 function chipsOne(box,inp){box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const was=b.classList.contains('on');box.querySelectorAll('[data-w]').forEach(z=>z.classList.remove('on'));if(!was){b.classList.add('on');if(inp)inp.value=b.dataset.w}else if(inp)inp.value=''})}
@@ -3356,6 +3367,156 @@ function pgUnCard(){const L=pgUn();if(!L.length||!studyAll())return '';const A=S
    ${canTeach()?`<select data-ch="pgPick" data-nk="${esc(nmKey(x.name))}" data-nm="${esc(x.name)}" style="max-width:220px"><option value="">בחר בחור…</option>${A.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.cls||'')}</option>`).join('')}<option value="-">זה לא בחור שלנו</option></select>`:''}</div>`).join('')}</div></div>`}
 CHG.pgPick=v=>{if(!v.value||!studyAll()||!canTeach())return;const sid=v.value==='-'?'':v.value,nk=v.dataset.nk;LASTCOL='pgin';NEXTLOG='שם מפגישונים "'+v.dataset.nm+'" '+(sid?'זוהה כ'+stuName(sid):'סומן כלא שלנו');
   W(put('pgin','al'+hashS(nk),{alias:true,nk,sid,name:v.dataset.nm,a:'',by:myName()||'',at:Date.now()}),'נשמר ✓')};
+
+/* ================= late letters: open items, wording, a sentence per level, sending to parents ================= */
+
+/* ---- the care tab: "open" = every counted late whose treatment is not finished ---- */
+const stPass=(x,k)=>{k=k||V.st;return k==='all'?true:k==='miss'?x.min==null:k==='open'?x.status!=='done':x.status===k};
+const STS=[['open','פתוחים'],['wait','ממתין להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים'],['all','הכל']];
+function stsChips(d){const base=d.rows.filter(x=>x.counted&&(V.lv==='all'||V.lv==='hist'||x.lk===+V.lv));
+  return STS.map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t} <b>${base.filter(x=>stPass(x,k)).length}</b></button>`).join('')}
+
+/* ---- a paragraph's text in the Word template ---- */
+const W14NS='http://schemas.microsoft.com/office/word/2010/wordml';
+const ptext=p=>[...p.getElementsByTagNameNS(WNS,'t')].map(t=>t.textContent).join('');
+/* change the text of a paragraph, touching only the part that changed, so bold or underlined words around it keep their look */
+function setParaText(p,v){const ts=[...p.getElementsByTagNameNS(WNS,'t')];if(!ts.length)return;
+  const txt=ts.map(t=>t.textContent),old=txt.join('');if(old===v)return;
+  let a=0;while(a<old.length&&a<v.length&&old[a]===v[a])a++;
+  let b=0;while(b<old.length-a&&b<v.length-a&&old[old.length-1-b]===v[v.length-1-b])b++;
+  const e=old.length-b,mid=v.slice(a,v.length-b),starts=[];let q=0;txt.forEach(s=>{starts.push(q);q+=s.length});
+  const at=i=>{for(let j=0;j<ts.length;j++)if(i>=starts[j]&&i<starts[j]+txt[j].length)return j;return ts.length-1};
+  const j0=a>0?at(a-1):at(0),j1=e>a?at(e-1):j0,cur=txt.slice();
+  if(j0===j1)cur[j0]=cur[j0].slice(0,a-starts[j0])+mid+cur[j0].slice(e-starts[j0]);
+  else{cur[j0]=cur[j0].slice(0,a-starts[j0])+mid;for(let z=j0+1;z<j1;z++)cur[z]='';cur[j1]=cur[j1].slice(e-starts[j1])}
+  ts.forEach((t,z)=>{if(cur[z]!==txt[z]){t.textContent=cur[z];t.setAttributeNS(XMLNS,'xml:space','preserve')}})}
+/* a new paragraph that looks like src */
+function mkPara(doc,src,text){const p=src.cloneNode(true);[...p.attributes].filter(a=>a.namespaceURI===W14NS).forEach(a=>p.removeAttributeNode(a));
+  const r=[...p.children].find(c=>c.localName==='r'&&c.getElementsByTagNameNS(WNS,'t').length);
+  [...p.children].forEach(c=>{if(c.localName!=='pPr'&&c!==r)p.removeChild(c)});
+  if(!r){const nr=doc.createElementNS(WNS,'w:r'),t=doc.createElementNS(WNS,'w:t');nr.appendChild(t);p.appendChild(nr);t.textContent=text;t.setAttributeNS(XMLNS,'xml:space','preserve');return p}
+  [...r.children].forEach(c=>{if(c.localName!=='rPr'&&c.localName!=='t')r.removeChild(c)});
+  const T=[...r.getElementsByTagNameNS(WNS,'t')];T.slice(1).forEach(t=>r.removeChild(t));T[0].textContent=text;T[0].setAttributeNS(XMLNS,'xml:space','preserve');return p}
+
+/* ---- a sentence per level of the late ---- */
+const LVK=[[1,'איחור ראשון'],[2,'איחור שני'],[3,'איחור שלישי'],[4,'איחור רביעי ומעלה']];
+const ltLv=()=>CFG().ltLv||{};
+const ltLvPos=()=>CFG().ltLvPos||'req';
+const lvLines=lv=>String(ltLv()[Math.min(Math.max(+lv||1,1),4)]||'').split(/\n+/).map(z=>z.trim()).filter(Boolean);
+function lvInsert(doc,lv){const P=[...doc.getElementsByTagNameNS(WNS,'p')],L=lvLines(lv),K='{{משפט_לפי_מדרג}}';
+  const own=P.find(p=>ptext(p).includes(K));
+  if(own){if(!L.length){own.parentNode.removeChild(own);return}
+    let prev=own;L.slice(1).forEach(ln=>{const q=mkPara(doc,own,ln);own.parentNode.insertBefore(q,prev.nextSibling);prev=q});setParaText(own,ptext(own).replace(K,L[0]));return}
+  if(!L.length)return;
+  const has=k=>P.find(p=>ptext(p).includes(k)),fmt=has('{{פרט_הגעה}}');let anchor,before=false;
+  if(ltLvPos()==='facts')anchor=has('{{רק_באיחור_חוזר}}')||fmt;
+  else{anchor=has('{{הדגשה_באיחור_חוזר}}');if(!anchor){anchor=P.find(p=>/חתימת/.test(ptext(p)));before=!!anchor}}
+  const inReq=ltLvPos()==='req'&&anchor&&!before;anchor=anchor||fmt;if(!anchor)return;const src=inReq?anchor:(fmt||anchor),ref=before?anchor:anchor.nextSibling;
+  L.forEach(ln=>anchor.parentNode.insertBefore(mkPara(doc,src,ln),ref))}
+
+ACT.ltLvSave=()=>{if(!canSet())return;const o={};document.querySelectorAll('[data-ltlv]').forEach(t=>{const v=t.value.replace(/[ \t]+$/gm,'').trim();if(v)o[t.dataset.ltlv]=v});
+  const pos=($('#ltLvPos')||{}).value||'req';NEXTLOG='עודכנו המשפטים לפי דרגת האיחור במכתב';W(putCfg({ltLv:o,ltLvPos:pos}),'נשמר ✓')};
+function ltLvCard(w){const dis=w?'':'disabled',L=ltLv();
+  return `<div class="card"><h3>משפט נוסף לפי דרגת האיחור</h3><p class="small muted">המשפט נכנס למכתב רק בדרגה שלו. אפשר כמה שורות, וכל שורה תהיה פסקה. אפשר להשתמש באותם סימנים של המכתב, למשל {{שם_פרטי}}. שדה ריק: אין משפט נוסף.</p>
+   <div class="frm">${LVK.map(([k,t])=>`<label class="fld full"><span>${t} <button type="button" class="btn sm" style="padding:0 8px;min-height:0" data-act="ltPv" data-lv="${k}">👁 תצוגה</button></span><textarea data-ltlv="${k}" rows="2" ${dis}>${esc(L[k]||'')}</textarea></label>`).join('')}
+   <label class="fld full"><span>איפה במכתב</span><select id="ltLvPos" ${dis}><option value="req" ${ltLvPos()==='req'?'selected':''}>לפני שורות החתימה, אחרי "חזרת בנכם… תתאפשר רק באמצעות מכתב זה"</option><option value="facts" ${ltLvPos()==='facts'?'selected':''}>אחרי פירוט האיחור</option></select></label></div>
+   ${w?'<div class="btnrow"><button class="btn pri" data-act="ltLvSave">שמור</button></div>':''}
+   <p class="small muted">אם רוצים מיקום אחר, כותבים במקום הרצוי בתבנית ה־Word את הסימן {{משפט_לפי_מדרג}}.</p></div>`}
+
+/* ---- editing the wording of the letter itself ---- */
+const tplPack=(T,xml)=>{const d=new TextEncoder().encode(xml);return zipPack(T.ents.map(e=>e.name==='word/document.xml'?{name:e.name,method:0,crc:crc32(d),csize:d.length,usize:d.length,raw:d}:e))};
+ACT.ltEdit=async()=>{if(!canSet())return;let T;try{T=await tplLoad()}catch(e){toast('טעינת המכתב נכשלה','err');return}
+  const doc=new DOMParser().parseFromString(T.xml,'application/xml'),P=[...doc.getElementsByTagNameNS(WNS,'p')],L=P.map((p,i)=>({i,t:ptext(p)})).filter(z=>z.t.trim());
+  const m=modal(`<h3>✏ עריכת נוסח המכתב</h3><p class="small muted">כל תיבה היא פסקה במכתב. משנים את הטקסט ושומרים, והעיצוב נשמר: גופן, הדגשות ומיקום. מה שבסוגריים מסולסלים מתמלא לבד לכל בחור, ולכן לא משנים אותו. כדי להוסיף משפט לפי דרגת האיחור, יש לזה מקום נפרד בהגדרות.</p>
+   <div class="lted">${L.map(z=>`<textarea data-pi="${z.i}" rows="${Math.max(1,Math.ceil(z.t.length/62))}">${esc(z.t)}</textarea>`).join('')}</div>
+   <div id="ltW"></div><div class="btnrow"><button class="btn pri" id="ltS">שמור את הנוסח</button><button class="btn" data-close>סגור</button></div>`,'wide');
+  $('#ltS',m).onclick=async()=>{const ch=[...m.querySelectorAll('[data-pi]')].map(t=>({i:+t.dataset.pi,v:t.value.replace(/\s*\n\s*/g,' ')})).filter(z=>z.v!==L.find(y=>y.i===z.i).t);
+    if(!ch.length){toast('לא היה שינוי');return}
+    const known=new Set([...PH.map(z=>z[0]),...MARKS,'משפט_לפי_מדרג']),bad=[];
+    ch.forEach(z=>{const o=(z.v.match(/\{\{/g)||[]).length,c=(z.v.match(/\}\}/g)||[]).length;if(o!==c)bad.push('סוגריים מסולסלים לא סגורים: "'+z.v.slice(0,40)+'…"');
+      (z.v.match(/\{\{([^{}]*)\}\}/g)||[]).forEach(k=>{const kk=k.slice(2,-2).trim();if(!known.has(kk))bad.push('סימן לא מוכר: '+k)})});
+    if(bad.length){$('#ltW',m).innerHTML=`<div class="lwarn">${[...new Set(bad)].map(esc).join('<br>')}<br>אפשר לתקן, או לשמור בכל זאת. סימן לא מוכר יופיע במכתב בצהוב.</div>`;
+      if(!m.dataset.warned){m.dataset.warned='1';$('#ltS',m).textContent='שמור בכל זאת';return}}
+    ch.forEach(z=>setParaText(P[z.i],z.v));let out=new XMLSerializer().serializeToString(doc);if(!/^<\?xml/.test(out))out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+out;
+    const u=tplPack(T,out);if(u.length>600000){toast('התבנית גדולה מדי','err');return}
+    const nm=String(CFG().letterTplName||'המכתב המקורי של הישיבה').replace(/ · נערך באפליקציה$/,'')+' · נערך באפליקציה';
+    NEXTLOG='נערך נוסח המכתב להורים ('+ch.length+' פסקאות)';if(await W(putCfg({letterTpl:u8b64(u),letterTplName:nm}),'הנוסח נשמר ✓')){closeEl(m);setTimeout(()=>ACT.ltPv({dataset:{}}),300)}}};
+
+/* ---- sending the letter to the parents (WhatsApp and email), like the evaluation sheets ---- */
+const LTMD={body:"שלום רב,\nמצורף מכתב מהנהלת הישיבה בעניין האיחור של בנכם {{שם_פרטי}} שיחי' בחזרה לישיבה ב{{יום_איחור}} {{תאריך_איחור}}.\nנבקש להדפיס את המכתב, לחתום עליו, ולשלוח אותו חתום עם בנכם בחזרה הבאה לישיבה.\nבברכה,\nהנהלת הישיבה",
+  sub:'מכתב מהישיבה בעניין איחור · {{שם_פרטי}} {{שם_משפחה}}',nr:'נא לא להשיב למייל זה',name:'הנהלת הישיבה'};
+const ltM=()=>{const c=CFG().ltMsg||{},o={};Object.keys(LTMD).forEach(k=>o[k]=c[k]!=null&&c[k]!==''?c[k]:LTMD[k]);if(c.nr==='')o.nr='';return o};
+function ltFill(t,x,o){let M={};try{M=letterVals(x,o)}catch(e){}
+  return String(t||'').replace(/\{\{?\s*([^{}]+?)\s*\}?\}/g,(a,k)=>{k=k.trim().replace(/\s+/g,'_');return k in M?String(M[k]||''):a})}
+const ltFile=(x,o,ext)=>fname('מכתב בעניין איחור - '+(((o.first||'')+' '+(o.last||'')).trim()||stName(x)))+'.'+ext;
+async function ltPdfBytes(x,o){const R=await letterXml(x,o),h=await fitHtml(R.xml),sc=1.7;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${h.PW*sc}" height="${h.PH*sc}" viewBox="0 0 ${h.PW} ${h.PH}"><foreignObject x="0" y="0" width="${h.PW}" height="${h.PH}">${new XMLSerializer().serializeToString(new DOMParser().parseFromString(h.html,'application/xhtml+xml').documentElement)}</foreignObject></svg>`;
+  const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('img'));img.src='data:image/svg+xml;base64,'+u8b64(new TextEncoder().encode(svg))});
+  const c=document.createElement('canvas');c.width=h.PW*sc;c.height=h.PH*sc;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.92));if(!blob)throw new Error('jpeg');
+  return rPdfBytes([{bytes:new Uint8Array(await blob.arrayBuffer()),w:c.width,h:c.height}])}
+const ltSent=x=>{const y=rowById(x.id)||x;return (y.l&&y.l.ls)||{}};
+const ltStat=x=>{const s=ltSent(x),o=[];if(s.m)o.push(s.m.v==='g'?'✉ נפתח בג\'ימייל '+shDt(s.m.at):'✉ נשלח במייל '+shDt(s.m.at));if(s.wf)o.push('💬 לאבא '+shDt(s.wf.at));if(s.wm)o.push('💬 לאמא '+shDt(s.wm.at));return o};
+function ltMark(x,f,extra){const y=rowById(x.id)||x,p={['ls.'+f]:Object.assign({at:new Date().toISOString(),by:myName()||''},extra||{})};
+  if(y.l.letter!=='yes'){archLetter(y);Object.assign(p,{letter:'yes',letterDate:today(),who:y.l.who||myName()})}
+  return upd('lates',x.id,p).catch(e=>console.warn(e))}
+async function ltMailOne(x,o,pdf,txt){const P=ltM(),body=(txt!=null?txt:ltFill(P.body,x,o))+(P.nr?'\n\n'+P.nr:'');
+  return mailPost({to:shMails(x.s),subject:ltFill(P.sub,x,o),body,html:`<div dir="rtl" style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;text-align:right">${esc(body).replace(/\n/g,'<br>')}</div>`,
+    name:P.name,files:[{name:ltFile(x,o,'pdf'),b64:b64(pdf)}]})}
+async function ltSendOpen(x,o){if(!canW()||!x.s)return;const P=ltM(),T=shTels(x.s),M=shMails(x.s),ML=mailCfg(),mob=mobileUI();
+  const m=modal(`<h3>שליחת המכתב להורים · ${esc(stName(x))}</h3>
+   ${T.length||M.length?`<label class="fld full"><span>ההודעה</span><textarea id="lsM" rows="6">${esc(ltFill(P.body,x,o))}</textarea></label>`:''}
+   <div class="tl" style="margin-top:8px">${T.map(t=>`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">${t.who}${t.nm?' · '+esc(t.nm):''} · <span dir="ltr" style="white-space:nowrap">${esc(t.tel)}</span></span>${mob?`<a class="small" href="${esc(waLink(t.tel))}" target="_blank" rel="noopener">פתיחת הצ'אט</a>`:''}<button class="btn sm pri" data-w="${t.k}" disabled>💬 וואטסאפ</button></div>`).join('')}
+    ${M.length?`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">מייל · <span dir="ltr">${M.map(esc).join(', ')}</span></span><button class="btn sm pri" id="lsE" disabled>✉ ${ML.url?'שליחה במייל':'מייל'}</button></div>`:''}
+    ${!T.length&&!M.length?'<div class="it">אין לבחור הזה טלפון או מייל של ההורים. אפשר להוסיף אותם בכרטיס הבחור, או להוריד את המכתב ולשלוח בדרך אחרת.</div>':''}</div>
+   ${T.length?`<p class="small muted">${mob?'"וואטסאפ" פותח את חלון השיתוף עם המכתב כתמונה: בוחרים וואטסאפ ואת ההורה. אם ההורה לא שמור באנשי הקשר, לוחצים קודם "פתיחת הצ\'אט", שולחים בו את ההודעה, וחוזרים לכאן.':'"וואטסאפ" פותח את הצ\'אט עם ההורה עם ההודעה, ומוריד את המכתב כתמונה. גוררים את התמונה לחלון הצ\'אט ושולחים.'}</p>`:''}
+   ${M.length?`<p class="small muted">${ML.url?'במייל המכתב מצורף כקובץ PDF.':'"מייל" פותח את ג\'ימייל עם ההודעה ומוריד את המכתב כ־PDF, ומצרפים אותו להודעה.'}</p>`:''}
+   <p class="small" id="lsS" style="color:var(--done)">${ltStat(x).join(' · ')}</p><p class="small muted" id="lsP">מכין את המכתב…</p>
+   <div class="btnrow"><button class="btn" id="lsDi" disabled>⬇ תמונה</button><button class="btn" id="lsDp" disabled>⬇ PDF</button><button class="btn" data-close>סגור</button></div>`,'sm');
+  let png,pdf;try{png=new Uint8Array(await (await letterPng(x,o,2)).blob.arrayBuffer());pdf=await ltPdfBytes(x,o)}catch(e){console.error(e);$('#lsP',m).textContent='יצירת המכתב נכשלה. נסו שוב.';return}
+  $('#lsP',m).textContent='';m.querySelectorAll('[data-w],#lsE,#lsDi,#lsDp').forEach(b=>b.disabled=false);
+  const fImg=()=>new File([png],ltFile(x,o,'png'),{type:'image/png'}),msg=()=>$('#lsM',m)?$('#lsM',m).value.replace(/\s+$/,''):ltFill(P.body,x,o),done=()=>{const e=$('#lsS',m);if(e)e.textContent=ltStat(x).join(' · ')};
+  $('#lsDi',m).onclick=()=>saveOut(ltFile(x,o,'png'),png,'png');$('#lsDp',m).onclick=()=>saveOut(ltFile(x,o,'pdf'),pdf,'pdf');
+  m.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const t=T.find(z=>z.k===b.dataset.w);
+    if(mob&&navigator.canShare&&navigator.canShare({files:[fImg()]})){try{await navigator.share({files:[fImg()],text:msg()})}catch(e){if(!(e&&e.name==='AbortError'))toast('השיתוף לא הצליח','err');return}}
+    else{saveOut(ltFile(x,o,'png'),png,'png');window.open(waLink(t.tel,msg()),'_blank','noopener')}
+    await ltMark(x,t.k);logIt('נשלח בוואטסאפ מכתב איחור ל'+t.who+' של '+stName(x),'');setTimeout(done,700)});
+  if($('#lsE',m))$('#lsE',m).onclick=async()=>{const b=$('#lsE',m);
+    if(!mailCfg().url){saveOut(ltFile(x,o,'pdf'),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(M.join(','))+'&su='+encodeURIComponent(ltFill(P.sub,x,o))+'&body='+encodeURIComponent(msg()+(P.nr?'\n\n'+P.nr:'')),'_blank','noopener');
+      await ltMark(x,'m',{v:'g',to:M.join(', ')});logIt('נפתח בג\'ימייל מכתב איחור להורי '+stName(x),'');setTimeout(done,700);return}
+    b.disabled=true;b.textContent='שולח…';busy(1);
+    try{await ltMailOne(x,o,pdf,msg());await ltMark(x,'m',{to:M.join(', ')});logIt('נשלח במייל מכתב איחור להורי '+stName(x),'');toast('המייל נשלח ✓');setTimeout(done,700)}
+    catch(e){toast(e.message,'err')}finally{busy(-1);b.disabled=false;b.textContent='✉ שליחה במייל'}}}
+async function ltMailAll(rows,optsOf){if(!canW()||!mailCfg().url)return;const L=rows.filter(x=>x.s&&!ltSent(x).m&&shMails(x.s).length);if(!L.length){toast('אין מי שעוד לא קיבל במייל');return}
+  const nR=L.reduce((a,x)=>a+shMails(x.s).length,0);
+  const a=await ask('שליחת המכתבים במייל','יישלח מייל עם המכתב ל־<b>'+L.length+'</b> משפחות ('+nR+' כתובות). מי שכבר קיבל במייל לא יקבל שוב.<br><span class="small muted">ג\'ימייל מאפשר עד 100 נמענים ביום.</span>',[{t:'ביטול',v:0},{t:'שליחה',v:1,c:'pri'}]);
+  if(a.v!==1)return;let stop=false,ok=0,fatal=null;const bad=[];
+  const m=modal(`<h3>שולח מכתבים להורים</h3><div class="pbar"><div id="mB"></div></div><p id="mT" class="small"></p><div class="btnrow"><button class="btn" id="mX">עצירה</button></div>`,'sm');
+  $('#mX',m).onclick=()=>{stop=true;$('#mX',m).disabled=true;$('#mT',m).textContent='עוצר אחרי המייל הנוכחי…'};
+  for(let i=0;i<L.length&&!stop;i++){const x=L[i],o=optsOf(x);$('#mT',m).textContent='שולח '+(i+1)+' מתוך '+L.length+': '+stName(x);$('#mB',m).style.width=Math.round(i/L.length*100)+'%';
+    try{const pdf=await ltPdfBytes(x,o);await ltMailOne(x,o,pdf);await ltMark(x,'m',{to:shMails(x.s).join(', ')});ok++}
+    catch(e){if(['quota','auth','perm','net'].includes(e.code)){fatal=e;break}bad.push(stName(x)+': '+e.message)}}
+  closeEl(m);if(ok)logIt('נשלחו במייל '+ok+' מכתבי איחור להורים','');
+  ask(ok?'נשלחו '+ok+' מיילים ✓':'לא נשלחו מיילים',(fatal?'<p style="color:var(--bad)">'+esc(fatal.message)+'</p>':'')+(bad.length?'<p>לא נשלח אל:<br>'+bad.map(esc).join('<br>')+'</p>':'')+(stop&&!fatal?'<p>השליחה נעצרה. אפשר להמשיך מאותו כפתור.</p>':''),[{t:'סגור',v:0,c:'pri'}]);render()}
+
+ACT.ltMsgSave=()=>{if(!canSet())return;const o={};document.querySelectorAll('[data-ltm]').forEach(t=>o[t.dataset.ltm]=t.tagName==='TEXTAREA'?t.value.replace(/\s+$/,''):t.value.trim());
+  NEXTLOG='עודכן נוסח ההודעה להורים עם מכתב האיחור';W(putCfg({ltMsg:o}),'נשמר ✓')};
+function ltMsgCard(w){const P=ltM(),dis=w?'':'disabled',f=(k,lab,ta)=>`<label class="fld full"><span>${lab}</span>${ta?`<textarea data-ltm="${k}" rows="${ta}" ${dis}>${esc(P[k])}</textarea>`:`<input data-ltm="${k}" value="${esc(P[k])}" ${dis}>`}</label>`;
+  return `<div class="card"><h3>שליחת המכתב להורים</h3><p class="small muted">בחלון המכתב של כל בחור יש "📤 שליחה להורים": בוואטסאפ לאבא או לאמא, או במייל. מה שנשלח מסומן לבד כ"מכתב נשלח".${mailCfg().url?' המיילים נשלחים אוטומטית'+(mailCfg().from?' מ־'+esc(mailCfg().from):'')+'.':' השליחה האוטומטית במייל עוד לא מחוברת, ולכן "מייל" פותח את ג\'ימייל עם ההודעה. מחברים אותה פעם אחת ב"גיליונות הערכה", בכפתור "חיבור שליחת מיילים אוטומטית".'}</p>
+   <details><summary class="small"><b>נוסח ההודעה (וואטסאפ ומייל)</b></summary><div class="frm" style="margin-top:8px">${f('body','ההודעה',6)}${f('sub','נושא המייל')}${f('nr','שורה בסוף המייל בלבד (אפשר להשאיר ריק)')}${f('name','שם השולח במייל')}</div>
+   <p class="small muted">אפשר להשתמש באותם סימנים של המכתב, למשל {{שם_פרטי}}, {{שם_משפחה}}, {{תאריך_איחור}}.</p>${w?'<div class="btnrow"><button class="btn pri" data-act="ltMsgSave">שמור</button></div>':''}</details></div>`}
+
+/* a quick look at the letter for a given level: the latest late of that level, or the latest late shown as if it were that level */
+ACT.ltPv=async el=>{const lv=+((el&&el.dataset&&el.dataset.lv)||0),L=dv().rows.filter(x=>x.counted);if(!L.length){toast('אין עדיין איחור לדוגמה','err');return}
+  let x=lv?L.slice().reverse().find(y=>Math.min(y.level,4)===lv):(L.slice().reverse().find(y=>y.level>=2)||L[L.length-1]),demo=false;
+  if(!x){x=Object.assign({},L[L.length-1],{level:lv,lk:lv});demo=true}
+  const m=modal(`<h3>תצוגה מקדימה${lv?' · '+LVK[lv-1][1]:''}</h3><div class="small muted">${demo?'אין עדיין איחור בדרגה הזו, אז מוצג '+esc(stName(x))+' כאילו זה '+LVK[lv-1][1]+'. ':esc(stName(x))+' · '+esc(hW(x.r.date))}</div><div id="pvW"></div><div class="paper" id="pvI"><div class="muted small">מכין תצוגה…</div></div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
+  try{const r=await letterPng(x,ropts(x),1.5);if(!document.body.contains(m))return;$('#pvI',m).innerHTML=`<img alt="תצוגה מקדימה של המכתב" src="${URL.createObjectURL(r.blob)}">`;if(r.over)$('#pvW',m).innerHTML='<div class="lwarn">המכתב ארוך מעמוד אחד, וסופו נחתך. כדאי לקצר.</div>'}
+  catch(e){$('#pvI',m).innerHTML='<div class="od small">התצוגה המקדימה נכשלה.</div>'}};
+
+function vLetterSettings(w){return vLetterSettings0(w)+ltLvCard(w)+ltMsgCard(w)}
+/* for the automatic tests only */
+if(window.__TESTHOOK)window.__LT=()=>({dv,letterXml,letterDocx,ropts,rowById,tplLoad,ptext,WNS,openLetter});
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -3604,7 +3765,7 @@ ACT.sEntry=()=>{if(!V.ssel.size)return;if(!S.returns.length){toast('הוסף ק�
 const WNS='http://schemas.openxmlformats.org/wordprocessingml/2006/main',WPNS='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',ANS='http://schemas.openxmlformats.org/drawingml/2006/main',XMLNS='http://www.w3.org/XML/1998/namespace';
 const ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'];
 const MARKS=['רק_באיחור_חוזר','הדגשה_באיחור_חוזר'];
-const PH=[['שם_פרטי','שם פרטי'],['שם_משפחה','שם משפחה'],['שם_מלא','שם מלא'],['יום_איחור','יום האיחור (יום ראשון)'],['תאריך_איחור','תאריך עברי של האיחור'],['פרשה','שם הפרשה (בלי המילה "פרשת")'],['שם_החזרה','שם החזרה כפי שהוגדר'],['מועד_חזרה','ביום ראשון'],['שעת_חזרה','שעה נדרשת בחזרה שאיחר'],['פרט_הגעה','ביום ראשון בשעה 19:40'],['שעת_הגעה','שעת הגעה בפועל'],['דקות_איחור','דקות איחור'],['מספר_סידורי','שני / שלישי / רביעי'],['מספר_איחור','מספר האיחור (2)'],['איחורים_קודמים','פירוט האיחורים הקודמים'],['יום_חזרה_הבאה','יום החזרה הבאה'],['תאריך_חזרה_הבאה','תאריך עברי של החזרה הבאה'],['שעת_חזרה_הבאה','שעת החזרה הבאה'],['שם_החזרה_הבאה','שם החזרה הבאה'],['תאריך_היום','תאריך היום בעברי'],['רק_באיחור_חוזר','בתחילת פסקה: הפסקה תופיע רק באיחור שני ומעלה'],['הדגשה_באיחור_חוזר','בתחילת פסקה: הפסקה תודגש באיחור שני ומעלה']];
+const PH=[['שם_פרטי','שם פרטי'],['שם_משפחה','שם משפחה'],['שם_מלא','שם מלא'],['יום_איחור','יום האיחור (יום ראשון)'],['תאריך_איחור','תאריך עברי של האיחור'],['פרשה','שם הפרשה (בלי המילה "פרשת")'],['שם_החזרה','שם החזרה כפי שהוגדר'],['מועד_חזרה','ביום ראשון'],['שעת_חזרה','שעה נדרשת בחזרה שאיחר'],['פרט_הגעה','ביום ראשון בשעה 19:40'],['שעת_הגעה','שעת הגעה בפועל'],['דקות_איחור','דקות איחור'],['מספר_סידורי','שני / שלישי / רביעי'],['מספר_איחור','מספר האיחור (2)'],['איחורים_קודמים','פירוט האיחורים הקודמים'],['יום_חזרה_הבאה','יום החזרה הבאה'],['תאריך_חזרה_הבאה','תאריך עברי של החזרה הבאה'],['שעת_חזרה_הבאה','שעת החזרה הבאה'],['שם_החזרה_הבאה','שם החזרה הבאה'],['תאריך_היום','תאריך היום בעברי'],['רק_באיחור_חוזר','בתחילת פסקה: הפסקה תופיע רק באיחור שני ומעלה'],['הדגשה_באיחור_חוזר','בתחילת פסקה: הפסקה תודגש באיחור שני ומעלה'],['משפט_לפי_מדרג','המשפט שהוגדר בהגדרות לדרגת האיחור. בלי משפט, הפסקה נמחקת']];
 
 /* --- zip (read raw entries / write) --- */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -3705,7 +3866,7 @@ function fillPara(p,M,miss,hl){
 function fillXml(xml,M,lv,emphFrom){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.getElementsByTagName('parsererror').length)throw new Error('xml');
-  const miss=[],hl=new Set(),body=doc.getElementsByTagNameNS(WNS,'body')[0],rep=lv>=emphFrom;let kept=false;
+  const miss=[],hl=new Set(),body=doc.getElementsByTagNameNS(WNS,'body')[0],rep=lv>=emphFrom;let kept=false;lvInsert(doc,lv);
   [...body.children].filter(e=>e.localName==='p').forEach(p=>{
     const t=[...p.getElementsByTagNameNS(WNS,'t')].map(x=>x.textContent).join('');
     if(t.indexOf('{{')<0)return;
@@ -3768,14 +3929,14 @@ async function fitHtml(xml){
     const host=document.createElement('div');host.style.cssText='position:fixed;left:-20000px;top:0';host.innerHTML=last.html;document.body.appendChild(host);
     const pg=host.firstChild,ps=pg.querySelectorAll('.lp');let bottom=0;ps.forEach(e=>{if(e.textContent.replace(/​/g,'').trim())bottom=Math.max(bottom,e.getBoundingClientRect().bottom-pg.getBoundingClientRect().top)});
     document.body.removeChild(host);
-    if(bottom<=last.PH-12)break}
+    last.over=bottom>last.PH-12;if(!last.over)break}
   return last}
 async function htmlToPng(h,scale){
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${h.PW*scale}" height="${h.PH*scale}" viewBox="0 0 ${h.PW} ${h.PH}"><foreignObject x="0" y="0" width="${h.PW}" height="${h.PH}">${new XMLSerializer().serializeToString(new DOMParser().parseFromString(h.html,'application/xhtml+xml').documentElement)}</foreignObject></svg>`;
   const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('img'));img.src='data:image/svg+xml;base64,'+u8b64(new TextEncoder().encode(svg))});
   const c=document.createElement('canvas');c.width=h.PW*scale;c.height=h.PH*scale;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0);
   const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw new Error('png');return blob}
-async function letterPng(x,o,scale){const R=await letterXml(x,o),h=await fitHtml(R.xml);return{blob:await htmlToPng(h,scale||2),miss:R.miss}}
+async function letterPng(x,o,scale){const R=await letterXml(x,o),h=await fitHtml(R.xml);return{blob:await htmlToPng(h,scale||2),miss:R.miss,over:!!h.over}}
 
 /* --- saving --- */
 const fname=s=>String(s).replace(/[\\\/:*?"<>|״]/g,'').replace(/\s+/g,' ').trim();
@@ -3822,23 +3983,23 @@ function openLetter(x){
   if(!x||!x.counted){toast('מכתב מוכן רק לאיחור שנספר לטיפול','err');return}
   const np=LS.nm[x.id]||nameParts(x.s);
   const m=modal(`<h3>מכתב להורים · ${esc(stName(x))} ${lvBadge(x)}</h3>
-  <div class="small muted">${esc(hWF(x.r.date))}${x.r.name?' · '+esc(x.r.name):''}</div>
+  <div class="small muted">${esc(hWF(x.r.date))}${x.r.name?' · '+esc(x.r.name):''}</div>${ltStat(x).length?`<div class="small" style="color:var(--done)">${ltStat(x).join(' · ')}</div>`:''}
   <div class="frm" style="margin-top:10px"><label class="fld"><span>שם פרטי</span><input id="lF" value="${esc(np.first)}" autocomplete="off"></label><label class="fld"><span>שם משפחה</span><input id="lL" value="${esc(np.last)}" autocomplete="off"></label>
   <label class="fld full"><span>החזרה שבה הבחור מחזיר את המכתב חתום</span><select id="lN">${nOpts([x])}</select></label></div><div id="lMan">${nManHtml()}</div>
   ${x.level>=2?`<label class="fld full" style="flex-direction:row;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="lH" ${LS.hist?'checked':''}><span>כלול בפירוט הקודמים גם איחורים מלפני תאריך ההתחלה</span></label>`:''}
   <div id="lWarn"></div><div class="paper" id="lPrev"><div class="muted small">מכין תצוגה…</div></div>
-  <div class="btnrow"><button class="btn pri big" id="lPng">⬇ תמונה (PNG)</button><button class="btn big" id="lDoc">⬇ Word לעריכה</button>${canW()?`<button class="btn" id="lSv">שמור את השם לבחור</button><button class="btn" id="lSent">✉ סמן כנשלח</button>`:''}<button class="btn" data-close>סגור</button></div>`,'wide');
+  <div class="btnrow">${canW()&&x.s?'<button class="btn pri big" id="lSend">📤 שליחה להורים</button>':''}<button class="btn ${canW()&&x.s?'':'pri'} big" id="lPng">⬇ תמונה (PNG)</button><button class="btn big" id="lDoc">⬇ Word לעריכה</button>${canW()?`<button class="btn" id="lSv">שמור את השם לבחור</button><button class="btn" id="lSent">✉ סמן כנשלח</button>`:''}<button class="btn" data-close>סגור</button></div>`,'wide');
   const cur=()=>{const o=ropts(x);o.first=$('#lF',m).value.trim();o.last=$('#lL',m).value.trim();const h=$('#lH',m);if(h)o.hist=h.checked;return o};
   let tk=0,url=null;
   const upd=async()=>{const my=++tk,o=cur();LS.nm[x.id]={first:o.first,last:o.last};if($('#lH',m))LS.hist=o.hist;
-    try{const[w,r]=await Promise.all([rowWarn(x),letterPng(x,o,1.5)]);if(my!==tk||!document.body.contains(m))return;
+    try{const[w0,r]=await Promise.all([rowWarn(x),letterPng(x,o,1.5)]),w=r.over?w0.concat(['המכתב ארוך מעמוד אחד, וסופו נחתך. כדאי לקצר את המשפט הנוסף או את הנוסח.']):w0;if(my!==tk||!document.body.contains(m))return;
       if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(r.blob);$('#lPrev',m).innerHTML=`<img alt="תצוגה מקדימה של המכתב" src="${url}">`;
       $('#lWarn',m).innerHTML=w.length?`<div class="lwarn">${w.map(esc).join('<br>')}${r.miss.length?'<br>הסימון חסר יופיע בצהוב במכתב.':''}</div>`:''}
     catch(e){if(my===tk)$('#lPrev',m).innerHTML='<div class="od small">התצוגה המקדימה נכשלה בדפדפן הזה. אפשר עדיין להוריד את הקובץ כ-Word.</div>'}};
   let dbt=null;const later=()=>{clearTimeout(dbt);dbt=setTimeout(upd,250)};
   ['lF','lL','lH'].forEach(id=>{const e=$('#'+id,m);if(e){e.addEventListener('input',later);e.addEventListener('change',later)}});
   wireNext(m,later);
-  $('#lPng',m).onclick=()=>dlOne(x,cur(),'png');$('#lDoc',m).onclick=()=>dlOne(x,cur(),'docx');
+  $('#lPng',m).onclick=()=>dlOne(x,cur(),'png');const lsd=$('#lSend',m);if(lsd)lsd.onclick=()=>ltSendOpen(x,cur());$('#lDoc',m).onclick=()=>dlOne(x,cur(),'docx');
   const sn=$('#lSent',m);if(sn)sn.onclick=async()=>{if(x.l.letter==='yes'){toast('כבר מסומן כנשלח');return}if(await W(setLetter(x,true),'✉ סומן כנשלח'))sn.disabled=true};
   const sv=$('#lSv',m);if(sv)sv.onclick=()=>{const o=cur();W(upd_('students',x.l.studentId,{first:o.first||null,last:o.last||null}),'השם נשמר לבחור ✓')};
   upd()}
@@ -3848,9 +4009,9 @@ function openLetters(rows){
   <div class="frm"><label class="fld full"><span>החזרה שבה הבחורים מחזירים את המכתב חתום</span><select id="lN">${nOpts(rows)}</select></label></div><div id="lMan">${nManHtml()}</div>
   <div class="tl" id="lRows">${rows.map(x=>{const n=LS.nm[x.id]||nameParts(x.s);
     return `<div class="lrow" data-id="${x.id}"><div class="lr1"><b>${esc(stName(x))}</b>${lvBadge(x)}<span class="small muted">${esc(x.r.name||hS(x.r.date))}</span><span class="od small" data-w></span></div>
-    <div class="lr2"><input class="sm" data-n="first" value="${esc(n.first)}" aria-label="שם פרטי" placeholder="שם פרטי"><input class="sm" data-n="last" value="${esc(n.last)}" aria-label="שם משפחה" placeholder="שם משפחה"><button class="btn sm" data-pv>תצוגה</button><button class="btn sm" data-one="png">תמונה</button><button class="btn sm" data-one="docx">Word</button></div></div>`}).join('')}</div>
-  <div class="small muted" style="margin-top:8px">שם פרטי ושם משפחה נלקחים משם הבחור (משפחה ראשון). אפשר לתקן כאן, והתיקון נשמר לבחור. כל קובץ נקרא בשם הבחור, והקבצים יורדים יחד בקובץ ZIP אחד.</div>
-  <div class="btnrow"><button class="btn big" id="lAllS">✉ סמן את כולם כנשלחו</button><button class="btn pri big" id="lAllP">⬇ הורד הכל כתמונות</button><button class="btn big" id="lAllD">⬇ הורד הכל כ-Word (לעריכה)</button><button class="btn" data-close>סגור</button></div>`,'wide');
+    <div class="lr2"><input class="sm" data-n="first" value="${esc(n.first)}" aria-label="שם פרטי" placeholder="שם פרטי"><input class="sm" data-n="last" value="${esc(n.last)}" aria-label="שם משפחה" placeholder="שם משפחה"><button class="btn sm" data-pv>תצוגה</button><button class="btn sm" data-one="png">תמונה</button><button class="btn sm" data-one="docx">Word</button>${canW()&&x.s?'<button class="btn sm pri" data-snd>📤 שליחה</button>':''}</div>${ltStat(x).length?`<div class="small" style="color:var(--done)">${ltStat(x).join(' · ')}</div>`:''}</div>`}).join('')}</div>
+  <div class="small muted" style="margin-top:8px">שם פרטי ושם משפחה נלקחים משם הבחור (משפחה ראשון). אפשר לתקן כאן, והתיקון נשמר לבחור. כל קובץ נקרא בשם הבחור, והקבצים יורדים יחד בקובץ ZIP אחד. "📤 שליחה" שולח את המכתב להורים בוואטסאפ או במייל, ומסמן אותו כנשלח.</div>
+  <div class="btnrow">${canW()&&mailCfg().url?'<button class="btn pri big" id="lAllM">✉ שליחה במייל לכל מי שעוד לא קיבל</button>':''}<button class="btn big" id="lAllS">✉ סמן את כולם כנשלחו</button><button class="btn pri big" id="lAllP">⬇ הורד הכל כתמונות</button><button class="btn big" id="lAllD">⬇ הורד הכל כ-Word (לעריכה)</button><button class="btn" data-close>סגור</button></div>`,'wide');
   const byId=id=>rows.find(x=>x.id===id);
   const warn=async()=>{for(const el of m.querySelectorAll('.lrow')){const x=byId(el.dataset.id);try{const w=await rowWarn(x);if(!document.body.contains(m))return;el.querySelector('[data-w]').textContent=w.length?'⚠ '+w[0]:''}catch(e){}}};
   wireNext(m,warn);
@@ -3858,9 +4019,9 @@ function openLetters(rows){
     const x=byId(row.dataset.id),cur=Object.assign({},LS.nm[x.id]||nameParts(x.s));cur[t.dataset.n]=t.value.trim();LS.nm[x.id]=cur;
     if(canW())upd_('students',x.l.studentId,{first:cur.first||null,last:cur.last||null}).then(()=>toast('השם נשמר לבחור ✓'),()=>{});warn()});
   m.addEventListener('click',e=>{const row=e.target.closest('.lrow');if(!row)return;const x=byId(row.dataset.id);
-    if(e.target.closest('[data-pv]'))openLetter(x);else{const b=e.target.closest('[data-one]');if(b)dlOne(x,ropts(x),b.dataset.one)}});
+    if(e.target.closest('[data-pv]'))openLetter(x);else if(e.target.closest('[data-snd]'))ltSendOpen(x,ropts(x));else{const b=e.target.closest('[data-one]');if(b)dlOne(x,ropts(x),b.dataset.one)}});
   $('#lAllS',m).onclick=async()=>{const L=rows.filter(x=>x.l.letter!=='yes');if(!L.length){toast('כולם כבר מסומנים כנשלחו');return}if(await W(Promise.all(L.map(x=>setLetter(x,true))),'✉ סומנו '+L.length+' מכתבים כנשלחו'))$('#lAllS',m).disabled=true};
-  $('#lAllP',m).onclick=()=>dlAll(rows,ropts,'png');$('#lAllD',m).onclick=()=>dlAll(rows,ropts,'docx');
+  $('#lAllP',m).onclick=()=>dlAll(rows,ropts,'png');const lam=$('#lAllM',m);if(lam)lam.onclick=()=>ltMailAll(rows,ropts);$('#lAllD',m).onclick=()=>dlAll(rows,ropts,'docx');
   warn()}
 ACT.letter1=el=>{const x=rowById(el.dataset.id);if(x)openLetter(x)};
 ACT.bulkLetters=()=>{const L=selRows().filter(x=>x.counted);if(!L.length){toast('לא נבחרו איחורים שנספרו','err');return}openLetters(L)};
@@ -3887,12 +4048,12 @@ CHG.ltUp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;
     const keys=(xml.replace(/<[^>]+>/g,'').match(/\{\{[^}]+\}\}/g)||[]);
     if(!keys.length){toast('לא נמצאו בקובץ סימנים בצורת {{…}}. ראה את הרשימה בהגדרות.','err');return}
     if(!(await W(putCfg({letterTpl:u8b64(u),letterTplName:f.name}),'התבנית נשמרה ✓')))return}catch(e){toast('הקובץ אינו מסמך Word תקין','err')}};
-function vLetterSettings(w){
+function vLetterSettings0(w){
   const dis=w?'':'disabled',custom=!!CFG().letterTpl;
   return `<div class="card"><h3>מכתב להורים</h3>
   <p class="small">התבנית הנוכחית: <b>${esc(tplName())}</b>. המכתב נבנה מקובץ ה-Word עצמו (עיצוב, גופנים וצורות נשמרים), ובכל איחור מתמלאים בו הסימנים בצורת <b>{{…}}</b>.</p>
   <div class="frm"><label class="fld"><span>להדגיש את שורת ההחתמה ולהוסיף שורת איחורים קודמים החל מאיחור</span><select data-ch="ltEmph" ${dis}>${[2,3,4].map(n=>`<option value="${n}" ${emphFrom()===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
-  <div class="btnrow"><button class="btn pri" data-act="ltPrev">תצוגה מקדימה על איחור קיים</button><button class="btn" data-act="ltDl">הורד את התבנית (Word)</button>${w?`<label class="btn" style="cursor:pointer">העלה תבנית חדשה<input type="file" accept=".docx" data-ch="ltUp" style="display:none"></label>`:''}${w&&custom?'<button class="btn" data-act="ltReset">חזור למכתב המקורי</button>':''}</div>
+  <div class="btnrow"><button class="btn pri" data-act="ltPrev">תצוגה מקדימה על איחור קיים</button>${w?'<button class="btn" data-act="ltEdit">✏ עריכת הנוסח</button>':''}<button class="btn" data-act="ltDl">הורד את התבנית (Word)</button>${w?`<label class="btn" style="cursor:pointer">העלה תבנית חדשה<input type="file" accept=".docx" data-ch="ltUp" style="display:none"></label>`:''}${w&&custom?'<button class="btn" data-act="ltReset">חזור למכתב המקורי</button>':''}</div>
   <details style="margin-top:12px"><summary class="small" style="cursor:pointer">הסימנים שאפשר לשים בתבנית ב-Word</summary><div class="small muted" style="margin:8px 0">הקלד אותם בדיוק, כולל הסוגריים המסולסלים.</div>
   <div class="phg">${PH.map(([k,t])=>`<div><code>{{${k}}}</code><span class="muted small"> ${esc(t)}</span></div>`).join('')}</div></details></div>`}
 
@@ -4291,13 +4452,17 @@ function setup(){ScriptApp.getProjectTriggers().forEach(function(t){ScriptApp.de
 function shabbat_(){var t=new Date(Utilities.formatDate(new Date(),'Asia/Jerusalem',"yyyy-MM-dd'T'HH:mm:ss")),d=t.getDay();return (d===5&&t.getHours()>=17)||d===6}
 
 function sync(){if(shabbat_())return;var P=PropertiesService.getScriptProperties(),done=JSON.parse(P.getProperty('done')||'[]'),seen={},n=0,last='',err='';done.forEach(function(i){seen[i]=1});
-  try{var tok=token_();GmailApp.search('pgishonim newer_than:21d',0,100).forEach(function(t){t.getMessages().forEach(function(m){var id=m.getId();if(seen[id])return;
+  var all=0;try{var tok=token_();GmailApp.search('pgishonim newer_than:21d',0,100).forEach(function(t){t.getMessages().forEach(function(m){all++;var id=m.getId();if(seen[id])return;
     var x=parse_(m.getPlainBody()||'')||parse_(txt_(m.getBody()||''));if(x){put_(tok,x,m);n++;last=x.name}seen[id]=1;done.push(id)})})}catch(e){err=String(e&&e.message||e).slice(0,200)}
-  if(done.length>900)done=done.slice(-700);P.setProperty('done',JSON.stringify(done));try{beat_(token_(),n,last,err)}catch(e){}}
+  if(done.length>900)done=done.slice(-700);P.setProperty('done',JSON.stringify(done));try{beat_(token_(),n,last,err)}catch(e){}
+  console.log(err?'תקלה: '+err:'נמצאו בתיבה '+all+' מיילים מפגישונים מ־3 השבועות האחרונים. נקלטו עכשיו '+n+' אישורים חדשים'+(last?' (האחרון: '+last+')':''))}
 
 function token_(){var c=CacheService.getScriptCache(),t=c.get('tok');if(t)return t;
-  var l=JSON.parse(UrlFetchApp.fetch(FS+'logins/'+encodeURIComponent(USER)+'?key='+API_KEY).getContentText());
-  var r=JSON.parse(UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+API_KEY,{method:'post',contentType:'application/json',payload:JSON.stringify({email:l.fields.e.stringValue,password:PASS,returnSecureToken:true})}).getContentText());
+  var l=JSON.parse(UrlFetchApp.fetch(FS+'logins/'+encodeURIComponent(USER)+'?key='+API_KEY,{muteHttpExceptions:true}).getContentText()||'{}');
+  if(!l.fields||!l.fields.e)throw new Error('משתמש הסנכרון לא נמצא באפליקציה. צריך ליצור את החיבור מחדש ולהעתיק את הסקריפט החדש');
+  var r=JSON.parse(UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+API_KEY,{method:'post',contentType:'application/json',payload:JSON.stringify({email:l.fields.e.stringValue,password:PASS,returnSecureToken:true}),muteHttpExceptions:true}).getContentText());
+  if(!r.idToken){var e=String(r.error&&r.error.message||'');
+    throw new Error(/NOT_ALLOWED|DISABLED/.test(e)?'בפיירבייס לא מופעלת הכניסה עם מייל וסיסמה (Email/Password)':/INVALID|PASSWORD|NOT_FOUND/.test(e)?'הסיסמה שבסקריפט לא נכונה. צריך להעתיק את הסקריפט מחדש מהאפליקציה':'הכניסה לאפליקציה נכשלה: '+e)}
   c.put('tok',r.idToken,3000);return r.idToken}
 
 function clean_(s){return String(s||'').replace(/[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069*]/g,'').replace(/\\r/g,'')}
