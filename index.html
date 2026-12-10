@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="10.12 23:38">
+<head><meta name="app-build" content="11.12 00:08">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -555,6 +555,10 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 
 .pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.pdc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pdh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.pdcity{margin-inline-start:auto;font-size:12px;color:var(--muted)}.pdp{margin:3px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.pdt{text-decoration:none;color:var(--accent);white-space:nowrap;font-size:14px}
 
+.qb.go{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}.ssec{display:flex;width:100%;gap:10px;align-items:baseline;text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;font:inherit;color:inherit}.ssec b{font-size:16px}.ssec i{margin-inline-start:auto;font-style:normal;color:var(--muted)}.ssec.on{border-color:var(--accent)}
+
+.tkr{border-top:1px solid var(--line);padding:8px 0}.tkr:first-of-type{border-top:0}.tkr textarea{width:100%;margin-top:4px;min-height:52px}
+
 .dlyt{border-collapse:collapse;width:100%;font-size:13px}.dlyt th,.dlyt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}.dlyt th{font-weight:600;color:var(--muted)}.dlyt input[type=time]{width:auto;min-height:0;padding:2px 4px;margin:1px}.dlyt input[type=checkbox]{width:16px;height:16px;min-height:0}
 .dlyb{border-color:var(--wait);background:var(--wait-soft)}
 .gch.gwr{border-color:var(--bad);background:rgba(220,50,50,.08)}.gch.gwr small{color:var(--bad);font-weight:700}.gwrn{border:1px solid var(--bad);background:rgba(220,50,50,.06);border-radius:10px;padding:8px 10px;margin:0 0 10px}
@@ -630,7 +634,7 @@ const platW=()=>IS_OWNER||PLAT.w!==false;
 const canW=()=>(ROLE==='owner'||ROLE==='manager'||ROLE==='staff')&&platW()&&!yearRO();
 const canAdd=()=>canW();
 const canSet=()=>ROLE==='owner'||ROLE==='manager';
-const canAppr=()=>canW();
+
 const isSg=()=>V.sgMode&&canW();
 const canLog=()=>canSet()||CFG().logOpen!==false;
 const ADMIN_COLS=['config','team'];
@@ -642,7 +646,7 @@ const fmtSeen=ts=>{if(!ts)return '';const d=new Date(ts),p=n=>String(n).padStart
 const myTeam=()=>S.team.find(z=>z.id===(AS.id||MYID));
 function calcRole(){if(IS_OWNER){ROLE='owner';return}const t=myTeam();if(!t){ROLE='viewer';return}const L=tMods(t).late;ROLE=L>=3?'manager':L>=2?'staff':L>=1?'viewer':'none'}
 const LVN={1:'איחור ראשון',2:'איחור שני',3:'איחור שלישי',4:'איחור רביעי ומעלה'};
-const STN={wait:'ממתין להחלטה',back:'חזר ולא הגיש',prog:'בטיפול',pend:'ממתין לאישור',done:'הושלם'};
+const STN={wait:'לשלוח מכתב',back:'חזר ולא הגיש',prog:'מחכים לביצוע',pend:'ממתין לאישור',done:'הושלם'};
 
 /* ================= derived data ================= */
 function minutesOf(l,r){
@@ -652,7 +656,7 @@ function minutesOf(l,r){
   return Math.max(0,Math.round((u(l.arrDate||r.date,l.arrTime)-u(r.date,r.time||'00:00'))/60000))}
 const isSignTask=t=>!t||/מכתב|החתמ|התחייב/.test(t);
 const statusOf=l=>{if(l.waive||l.done==='yes')return'done';if(l.sig==='mid')return'pend';if(l.sig==='no')return'back';
-  if(!(l.letter==='yes'||!isSignTask(l.task)))return'wait';return'prog'};
+  if(l.letter!=='yes'&&tkMeta(l.task||'').let)return'wait';return'prog'};
 function derive(){
   const cfg=CFG();const R=new Map(S.returns.map(r=>[r.id,r])),ST=new Map(S.students.map(s=>[s.id,s]));
   const rows=[];S.lates.forEach(l=>{const r=R.get(l.returnId);if(r)rows.push({id:l.id,l,r,s:ST.get(l.studentId)||null})});
@@ -660,7 +664,7 @@ function derive(){
   const cnt={},hist={};
   rows.forEach(x=>{
     x.min=minutesOf(x.l,x.r);x.counted=x.r.date>=cfg.cutoff;const sid=x.l.studentId;
-    if(x.counted){cnt[sid]=(cnt[sid]||0)+1;x.level=cnt[sid];x.lk=Math.min(x.level,4);x.hist=hist[sid]||0;x.status=statusOf(x.l);x.treat=(cfg.ladder[x.lk-1]||{}).text||''}
+    if(x.counted){cnt[sid]=(cnt[sid]||0)+1;x.level=cnt[sid];x.lk=Math.min(x.level,4);x.hist=hist[sid]||0;x.tk=x.l.task||(cfg.ladder[x.lk-1]||{}).task||'';x.status=statusOf(x.tk===x.l.task?x.l:Object.assign({},x.l,{task:x.tk}));x.treat=x.tk||'לא נבחר טיפול';if(x.status==='prog'&&S.returns.some(z=>z.date>x.r.date&&z.date<today())){x.status='back';x.autoBack=1}}
     else{hist[sid]=(hist[sid]||0)+1;x.level=0;x.lk=0;x.hist=hist[sid];x.status='';x.treat='היסטוריה - לא נספר לטיפול'}
     x.overdue=x.counted&&x.status==='wait'&&daysBetween(x.r.date,today())>=cfg.remind;
     x.days=daysBetween(x.r.date,today())});
@@ -735,19 +739,20 @@ const stBadge=x=>x.counted?`<span class="st ${x.status}">${x.l.waive?'פטור':
 const clsTag=x=>x.s&&x.s.cls?`<span class="tag">${esc(x.s.cls)}</span>`:'';
 const arrTag=x=>{const t=x.l.arrTime;if(!t)return '';const a=x.l.arrDate||x.r.date;return ` <span class="muted">· ${esc(t)}${a!==x.r.date?' ('+esc(hDow(a)+' '+hS(a))+')':''}</span>`};
 const minTxt=x=>(x.min==null?'<span class="od">חסר</span>':x.min+' ד׳')+arrTag(x);
-function qbtns(x,w){
+function qbtns0(x,w){
   const l=x.l,on1=l.letter==='yes',on2=l.done==='yes';
   return `<div class="qrow"><button class="qb ${on1?'on':''}" ${w?'':'disabled'} data-act="qLetter" data-id="${x.id}">✉ ${on1?'נשלח'+(l.letterDate?' '+hS(l.letterDate):''):'מכתב נשלח'}</button>
   <button class="qb ${on2?'on':''}" ${w?'':'disabled'} data-act="qDone" data-id="${x.id}">✔ ${on2?'בוצעה'+(l.doneDate?' '+hS(l.doneDate):''):'המטלה בוצעה'}</button>
   ${w?`<button class="qb ${l.waive?'on':''}" data-act="waive" data-id="${x.id}" title="הוחלט להקל: פטור מביצוע המטלה">🤝 ${l.waive?'פטור':'פטור מהמטלה'}</button>`:''}<button class="qb" data-act="letter1" data-id="${x.id}">📄 מכתב</button></div>`}
 function sigLine(x,ro){const l=x.l;if(!x.counted)return '';
   if(l.sig==='mid'&&x.status==='pend')return `<div class="sgn pend">⏳ <b>ממתין לאישור</b>${l.sigBy?' · '+esc(l.sigBy):''}${l.sigDate?' · '+esc(hS(l.sigDate)):''}: ${esc(l.sigNote||'')}${!ro&&canAppr()?`<span class="btnrow" style="margin:6px 0 0"><button class="btn sm pri" data-act="apprOk" data-id="${x.id}">אשר ✓</button><button class="btn sm" data-act="apprBack" data-id="${x.id}">החזר לטיפול</button></span>`:''}</div>`;
-  if(l.sig==='no'&&l.done!=='yes')return `<div class="sgn no">✗ לא הגיש מכתב חתום${l.sigDate?' · '+esc(hS(l.sigDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div>`;
+  if(l.sig==='no'&&l.done!=='yes')return `<div class="sgn no">✗ לא בוצע${l.sigDate?' · '+esc(hS(l.sigDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div>`;
+  if(x.autoBack)return `<div class="sgn no">⚠ החזרה הבאה כבר עברה, והטיפול עדיין לא סומן כבוצע</div>`;
   return ''}
 function lateCard(x,w){
   return `<div class="lc l${x.lk} ${x.status==='pend'?'pend':''} ${x.status==='back'?'bk':''}"><div class="hd"><span class="nm" data-act="openLate" data-id="${x.id}">${esc(stName(x))}</span>${clsTag(x)}${lvBadge(x)}${x.overdue?`<span class="od">ממתין ${x.days} ימים</span>`:''}</div>
   <div class="tr">${esc(hW(x.r.date))}${x.r.name?' · '+esc(x.r.name):''} · ${minTxt(x)}${x.hist?` · בהיסטוריה: ${x.hist}`:''}</div>
-  ${sigLine(x)}${x.counted?`<div class="tr"><b>טיפול נדרש:</b> ${esc(x.treat)}${x.l.task?` · <b>מטלה:</b> ${esc(x.l.task)}${x.l.taskFrom?` <span class="muted">(הוחלפה מ-${esc(x.l.taskFrom)})</span>`:''}`:''}${x.l.waive?` · <b>🤝 פטור</b>${x.l.waive.why?': '+esc(x.l.waive.why):''}`:''}</div>${qbtns(x,w)}`:''}</div>`}
+  ${sigLine(x)}${x.counted?`<div class="tr"><b>נדרש:</b> ${esc(x.treat)}${x.l.task?`${x.l.taskFrom?` <span class="muted">(הוחלפה מ-${esc(x.l.taskFrom)})</span>`:''}`:''}${x.l.waive?` · <b>🤝 פטור</b>${x.l.waive.why?': '+esc(x.l.waive.why):''}`:''}</div>${qbtns(x,w)}`:''}</div>`}
 function kpi(label,val,cls,act,extra){return `<button class="kpi ${cls||''}" ${act?`data-act="go" ${act}`:'disabled style="cursor:default"'}><span>${label}</span><b>${val}</b>${extra?`<i>${extra}</i>`:''}</button>`}
 function trendBanner(t){
   if(!t.ok)return `<div class="banner flat"><span class="ic">📊</span><div class="grow"><b>${esc(t.title)}</b><div class="small muted">${esc(t.sub)}</div></div></div>`;
@@ -775,15 +780,14 @@ function vHome(){
   const od=W_.filter(x=>x.overdue).length;
   const ap=canAppr(),open_=cnt.filter(x=>x.status!=='done'&&!(ap&&x.status==='pend'));const srt=open_.slice().sort((a,b)=>(a.r.date<b.r.date?1:a.r.date>b.r.date?-1:0)||(a.status===b.status?0:a.status==='wait'?-1:1)||(b.lk-a.lk)||stName(a).localeCompare(stName(b),'he'));
   const BKL=srt.filter(x=>x.status==='back'),list=srt.filter(x=>x.status!=='back');const topD=list.length?list[0].r.date:'';
-  const grp=(BKL.length?`<div class="gh bk"><b>חזרו ולא הגישו (${BKL.length})</b> · סומנו ע״י המשגיח</div>`+BKL.map(x=>lateCard(x,w)).join(''):'')+list.map((x,i)=>{const h=(i===0||list[i-1].r.date!==x.r.date)?`<div class="gh ${x.r.date===topD?'':'old'}"><b>${x.r.date===topD?'חזרה אחרונה':'⚠ מחזרה קודמת'}</b> · ${esc(withP(hS(x.r.date),x.r.date))}${x.r.date===topD?'':` · לפני ${daysBetween(x.r.date,today())} ימים — עדיין לא הושלם`}</div>`:'';return h+lateCard(x,w)}).join('');
+  const grp=(BKL.length?`<div class="gh bk"><b>חזרו ולא ביצעו (${BKL.length})</b> · סומנו ע״י המשגיח</div>`+BKL.map(x=>lateCard(x,w)).join(''):'')+list.map((x,i)=>{const h=(i===0||list[i-1].r.date!==x.r.date)?`<div class="gh ${x.r.date===topD?'':'old'}"><b>${x.r.date===topD?'חזרה אחרונה':'⚠ מחזרה קודמת'}</b> · ${esc(withP(hS(x.r.date),x.r.date))}${x.r.date===topD?'':` · לפני ${daysBetween(x.r.date,today())} ימים — עדיין לא הושלם`}</div>`:'';return h+lateCard(x,w)}).join('');
   return `${next?`<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span style="font-size:24px">🗓</span><div><b>החזרה הבאה: ${esc(hWF(next.date))}</b>${next.name?' · '+esc(next.name):''}<div class="small muted">שעה נדרשת ${esc(next.time||'—')} · ${esc(gFmt(next.date))} · בעוד ${daysBetween(today(),next.date)} ימים</div></div></div>`:''}
   ${ap&&PN.length?`<div class="sec"><h2>ממתינים לאישור שלך (${PN.length})</h2></div><div class="cards">${PN.map(x=>lateCard(x,w)).join('')}</div>`:''}
   ${trendBanner(d.trend)}
-  <div class="kpis">${bkS?kpi('חזרו ולא הגישו',bkS,'back','data-tab="care" data-st="back"',bkS!==BK.length?BK.length+' איחורים פתוחים':''):''}${kpi('ממתינים להחלטה',W_.length,'wait',`data-tab="care" data-st="wait" data-ret="${lr}"`,od?od+' ממתינים מעל '+CFG().remind+' ימים':'')}
-  ${kpi('בטיפול',P.length,'prog',`data-tab="care" data-st="prog" data-ret="${lr}"`)}${PN.length?kpi('ממתינים לאישור',PN.length,'pend','data-tab="care" data-st="pend"'):''}${kpi('הושלמו',DN.length,'done',`data-tab="care" data-st="done" data-ret="${lr}"`)}
+  <div class="kpis">${bkS?kpi('חזרו ולא ביצעו',bkS,'back','data-tab="care" data-st="back"',bkS!==BK.length?BK.length+' איחורים פתוחים':''):''}${kpi('לשלוח מכתב',W_.length,'wait',`data-tab="care" data-st="wait" data-ret="${lr}"`,od?od+' ממתינים מעל '+CFG().remind+' ימים':'')}
+  ${kpi('מחכים לביצוע',P.length,'prog',`data-tab="care" data-st="prog" data-ret="${lr}"`)}${PN.length?kpi('ממתינים לאישור',PN.length,'pend','data-tab="care" data-st="pend"'):''}${kpi('הושלמו',DN.length,'done',`data-tab="care" data-st="done" data-ret="${lr}"`)}
   ${miss?kpi('חסרה שעה או דקות',miss,'bad','data-tab="care" data-st="miss"'):''}</div>
-  <div class="sec"><h2>דורש טיפול עכשיו</h2></div>
-  ${srt.length?`<div class="cards">${grp}</div>`:`<div class="empty">${cnt.length?'הכול הושלם 🎉 אין איחורים פתוחים.':'עדיין לא נרשמו איחורים מתאריך ההתחלה.'}</div>`}`}
+  ${vCare()}`}
 
 function filtered(){
   const d=dv();let a=d.rows;
@@ -806,7 +810,7 @@ function vCare(){
     ${w?`<td data-stop><input type="checkbox" data-act="selOne" data-id="${x.id}" ${sel.has(x.id)?'checked':''}></td>`:''}
     <td><b>${esc(stName(x))}</b></td><td class="n">${esc(x.s?x.s.cls||'':'')}</td><td title="${esc(gFmt(x.r.date)+(x.r.name?' · '+x.r.name:''))}">${esc(hS(x.r.date))}${x.r.name?`<div class="small muted">${esc(x.r.name)}</div>`:''}</td><td class="n">${minTxt(x)}</td><td class="n">${lvBadge(x)}</td>
     <td class="wrap">${esc(x.treat)}${x.overdue?` <span class="od">· ממתין ${x.days} ימים</span>`:''}${x.l.sig==='mid'&&x.status==='pend'?` <span class="muted">· ⏳ ${esc(x.l.sigNote||'')}</span>`:x.l.sig==='no'&&x.l.done!=='yes'?' <span class="od">· לא הגיש</span>':''}</td>
-    <td class="n">${x.counted?(l.letter==='yes'?'✓ '+hS(l.letterDate||'')+(l.ls?' '+(l.ls.wf||l.ls.wm?'💬':'')+(l.ls.m?'✉':''):''):l.letter==='no'?'לא':'—'):''}</td><td>${esc(l.task||'')}</td>
+    <td class="n">${x.counted?(l.letter==='yes'?'✓ '+hS(l.letterDate||'')+(l.ls?' '+(l.ls.wf||l.ls.wm?'💬':'')+(l.ls.m?'✉':''):''):l.letter==='no'?'לא':'—'):''}</td>
     <td class="n">${x.counted?(l.done==='yes'?'✓ '+hS(l.doneDate||''):l.done==='no'?'לא':'—'):''}</td><td class="n">${stBadge(x)}</td></tr>`}).join('');
   return `<div class="bar"><div class="seg">${seg}</div></div>
   ${V.lv!=='hist'?`<div class="bar"><div class="chips">${sts}</div></div>`:''}
@@ -814,7 +818,7 @@ function vCare(){
   ${mselBtn('ret')}
   ${mselBtn('cls')}
   <button class="btn" data-act="exportView">ייצוא התצוגה לאקסל</button></div>
-  ${a.length?`<div class="tw hc"><table><thead><tr>${w?`<th><input type="checkbox" data-act="selAll" ${allSel?'checked':''} title="בחר הכול"></th>`:''}<th>בחור</th><th class="n">שיעור</th><th>חזרה</th><th class="n">איחור</th><th class="n">דרגה</th><th>טיפול נדרש</th><th class="n">מכתב</th><th>מטלה</th><th class="n">בוצעה</th><th class="n">סטטוס</th></tr></thead><tbody>${rows}</tbody></table></div><div class="cc">${a.slice(0,150).map(x=>lateCard(x,w)).join('')}</div>`:'<div class="empty">'+(V.st==='open'&&V.lv!=='hist'?'אין איחורים פתוחים: כל האיחורים בתצוגה הזו טופלו עד הסוף.':'אין איחורים בתצוגה הזו')+'</div>'}
+  ${a.length?`<div class="tw hc"><table><thead><tr>${w?`<th><input type="checkbox" data-act="selAll" ${allSel?'checked':''} title="בחר הכול"></th>`:''}<th>בחור</th><th class="n">שיעור</th><th>חזרה</th><th class="n">איחור</th><th class="n">דרגה</th><th>טיפול נדרש</th><th class="n">מכתב</th><th class="n">בוצעה</th><th class="n">סטטוס</th></tr></thead><tbody>${rows}</tbody></table></div><div class="cc">${a.slice(0,150).map(x=>lateCard(x,w)).join('')}</div>`:'<div class="empty">'+(V.st==='open'&&V.lv!=='hist'?'אין איחורים פתוחים: כל האיחורים בתצוגה הזו טופלו עד הסוף.':'אין איחורים בתצוגה הזו')+'</div>'}
   ${w&&sel.size?`<div class="bulk"><b>${sel.size} נבחרו</b><button class="btn pri" data-act="bulkLetter">✉ מכתב נשלח</button><button class="btn pri" data-act="bulkDone">✔ בוצעה</button><button class="btn" data-act="bulkLetters">📄 מכתבים</button><button class="btn" data-act="bulkTask">קבע מטלה</button><button class="btn" data-act="selClear">נקה</button></div>`:''}`}
 
 function stuStatus(sid){const o=dv().stu.get(sid);if(!o||!o.tot)return{t:'ללא איחור',c:'hist',lv:0};if(!o.cnt)return{t:'היסטוריה בלבד ('+o.hist+')',c:'hist',lv:0};return{t:'איחור '+o.cnt,c:o.cnt>=2?'bad':'wait',lv:o.cnt}}
@@ -848,8 +852,8 @@ function vReports(){
     ${kpi('בחורים שאיחרו (לטיפול)',late.size,'',null,pct(late.size,d.active)+'% מהבחורים')}${kpi('איחור שני ומעלה',[...late].filter(i=>(d.stu.get(i)||{}).cnt>=2).length,'')}${kpi('סה״כ דקות איחור',tot,'')}${kpi('ממוצע דקות לאיחור',mins.length?r1(tot/mins.length):0,'')}${kpi('האיחור הארוך ביותר (דקות)',mx,'')}</div>
     <div class="chart"><h3>מספר האיחורים בכל חזרה</h3>${barChart(past.slice(-14).map(x=>({v:x.n,l:hS(x.r.date),hist:!x.counted,t:withP(hF(x.r.date),x.r.date)+(x.r.name?' · '+x.r.name:'')+': '+x.n+' איחורים'})))}<div class="legend"><span><i class="dot" style="background:var(--accent)"></i>נספר לטיפול</span><span><i class="dot" style="background:var(--hist)"></i>היסטוריה</span></div></div>
     <div class="chart"><h3>דקות איחור ממוצעות בכל חזרה</h3>${barChart(past.filter(x=>x.avg!=null).slice(-14).map(x=>({v:Math.round(x.avg),l:hS(x.r.date),hist:!x.counted,t:withP(hF(x.r.date),x.r.date)+': ממוצע '+r1(x.avg)+' דקות'})),v=>v)}</div>
-    <div class="sec"><h2>מצב הטיפול בכל החזרות</h2></div><div class="kpis">${[['wait','ממתינים להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתינים לאישור'],['done','הושלמו']].map(([k,t])=>kpi(t,cnt.filter(x=>x.status===k).length,k,`data-tab="care" data-st="${k}"`)).join('')}</div>
-    <div class="sec"><h2>מצב הטיפול לפי דרגה</h2></div><div class="tw"><table><thead><tr><th>דרגה</th><th class="n">איחורים</th><th class="n">מכתב נשלח</th><th class="n">נקבעה מטלה</th><th class="n">בוצעה</th><th class="n">ממתין להחלטה</th><th class="n">חזרו ולא הגישו</th><th class="n">בטיפול</th><th class="n">הושלם</th></tr></thead><tbody>${lvT}</tbody></table></div>${vExc()}`}
+    <div class="sec"><h2>מצב הטיפול בכל החזרות</h2></div><div class="kpis">${[['wait','ממתינים להחלטה'],['back','חזרו ולא ביצעו'],['prog','מחכים לביצוע'],['pend','ממתינים לאישור'],['done','הושלמו']].map(([k,t])=>kpi(t,cnt.filter(x=>x.status===k).length,k,`data-tab="care" data-st="${k}"`)).join('')}</div>
+    <div class="sec"><h2>מצב הטיפול לפי דרגה</h2></div><div class="tw"><table><thead><tr><th>דרגה</th><th class="n">איחורים</th><th class="n">מכתב נשלח</th><th class="n">נקבעה מטלה</th><th class="n">בוצעה</th><th class="n">ממתין להחלטה</th><th class="n">חזרו ולא ביצעו</th><th class="n">בטיפול</th><th class="n">הושלם</th></tr></thead><tbody>${lvT}</tbody></table></div>${vExc()}`}
   if(V.rep==='ret'){body=`<div class="tw"><table><thead><tr><th>תאריך</th><th>שם החזרה</th><th class="n">נספרת</th><th class="n">איחורים</th><th class="n">% מהבחורים</th><th class="n">ראשונים</th><th class="n">חוזרים</th><th class="n">סה״כ דקות</th><th class="n">ממוצע</th><th class="n">חסר</th><th class="n">שינוי</th><th class="n">מגמה</th></tr></thead><tbody>${retRows().slice().reverse().map(x=>`<tr><td title="${esc(gFmt(x.r.date))}">${esc(hF(x.r.date))}</td><td>${esc(x.r.name||'')}</td><td class="n">${x.counted?'כן':'היסטוריה'}</td><td class="n"><b>${x.past?x.n:'—'}</b></td><td class="n">${x.past?x.pct+'%':''}</td><td class="n">${x.counted&&x.past?x.first:''}</td><td class="n">${x.counted&&x.past?x.rep:''}</td><td class="n">${x.past?x.minSum:''}</td><td class="n">${x.avg!=null?r1(x.avg):''}</td><td class="n">${x.miss||''}</td><td class="n">${x.delta==null?'':(x.delta>0?'+':'')+x.delta}</td><td class="n">${esc(x.arrow)}</td></tr>`).join('')}</tbody></table></div><div class="small muted">חזרות שעדיין לא התקיימו מוצגות בלי נתונים. ההשוואה היא לחזרה הקודמת שכבר התקיימה.</div>`}
   if(V.rep==='cls'){
     const classes=cfg.classes.concat(['']);
@@ -932,13 +936,13 @@ ACT.openLate=(el)=>{
   <div class="small muted" style="margin-bottom:10px">${esc(hWF(x.r.date))}${x.r.name?' · '+esc(x.r.name):''} · שעה נדרשת ${esc(x.r.time||'—')} · ${x.min==null?'חסרים שעה או דקות':'<b>'+x.min+'</b> דקות איחור'}${x.l.arrTime?` · הגיע ב${esc(hDow(x.l.arrDate||x.r.date))} ${esc(hS(x.l.arrDate||x.r.date))} בשעה <b>${esc(x.l.arrTime)}</b>`:''}${x.counted&&x.hist?` · בהיסטוריה: ${x.hist}`:''}</div>
   ${sigLine(x,true)}${x.l.waive?`<div class="sgn pend" style="background:#e8f5ee;color:#1d6b43">🤝 <b>פטור מהמטלה</b> · ${esc(hS(x.l.waive.date||''))}${x.l.waive.by?' · '+esc(x.l.waive.by):''}${x.l.waive.why?': '+esc(x.l.waive.why):''}</div>`:''}
   ${x.counted?`<div class="prev"><b>טיפול נדרש:</b> ${esc(x.treat)}</div>`:'<div class="prev">איחור היסטורי: לא נספר למדרג ולטיפול.</div>'}
-  ${x.counted?`<div class="frm" style="margin-top:12px">
+  ${x.counted?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">החלפת טיפול ותיקון ידני</summary><div class="frm" style="margin-top:10px">
    <label class="fld"><span>מכתב להורים נשלח?</span><select id="eL" ${dis}><option value="">לא עודכן</option><option value="yes" ${l.letter==='yes'?'selected':''}>כן, נשלח</option><option value="no" ${l.letter==='no'?'selected':''}>לא נשלח</option></select></label>
    <label class="fld"><span>תאריך שליחת המכתב</span>${dIn('eLD',l.letterDate,dis)}</label>
-   <label class="fld"><span>מטלה${l.taskFrom?' (הוחלפה מ-'+esc(l.taskFrom)+')':''}</span><select id="eT" ${dis}>${taskOpts(l.task)}</select></label>
+   <label class="fld"><span>טיפול${l.taskFrom?' (הוחלפה מ-'+esc(l.taskFrom)+')':''}</span><select id="eT" ${canAppr()?dis:"disabled"} title="רק מנהל או משגיח ראשי מחליפים טיפול">${taskOpts(l.task)}</select></label>
    <label class="fld"><span>המטלה בוצעה?</span><select id="eD" ${dis}><option value="">לא עודכן</option><option value="yes" ${l.done==='yes'?'selected':''}>כן, בוצעה</option><option value="no" ${l.done==='no'?'selected':''}>לא בוצעה</option></select></label>
    <label class="fld"><span>תאריך ביצוע</span>${dIn('eDD',l.doneDate,dis)}</label>
-   <label class="fld"><span>מי טיפל</span><input id="eW" value="${esc(l.who||'')}" ${dis}></label></div>`:''}
+   <label class="fld"><span>מי טיפל</span><input id="eW" value="${esc(l.who||'')}" ${dis}></label></div></details>`:''}
   <div class="frm" style="margin-top:12px"><label class="fld full"><span>הערות / טיפול נוסף</span><textarea id="eN" ${dis}>${esc(l.notes||'')}</textarea></label></div>
   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">פרטי ההגעה (עריכה)</summary><div class="frm" style="margin-top:10px">
    <label class="fld full"><span>חזרה</span><select id="eR" ${dis}>${rets.map(r=>`<option value="${r.id}" ${r.id===l.returnId?'selected':''}>${esc(retLabel(r))}</option>`).join('')}</select></label>
@@ -1047,8 +1051,8 @@ ACT.exportAll=()=>{
   sh.push({name:'יומן מלא',rows:[HDR,...all.map(lateRow)]});
   [1,2,3,4].forEach(k=>sh.push({name:LVN[k],rows:[HDR,...cnt.filter(x=>x.lk===k).map(lateRow)]}));
   sh.push({name:'ממתינים להחלטה',rows:[HDR,...cnt.filter(x=>x.status==='wait').map(lateRow)]});
-  sh.push({name:'חזרו ולא הגישו',rows:[HDR,...cnt.filter(x=>x.status==='back').map(lateRow)]});
-  sh.push({name:'בטיפול',rows:[HDR,...cnt.filter(x=>x.status==='prog').map(lateRow)]});
+  sh.push({name:'חזרו ולא ביצעו',rows:[HDR,...cnt.filter(x=>x.status==='back').map(lateRow)]});
+  sh.push({name:'מחכים לביצוע',rows:[HDR,...cnt.filter(x=>x.status==='prog').map(lateRow)]});
   {const wv=cnt.filter(x=>x.l.waive),cv=cnt.filter(x=>x.l.taskFrom);if(wv.length||cv.length)sh.push({name:'פטורים והחלפות',rows:[['סוג','בחור','שיעור','חזרה','פרשה','דרגה','תאריך','ע״י','פירוט'],...wv.map(x=>['פטור מהמטלה',stName(x),x.s?x.s.cls||'':'',hF(x.r.date),x.r.name||'',x.lk,hF(x.l.waive.date||''),x.l.waive.by||'',x.l.waive.why||'']),...cv.map(x=>['החלפת מטלה',stName(x),x.s?x.s.cls||'':'',hF(x.r.date),x.r.name||'',x.lk,hF(x.l.taskConvDate||''),x.l.taskConvBy||'','מ-'+x.l.taskFrom+' ל-'+(x.l.task||'ללא')])]})}
   sh.push({name:'היסטוריה',rows:[HDR,...all.filter(x=>!x.counted).map(lateRow)]});
   sh.push({name:'לפי חזרה',rows:[['תאריך חזרה','לועזי','שם החזרה','סוג','נספרת לטיפול','איחורים','% מהבחורים','איחורים ראשונים','איחורים חוזרים','סה״כ דקות','ממוצע דקות','חסרי נתונים','שינוי מהחזרה הקודמת','מגמה'],...retRows().map(x=>[...HP(x.r.date),x.r.name||'',x.r.note||'',x.counted?'כן':'היסטוריה',x.past?x.n:'',x.past?x.pct/100:'',x.counted&&x.past?x.first:'',x.counted&&x.past?x.rep:'',x.past?x.minSum:'',x.avg!=null?r1(x.avg):'',x.miss||'',x.delta==null?'':x.delta,x.arrow])]});
@@ -1062,7 +1066,7 @@ ACT.exportAll=()=>{
 
 /* ================= printable reports (print / PDF / Excel) ================= */
 const RSTO=['back','pend','prog','wait','done'];
-const RSTN={back:'חזרו ולא הגישו',pend:'ממתינים לאישור (ביניים)',prog:'בטיפול',wait:'ממתינים להחלטה',done:'הושלם'};
+const RSTN={back:'חזרו ולא ביצעו',pend:'ממתינים לאישור (ביניים)',prog:'מחכים לביצוע',wait:'ממתינים להחלטה',done:'הושלם'};
 const RCSS=".rp{font-family:LetterFont,Heebo,Arial,sans-serif;color:#1c2430;direction:rtl;font-size:12px;line-height:1.35}"
 +".rp .b{display:flow-root}"
 +".rp h1{font-size:21px;margin:0 0 3px;font-weight:700}"
@@ -1101,7 +1105,7 @@ function rLateTable(L,o){o=o||{};
 function rDefRet(){const d=dv();const has=S.returns.filter(r=>d.rows.some(x=>x.r.id===r.id)&&r.date<=today()).sort((a,b)=>a.date<b.date?1:-1);return (has[0]||{}).id||''}
 
 const REPORTS={
-  open:{t:'בחורים שעניינם טרם הסתיים',d:'כל מי שעדיין פתוח: חזרו ולא הגישו, ביניים, בטיפול וממתינים להחלטה, עם הפירוט.',build(){
+  open:{t:'בחורים שעניינם טרם הסתיים',d:'כל מי שעדיין פתוח: חזרו ולא ביצעו, ביניים, בטיפול וממתינים להחלטה, עם הפירוט.',build(){
     const L=dv().rows.filter(x=>x.counted&&x.status!=='done');
     const secs=RSTO.filter(k=>k!=='done').map(k=>{const A=L.filter(x=>x.status===k).sort(rSort);return A.length?{h:RSTN[k]+' ('+A.length+')',tone:k,table:rLateTable(A)}:null}).filter(Boolean);
     return{title:'בחורים שעניינם טרם הסתיים',sub:new Set(L.map(x=>x.l.studentId)).size+' בחורים · '+L.length+' איחורים פתוחים',secs:secs.length?secs:[{note:'אין כרגע בחורים שעניינם פתוח. הכול הושלם.'}]}}},
@@ -1247,7 +1251,7 @@ const canCoreW=()=>(IS_OWNER||modLv('core')>=2)&&platW()&&!yearRO();
 const canAdmin=()=>IS_OWNER||canSet()||isAdmU();
 const modOk=k=>k==='admin'?canAdmin():modLv(k)>=1;
 function modTabs(k){
-  if(k==='late')return[['home','בית'],['care','טיפול'],['stu','בחורים'],['rep','דוחות'],...(canSet()?[['set','הגדרות']]:[])];
+  if(k==='late')return[['home','בית'],['stu','בחורים'],['rep','דוחות'],...(canSet()?[['set','הגדרות']]:[])];
   if(k==='study')return studyTabs();
   if(k==='trip')return[['tsum','יציאה'],['tatt','נוכחות ואוטובוסים'],['tapr','אישורי הורים'],['tfld','ספירה בשטח']];
   if(k==='core')return[['cstu','בחורים והורים'],['ctea','מורים ומשגיחים'],['ccls','שיעורים'],['cret','חזרות'],['ccal','לוח שנה']];
@@ -1257,6 +1261,7 @@ const TABMOD={ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'l
 function doRender(){
   if(!READY)return;const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null;
   calcRole();autoSnap();ensureDir();tripSub();subjMigrate();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
+  if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
   if(!okm.length){app.innerHTML='<div class="empty" style="margin-top:40px">אין לך עדיין גישה לאף אזור במערכת. פנה לבעלים.</div>';return}
@@ -1275,13 +1280,13 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 23:38</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 00:08</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
 
 /* --- tracking settings (managers of the tracking area) --- */
-function vSettings(){
+function vSettings0(){
   const cfg=CFG(),w=canSet()&&platW(),dis=w?'':'disabled';
   const chips=(arr,act)=>`<div class="chips">${arr.map((t,i)=>`<span class="chip">${esc(t)}${w?` <button class="x" data-act="${act}" data-i="${i}" title="הסר">✕</button>`:''}</span>`).join('')||'<span class="muted small">אין</span>'}</div>`;
   return `<div class="card"><h3>ספירה ומדרג הטיפול</h3><div class="frm"><label class="fld"><span>תאריך תחילת ספירה לטיפול</span>${dIn('cfgCut',cfg.cutoff,'data-ch="cfgCut" '+dis)}</label>
@@ -3557,7 +3562,7 @@ ACT.msel=el=>{const k=el.dataset.k,d=MS[k];if(!d)return;const I=d.items(),all=mv
 
 /* ---- the care tab: "open" = every counted late whose treatment is not finished ---- */
 const stPass=(x,k)=>{k=k||V.st;return k==='all'?true:k==='miss'?x.min==null:k==='open'?x.status!=='done':x.status===k};
-const STS=[['open','פתוחים'],['wait','ממתין להחלטה'],['back','חזרו ולא הגישו'],['prog','בטיפול'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים'],['all','הכל']];
+const STS=[['open','פתוחים'],['wait','לשלוח מכתב'],['prog','מחכים לביצוע'],['back','חזרו ולא ביצעו'],['pend','ממתין לאישור'],['done','הושלם'],['miss','חסר נתונים'],['all','הכל']];
 function stsChips(d){const base=d.rows.filter(x=>x.counted&&(V.lv==='all'||V.lv==='hist'||x.lk===+V.lv));
   return STS.map(([k,t])=>`<button class="chip ${V.st===k?'on':''}" data-act="setSt" data-v="${k}">${t} <b>${base.filter(x=>stPass(x,k)).length}</b></button>`).join('')}
 
@@ -3614,18 +3619,25 @@ ACT.ltEdit=async()=>{if(!canSet())return;let T;try{T=await tplLoad()}catch(e){to
   const doc=new DOMParser().parseFromString(T.xml,'application/xml'),P=[...doc.getElementsByTagNameNS(WNS,'p')],L=P.map((p,i)=>({i,t:ptext(p)})).filter(z=>z.t.trim());
   const m=modal(`<h3>✏ עריכת נוסח המכתב</h3><p class="small muted">כל תיבה היא פסקה במכתב. משנים את הטקסט ושומרים, והעיצוב נשמר: גופן, הדגשות ומיקום. מה שבסוגריים מסולסלים מתמלא לבד לכל בחור, ולכן לא משנים אותו. כדי להוסיף משפט לפי דרגת האיחור, יש לזה מקום נפרד בהגדרות.</p>
    <div class="lted">${L.map(z=>`<textarea data-pi="${z.i}" rows="${Math.max(1,Math.ceil(z.t.length/62))}">${esc(z.t)}</textarea>`).join('')}</div>
-   <div id="ltW"></div><div class="btnrow"><button class="btn pri" id="ltS">שמור את הנוסח</button><button class="btn" data-close>סגור</button></div>`,'wide');
-  $('#ltS',m).onclick=async()=>{const ch=[...m.querySelectorAll('[data-pi]')].map(t=>({i:+t.dataset.pi,v:t.value.replace(/\s*\n\s*/g,' ')})).filter(z=>z.v!==L.find(y=>y.i===z.i).t);
-    if(!ch.length){toast('לא היה שינוי');return}
-    const known=new Set([...PH.map(z=>z[0]),...MARKS,'משפט_לפי_מדרג']),bad=[];
+   <div id="ltW"></div><div class="small muted" style="margin-top:6px">השינויים נשמרים לבד תוך כדי הקלדה. <b id="ltEdSt"></b></div><div class="btnrow"><button class="btn pri" id="ltS">שמור וסגור</button><button class="btn" data-close>סגור</button></div>`,'wide');
+  let edT=null,busyEd=false;const st=t=>{const e=$('#ltEdSt',m);if(e)e.textContent=t};
+  const autoSave=async()=>{edT=null;if(busyEd){edT=setTimeout(autoSave,600);return}busyEd=true;try{await saveEd(true)}finally{busyEd=false}};
+  m.addEventListener('input',e=>{if(!e.target.dataset||e.target.dataset.pi==null)return;st('…');clearTimeout(edT);edT=setTimeout(autoSave,1500)});
+  m._onclose=()=>{if(edT){clearTimeout(edT);saveEd(true)}};
+  const saveEd=async(auto)=>{const ch=[...m.querySelectorAll('[data-pi]')].map(t=>({i:+t.dataset.pi,v:t.value.replace(/\s*\n\s*/g,' ')})).filter(z=>z.v!==L.find(y=>y.i===z.i).t);
+    if(!ch.length){if(!auto)toast('לא היה שינוי');return false}
+    const known=new Set([...PH.map(z=>z[0]),...MARKS,'משפט_לפי_מדרג','שורת_המטלה']),bad=[];
     ch.forEach(z=>{const o=(z.v.match(/\{\{/g)||[]).length,c=(z.v.match(/\}\}/g)||[]).length;if(o!==c)bad.push('סוגריים מסולסלים לא סגורים: "'+z.v.slice(0,40)+'…"');
       (z.v.match(/\{\{([^{}]*)\}\}/g)||[]).forEach(k=>{const kk=k.slice(2,-2).trim();if(!known.has(kk))bad.push('סימן לא מוכר: '+k)})});
     if(bad.length){$('#ltW',m).innerHTML=`<div class="lwarn">${[...new Set(bad)].map(esc).join('<br>')}<br>אפשר לתקן, או לשמור בכל זאת. סימן לא מוכר יופיע במכתב בצהוב.</div>`;
-      if(!m.dataset.warned){m.dataset.warned='1';$('#ltS',m).textContent='שמור בכל זאת';return}}
+      if(auto){st('לא נשמר עדיין: יש לתקן את הסימנים');return false}
+      if(!m.dataset.warned){m.dataset.warned='1';$('#ltS',m).textContent='שמור בכל זאת';return false}}else $('#ltW',m).innerHTML='';
     ch.forEach(z=>setParaText(P[z.i],z.v));let out=new XMLSerializer().serializeToString(doc);if(!/^<\?xml/.test(out))out='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'+out;
     const u=tplPack(T,out);if(u.length>600000){toast('התבנית גדולה מדי','err');return}
     const nm=String(CFG().letterTplName||'המכתב המקורי של הישיבה').replace(/ · נערך באפליקציה$/,'')+' · נערך באפליקציה';
-    NEXTLOG='נערך נוסח המכתב להורים ('+ch.length+' פסקאות)';if(await W(putCfg({letterTpl:u8b64(u),letterTplName:nm,letterTplV:LT_V}),'הנוסח נשמר ✓')){closeEl(m);setTimeout(()=>ACT.ltPv({dataset:{}}),300)}}};
+    if(auto)st('שומר…');NEXTLOG=m._logged?'':'נערך נוסח המכתב להורים';const ok=await W(putCfg({letterTpl:u8b64(u),letterTplName:nm,letterTplV:LT_V}),auto?false:'הנוסח נשמר ✓');
+    if(auto)st(ok?'✓ נשמר':'לא נשמר. בדוק את החיבור לאינטרנט');if(ok)m._logged=true;return ok};
+  $('#ltS',m).onclick=async()=>{clearTimeout(edT);edT=null;const r=await saveEd(false);if(r!==false||!m.querySelector('[data-pi]')){m._onclose=null;closeEl(m);setTimeout(()=>ACT.ltPv({dataset:{}}),300)}}};
 
 /* ---- sending the letter to the parents (WhatsApp and email), like the evaluation sheets ---- */
 const LTMD={body:"שלום רב,\nמצורף מכתב מהנהלת הישיבה בעניין האיחור של בנכם {{שם_פרטי}} שיחי' בחזרה לישיבה ב{{יום_איחור}} {{תאריך_איחור}}.\nנבקש להדפיס את המכתב, לחתום עליו, ולשלוח אותו חתום עם בנכם בחזרה הבאה לישיבה.\nבברכה,\nהנהלת הישיבה",
@@ -3684,21 +3696,25 @@ async function ltMailAll(rows,optsOf){if(!canW()||!mailCfg().url)return;const L=
   closeEl(m);if(ok)logIt('נשלחו במייל '+ok+' מכתבי איחור להורים','');
   ask(ok?'נשלחו '+ok+' מיילים ✓':'לא נשלחו מיילים',(fatal?'<p style="color:var(--bad)">'+esc(fatal.message)+'</p>':'')+(bad.length?'<p>לא נשלח אל:<br>'+bad.map(esc).join('<br>')+'</p>':'')+(stop&&!fatal?'<p>השליחה נעצרה. אפשר להמשיך מאותו כפתור.</p>':''),[{t:'סגור',v:0,c:'pri'}]);render()}
 
-ACT.ltMsgSave=()=>{if(!canSet())return;const o={};document.querySelectorAll('[data-ltm]').forEach(t=>o[t.dataset.ltm]=t.tagName==='TEXTAREA'?t.value.replace(/\s+$/,''):t.value.trim());
-  NEXTLOG='עודכן נוסח ההודעה להורים עם מכתב האיחור';W(putCfg({ltMsg:o}),'נשמר ✓')};
-function ltMsgCard(w){const P=ltM(),dis=w?'':'disabled',f=(k,lab,ta)=>`<label class="fld full"><span>${lab}</span>${ta?`<textarea data-ltm="${k}" rows="${ta}" ${dis}>${esc(P[k])}</textarea>`:`<input data-ltm="${k}" value="${esc(P[k])}" ${dis}>`}</label>`;
+let _ltMT=null;
+async function ltMsgSaveNow(){clearTimeout(_ltMT);_ltMT=null;if(!canSet()||!V.ltMD)return;const o=Object.assign({},ltM(),V.ltMD);Object.keys(o).forEach(k=>{o[k]=k==='body'?String(o[k]).replace(/\s+$/,''):String(o[k]).trim()});const sent=Object.assign({},V.ltMD);
+  NEXTLOG=Date.now()-(window._ltLogM||0)>6e5?'עודכן נוסח ההודעה להורים עם מכתב האיחור':'';window._ltLogM=Date.now();const e=document.getElementById('ltMsgSt');if(e)e.textContent='שומר…';
+  const ok=await W(putCfg({ltMsg:o}),false);if(ok)Object.keys(sent).forEach(k=>{if(V.ltMD&&V.ltMD[k]===sent[k])delete V.ltMD[k]});const e2=document.getElementById('ltMsgSt');if(e2)e2.textContent=ok?'✓ נשמר':'לא נשמר. בדוק את החיבור לאינטרנט'}
+ACT.ltMOpen=el=>{const d=el.closest('details');V.ltMOpen=!(d&&d.open)};
+INP.ltMsg=t=>{if(!canSet())return;V.ltMOpen=true;V.ltMD=V.ltMD||{};V.ltMD[t.dataset.ltm]=t.value;const e=document.getElementById('ltMsgSt');if(e)e.textContent='…';clearTimeout(_ltMT);_ltMT=setTimeout(ltMsgSaveNow,1000)};
+window.addEventListener('pagehide',()=>{if(_ltMT)ltMsgSaveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&_ltMT)ltMsgSaveNow()});
+function ltMsgCard(w){const P=Object.assign({},ltM(),V.ltMD||{}),dis=w?'':'disabled',f=(k,lab,ta)=>`<label class="fld full"><span>${lab}</span>${ta?`<textarea id="ltM_${k}" data-ltm="${k}" data-in="ltMsg" rows="${ta}" ${dis}>${esc(P[k])}</textarea>`:`<input id="ltM_${k}" data-ltm="${k}" data-in="ltMsg" value="${esc(P[k])}" ${dis}>`}</label>`;
   return `<div class="card"><h3>שליחת המכתב להורים</h3><p class="small muted">בחלון המכתב של כל בחור יש "📤 שליחה להורים": בוואטסאפ לאבא או לאמא, או במייל. מה שנשלח מסומן לבד כ"מכתב נשלח".${mailCfg().url?' המיילים נשלחים אוטומטית'+(mailCfg().from?' מ־'+esc(mailCfg().from):'')+'.':' השליחה האוטומטית במייל עוד לא מחוברת, ולכן "מייל" פותח את ג\'ימייל עם ההודעה. מחברים אותה פעם אחת ב"גיליונות הערכה", בכפתור "חיבור שליחת מיילים אוטומטית".'}</p>
-   <details><summary class="small"><b>נוסח ההודעה (וואטסאפ ומייל)</b></summary><div class="frm" style="margin-top:8px">${f('body','ההודעה',6)}${f('sub','נושא המייל')}${f('nr','שורה בסוף המייל בלבד (אפשר להשאיר ריק)')}${f('name','שם השולח במייל')}</div>
-   <p class="small muted">אפשר להשתמש באותם סימנים של המכתב, למשל {{שם_פרטי}}, {{שם_משפחה}}, {{תאריך_איחור}}.</p>${w?'<div class="btnrow"><button class="btn pri" data-act="ltMsgSave">שמור</button></div>':''}</details></div>`}
+   <details ${V.ltMOpen?'open':''}><summary class="small" data-act="ltMOpen"><b>נוסח ההודעה (וואטסאפ ומייל)</b></summary><div class="frm" style="margin-top:8px">${f('body','ההודעה',6)}${f('sub','נושא המייל')}${f('nr','שורה בסוף המייל בלבד (אפשר להשאיר ריק)')}${f('name','שם השולח במייל')}</div>
+   <p class="small muted">אפשר להשתמש באותם סימנים של המכתב, למשל {{שם_פרטי}}, {{שם_משפחה}}, {{תאריך_איחור}}.</p>${w?'<div class="small muted">השינויים נשמרים לבד תוך כדי הקלדה. <b id="ltMsgSt"></b></div>':''}</details></div>`}
 
 /* a quick look at the letter for a given level: the latest late of that level, or the latest late shown as if it were that level */
 ACT.ltPv=async el=>{const lv=+((el&&el.dataset&&el.dataset.lv)||0),L=dv().rows.filter(x=>x.counted);if(!L.length){toast('אין עדיין איחור לדוגמה','err');return}
-  let x=lv?L.slice().reverse().find(y=>Math.min(y.level,6)===lv):(L.slice().reverse().find(y=>y.level>=2)||L[L.length-1]),demo=false;
-  if(!x){x=Object.assign({},L[L.length-1],{level:lv,lk:Math.min(lv,4),demo:true});demo=true}
-  const D={};document.querySelectorAll('[data-lttask]').forEach(t=>{D[t.dataset.lttask]=t.value.replace(/[ \t]+$/gm,'').trim()});if(Object.keys(D).length){_ltDraft=D;setTimeout(()=>{_ltDraft=null},6000)}
-  fsLetter(x,ropts(x),(lv?LTK[lv-1][1]+' · ':'')+stName(x)+(demo?' (לדוגמה)':''))};
+  let x=lv?L.slice().reverse().find(y=>Math.min(y.level,4)===lv):(L.slice().reverse().find(y=>y.level>=2)||L[L.length-1]),demo=false;
+  if(!x){x=Object.assign({},L[L.length-1],{level:lv,lk:lv,demo:true});demo=true}
+  fsLetter(x,ropts(x),(lv?LVK[lv-1][1]+' · ':'')+stName(x)+(demo?' (לדוגמה)':''))};
 
-function vLetterSettings(w){return vLetterSettings0(w)+ltTaskCard(w)+ltMsgCard(w)}
+function vLetterSettings(w){return vLetterSettings0(w)+ltMoreCard(w)+ltMsgCard(w)}
 /* for the automatic tests only */
 if(window.__TESTHOOK)window.__LT=()=>({dv,letterXml,letterDocx,ropts,rowById,tplLoad,ptext,WNS,openLetter});
 
@@ -4022,17 +4038,20 @@ const LT_V=2;
 const ltOldEdit=()=>{const c=CFG();return !!c.letterTpl&&/נערך באפליקציה/.test(c.letterTplName||'')&&(+c.letterTplV||1)<LT_V};
 const ltTplB64=()=>{const c=CFG();return c.letterTpl&&!ltOldEdit()?c.letterTpl:LETTER_TPL_B64};
 
-/* ---- the task line: its wording per level of the late, 1 to 6 (from the sixth on, the sixth) ---- */
-const LTK=[[1,'איחור ראשון'],[2,'איחור שני'],[3,'איחור שלישי'],[4,'איחור רביעי'],[5,'איחור חמישי'],[6,'איחור שישי ומעלה']];
+/* ---- the task line: the wording of the task chosen for the late (CFG().taskText = {task: wording}).
+   Changing the task of a late changes the letter at once. A task without a wording of its own gets the sentence of the original letter;
+   a wording left empty on purpose means no task line ---- */
 const LT_TASK0="חזרת בנכם שיחי' לישיבה בתאריך {{יום_חזרה_הבאה}} {{תאריך_חזרה_הבאה}} בשעה {{שעת_חזרה_הבאה}} תתאפשר רק באמצעות מכתב זה מודפס וחתום על ידכם ועל ידו.";
-/* until it is set, every level gets the sentence of the original letter, and an extra sentence that was set for the level (the earlier setting) under it */
-let _ltDraft=null;
 const LT_TASK3="נדרשת שיחה של ההורים עם הרב שמח לפני החזרה.\nאין לחזור לישיבה ללא אישור מהרב שמח.";
-function ltTaskOf(k){if(_ltDraft&&_ltDraft[k]!=null)return _ltDraft[k];const T=CFG().ltTask;if(T&&T[k]!=null)return String(T[k]);const old=(CFG().ltLv||{})[Math.min(k,4)];return (k>=3?LT_TASK3:LT_TASK0)+(old?'\n'+old:'')}
-const ltTaskLines=lv=>ltTaskOf(Math.min(Math.max(+lv||1,1),6)).split(/\n+/).map(z=>z.trim()).filter(Boolean);
-function ltInsert(doc,lv){const P=[...doc.getElementsByTagNameNS(WNS,'p')],K='{{שורת_המטלה}}',own=P.find(p=>ptext(p).includes(K));
+/* built-in wordings by the name of the task; a task added with one of these names starts with its wording */
+const LT_TT={'החתמת מכתב':LT_TASK0,'שיחת הורים עם הרב שמח':LT_TASK3};
+/* the wording of a task: what was typed and not saved yet, what was saved, the earlier per-level wording of the level whose automatic task it is, or the built-in one */
+function ltTaskText(t){if(V.tkD&&V.tkD[t]!=null)return V.tkD[t];const c=CFG(),T=c.taskText||{};if(T[t]!=null)return String(T[t]);
+  const L=c.ltTask,i=(c.ladder||[]).findIndex(l=>l.task===t);if(L&&i>=0&&L[i+1]!=null)return String(L[i+1]);return LT_TT[t]!=null?LT_TT[t]:null}
+function ltTaskLinesFor(task){const v=task?ltTaskText(task):null;return String(v==null?LT_TASK0:v).split(/\n+/).map(z=>z.trim()).filter(Boolean)}
+function ltInsert(doc,lv,M){const P=[...doc.getElementsByTagNameNS(WNS,'p')],K='{{שורת_המטלה}}',own=P.find(p=>ptext(p).includes(K));
   if(!own){if(typeof lvInsert==='function')lvInsert(doc,lv);return}
-  const L=ltTaskLines(lv);if(!L.length){own.parentNode.removeChild(own);return}
+  const L=ltTaskLinesFor(M&&M['מטלה']);if(!L.length){own.parentNode.removeChild(own);return}
   let prev=own;L.slice(1).forEach(ln=>{const q=mkPara(doc,own,ln);own.parentNode.insertBefore(q,prev.nextSibling);prev=q});setParaText(own,ptext(own).replace(K,L[0]))}
 /* the earlier lates that are listed: from this level on, also the ones from before the counting date (0 = never) */
 const ltHistFrom=()=>{const v=CFG().ltHistFrom;return v==null?2:+v};
@@ -4111,14 +4130,36 @@ async function fitHtml(xml){
       break}}
   return last}
 
-/* ---- the settings: the task line per level, the earlier lates, the font ---- */
-ACT.ltTaskSave=()=>{if(!canSet())return;const o={};document.querySelectorAll('[data-lttask]').forEach(t=>{o[t.dataset.lttask]=t.value.replace(/[ \t]+$/gm,'').trim()});
-  const hf=+(($('#ltHf')||{}).value||0);NEXTLOG='עודכנה שורת המטלה במכתב להורים לפי דרגת האיחור';W(putCfg({ltTask:o,ltHistFrom:hf}),'נשמר ✓')};
-function ltTaskCard(w){const dis=w?'':'disabled',lad=CFG().ladder||[],hf=ltHistFrom();
-  return `<div class="card"><h3>שורת המטלה לפי דרגת האיחור</h3><p class="small muted">השורה שאחרי "הנדרש, טרם חזרתו לישיבה:". במכתב היא מודגשת על רקע צהוב. בכל איחור נכנס הנוסח של הדרגה שלו, ומהאיחור השישי והלאה הנוסח של השישי. אפשר כמה שורות, ואפשר להשתמש בסימנים של המכתב, למשל {{תאריך_חזרה_הבאה}}. שדה ריק: בלי שורת מטלה.</p>
-   <div class="frm">${LTK.map(([k,t])=>{const ld=lad[Math.min(k,4)-1];return `<label class="fld full"><span>${t}${ld&&ld.text?` <span class="muted small">· במדרג: ${esc(ld.text)}</span>`:''} <button type="button" class="btn sm" style="padding:0 8px;min-height:0" data-act="ltPv" data-lv="${k}">👁 תצוגה</button></span><textarea data-lttask="${k}" rows="3" ${dis}>${esc(ltTaskOf(k))}</textarea></label>`}).join('')}
-   <label class="fld full"><span>בשורה "איחורים קודמים" לפרט גם איחורים מלפני תאריך ההתחלה (מההיסטוריה), החל מ</span><select id="ltHf" ${dis}><option value="0" ${hf===0?'selected':''}>לא לפרט אותם</option>${[2,3,4,5,6].map(n=>`<option value="${n}" ${hf===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
-   ${w?'<div class="btnrow"><button class="btn pri" data-act="ltTaskSave">שמור</button></div>':''}</div>
+/* ---- the settings: the list of tasks with the wording of each in the letter; the earlier lates; the font.
+   The wording is saved by itself a second after typing stops: leaving the page or going back loses nothing ---- */
+let _tkT=null;
+function ltAutoMark(id,t){const e=document.getElementById(id);if(e)e.textContent=t}
+async function tkSaveNow(){clearTimeout(_tkT);_tkT=null;if(!canSet()||!V.tkD||!Object.keys(V.tkD).length)return;
+  const sent=Object.assign({},V.tkD),T=Object.assign({},CFG().taskText||{});Object.entries(sent).forEach(([k,v])=>{T[k]=String(v).replace(/[ \t]+$/gm,'').trim()});
+  NEXTLOG=Date.now()-(window._tkLogT||0)>6e5?'עודכן הנוסח במכתב של המטלות: '+Object.keys(sent).join(', '):'';window._tkLogT=Date.now();ltAutoMark('tkSt','שומר…');
+  const ok=await W(putCfg({taskText:T}),false);if(ok){Object.keys(sent).forEach(k=>{if(V.tkD&&V.tkD[k]===sent[k])delete V.tkD[k]});ltAutoMark('tkSt','✓ נשמר')}else ltAutoMark('tkSt','לא נשמר. בדוק את החיבור לאינטרנט')}
+INP.tkTxt=t=>{if(!canSet())return;const k=CFG().tasks[+t.dataset.tk];if(k==null)return;V.tkD=V.tkD||{};V.tkD[k]=t.value;ltAutoMark('tkSt','…');clearTimeout(_tkT);_tkT=setTimeout(tkSaveNow,1000)};
+CHG.ltHf=v=>{if(!canSet())return;NEXTLOG='עודכן פירוט האיחורים הקודמים במכתב';W(putCfg({ltHistFrom:+v.value||0}),'נשמר ✓')};
+window.addEventListener('pagehide',()=>{if(_tkT)tkSaveNow()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&_tkT)tkSaveNow()});
+/* renaming a task: the list, the ladder, the wording and the lates that already have it all move to the new name */
+ACT.renTask=el=>{if(!canSet())return;const c=CFG(),i=+el.dataset.i,old=c.tasks[i];if(old==null)return;
+  const n=S.lates.filter(l=>l.task===old).length;
+  const m=modal(`<h3>שינוי שם הטיפול</h3><div class="frm"><label class="fld full"><span>השם החדש</span><input id="rtN" value="${esc(old)}"></label></div>
+   <p class="small muted">${n?'השם יתעדכן גם ב־'+n+' איחורים שכבר נבחר בהם הטיפול הזה, ':''}${(c.ladder||[]).some(l=>l.task===old)?'במדרג הטיפול ':''}ובנוסח שלה במכתב.</p>
+   <div class="btnrow"><button class="btn pri" id="rtS">שמור</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  const inp=$('#rtN',m);inp.focus();inp.select();
+  $('#rtS',m).onclick=async()=>{const v=inp.value.trim().replace(/\s+/g,' ');if(!v){toast('חסר שם','err');return}if(v===old){closeEl(m);return}if(c.tasks.includes(v)){toast('כבר יש מטלה בשם הזה','err');return}
+    const T=Object.assign({},c.taskText||{});if(T[old]!=null){T[v]=T[old];delete T[old]}else{const tx=ltTaskText(old);if(tx!=null)T[v]=tx}
+    if(V.tkD&&V.tkD[old]!=null){T[v]=V.tkD[old];delete V.tkD[old]}
+    NEXTLOG='שינוי שם מטלה: '+old+' ← '+v+(n?' ('+n+' איחורים)':'');
+    const TMm=Object.assign({},c.taskMeta||{});if(TMm[old]){TMm[v]=TMm[old];delete TMm[old]}else TMm[v]={let:isSignTask(old)?1:0};
+    const ok=await W(putCfg({tasks:c.tasks.map(t=>t===old?v:t),ladder:(c.ladder||[]).map(l=>l.task===old?Object.assign({},l,{task:v}):l),taskText:T,taskMeta:TMm}),'השם שונה ✓');if(!ok)return;
+    const L=S.lates.filter(l=>l.task===old);if(L.length)await W(bulkUpd('lates',L.map(l=>({id:l.id,d:{task:v}}))),false);closeEl(m)}};
+ACT.ltPvT=async el=>{const t=CFG().tasks[+el.dataset.i],L=dv().rows.filter(x=>x.counted);if(!L.length){toast('אין עדיין איחור לדוגמה','err');return}
+  const b=L.slice().reverse().find(y=>y.l.task===t)||L[L.length-1],x=Object.assign({},b,{l:Object.assign({},b.l,{task:t})});
+  fsLetter(x,ropts(x),'הטיפול "'+t+'" · '+stName(x)+(b.l.task===t?'':' (לדוגמה)'))};
+function ltMoreCard(w){const dis=w?'':'disabled',hf=ltHistFrom();
+  return `<div class="card"><h3>איחורים קודמים במכתב</h3><label class="fld full"><span>בשורה "איחורים קודמים" לפרט גם איחורים מלפני תאריך ההתחלה (מההיסטוריה), החל מ</span><select id="ltHf" data-ch="ltHf" ${dis}><option value="0" ${hf===0?'selected':''}>לא לפרט אותם</option>${[2,3,4,5,6].map(n=>`<option value="${n}" ${hf===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
    <div class="card"><h3>הגופן של המכתב</h3><p class="small">FbAsher Bold. ${ltFontHere()?'<span style="color:var(--done)">✓ הגופן זמין במכשיר הזה.</span>':'<span class="muted">במכשיר הזה הגופן לא נמצא, ולכן המכתב יוצא בגופן חלופי.</span>'}${_ltF&&_ltF.b64?` קובץ הגופן הועלה (${esc(_ltF.name||'')}), והמכתב יוצא בו בכל מכשיר, גם בטלפון.`:''}</p>
    <p class="small muted">במחשב שבו הגופן מותקן הוא נלקח משם. כדי שהמכתב ייצא בגופן הזה בכל מכשיר, גם בטלפון, מעלים פעם אחת את קובץ הגופן. הקובץ נשמר רק בתוך המערכת, ורק מי שמחובר אליה מקבל אותו. כדאי לוודא שהרישיון של הגופן מתיר את זה.</p>
    ${w?`<div class="btnrow"><label class="btn" style="cursor:pointer">⬆ העלאת קובץ הגופן<input type="file" accept=".ttf,.otf,.woff,.woff2" data-ch="ltFontUp" hidden></label>${_ltF&&_ltF.b64?'<button class="btn" data-act="ltFontDel">הסרת הקובץ</button>':''}</div>`:''}</div>`}
@@ -4127,7 +4168,7 @@ CHG.ltFontUp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canSet())r
   NEXTLOG='הועלה גופן למכתב להורים: '+f.name;LASTCOL='config';if(await W(put('config','font',{b64:b,name:f.name,by:myName()||'',at:Date.now()}),'הגופן נשמר ✓')){_ltF=null;_ltFP=null;_ltOk=null;await fontsReady();render()}};
 ACT.ltFontDel=async()=>{if(!canSet())return;const a=await ask('הסרת קובץ הגופן','להסיר את קובץ הגופן? במחשב שבו הגופן מותקן הוא ימשיך לשמש.',[{t:'לא',v:0},{t:'הסר',v:1,c:'bad'}]);if(a.v!==1)return;
   NEXTLOG='הוסר קובץ הגופן של המכתב';if(await W(del('config','font'),'הוסר')){_ltF=null;_ltFP=null;_ltOk=null;await fontsReady();render()}};
-setTimeout(()=>{try{fontsReady().then(()=>{if(V.tab==='set')render()})}catch(e){}},5000);
+setTimeout(()=>{try{fontsReady()}catch(e){}},3000);
 
 /* ================= parents' directory (אלפון הורים) for teachers, mashgichim and the office =================
    the details of each student and his parents; a tap on a phone dials it, a tap on a mail opens a new mail.
@@ -4203,6 +4244,47 @@ function offBan(d){const L=offOf(d),pre=!attOn(d),w=canStudyA()&&studyAdm();
   if(!L.length&&!pre&&!w)return '';
   if(pre)return `<div class="card dlyb small">היום הזה לפני תחילת רישום הנוכחות (${esc(hW(attFrom()))}), ולכן אין בו שיעורים.</div>`;
   return L.length||w?`<div class="small" style="margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${L.length?`<span>🚫 בוטלו שיעורים: ${L.map(x=>esc(offTxt(x))+(x.why?' · '+esc(x.why):'')).join(', ')}</span>`:''}${w?`<button class="btn sm" data-act="offEd" data-d="${d}">ביטול שיעורים ביום הזה</button>`:''}</div>`:''}
+
+/* ================= treatments (טיפולים): one list instead of ladder texts + tasks + letter wordings =================
+   a treatment = a task name (CFG().tasks) with: its sentence in the letter (taskText), the lates in which it is chosen by itself
+   (ladder[level-1].task), who closes it and whether a letter goes to the parents (taskMeta[name] = {mgr:1, let:0|1}).
+   A late goes through: send the letter -> waiting for the treatment -> done. Whoever did not do it by the next return is "back" by itself. */
+const tkMeta=t=>{const m=((CFG().taskMeta||{})[t])||{};return{mgr:!!m.mgr,let:m.let!=null?!!m.let:isSignTask(t)}};
+/* the chief mashgiach (CFG().chief = team ids) closes and changes treatments like a manager */
+const isChief=()=>{const id=(typeof AS!=='undefined'&&AS.id)||MYID;return (CFG().chief||[]).includes(id)};
+const canAppr=()=>canSet()||(canW()&&isChief());
+const trLocked=x=>tkMeta(x.tk||x.l.task||'').mgr&&!canAppr();
+function qbtns(x,w){const l=x.l,st=x.status,d=w?'':'disabled',B=(act,t,cls)=>`<button class="qb ${cls||''}" ${d} data-act="${act}" data-id="${x.id}">${t}</button>`;
+  let main='';
+  if(st==='wait')main=`<button class="qb go" data-act="letter1" data-id="${x.id}">📤 שליחת המכתב להורים</button>`+B('qLetter','✉ כבר נשלח');
+  else if(st==='done')main=l.waive?'':B('qDone','✔ הושלם'+(l.doneDate?' '+hS(l.doneDate):''),'on');
+  else if(st!=='pend')main=(trLocked(x)?B('sgMid','⋯ דיווח לאישור','go'):B('qDone','✔ הטיפול בוצע','go'))+B('sgNo','✗ לא בוצע',l.sig==='no'?'on':'');
+  return `<div class="qrow">${main}${st!=='wait'?`<button class="qb" data-act="letter1" data-id="${x.id}">📄 מכתב</button>`:''}${w&&canAppr()&&(st!=='done'||l.waive)?B('waive','🤝 '+(l.waive?'פטור (ביטול)':'פטור'),l.waive?'on':''):''}</div>`}
+setTimeout(()=>{const g=k=>{const f=ACT[k];ACT[k]=el=>{const x=rowById(el.dataset.id);if(x&&x.l.done!=='yes'&&trLocked(x)){toast('את הטיפול הזה סוגר רק מנהל או המשגיח הראשי. אפשר לדווח ב"ביניים"','err');return}return f(el)}};g('qDone');g('sgOk')},0);
+
+/* ---- the settings of the tracking area, in three parts ---- */
+ACT.setSec=el=>{V.setSec=V.setSec===el.dataset.v?'':el.dataset.v;render()};
+function vSettings(){const cfg=CFG(),w=canSet()&&platW(),dis=w?'':'disabled',sec=V.setSec==null?'tr':V.setSec;
+  const H=(k,t,sub)=>`<button class="ssec ${sec===k?'on':''}" data-act="setSec" data-v="${k}"><b>${t}</b><span class="small muted">${sub}</span><i>${sec===k?'▾':'◂'}</i></button>`;
+  return H('tr','טיפולים','מה נדרש בכל איחור, והמשפט שלו במכתב')+(sec==='tr'?trCard(w)+`<div class="card"><h3>ספירה</h3><div class="frm"><label class="fld"><span>תאריך תחילת ספירה לטיפול</span>${dIn('cfgCut',cfg.cutoff,'data-ch="cfgCut" '+dis)}</label>
+    <label class="fld"><span>תזכורת: מכתב שלא נשלח מעל כמה ימים</span><input type="number" min="1" value="${cfg.remind}" data-ch="cfgRem" ${dis}></label></div>
+    <div class="small muted" style="margin-top:6px">חזרה בתאריך הזה ואילך נספרת לטיפול. חזרות קודמות נשמרות כהיסטוריה.</div></div>`:'')
+   +H('lt','המכתב','הנוסח, איחורים קודמים, הגופן')+(sec==='lt'?vLetterSettings0(w)+ltMoreCard(w):'')
+   +H('ms','שליחה להורים ושונות','ההודעות שנשלחות עם המכתב, יומן הפעולות')+(sec==='ms'?ltMsgCard(w)+`<div class="card"><h3>יומן פעולות</h3><label class="fld full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-ch="cfgLog" ${cfg.logOpen!==false?'checked':''} ${dis}><span>להציג את יומן הפעולות לכל המשתמשים (בלשונית דוחות). כשמכובה, רק הבעלים והמנהל רואים אותו.</span></label></div>`:'')}
+function trCard(w){const c=CFG(),lad=c.ladder||[],dis=w?'':'disabled',TM=S.team.filter(t=>!t.bot&&!t.blk&&t.role!=='owner'&&tMods(t).late>=2&&tMods(t).late<3);
+  return `<div class="card"><h3>רשימת הטיפולים</h3><p class="small muted">באיחור חדש הטיפול נבחר לבד לפי מספר האיחור, והמשפט שלו נכנס למכתב אחרי "הנדרש, טרם חזרתו לישיבה:", מודגש על רקע צהוב. אפשר כמה שורות, וסימנים כמו {{תאריך_חזרה_הבאה}}. משפט ריק: בלי שורה כזו במכתב.</p>
+   ${c.tasks.map((t,i)=>{const v=ltTaskText(t),m=tkMeta(t);return `<div class="tkr"><div class="bar" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(t)}</b><span class="bar" style="flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ltPvT" data-i="${i}">👁 מכתב לדוגמה</button>${w?`<button class="x" data-act="renTask" data-i="${i}" title="שינוי השם">✎</button><button class="x" data-act="rmTask" data-i="${i}" title="הסרה">✕</button>`:''}</span></div>
+     <textarea id="tkt${i}" data-tk="${i}" data-in="tkTxt" rows="2" ${dis} placeholder="${v==null?esc(LT_TASK0):''}">${esc(v==null?'':v)}</textarea>${v==null?'<div class="small muted">עדיין בלי משפט משלו: נכנס המשפט של המכתב המקורי.</div>':''}
+     <div class="bar" style="margin-top:6px;gap:6px"><span class="small muted">נבחר לבד באיחור:</span>${[0,1,2,3].map(k=>`<button type="button" class="btn sm ${lad[k]&&lad[k].task===t?'pri':''}" ${dis} data-act="trLv" data-i="${i}" data-l="${k}">${['ראשון','שני','שלישי','רביעי ומעלה'][k]}</button>`).join('')}</div>
+     <div class="bar" style="margin-top:6px;gap:14px"><label class="small"><input type="checkbox" data-ch="trLet" data-i="${i}" ${m.let?'checked':''} ${dis}> נשלח עליו מכתב להורים</label><label class="small"><input type="checkbox" data-ch="trMgr" data-i="${i}" ${m.mgr?'checked':''} ${dis}> רק מנהל או משגיח ראשי מסמן שבוצע</label></div></div>`}).join('')}
+   ${w?`<div class="bar" style="margin-top:10px"><input class="grow" id="newTask" placeholder="טיפול חדש…"><button class="btn" data-act="addTask">הוסף</button></div><div class="small muted" style="margin-top:6px">השינויים נשמרים לבד. <b id="tkSt"></b></div>`:''}</div>
+   <div class="card"><h3>משגיח ראשי</h3><p class="small muted">מנהל ומשגיח ראשי יכולים להחליף טיפול לבחור, לאשר "ביניים", לתת פטור, ולסגור טיפול שסומן כך. שאר הצוות מסמן בוצע / לא בוצע / ביניים.</p>
+   <div class="chips">${TM.map(t=>`<label class="chip"><input type="checkbox" data-ch="trChief" data-id="${esc(t.id)}" ${(c.chief||[]).includes(t.id)?'checked':''} ${dis}> ${esc(t.name||t.un||t.id)}</label>`).join('')||'<span class="small muted">אין אנשי צוות עם הרשאת כתיבה במעקב האיחורים.</span>'}</div></div>`}
+ACT.trLv=el=>{if(!canSet())return;const c=CFG(),t=c.tasks[+el.dataset.i],k=+el.dataset.l,L=[0,1,2,3].map(i=>Object.assign({text:'',task:''},(c.ladder||[])[i]||{}));
+  L[k].task=L[k].task===t?'':t;NEXTLOG='טיפול שנבחר לבד באיחור '+['ראשון','שני','שלישי','רביעי ומעלה'][k]+': '+(L[k].task||'ללא');W(putCfg({ladder:L}),false)};
+const trMetaSet=(v,key,val)=>{if(!canSet())return;const c=CFG(),t=c.tasks[+v.dataset.i],M=Object.assign({},c.taskMeta||{});M[t]=Object.assign({},M[t]||{},{[key]:val});NEXTLOG='עודכן הטיפול "'+t+'"';W(putCfg({taskMeta:M}),false)};
+CHG.trLet=v=>trMetaSet(v,'let',v.checked?1:0);CHG.trMgr=v=>trMetaSet(v,'mgr',v.checked?1:0);
+CHG.trChief=v=>{if(!canSet())return;const s=new Set(CFG().chief||[]);v.checked?s.add(v.dataset.id):s.delete(v.dataset.id);NEXTLOG='עודכן המשגיח הראשי במעקב האיחורים';W(putCfg({chief:[...s]}),'נשמר ✓')};
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -4459,7 +4541,7 @@ ACT.sEntry=()=>{if(!V.ssel.size)return;if(!S.returns.length){toast('הוסף ק�
 const WNS='http://schemas.openxmlformats.org/wordprocessingml/2006/main',WPNS='http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',ANS='http://schemas.openxmlformats.org/drawingml/2006/main',XMLNS='http://www.w3.org/XML/1998/namespace';
 const ORD=['','ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'];
 const MARKS=['רק_באיחור_חוזר','הדגשה_באיחור_חוזר'];
-const PH=[['שם_פרטי','שם פרטי'],['שם_משפחה','שם משפחה'],['שם_מלא','שם מלא'],['יום_איחור','יום האיחור (יום ראשון)'],['תאריך_איחור','תאריך עברי של האיחור'],['פרשה','שם הפרשה (בלי המילה "פרשת")'],['שם_החזרה','שם החזרה כפי שהוגדר'],['מועד_חזרה','ביום ראשון'],['שעת_חזרה','שעה נדרשת בחזרה שאיחר'],['פרט_הגעה','ביום ראשון בשעה 19:40'],['שעת_הגעה','שעת הגעה בפועל'],['דקות_איחור','דקות איחור'],['מספר_סידורי','שני / שלישי / רביעי'],['מספר_איחור','מספר האיחור (2)'],['איחורים_קודמים','פירוט האיחורים הקודמים'],['יום_חזרה_הבאה','יום החזרה הבאה'],['תאריך_חזרה_הבאה','תאריך עברי של החזרה הבאה'],['שעת_חזרה_הבאה','שעת החזרה הבאה'],['שם_החזרה_הבאה','שם החזרה הבאה'],['תאריך_היום','תאריך היום בעברי'],['רק_באיחור_חוזר','בתחילת פסקה: הפסקה תופיע רק באיחור שני ומעלה'],['הדגשה_באיחור_חוזר','בתחילת פסקה: הפסקה תודגש באיחור שני ומעלה'],['שורת_המטלה','בפסקה לבד: שורת המטלה של דרגת האיחור, כפי שהוגדרה בהגדרות'],['משפט_לפי_מדרג','המשפט שהוגדר בהגדרות לדרגת האיחור. בלי משפט, הפסקה נמחקת']];
+const PH=[['שם_פרטי','שם פרטי'],['שם_משפחה','שם משפחה'],['שם_מלא','שם מלא'],['יום_איחור','יום האיחור (יום ראשון)'],['תאריך_איחור','תאריך עברי של האיחור'],['פרשה','שם הפרשה (בלי המילה "פרשת")'],['שם_החזרה','שם החזרה כפי שהוגדר'],['מועד_חזרה','ביום ראשון'],['שעת_חזרה','שעה נדרשת בחזרה שאיחר'],['פרט_הגעה','ביום ראשון בשעה 19:40'],['שעת_הגעה','שעת הגעה בפועל'],['דקות_איחור','דקות איחור'],['מספר_סידורי','שני / שלישי / רביעי'],['מספר_איחור','מספר האיחור (2)'],['איחורים_קודמים','פירוט האיחורים הקודמים'],['יום_חזרה_הבאה','יום החזרה הבאה'],['תאריך_חזרה_הבאה','תאריך עברי של החזרה הבאה'],['שעת_חזרה_הבאה','שעת החזרה הבאה'],['שם_החזרה_הבאה','שם החזרה הבאה'],['תאריך_היום','תאריך היום בעברי'],['רק_באיחור_חוזר','בתחילת פסקה: הפסקה תופיע רק באיחור שני ומעלה'],['הדגשה_באיחור_חוזר','בתחילת פסקה: הפסקה תודגש באיחור שני ומעלה'],['שורת_המטלה','בפסקה לבד: הנוסח של המטלה שנבחרה לאיחור, כפי שהוגדר ברשימת המטלות'],['מטלה','שם המטלה שנבחרה לאיחור'],['משפט_לפי_מדרג','המשפט שהוגדר בהגדרות לדרגת האיחור. בלי משפט, הפסקה נמחקת']];
 
 /* --- zip (read raw entries / write) --- */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -4526,7 +4608,7 @@ function letterVals(x,o){
   return{'שם_פרטי':np,'שם_משפחה':lp,'שם_מלא':(np+' '+lp).trim(),'שיעור':x.s?x.s.cls||'':'','יום_איחור':dowTxt(r.date),'תאריך_איחור':hF(r.date),'פרשה':parsha,'שם_החזרה':nm,
     'מועד_חזרה':'ב'+dowTxt(r.date),'שעת_חזרה':r.time||'','פרט_הגעה':arrText(x),'שעת_הגעה':x.l.arrTime||'','דקות_איחור':x.min==null?'':String(x.min),
     'מספר_איחור':String(x.level),'מספר_סידורי':ORD[x.level]||String(x.level),'איחורים_קודמים':prevList(x,o.hist),
-    'שם_החזרה_הבאה':nr?nr.name||'':'','יום_חזרה_הבאה':nr?dowTxt(nr.date):'','תאריך_חזרה_הבאה':nr?hF(nr.date):'','שעת_חזרה_הבאה':nr?nr.time||'':'','תאריך_היום':hF(today())}}
+    'שם_החזרה_הבאה':nr?nr.name||'':'','יום_חזרה_הבאה':nr?dowTxt(nr.date):'','תאריך_חזרה_הבאה':nr?hF(nr.date):'','שעת_חזרה_הבאה':nr?nr.time||'':'','תאריך_היום':hF(today()),'מטלה':(x.l&&x.l.task)||x.tk||''}}
 
 /* --- fill the docx xml --- */
 const RPR_ORDER=['rStyle','rFonts','b','bCs','i','iCs','caps','smallCaps','strike','dstrike','outline','shadow','emboss','imprint','noProof','snapToGrid','vanish','webHidden','color','spacing','w','kern','position','sz','szCs','highlight','u','effect','bdr','shd','fitText','vertAlign','rtl','cs','em','lang','eastAsianLayout','specVanish','oMath'];
@@ -4561,7 +4643,7 @@ function fillPara(p,M,miss,hl){
 function fillXml(xml,M,lv,emphFrom){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.getElementsByTagName('parsererror').length)throw new Error('xml');
-  const miss=[],hl=new Set(),body=doc.getElementsByTagNameNS(WNS,'body')[0],rep=lv>=emphFrom;let kept=false;ltInsert(doc,lv);
+  const miss=[],hl=new Set(),body=doc.getElementsByTagNameNS(WNS,'body')[0],rep=lv>=emphFrom;let kept=false;ltInsert(doc,lv,M);
   [...body.children].filter(e=>e.localName==='p').forEach(p=>{
     const t=[...p.getElementsByTagNameNS(WNS,'t')].map(x=>x.textContent).join('');
     if(t.indexOf('{{')<0)return;
@@ -4754,7 +4836,7 @@ function vLetterSettings0(w){
 
 /* ================= roles: signer screen, approvals, team ================= */
 const SIGRULES=[['both','בחורים שהמכתב נשלח אליהם או שהמטלה שלהם היא "החתמת מכתב"'],['sent','רק בחורים שסומן שהמכתב נשלח אליהם (ברירת מחדל)'],['all','כל איחור שנספר לטיפול ועדיין לא הושלם']];
-const needSign=x=>{if(!x.counted)return false;const r=CFG().signRule||'sent';if(r==='all')return true;if(r==='sent')return x.l.letter==='yes';return x.l.letter==='yes'||/מכתב|החתמ/.test(x.l.task||'')};
+const needSign=x=>x.counted&&!x.l.waive&&x.status!=='wait';
 CHG.sigRule=v=>{if(canSet())W(putCfg({signRule:v.value}),'ההגדרה נשמרה ✓')};
 const nextRetOf=r=>S.returns.filter(z=>z.date>r.date).sort((a,b)=>a.date<b.date?-1:1)[0]||null;
 const SIGCLR={sig:null,sigNote:null,sigBy:null,sigDate:null};
@@ -4767,21 +4849,21 @@ function vSigner(){
   if(V.sgq){const ws=norm(V.sgq).split(' ').filter(Boolean);L=L.filter(x=>{const n=norm(stName(x));return ws.every(w=>n.includes(w))})}
   const ord=x=>x.l.sig==='mid'?2:x.l.sig==='no'?1:0;
   L=L.slice().sort((a,b)=>ord(a)-ord(b)||(a.r.date<b.r.date?1:a.r.date>b.r.date?-1:0)||stName(a).localeCompare(stName(b),'he'));
-  const chips=[['open','להגשה',open.length],['todo','לא טופלו',sets.todo.length],['no','לא הגישו',sets.no.length],['pend','ממתינים לאישור',sets.pend.length],['done','הוגשו',dn.length]]
+  const chips=[['open','פתוחים',open.length],['todo','לא טופלו',sets.todo.length],['no','לא ביצעו',sets.no.length],['pend','ממתינים לאישור',sets.pend.length],['done','הושלמו',dn.length]]
     .map(([k,t,n])=>`<button class="chip ${f===k?'on':''}" data-act="sgF" data-v="${k}">${t} <b>${n}</b></button>`).join('');
-  return `<div class="sec"><h2>מכתבים חתומים להגשה</h2></div>
-  <div class="small muted" style="margin:-4px 0 10px">בחורים שאיחרו וצריכים להגיש מכתב חתום. לכל בחור: ✓ הגיש · ✗ לא הגיש · ⋯ ביניים (עם הסבר קצר, והוא יישאר אפור עד שיאושר).</div>
+  return `<div class="sec"><h2>מחכים לביצוע</h2></div>
+  <div class="small muted" style="margin:-4px 0 10px">בחורים שהטיפול באיחור שלהם עוד פתוח. לכל בחור: ✓ בוצע · ✗ לא בוצע · ⋯ ביניים (עם הסבר קצר, והוא יישאר אפור עד שיאושר).</div>
   <div class="bar"><div class="chips">${chips}</div></div>
   <div class="bar"><input type="search" id="sgq" data-in="sgq" placeholder="חיפוש בחור…" value="${esc(V.sgq)}" autocomplete="off"></div>
-  ${L.length?`<div class="cards">${L.map(sgCard).join('')}</div>`:`<div class="empty">${f==='done'?'עדיין לא סומנו הגשות.':all.length?'אין בחורים בתצוגה הזו.':'אין כרגע בחורים שצריכים להגיש מכתב חתום.'}</div>`}`}
+  ${L.length?`<div class="cards">${L.map(sgCard).join('')}</div>`:`<div class="empty">${f==='done'?'עדיין לא הושלמו טיפולים.':all.length?'אין בחורים בתצוגה הזו.':'אין כרגע טיפולים פתוחים.'}</div>`}`}
 function sgCard(x){
   const l=x.l,nr=nextRetOf(x.r),isDone=l.done==='yes',cl=isDone?'done':x.status==='pend'?'pend':'';
   return `<div class="sg ${cl}"><div class="hd"><span class="nm">${esc(stName(x))}</span>${clsTag(x)}${lvBadge(x)}</div>
   <div class="tr">איחר ב${esc(x.r.name||hW(x.r.date))} · ${esc(hWF(x.r.date))}${x.min!=null?' · '+x.min+' ד׳':''}</div>
-  ${nr?`<div class="tr">להגשה בחזרה: <b>${esc(hWF(nr.date))}</b>${nr.time?' · '+esc(nr.time):''}</div>`:''}
+  <div class="tr">נדרש: <b>${esc(x.treat)}</b></div>${nr?`<div class="tr">עד החזרה: <b>${esc(hWF(nr.date))}</b>${nr.time?' · '+esc(nr.time):''}</div>`:''}
   ${sigLine(x,true)}
   ${isDone?`<div class="sgn" style="background:var(--done-soft);color:var(--done);font-weight:600">✓ הוגש${l.doneDate?' · '+esc(hS(l.doneDate)):''}${l.sigBy?' · '+esc(l.sigBy):''}</div><div class="btnrow" style="margin:0"><button class="btn sm" data-act="sgOk" data-id="${x.id}">בטל סימון</button></div>`
-  :`<div class="sgb"><button class="ok" data-act="sgOk" data-id="${x.id}">✓ הגיש</button><button class="no ${l.sig==='no'?'on':''}" data-act="sgNo" data-id="${x.id}">✗ לא הגיש</button><button class="mid ${l.sig==='mid'?'on':''}" data-act="sgMid" data-id="${x.id}">⋯ ביניים</button></div>`}</div>`}
+  :`<div class="sgb">${trLocked(x)?'':`<button class="ok" data-act="sgOk" data-id="${x.id}">✓ בוצע</button>`}<button class="no ${l.sig==='no'?'on':''}" data-act="sgNo" data-id="${x.id}">✗ לא בוצע</button><button class="mid ${l.sig==='mid'?'on':''}" data-act="sgMid" data-id="${x.id}">⋯ ביניים</button></div>`}</div>`}
 
 ACT.sgF=el=>{V.sgf=el.dataset.v;render()};
 INP.aq=v=>{V.aq=v.value;render()};
@@ -4789,10 +4871,10 @@ ACT.sgMode=()=>{V.sgMode=!V.sgMode;V.sgModeAuto=false;try{localStorage.setItem('
 INP.sgq=v=>{V.sgq=v.value;render()};
 ACT.sgOk=async el=>{const x=rowById(el.dataset.id);if(!x)return;
   if(x.l.done==='yes'){const r=await ask('ביטול סימון','לבטל את סימון ההגשה של '+esc(stName(x))+'?',[{t:'לא',v:0},{t:'כן, לבטל',v:1,c:'bad'}]);if(r.v!==1)return;W(upd('lates',x.id,Object.assign({done:null,doneDate:null},SIGCLR)),'הסימון בוטל');return}
-  W(signOk(x),'✓ '+stName(x)+': הוגש')};
+  W(signOk(x),'✓ '+stName(x)+': בוצע')};
 ACT.sgNo=async el=>{const x=rowById(el.dataset.id);if(!x)return;
   if(x.l.sig==='no'){W(upd('lates',x.id,SIGCLR),'הסימון בוטל');return}
-  W(upd('lates',x.id,{sig:'no',sigNote:null,sigBy:myName(),sigDate:today()}),'✗ '+stName(x)+': לא הגיש')};
+  W(upd('lates',x.id,{sig:'no',sigNote:null,sigBy:myName(),sigDate:today()}),'✗ '+stName(x)+': לא בוצע')};
 const MIDR=['הגיש בלי חתימה','חתימה חלקית','הבטיח להביא מחר','המכתב אבד','הורים לא הגיעו'];
 ACT.sgMid=el=>{const x=rowById(el.dataset.id);if(!x)return;const cur=x.l.sig==='mid';
   const m=modal(`<h3>ביניים · ${esc(stName(x))}</h3><div class="small muted">הבחור יישאר אפור, "ממתין לאישור", עד שהבעלים או המנהל יאשרו או יחזירו לטיפול.</div>
