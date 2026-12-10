@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head>
+<head><meta name="app-build" content="10.12 15:59">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -551,7 +551,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .fsb{flex:1;overflow:auto;padding:14px;-webkit-overflow-scrolling:touch}.fsw{margin:0 auto;position:relative}.fsc{position:absolute;top:0;right:0;transform-origin:top right;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45)}.fsc.pg{background:none;box-shadow:none}.fsc .fsp{background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.45);width:794px;height:1123px;overflow:hidden}.fsc img{width:100%;height:100%;display:block}.fsw2{background:var(--wait-soft);color:var(--wait);padding:6px 12px;font-size:13px;font-weight:600}body.fsopen{overflow:hidden}
 
 .aus{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0}.aub{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}.au-ok{background:var(--done-soft);color:var(--done)}.au-dup{background:rgba(220,50,50,.12);color:var(--bad)}.au-near,.au-part,.au-thin{background:var(--wait-soft);color:var(--wait)}
-.aubar{height:4px;background:var(--line);border-radius:2px;margin-top:3px;width:60px}.aubar i{display:block;height:100%;background:var(--accent);border-radius:2px}.aut td{vertical-align:top}tr.au-r-dup{background:rgba(220,50,50,.05)}.aua{white-space:nowrap}.aua .btn{margin:2px}.aug h3{font-size:16px}
+.aubar{height:4px;background:var(--line);border-radius:2px;margin-top:3px;width:60px}.aubar i{display:block;height:100%;background:var(--accent);border-radius:2px}.aut td{vertical-align:top}tr.au-r-dup{background:rgba(220,50,50,.05)}.aua{white-space:nowrap}.aua .btn{margin:2px}.aug h3{font-size:16px}.gi.gna{background:var(--surface2);border-style:dashed;opacity:.75}
 
 .tml{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.tmrow.blk{opacity:.62}.tag.bad{background:var(--bad-soft);color:var(--bad)}.pwbig{font-size:21px;letter-spacing:1px;font-family:ui-monospace,Menlo,Consolas,monospace;padding:2px 10px;background:var(--surface2);border-radius:8px}tr.bad td{background:var(--bad-soft)}td.bad{color:var(--bad)}
 
@@ -562,6 +562,8 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .nh{display:flex;gap:8px;align-items:center}.nic{font-size:18px}.nnew{font-size:11px;font-weight:800;color:#fff;background:#e74c3c;border-radius:8px;padding:0 6px;margin-inline-start:auto}.nt{margin-top:4px;white-space:pre-wrap;line-height:1.5}.nrows{margin-top:6px;border-collapse:collapse}.nrows td{padding:2px 8px 2px 0;font-size:14px}.nrows td:first-child{color:var(--muted);padding-inline-end:16px}
 
 .pgst{padding-inline-start:20px;line-height:1.6}.pgst li{margin-bottom:6px}.pgurl{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:6px;background:var(--surface2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+#verBar{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:4500;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:8px 10px 8px 14px;box-shadow:0 8px 30px rgba(0,0,0,.18);font-weight:600;font-size:14px;max-width:calc(100% - 24px)}#verBar .x{border:0;background:none;font-size:16px;cursor:pointer;color:var(--muted)}body.asmode #verBar{bottom:72px}
+
 .whob{cursor:pointer;font:inherit;font-size:13px}.whob:hover{border-color:var(--accent);color:var(--text)}body.asmode .ft{padding-bottom:58px}#asBar{position:fixed;bottom:0;left:0;right:0;z-index:96;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:9px 14px;background:#5b3a8e;color:#fff;font-size:14.5px;box-shadow:0 -4px 14px #0003}#asBar .btn{background:#fff;color:#5b3a8e;border-color:#fff;font-weight:700}body.asmode{padding-bottom:64px}.asi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.asi:hover{border-color:var(--accent)}
 </style>
 </head>
@@ -1266,7 +1268,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}</div></nav></div>`}
+  <div class="ft"><b>${esc(myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 10.12 15:59</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2164,11 +2166,11 @@ function guessSubj(name){const n=gN(name);const by=k=>subjList().find(s=>s.n===k
 const gAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,gR=v=>v==null?'—':Math.round(v),g1=v=>v==null?'':Math.round(v*10)/10;
 function gData(c,SBs,L0){const LC=clsStu(c),L=L0||LC,G=SBs.map(s=>({s,E:exOf(c,s.n)})).filter(g=>g.E.length),HG=new Set();G.forEach(g=>g.E.forEach(e=>{if(LC.some(s=>gv(e,s.id)!=null))HG.add(e.id)}));
   const stu=L.map(st=>{const sub=G.map(g=>gAvg(g.E.map(e=>gv(e,st.id)).filter(x=>x!=null))),ok=sub.filter(x=>x!=null);
-    return{st,sub,all:gAvg(ok),miss:G.reduce((a,g)=>a+g.E.filter(e=>HG.has(e.id)&&gv(e,st.id)==null).length,0)}});
+    return{st,sub,all:gAvg(ok),miss:G.reduce((a,g)=>a+g.E.filter(e=>HG.has(e.id)&&gv(e,st.id)==null&&exFor1(e,st.id,c)).length,0)}});
   const R=stu.filter(x=>x.all!=null).map(x=>x.all).sort((a,b)=>b-a);stu.forEach(x=>x.rank=x.all==null?null:R.indexOf(x.all)+1);
   return{c,L,G,HG,stu}}
-function gCell(e,s,c,w,HG){const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),cl=(GST[k]||(v==null&&HG.has(e.id)?'gm':''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
-  return `<td class="gc">${w?`<input class="gi ${cl}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric" value="${v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
+function gCell(e,s,c,w,HG){const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),na=v==null&&HG.has(e.id)&&!exFor1(e,s.id,c),cl=(GST[k]||(v==null&&HG.has(e.id)?(na?'gna':'gm'):''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
+  return `<td class="gc">${w?`<input class="gi ${cl}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric" value="${v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)&&!na?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
 function gSum(D){const{L,G,HG,stu}=D,tot=G.reduce((a,g)=>a+g.E.length,0),ent=G.reduce((a,g)=>a+g.E.reduce((b,e)=>b+L.filter(s=>gv(e,s.id)!=null).length,0),0),miss=stu.reduce((a,x)=>a+x.miss,0),
     av=gAvg(stu.map(x=>x.all).filter(x=>x!=null)),low=stu.filter(x=>x.all!=null&&x.all<60).length;
   return `<p class="small" style="margin:0 0 8px">${L.length} בחורים · ${tot} מבחנים · ממוצע <b>${gR(av)}</b> · הוזנו ${ent} ציונים${miss?` · <span style="color:var(--wait)">חסרים ${miss}, מסומנים בצהוב</span>`:''}${low?` · <span style="color:var(--bad)">${low} עם ממוצע מתחת ל־60</span>`:''}</p>`}
@@ -2185,7 +2187,7 @@ function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!V.gc||
   if(!V.gs||(typeof V.gs==='string'&&V.gs!=='*'&&!SB.some(s=>s.n===V.gs))){const has=SB.filter(s=>exOf(C[0],s.n).length);V.gs=(has[0]||SB[0]||{}).n||''}
   const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg'),one=!GF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
   const bar=`<div class="bar">${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}
-  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button>':''}${canStudyA()&&S.exams.some(e=>e.g)?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}</div>`;
+  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button>':''}${V.gAud||(typeof auVisible==='function'&&auVisible())?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}</div>`;
   if(V.gAud&&typeof vAudit==='function')return vAudit(bar);
   if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?'אפשר להקליד ציונים גם כאן. ':''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+(GF?ggBlocks().map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
   const E=exOf(c,gs1),P=shCfg(),D=gData(c,SB.filter(s=>s.n===gs1)),{stu,HG}=D;
@@ -2214,7 +2216,7 @@ function gxClass(D){const{c,L,G,HG,stu}=D,R0=[{v:'בחור',s:'hdr'}],R1=[{v:'',
   const oc=col;[['ממוצע כללי',11],['מקום בשיעור',9],['ציונים חסרים',9]].forEach(([t,w],k)=>{R0.push({v:t,s:'hdr'});R1.push({v:'',s:'hdr'});M.push([0,oc+k,1,oc+k]);W.push(w)});
   const r0=2,r1=r0+L.length-1,rows=[R0,R1];
   stu.forEach((x,i)=>{const r=r0+i,row=[{v:x.st.name,s:'txt'}];
-    G.forEach((g,gi)=>{g.E.forEach(e=>{const v=gv(e,x.st.id);row.push({v:v==null?'':v,s:v==null?(HG.has(e.id)?'miss':'num'):v<60?'bad':v>=90?'good':'num'})});
+    G.forEach((g,gi)=>{g.E.forEach(e=>{const v=gv(e,x.st.id);row.push({v:v==null?'':v,s:v==null?(HG.has(e.id)&&exFor1(e,x.st.id,c)?'miss':'num'):v<60?'bad':v>=90?'good':'num'})});
       row.push({f:`IFERROR(AVERAGE(${xRef(r,sc[gi].a)}:${xRef(r,sc[gi].b)}),"")`,v:g1(x.sub[gi]),s:'gdec'})});
     row.push({f:`IFERROR(AVERAGE(${sc.map(z=>xRef(r,z.av)).join(',')}),"")`,v:g1(x.all),s:'totd'});
     row.push({f:`IF(${xRef(r,oc)}="","",RANK(${xRef(r,oc)},${xRef(r0,oc)}:${xRef(r1,oc)}))`,v:x.rank==null?'':x.rank,s:'rank'});
@@ -2264,7 +2266,7 @@ function gxRaw(D){const rows=[['שיעור','בחור','מקצוע','מורה','
 function gxTeachers(D){const P=shCfg(),NT='בלי מורה מוגדר',by=new Map();
   const acc=(tn,c,n)=>{const k=tn+'|'+c+'|'+n;if(!by.has(k))by.set(k,{tn,c,n,stu:new Set(),ex:new Set(),exG:new Set(),exP:new Set(),a:[],miss:0});return by.get(k)};
   D.forEach(d=>d.G.forEach(g=>{const who=gxWho(g.s.n,d.c);g.E.forEach(e=>{const has=d.HG.has(e.id),dd=e.date||today();
-    d.L.forEach(s=>{const z=acc(who(s.id,dd)||NT,d.c,g.s.n);z.stu.add(s.id);z.ex.add(e.id);if(!has)return;if(inPer(e,P))z.exP.add(e.id);const v=gv(e,s.id);if(v==null)z.miss++;else{z.a.push(v);z.exG.add(e.id)}})})}));
+    d.L.forEach(s=>{const z=acc(who(s.id,dd)||NT,d.c,g.s.n);z.stu.add(s.id);z.ex.add(e.id);if(!has)return;const v=gv(e,s.id);if(v==null){if(exFor1(e,s.id,d.c))z.miss++}else{z.a.push(v);z.exG.add(e.id);if(inPer(e,P))z.exP.add(e.id)}})})}));
   const rows=[['מורה','שיעור','מקצוע','בחורים','מבחנים עם ציונים לבחורים שלו','מבחנים בתקופת הגיליון','מבחנים בשיעור בלי ציונים לבחורים שלו','ציונים שהוזנו','ציונים חסרים','% הזנה','ממוצע','הגבוה','הנמוך','מתחת ל־60']];
   const line=(tn,z)=>[tn,z.c,z.n,z.stu.size,z.exG.size,z.exP.size,z.ex.size-z.exG.size,z.a.length,z.miss,z.a.length+z.miss?z.a.length/(z.a.length+z.miss):0,z.a.length?g1(gAvg(z.a)):'',z.a.length?Math.max(...z.a):'',z.a.length?Math.min(...z.a):'',z.a.filter(v=>v<60).length];
   const T=new Map();[...by.values()].forEach(z=>{if(!T.has(z.tn))T.set(z.tn,[]);T.get(z.tn).push(z)});
@@ -2277,7 +2279,7 @@ function gxTeachers(D){const P=shCfg(),NT='בלי מורה מוגדר',by=new Ma
 /* the evaluation sheet of the current period, as it is printed: a missing grade counts as 0 */
 function gxSheetPer(D){const P=shCfg(),sb=[];D.forEach(d=>d.G.forEach(g=>{if(shExams(d.c,g.s.n,P).length&&!sb.includes(g.s.n))sb.push(g.s.n)}));
   const rows=[['שיעור','בחור',...sb.flatMap(n=>[n,'ממוצע '+n]),'ממוצע כללי','ציונים חסרים (מודפסים כ־0)','הערכות מילוליות','נשלח במייל','נשלח בוואטסאפ','הודפס']];
-  D.forEach(d=>d.L.forEach(s=>{let miss=0;const avs=[],cells=sb.flatMap(n=>{const E=shExams(d.c,n,P);if(!E.length)return['',''];const v=E.map(e=>{const x=gv(e,s.id);if(x==null)miss++;return x==null?0:x});const a=gAvg(v);avs.push(a);return[v.join(' · '),g1(a)]});
+  D.forEach(d=>d.L.forEach(s=>{let miss=0;const avs=[],cells=sb.flatMap(n=>{const E=shExams(d.c,n,P).filter(e=>exFor1(e,s.id,d.c));if(!E.length)return['',''];const v=E.map(e=>{const x=gv(e,s.id);if(x==null)miss++;return x==null?0:x});const a=gAvg(v);avs.push(a);return[v.join(' · '),g1(a)]});
     const x=shSent(s.id),dt=o=>o?shDt(o.at):'',ev=typeof shEvs==='function'?shEvs(s).map(z=>z.name+': '+z.x).join('\n'):'';
     rows.push([dLab(d),s.name,...cells,avs.length?g1(gAvg(avs)):'',miss,ev,dt(x.m),[x.wf?'אבא '+dt(x.wf):'',x.wm?'אמא '+dt(x.wm):''].filter(Boolean).join(', '),dt(x.pr)])}));
   rows.push([]);rows.push([{v:'הגיליון של התקופה "'+P.months+'". ציון חסר מודפס בגיליון כ־0, ולכן גם כאן הוא נספר כ־0 בממוצע.',s:'note'}]);
@@ -2413,7 +2415,7 @@ function shStu(s){const P=shCfg(),c=s.cls,n=shName(s),nm=`${esc(n.first)} שי' 
    <div class="fb">משוב מאת ההורים שיחיו:</div><div class="ul"><div class="u"></div><div class="u"></div><div class="u"></div><div class="u s"></div></div>
    <div class="ps">חתימת ההורים:</div><div class="sl"><i class="a"></i><i class="b"></i></div>`;
   const ex=(e,j)=>{const v=gv(e,s.id),lb=shLbl(e);return `<div class="ei"><div class="l1">מבחן ${j} – <b>${v==null?0:v}</b></div>${lb?`<div class="el">${esc(lb)}</div>`:''}</div>`};
-  const cells=sj=>{if(!sj)return['<td></td><td></td>'];const E=shExams(c,sj.n,P);
+  const cells=sj=>{if(!sj)return['<td></td><td></td>'];const E=shExams(c,sj.n,P).filter(e=>exFor1(e,s.id,c));
     if(E.length>=7){const per=Math.ceil(E.length/3),C=[0,1,2].map(i=>E.slice(i*per,(i+1)*per));
       return[`<td class="n3" colspan="2"><table class="n3t"><tr>${C.map((L,ci)=>`<td>${L.map((e,j)=>ex(e,ci*per+j+1)).join('')}</td>`).join('')}</tr></table></td>`]}
     const per=Math.ceil(E.length/2)||1,A=E.slice(0,per),B=E.slice(per);
@@ -2669,25 +2671,29 @@ function ggBlocks(){const C=mvL('gc'),SB=subjList(),used={},out=[];
       out.push({g,c,SBs:[sj],L,t:gTea(g)+' · '+sj.n+' · שיעור '+c,nm})})});return out}
 
 
-/* ---- the same exam twice: once from the exam board (a date, no grades in this class) and once from the grades file (grades, no date) ---- */
-function dupCands(){const out=[],t=today();CFG().classes.forEach(c=>{const L=clsStu(c);if(!L.length)return;const has=e=>L.some(s=>gv(e,s.id)!=null);
-  subjList().forEach(sj=>{const E=exOf(c,sj.n);if(E.length<2)return;const imp=E.filter(e=>!e.date&&has(e));if(!imp.length)return;
-    const brd=E.filter(e=>e.date&&e.date<=t&&!has(e)).sort((a,b)=>a.date<b.date?-1:1);if(!brd.length)return;const used=new Set();
-    /* an exam from the file sits between the dated exams that do have grades: look for its twin only in that window */
-    imp.forEach(e=>{const i=E.indexOf(e);let lo='',hi='9999';for(let k=i-1;k>=0;k--){const z=E[k];if(z.date&&has(z)){lo=z.date;break}}for(let k=i+1;k<E.length;k++){const z=E[k];if(z.date&&has(z)){hi=z.date;break}}
-      const pick=brd.find(b=>!used.has(b.id)&&b.date>lo&&b.date<hi)||null;if(pick)used.add(pick.id);out.push({c,sj:sj.n,imp:e,n:L.filter(s=>gv(e,s.id)!=null).length,brd,pick})})})});return out}
-ACT.gDup=()=>{if(!canStudyA())return;const D=dupCands();if(!D.length){toast('לא נמצאו מבחנים כפולים');return}
-  const by=new Map();D.forEach(x=>{const k=x.sj+'|'+x.c;if(!by.has(k))by.set(k,[]);by.get(k).push(x)});
-  const m=modal(`<h3>🔗 איחוד מבחנים כפולים</h3><p class="small">כאן מופיע מבחן שנכנס פעמיים: פעם מלוח המבחנים, עם תאריך והספק ובלי ציונים, ופעם מקובץ הציונים, עם ציונים ובלי תאריך. באיחוד הציונים עוברים למבחן שבלוח, והכפול נמחק.</p><p class="small muted">ההצעה מסודרת לפי סדר המבחנים. אם היא לא נכונה, בוחרים מבחן אחר או "להשאיר נפרד".</p>
-   ${[...by.values()].map(L=>`<div class="sec" style="margin-top:12px"><h2 style="font-size:15px">${esc(L[0].sj)} · שיעור ${esc(L[0].c)}</h2></div><div class="tl">${L.map(x=>`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px">מבחן ${exNum(x.imp,x.c)} מקובץ הציונים <span class="muted small">(${x.n} ציונים${x.imp.lbl?' · '+esc(x.imp.lbl):''})</span></span><span class="muted">הוא בעצם</span>
-     <select data-dup="${esc(x.imp.id)}|${esc(x.c)}" style="max-width:300px"><option value="">להשאיר נפרד</option>${x.brd.map(b=>`<option value="${esc(b.id)}" ${x.pick&&x.pick.id===b.id?'selected':''}>${esc(hW(b.date))}${b.scope?' · '+esc(String(b.scope).slice(0,40)):''}</option>`).join('')}</select></div>`).join('')}</div>`).join('')}
-   <div class="btnrow"><button class="btn pri" id="dGo">איחוד המסומנים</button><button class="btn" data-close>ביטול</button></div>`,'wide');
-  $('#dGo',m).onclick=async()=>{const P=[...m.querySelectorAll('[data-dup]')].filter(s=>s.value).map(s=>{const[iid,c]=s.dataset.dup.split('|');return{I:S.exams.find(e=>e.id===iid),B:S.exams.find(e=>e.id===s.value),c}}).filter(p=>p.I&&p.B);
-    if(!P.length){toast('לא נבחר שום איחוד','err');return}const seen=new Set();for(const p of P){const k=p.B.id+'|'+p.c;if(seen.has(k)){toast('אותו מבחן מהלוח נבחר פעמיים באותו שיעור','err');return}seen.add(k)}
-    const ops=P.map(({I,B,c})=>{const d={};Object.entries(I.g||{}).forEach(([sid,v])=>{if(v!=null)d['g.'+sid]=v});Object.entries(I.gt||{}).forEach(([sid,v])=>{if(v)d['gt.'+sid]=v});
-      if(I.src&&I.src[c]!=null)d['src.'+c]=I.src[c];if(I.o&&I.o[c]!=null)d['o.'+c]=I.o[c];if(I.pr&&!B.pr)d.pr=I.pr;if(I.lbl&&!B.lbl)d.lbl=I.lbl;return{B,I,d}});
-    NEXTLOG='אוחדו '+ops.length+' מבחנים כפולים: הציונים מקובץ הציונים עברו למבחנים שבלוח המבחנים';
-    if(await W((async()=>{for(const o of ops){await upd('exams',o.B.id,o.d);await del('exams',o.I.id)}})(),'אוחדו '+ops.length+' מבחנים ✓'))closeEl(m)}};
+/* ---- an exam belongs to the study groups that took it ----
+   a student gets an exam in his sheet (and a 0 when he has no grade in it) only if his group took the exam: enough of his group got a grade,
+   or the office decided so in the exam audit (own.<group id>: 'all' = the whole group, 'got' = only those with a grade) */
+const _gmC=new Map(),_exG=new WeakMap();
+function gMemC(g,d,c){const k=g.id+'|'+d+'|'+c;let o=_gmC.get(k);if(!o||o.r!==S.grps||o.s0!==S.students){o={r:S.grps,s0:S.students,s:new Set(gMem(g,d).filter(sid=>{const x=S.students.find(z=>z.id===sid);return x&&x.cls===c}))};_gmC.set(k,o)}return o.s}
+function stuGrp(subj,c,sid,d){if(typeof grpList!=='function')return null;const k=gxSn(subj),A=grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k),B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A;
+  for(const g of G){if(gMemC(g,d,c).has(sid))return g}return null}
+function exOwnAuto(e,g,d,c){let m=_exG.get(e);if(!m||m.r!==S.grps){m=new Map();m.r=S.grps;_exG.set(e,m)}const k=g.id+'|'+c;let r=m.get(k);
+  if(r==null){const M=[...gMemC(g,d,c)],n=M.filter(sid=>gv(e,sid)!=null).length;
+    /* the grades imported from the old program: a handful of grades did not make it a real exam for the whole group.
+       exams entered here: one grade is enough, and whoever in the group has no grade gets 0 */
+    r=exLegacy(e,c)?(n>=Math.max(2,Math.ceil(M.length*0.2))?'all':'got'):(n>=1?'all':'got');m.set(k,r)}return r}
+const exLegacy=(e,c)=>!!(e.src&&e.src[c]);
+function exOwn(e,g,d,c){const o=(e.own||{})[g.id];return o==='all'||o==='got'?o:exOwnAuto(e,g,d,c)}
+function exFor1(e,sid,c){if(gv(e,sid)!=null)return true;const d=e.date||today(),g=stuGrp(e.subj,c,sid,d);return g?exOwn(e,g,d,c)==='all':true}
+
+/* exams entered here in which only part of a group got a grade, a couple of days after the exam: for the alerts */
+function exPartial(){const t=today(),lim=addDays(t,-60),late=addDays(t,-2),now=Date.now(),out=[];
+  S.exams.forEach(e=>{if(!e.g)return;(e.cls&&e.cls.length?e.cls:CFG().classes).forEach(c=>{if(!exFor(e,c)||exLegacy(e,c))return;const L=clsStu(c);if(!L.some(s=>gv(e,s.id)!=null))return;
+    if(e.date){if(e.date>late||e.date<lim)return}else{const ts=Math.max(0,...L.map(s=>(e.gt||{})[s.id]||0));if(!ts||now-ts<2*864e5||now-ts>60*864e5)return}
+    const k=gxSn(e.subj),A=typeof grpList==='function'?grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k):[],B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A,d=e.date||t;
+    const parts=G.length?G.map(g=>({g,M:L.filter(s=>gMemC(g,d,c).has(s.id))})).filter(x=>x.M.length):[{g:null,M:L}];
+    parts.forEach(({g,M})=>{const n=M.filter(s=>gv(e,s.id)!=null).length;if(!n||n>=M.length*0.7)return;if(g&&(e.own||{})[g.id]==='got')return;out.push({e,c,g,n,size:M.length,low:n<M.length*0.2})})})});return out}
 
 /* ================= timetable (מערכת שעות) and the Shabbat lock ================= */
 /* Shabbat: from Friday 13:00 until Sunday 06:00 (Israel time) nothing is entered in the study area */
@@ -3756,7 +3762,8 @@ function auOne(c,sj){const E=exOf(c,sj.n),GR=auGroups(c,sj),all=clsStu(c);
       for(let b=0;b<a;b++){const y=X[b],ov=x.got.filter(s=>gv(y.e,s.id)!=null),same=ov.filter(s=>gv(y.e,s.id)===gv(x.e,s.id)).length;
         if(x.n>=2&&y.n===x.n&&ov.length===x.n&&same===x.n){x.k='dup';x.of=y;x.note='זהה למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}
         if(ov.length>=3&&same>=0.9*ov.length&&ov.length>=0.7*Math.min(x.n,y.n)){x.k='near';x.of=y;x.note=same+' ציונים זהים למבחן '+y.i+' ('+(auName(y.e,c)||'')+')';break}}
-      if(x.k==='ok'){if(x.cov<0.35){x.k='part';x.note='רק '+x.n+' מתוך '+n+' בחורים. אם זה מבחן אמיתי, כל השאר יקבלו 0 בגיליון'}else if(x.cov<0.7){x.k='thin';x.note='חסרים '+(n-x.n)+' ציונים, והם יודפסו בגיליון כ־0'}}
+      x.own=gr.g?exOwn(x.e,gr.g,x.e.date||today(),c):'all';x.man=!!(gr.g&&x.e.own&&x.e.own[gr.g.id]);
+      if(x.k==='ok'){if(x.cov<0.35){x.k='part';x.note='רק '+x.n+' מתוך '+n+' בחורים'}else if(x.cov<0.7){x.k='thin';x.note='חסרים '+(n-x.n)+' ציונים'}}
       const z=x.got.filter(s=>gv(x.e,s.id)===0).length;if(z>=3&&z>=0.25*x.n)x.note=(x.note?x.note+'. ':'')+z+' בחורים קיבלו בו 0';
       if(x.also.length)x.note=(x.note?x.note+'. ':'')+'משותף עם הקבוצה של '+x.also.join(', ')});
     return{c,sj:sj.n,gr,n,X,board}})}
@@ -3784,15 +3791,21 @@ ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[];auAll().forEach(r=>r.X.
 
 /* --- the audit screen, inside the grades tab --- */
 ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
+/* a cleanup tool for the grades that came from the old program: it shows only while those grades are in the current sheet period,
+   and disappears by itself when the next period is set, or when the office says it is done */
+function auVisible(){if(!canStudyA()||(S.scfg&&S.scfg.audDone))return false;const P=shCfg();return S.exams.some(e=>e.src&&Object.keys(e.src).length&&e.g&&inPer(e,P))}
+ACT.auDone=async()=>{if(!canStudyA())return;const a=await ask('סיום הבקרה','להסתיר את "בקרת מבחנים"? הכלי נועד לניקוי הציונים שהגיעו מתיק תק. ממילא הוא ייעלם לבד כשתוגדר התקופה הבאה של גיליונות ההערכה.',[{t:'ביטול',v:0},{t:'כן, סיימתי',v:1,c:'pri'}]);if(a.v!==1)return;
+  NEXTLOG='הסתיימה בקרת המבחנים של הציונים מתיק תק';if(await W(upd('studycfg','main',{audDone:true}),'✓'))V.gAud=false;render()};
 function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.filter(x=>x.k===k).length,0),tot=R.reduce((a,r)=>a+r.X.length,0),dn=cnt('dup');
   const badge=k=>`<span class="aub au-${k}">${AUK[k][0]}</span>`,P=shCfg();
-  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><button class="btn sm" data-act="gAud">חזרה לציונים</button></div>
+  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><span class="bar" style="gap:6px">${w?'<button class="btn sm" data-act="auDone">✓ סיימתי את הבקרה</button>':''}<button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
    <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם, למשל את הקבוצות של מורה אחד.</p>
    <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span></div>
    <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
    ${R.length?R.map(r=>`<div class="card aug"><h3>${esc(r.gr.tea||'בלי מורה')} · ${esc(r.sj)} · שיעור ${esc(r.c)} <span class="small muted">· ${r.n} בחורים בקבוצה</span></h3>
-     <div class="tw"><table class="aut"><thead><tr><th>#</th><th>השם בקובץ הציונים</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
+     <div class="tw"><table class="aut"><thead><tr><th>#</th><th>השם בקובץ הציונים</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th>בגיליון</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
        <td class="n"><b>${x.n}</b>/${r.n}<div class="aubar"><i style="width:${Math.round(x.cov*100)}%"></i></div></td><td class="n">${gR(x.avg)}</td><td>${badge(x.k)}${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</td>
+       <td class="small">${x.n<r.n&&r.gr.g?(x.own==='all'?'<b>לכל הקבוצה</b><div class="muted">מי שאין לו ציון: 0</div>':'<b>רק למי שיש ציון</b><div class="muted">לשאר לא יופיע</div>')+(x.man?'<div class="muted">(נקבע ידנית)</div>':'')+(w?`<button class="btn sm" style="margin-top:4px" data-act="auOwn" data-id="${esc(x.e.id+'|'+r.gr.id)}">${x.own==='all'?'רק למי שיש ציון':'לכל הקבוצה'}</button>`:''):'<span class="muted">כולם</span>'}</td>
        <td class="aua">${w?`${(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
      ${r.board.length?`<div class="small muted" style="margin-top:6px">בלוח המבחנים יש עוד ${r.board.length} מבחנים בלי אף ציון בשיעור הזה (${r.board.map(e=>esc(hW(e.date))).join(', ')}). הם לא נספרים.</div>`:''}
      <details style="margin-top:8px"><summary class="small">הציונים של הקבוצה</summary>${gBlock(r.c,subjList().filter(s=>s.n===r.sj),w&&canStudyW(),false,{L:r.gr.L})}</details></div>`).join('')
@@ -3805,13 +3818,18 @@ ACT.auXlsx=()=>{const R=auAll();if(!R.length)return;const P=shCfg(),by=new Map()
     ...R.map(r=>[r.gr.tea||'בלי מורה',r.sj,r.c,r.n,r.X.length,cnt(r,'ok'),cnt(r,'dup'),cnt(r,'near'),cnt(r,'part'),cnt(r,'thin'),r.X.filter(x=>inPer(x.e,P)).length])];
   const used={},sheets=[...by].map(([t,L])=>{const rows=[[{v:'בקרת מבחנים · '+t,s:'title'}],[{v:'הופק '+shDay(today())+' · כל מבחן נבדק בתוך הקבוצה של המורה',s:'muted'}]];
     L.forEach(r=>{rows.push([]);rows.push([{v:r.sj+' · שיעור '+r.c+' · '+r.n+' בחורים',s:'sec'}]);
-      rows.push(['#','השם בקובץ הציונים','תאריך / פירוט','ציונים','מתוך','%','ממוצע','מצב','הערה'].map(v=>({v,s:'hdr'})));
-      r.X.forEach(x=>{const st=AUK[x.k][1];rows.push([{v:x.i,s:'num'},{v:auName(x.e,r.c)||'',s:'txt'},{v:[x.e.date?hW(x.e.date):'',shLbl(x.e)||''].filter(Boolean).join(' · '),s:'txt'},{v:x.n,s:'num'},{v:r.n,s:'num'},{v:x.cov,s:'pct'},{v:x.avg==null?'':g1(x.avg),s:'dec'},{v:AUK[x.k][0],s:st},{v:x.note,s:'txt'}])});
+      rows.push(['#','השם בקובץ הציונים','תאריך / פירוט','ציונים','מתוך','%','ממוצע','מצב','בגיליון','הערה'].map(v=>({v,s:'hdr'})));
+      r.X.forEach(x=>{const st=AUK[x.k][1];rows.push([{v:x.i,s:'num'},{v:auName(x.e,r.c)||'',s:'txt'},{v:[x.e.date?hW(x.e.date):'',shLbl(x.e)||''].filter(Boolean).join(' · '),s:'txt'},{v:x.n,s:'num'},{v:r.n,s:'num'},{v:x.cov,s:'pct'},{v:x.avg==null?'':g1(x.avg),s:'dec'},{v:AUK[x.k][0],s:st},{v:x.n>=r.n||!r.gr.g?'כולם':x.own==='all'?'לכל הקבוצה (בלי ציון = 0)':'רק למי שיש ציון',s:'txt'},{v:x.note,s:'txt'}])});
       rows.push([]);rows.push([{v:'בחור',s:'hdr2'},...r.X.map(x=>({v:'מבחן '+x.i+(auName(x.e,r.c)?'\n'+auName(x.e,r.c):''),s:'hdr2'}))]);
       r.gr.L.forEach(s=>rows.push([{v:s.name,s:'txt'},...r.X.map(x=>{const v=gv(x.e,s.id);return{v:v==null?'':v,s:v==null?'miss':x.k==='dup'?'bad':'num'}})]))});
     let nm=fname(t).replace(/[\[\]:*?\/\\]/g,'').slice(0,28)||'מורה';used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm=nm.slice(0,25)+' '+used[nm];
-    return{name:nm,rows,raw:true,cols:[24,26,24,9,8,8,9,16,60],heights:{}}});
+    return{name:nm,rows,raw:true,cols:[24,26,24,9,8,8,9,16,22,60],heights:{}}});
   xlsxSave([{name:'סיכום',rows:sum,freeze:{r:1,c:1}},...sheets],fname('בקרת מבחנים - '+(mvF('gg')?mvTxt('gg'):mvTxt('gc')+' - '+mvTxt('gs'))+' - '+today())+'.xlsx')};
+
+/* the office decides for one group: does this exam count for the whole group (no grade = 0), or only for those who have a grade */
+ACT.auOwn=async el=>{if(!canStudyA())return;const f=auFind(el.dataset.id);if(!f||!f.r.gr.g)return;const{r,x}=f,nv=x.own==='all'?'got':'all';
+  NEXTLOG='בקרת מבחנים: מבחן '+x.i+' ('+(auName(x.e,r.c)||'')+') ב'+r.sj+', שיעור '+r.c+', הקבוצה של '+r.gr.tea+': '+(nv==='all'?'נספר לכל הקבוצה':'נספר רק למי שיש ציון');
+  W(upd('exams',x.e.id,{['own.'+r.gr.g.id]:nv}),'נשמר ✓')};
 
 /* ================= system checks (alerts) ================= */
 function alerts(){
@@ -3838,6 +3856,8 @@ function alerts(){
     if(typeof attPend==='function'){const an=absNow().length;if(an)add('warn','study',(an===1?'בחור אחד חסר':an+' בחורים חסרים')+' עכשיו בשיעורים שבאחריותך','my');
       if(studyAdm()){const tk=taskAll().filter(x=>x.k==='grp'&&x.st==='o').length;if(tk)add('warn','study',tk+(tk===1?' בקשה':' בקשות')+' לבירור שיבוץ מהמורים','my')}
       if(studyAll()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my')}
+      if(typeof exPartial==='function'){const tid=typeof myTid==='function'?myTid():'',PX=exPartial().filter(x=>studyAdm()||(tid&&x.g&&x.g.t===tid));
+        PX.forEach(x=>add(x.low?'warn':'info','study',(x.low?'רק ':'')+x.n+' מתוך '+x.size+' בחורים'+(x.g?' בקבוצה של '+(typeof gTea==='function'?gTea(x.g):''):'')+' קיבלו ציון במבחן '+x.e.subj+' לשיעור '+x.c+(x.e.date?' ('+hW(x.e.date)+')':'')+'. מי שאין לו ציון יקבל 0 בגיליון','grades:'+x.c+'|'+x.e.subj))}
       const ap=attPend().length;if(ap)add('warn','study',ap+(ap===1?' סימון "באישור" ממתין':' סימונים "באישור" ממתינים')+' לאישור שלך','my');
       if(me&&canTeach()){const n=ilNow(),nm=n.h*60+n.mi,TL=dayLessons(t),any=TL.some(l=>ATT(l.key));if(any){const miss=TL.filter(l=>(l.t===me||(l.act&&l.m===me))&&!ATT(l.key)&&tMin(l.b)<nm);if(miss.length)add('warn','study','לא נרשמה נוכחות היום: '+miss.map(l=>l.subj+' '+l.a).join(', '),'my')}}}
     if(sw&&!S.exams.length)add('info','study','לוח המבחנים של השנה עדיין ריק','exams');else if(sw&&!fut.length)add('info','study','אין בלוח מבחנים קרובים. כדאי להוסיף את המועדים הבאים','exams');
@@ -4906,6 +4926,23 @@ function msgNew(){if(!(IS_OWNER||isAdmU())||!FBX())return;const U=S.team.filter(
     const at=Date.now(),id=at.toString(36)+hashS(MYID),msg={f:myName()||'',fw:MYID,ti,tx,at};
     const ops=to.map(u=>({t:'set',c:'inbox',id:u,d:{m:{[id]:msg}},merge:true}));ops.push({t:'set',c:'outbox',id,d:Object.assign({to,all:A.checked},msg)});
     if(await uRun(()=>FBX().batch(ops),'נשלח ✓','הודעה נשלחה ל'+(A.checked?'כולם':to.length+' משתמשים')+(ti?': '+ti:'')))closeEl(m)}}
+
+/* ---------- a new version of the app: noticed by itself; right after opening it refreshes at once, later it offers a refresh button ---------- */
+const myBuild=()=>{const m=document.querySelector('meta[name=app-build]');return m?m.content:''};
+let _verT=0,_verNew='';const _ver0=Date.now();
+function verIdle(){const a=document.activeElement;return !document.querySelector('.mb,.fsv')&&!(a&&a.matches&&a.matches('input,textarea,select'))}
+function verGo(){location.replace(location.pathname+'?v='+encodeURIComponent(_verNew||String(Date.now()))+location.hash)}
+function verShow(){if(document.getElementById('verBar'))return;const b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');
+  b.innerHTML='<span>✨ יש גרסה חדשה של המערכת</span><button class="btn sm pri" type="button">רענון</button><button class="x" type="button" aria-label="אחר כך" title="אחר כך">✕</button>';
+  b.querySelector('.btn').onclick=verGo;b.querySelector('.x').onclick=()=>b.remove();document.body.appendChild(b)}
+async function verCheck(force){const me=myBuild();if(!me||!navigator.onLine||(!force&&Date.now()-_verT<60000))return;_verT=Date.now();
+  try{const r=await fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);
+    if(!m||m[1]===me)return;_verNew=m[1];
+    /* just opened and nothing was touched yet: the browser showed an old copy, so load the new one right away */
+    if(Date.now()-_ver0<15000&&verIdle()){verGo();return}verShow()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
+window.addEventListener('focus',()=>verCheck());setInterval(()=>verCheck(),5*60000);setTimeout(()=>verCheck(true),2500);
+try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 
 /* ---- פטור / הקלה ---- */
 ACT.waive=async el=>{const x=rowById(el.dataset.id);if(!x||!x.counted||!canW())return;
