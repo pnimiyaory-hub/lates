@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 02:59">
+<head><meta name="app-build" content="11.12 03:18">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1282,7 +1282,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 02:59</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 03:18</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -5292,22 +5292,27 @@ ACT.tmDel=async el=>{if(!canTeamW())return;const t=S.team.find(z=>z.id===el.data
 
 /* ---------- login details of one person ---------- */
 function loginMsg(t,P){const url=location.origin+location.pathname,nm=t.name||'';
-  return isIntId(t.id)?'שלום'+(nm?' '+nm:'')+',\nזו הכניסה שלך למערכת הישיבה:\n'+url+'\n\nשם משתמש: '+(t.un||'')+'\nסיסמה: '+((P&&P.p)||'')+'\n\nכדאי להוסיף את הקישור למסך הבית בטלפון.\n'+(myName()||'')
+  const G=isIntId(t.id)&&typeof tmLinks==='function'?tmLinks(t.id).map(g=>g.id):[];
+  return isIntId(t.id)?'שלום'+(nm?' '+nm:'')+',\nזו הכניסה שלך למערכת הישיבה:\n'+url+'\n\nשם משתמש: '+(t.un||'')+'\nסיסמה: '+((P&&P.p)||'')+(G.length?'\n\nאפשר להיכנס גם בלחיצה על "כניסה עם Google", בחשבון:\n'+G.join('\n'):'')+'\n\nכדאי להוסיף את הקישור למסך הבית בטלפון.\n'+(myName()||'')
     :'שלום'+(nm?' '+nm:'')+',\nהוספתי אותך למערכת הישיבה.\n\nכניסה בקישור:\n'+url+'\n\nיש ללחוץ "כניסה עם Google" ולבחור בחשבון:\n'+t.id+'\n\n'+(myName()||'')}
 ACT.tmLogin=el=>{const t=S.team.find(z=>z.id===el.dataset.id);if(t&&canTeamW())tmLoginModal(t)};
 function tmLoginModal(t){
   const pw=isIntId(t.id),adm=isAdmU(),P=pwOf(t.id),G=tmLinks(t.id),tea=teaOf(t),T=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
+  /* the address from the staff list: for sending the details, and offered for a Google login when it is not used yet */
+  const tml=String(tea&&tea.email||(!pw?t.id:'')).trim().toLowerCase(),gSug=pw&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(tml)&&!S.team.some(z=>z.id===tml)?tml:'';
   const m=modal(`<h3>כניסה למערכת · ${esc(t.name||t.un||'')}</h3>
   ${pw?`<div class="frm"><label class="fld full"><span>שם משתמש</span><div class="bar"><input id="lU" class="grow" dir="auto" value="${esc(t.un||'')}" autocomplete="off" autocapitalize="off"><button class="btn" id="lUs">שמור</button></div></label>
     ${adm?`<div class="fld full"><span>סיסמה</span><div class="bar"><b class="pwbig" dir="ltr">${P&&P.p?esc(P.p):'לא ידועה'}</b>${P&&P.p?'<button class="btn sm" id="lCp">📋 העתק</button>':''}</div>${P&&P.pend&&P.prev?'<div class="small muted">אם היא לא עובדת, נסה: <b dir="ltr">'+esc(P.prev)+'</b></div>':''}</div>
     <div class="fld full"><span>החלפת סיסמה</span><div class="bar"><button class="btn" id="lNw">🎲 סיסמה חדשה</button><input id="lPi" class="grow" dir="ltr" placeholder="או סיסמה שתבחר" autocomplete="off"><button class="btn" id="lPs">קבע</button></div></div>`:''}</div>`
    :`<p class="small">נכנס עם חשבון גוגל: <b dir="ltr">${esc(t.id)}</b></p>`}
+  ${pw?`<div class="fld full" style="margin-top:12px"><span>כניסה גם עם גוגל (לא חובה)</span>${G.map(g=>`<div class="bar"><b dir="ltr" class="grow">${esc(g.id)}</b><button class="btn sm bad" data-gx="${esc(g.id)}">הסר</button></div>`).join('')}
+    <div class="bar"><input id="lG" class="grow" dir="ltr" inputmode="email" placeholder="כתובת Gmail" value="${esc(gSug)}" autocomplete="off"><button class="btn ${gSug?'pri':''}" id="lGa">הוסף</button></div>${gSug?'<div class="small muted">הכתובת נלקחה מרשימת המורים. לחיצה על "הוסף" מאפשרת לו להיכנס גם עם חשבון הגוגל הזה.</div>':''}</div>`
+   :(t.role!=='owner'&&t.id!==MYID?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="lMk">＋ הוסף לו כניסה בשם משתמש וסיסמה</button></div>${gKeep(t)?'<div class="small muted">הוא מוגדר להמשיך עם גוגל בלבד.</div>':''}`:'')}
   <label class="fld full"><span>איש צוות ברשימת המורים</span><select id="lT"><option value="">—</option>${T.map(x=>`<option value="${esc(x.id)}" ${tea&&tea.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   <label class="fld full"><span>טלפון לוואטסאפ</span><input id="lTel" inputmode="tel" dir="ltr" value="${esc(tea&&tea.phone||'')}" placeholder="בלי מספר: תבחר איש קשר בתוך וואטסאפ"></label>
   <div class="btnrow"><button class="btn pri" id="lWa">💬 שלח לו את פרטי הכניסה בוואטסאפ</button></div>
-  ${pw?`<div class="fld full" style="margin-top:12px"><span>כניסה גם עם גוגל (לא חובה)</span>${G.map(g=>`<div class="bar"><b dir="ltr" class="grow">${esc(g.id)}</b><button class="btn sm bad" data-gx="${esc(g.id)}">הסר</button></div>`).join('')}
-    <div class="bar"><input id="lG" class="grow" dir="ltr" inputmode="email" placeholder="כתובת Gmail" autocomplete="off"><button class="btn" id="lGa">הוסף</button></div></div>`
-   :(t.role!=='owner'&&t.id!==MYID?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="lMk">＋ הוסף לו כניסה בשם משתמש וסיסמה</button></div>${gKeep(t)?'<div class="small muted">הוא מוגדר להמשיך עם גוגל בלבד.</div>':''}`:'')}
+  <label class="fld full"><span>מייל</span><input id="lMl" inputmode="email" dir="ltr" value="${esc(tml)}" placeholder="כתובת מייל" autocomplete="off"></label>
+  <div class="btnrow"><button class="btn" id="lEm">✉ שלח לו את פרטי הכניסה במייל</button></div>
   <div class="btnrow" style="margin-top:12px">${t.id!==MYID?`<button class="btn ${t.blk?'pri':'bad'}" id="lBlk">${t.blk?'✓ ביטול החסימה':'⛔ חסימת הכניסה'}</button>`:''}</div>
   ${IS_OWNER&&t.role!=='owner'?`<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;cursor:pointer"><input type="checkbox" id="lAdm" ${t.adm?'checked':''} style="width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0"><span><b>מנהל משתמשים</b>: רואה סיסמאות, מוסיף ומשנה משתמשים והרשאות</span></label>`:''}
   <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
@@ -5319,6 +5324,9 @@ function tmLoginModal(t){
   const setP=async p=>{const id=await uRun(()=>pwSet(fresh(),p),'הסיסמה הוחלפה ✓','הוחלפה סיסמה ל'+(t.name||''));if(id)again(id)};
   on('lNw',()=>setP(pwGen()));on('lPs',()=>setP($('#lPi',m).value.trim()));
   on('lWa',()=>{const cur=S.team.find(z=>z.id===t.id)||t,p=$('#lTel',m).value.trim(),tx=loginMsg(cur,pwOf(cur.id));if(isIntId(cur.id)&&!(pwOf(cur.id)||{}).p){toast('הסיסמה לא ידועה. קבע סיסמה חדשה ואז שלח.','err');return}window.open(p?waLink(p,tx):'https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener')});
+  on('lEm',()=>{const cur=fresh(),a=$('#lMl',m).value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)){toast('כתובת המייל לא תקינה','err');return}
+    if(isIntId(cur.id)&&!(pwOf(cur.id)||{}).p){toast('הסיסמה לא ידועה. קבע סיסמה חדשה ואז שלח.','err');return}
+    const su='פרטי הכניסה למערכת הישיבה',tx=loginMsg(cur,pwOf(cur.id));if(mailMob())location.href='mailto:'+a+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(tx);else window.open(gmUrl(a,su,tx),'_blank','noopener')});
   const sT=$('#lT',m);if(sT)sT.onchange=()=>uRun(()=>tmSync(fresh(),{tid:sT.value||null}),'נשמר ✓');
   on('lGa',async()=>{const g=$('#lG',m).value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g)){toast('כתובת המייל לא תקינה','err');return}
     if(S.team.some(z=>z.id===g)){toast('הכתובת הזו כבר ברשימת המשתמשים','err');return}
