@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 02:56">
+<head><meta name="app-build" content="11.12 02:59">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1282,7 +1282,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 02:56</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 02:59</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4107,7 +4107,11 @@ const LT_TT={'החתמת מכתב':LT_TASK0,'שיחת הורים עם הרב ש�
 function ltTaskText(t){if(V.tkD&&V.tkD[t]!=null)return V.tkD[t];const c=CFG(),T=c.taskText||{};if(T[t]!=null)return String(T[t]);
   const L=c.ltTask,i=(c.ladder||[]).findIndex(l=>l.task===t);if(L&&i>=0&&L[i+1]!=null)return String(L[i+1]);return LT_TT[t]!=null?LT_TT[t]:null}
 function ltTaskLinesFor(task){const v=task?ltTaskText(task):null;return String(v==null?LT_TASK0:v).split(/\n+/).map(z=>z.trim()).filter(Boolean)}
-function ltInsert(doc,lv,M){const P=[...doc.getElementsByTagNameNS(WNS,'p')],K='{{שורת_המטלה}}',own=P.find(p=>ptext(p).includes(K));
+/* a saved wording without the line of earlier lates gets it back, after the paragraph that explains how the time is recorded */
+const LT_HIST_P="{{רק_באיחור_חוזר}}יצוין כי זהו האיחור ה{{מספר_סידורי}} של {{שם_פרטי}} שיחי'. איחורים קודמים: {{איחורים_קודמים}}";
+function ltHistEnsure(doc){const P=[...doc.getElementsByTagNameNS(WNS,'p')];if(P.some(p=>ptext(p).includes('{{איחורים_קודמים}}')))return;
+  const a=P.find(p=>/הגיע בזמן הנקוב/.test(ptext(p)))||P.find(p=>ptext(p).includes('{{פרט_הגעה}}'));if(!a)return;a.parentNode.insertBefore(mkPara(doc,a,LT_HIST_P),a.nextSibling)}
+function ltInsert(doc,lv,M){ltHistEnsure(doc);const P=[...doc.getElementsByTagNameNS(WNS,'p')],K='{{שורת_המטלה}}',own=P.find(p=>ptext(p).includes(K));
   if(!own){if(typeof lvInsert==='function')lvInsert(doc,lv);return}
   const L=ltTaskLinesFor(M&&M['מטלה']);if(!L.length){own.parentNode.removeChild(own);return}
   let prev=own;L.slice(1).forEach(ln=>{const q=mkPara(doc,own,ln);own.parentNode.insertBefore(q,prev.nextSibling);prev=q});setParaText(own,ptext(own).replace(K,L[0]))}
@@ -4977,7 +4981,6 @@ async function rowWarn(x){const o=ropts(x),R=await letterXml(x,o),w=[];
   if(mk.length)w.push('חסר: '+mk.map(k=>k.replace(/_/g,' ')).join(', '));
   if(x.r.name&&!/^פרשת\s/.test(x.r.name))w.push('החזרה "'+x.r.name+'" אינה פרשה, והנוסח הקיים מדבר על "שבת כיבוד הורים"');
   if(x.level>=2&&x.level<emphFrom())w.push('השורה "זהו האיחור ה… · איחורים קודמים" לא נכנסת למכתב הזה, כי לפי ההגדרות היא מופיעה רק מהאיחור ה'+(ORD[emphFrom()]||emphFrom())+' (הגדרות ← המכתב ← איחורים קודמים במכתב)');
-  else if(x.level>=2){try{const T=await tplLoad();if(!T.xml.replace(/<[^>]+>/g,'').includes('איחורים_קודמים'))w.push('בנוסח המכתב השמור אין את השורה של האיחורים הקודמים')}catch(e){}}
   return w}
 function wireNext(m,onChange){
   const sel=$('#lN',m);sel.addEventListener('change',()=>{LS.nextId=sel.value;$('#lMan',m).innerHTML=nManHtml();onChange()});
