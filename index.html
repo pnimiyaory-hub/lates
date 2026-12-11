@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 02:42">
+<head><meta name="app-build" content="11.12 02:56">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1282,7 +1282,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 02:42</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 02:56</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1502,7 +1502,7 @@ const teaBad=t=>(t.phone&&!telOk(t.phone)?['טלפון']:[]).concat(t.email&&!ma
 function telCell(v){if(!v)return '<td></td>';
   return `<td dir="ltr" style="text-align:right;white-space:nowrap">${telOk(v)?`<a data-stop class="tel" href="tel:${esc(telDial(v))}">${esc(v)}</a> <a data-stop class="wa" href="${esc(waLink(v))}" target="_blank" rel="noopener" title="וואטסאפ">💬</a>`:`<span class="badv" title="המספר נראה שגוי">${esc(v)}</span>`}</td>`}
 function mailCell(...vs){const L=vs.filter(Boolean);if(!L.length)return '<td></td>';
-  return `<td dir="ltr" style="text-align:right">${L.map(v=>mailOk(v)?`<a data-stop class="tel" href="mailto:${esc(v)}">${esc(v)}</a>`:`<span class="badv" title="כתובת המייל נראית שגויה">${esc(v)}</span>`).join('<br>')}</td>`}
+  return `<td dir="ltr" style="text-align:right">${L.map(v=>mailOk(v)?`<a data-stop class="tel" ${mailA(v)}>${esc(v)}</a>`:`<span class="badv" title="כתובת המייל נראית שגויה">${esc(v)}</span>`).join('<br>')}</td>`}
 const SCHK=[['sP','טלפון האב','t'],['sP2','טלפון האם','t'],['sE','מייל','m'],['sE2','מייל נוסף','m']],TCHK=[['tP','טלפון','t'],['tE','מייל','m']];
 function liveChk(m,F){F.forEach(([id,,k])=>{const el=$('#'+id,m);if(!el)return;
   const f=()=>{const ok=k==='t'?telOk(el.value):mailOk(el.value);el.classList.toggle('badf',!ok);el.title=ok?'':(k==='t'?'המספר נראה שגוי':'כתובת המייל נראית שגויה')};
@@ -1522,7 +1522,11 @@ ACT.tmInvite=el=>{const id=el.dataset.id,t=S.team.find(z=>z.id===id)||{},tea=(S.
   <label class="fld full"><span>ההודעה</span><textarea id="iT" rows="9">${esc(txt)}</textarea></label></div>
   <div class="btnrow"><button class="btn pri" id="iW">💬 שלח בוואטסאפ</button><button class="btn" id="iM">✉ שלח במייל</button><button class="btn" data-close>סגור</button></div>`,'sm');
   $('#iW',m).onclick=()=>{const p=$('#iP',m).value.trim(),tx=$('#iT',m).value;window.open(p?waLink(p,tx):'https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener')};
-  $('#iM',m).onclick=()=>{location.href='mailto:'+id+'?subject='+encodeURIComponent('הזמנה למערכת הישיבה')+'&body='+encodeURIComponent($('#iT',m).value)}};
+  $('#iM',m).onclick=()=>{const su='הזמנה למערכת הישיבה',bd=$('#iT',m).value;if(mailMob())location.href='mailto:'+id+'?subject='+encodeURIComponent(su)+'&body='+encodeURIComponent(bd);else window.open(gmUrl(id,su,bd),'_blank','noopener')}};
+/* an e-mail address opens a new message in Gmail on a computer (not the computer's mail program, e.g. Outlook); on a phone, the phone's mail app */
+const mailMob=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
+const gmUrl=(to,su,body)=>'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(to||'')+(su?'&su='+encodeURIComponent(su):'')+(body?'&body='+encodeURIComponent(body):'');
+const mailA=v=>mailMob()?`href="mailto:${esc(v)}"`:`href="${esc(gmUrl(v))}" target="_blank" rel="noopener"`;
 
 /* ================= monthly snapshots inside the system ================= */
 const SNAP_KEEP=4,SNAP_DAYS=30,SNAP_CH=300000;
@@ -4213,7 +4217,10 @@ ACT.ltPvT=async el=>{const t=CFG().tasks[+el.dataset.i],L=dv().rows.filter(x=>x.
   const b=L.slice().reverse().find(y=>y.l.task===t)||L[L.length-1],x=Object.assign({},b,{l:Object.assign({},b.l,{task:t})});
   fsLetter(x,ropts(x),'הטיפול "'+t+'" · '+stName(x)+(b.l.task===t?'':' (לדוגמה)'))};
 function ltMoreCard(w){const dis=w?'':'disabled',hf=ltHistFrom();
-  return `<div class="card"><h3>איחורים קודמים במכתב</h3><label class="fld full"><span>בשורה "איחורים קודמים" לפרט גם איחורים מלפני תאריך ההתחלה (מההיסטוריה), החל מ</span><select id="ltHf" data-ch="ltHf" ${dis}><option value="0" ${hf===0?'selected':''}>לא לפרט אותם</option>${[2,3,4,5,6].map(n=>`<option value="${n}" ${hf===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
+  return `<div class="card"><h3>איחורים קודמים במכתב</h3><p class="small muted">השורה "יצוין כי זהו האיחור ה… של … איחורים קודמים: …" מפרטת את האיחורים הקודמים של הבחור, כל אחד עם הדקות שלו.</p><div class="frm">
+   <label class="fld full"><span>השורה מופיעה במכתב החל מ</span><select data-ch="ltEmph" ${dis}>${[2,3,4].map(n=>`<option value="${n}" ${emphFrom()===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label>
+   <label class="fld full"><span>לפרט בה גם איחורים מלפני תאריך ההתחלה (מההיסטוריה), החל מ</span><select id="ltHf" data-ch="ltHf" ${dis}><option value="0" ${hf===0?'selected':''}>לא לפרט אותם</option>${[2,3,4,5,6].map(n=>`<option value="${n}" ${hf===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
+   <p class="small muted">בכל מכתב אפשר לשנות את זה לבחור אחד, בסימון "כלול בפירוט הקודמים גם איחורים מלפני תאריך ההתחלה".</p></div>
    <div class="card"><h3>הגופן של המכתב</h3><p class="small">FbAsher Bold. ${ltFontHere()?'<span style="color:var(--done)">✓ הגופן זמין במכשיר הזה.</span>':'<span class="muted">במכשיר הזה הגופן לא נמצא, ולכן המכתב יוצא בגופן חלופי.</span>'}${_ltF&&_ltF.b64?` קובץ הגופן הועלה (${esc(_ltF.name||'')}), והמכתב יוצא בו בכל מכשיר, גם בטלפון.`:''}</p>
    <p class="small muted">במחשב שבו הגופן מותקן הוא נלקח משם. כדי שהמכתב ייצא בגופן הזה בכל מכשיר, גם בטלפון, מעלים פעם אחת את קובץ הגופן. הקובץ נשמר רק בתוך המערכת, ורק מי שמחובר אליה מקבל אותו. כדאי לוודא שהרישיון של הגופן מתיר את זה.</p>
    ${w?`<div class="btnrow"><label class="btn" style="cursor:pointer">⬆ העלאת קובץ הגופן<input type="file" accept=".ttf,.otf,.woff,.woff2" data-ch="ltFontUp" hidden></label>${_ltF&&_ltF.b64?'<button class="btn" data-act="ltFontDel">הסרת הקובץ</button>':''}</div>`:''}</div>`}
@@ -4235,7 +4242,7 @@ function vParDir(){const M=pdMine(),only=V.pdM==null?(M.size>0&&!studyAll()):(V.
   if(V.pdq){const ws=norm(V.pdq).split(' ').filter(Boolean);L=L.filter(s=>{const h=norm([s.name,s.father,s.mother,s.city].join(' '));return ws.every(x=>h.includes(x))})}
   L.sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'));
   const tel=v=>v?(telOk(v)?`<a class="pdt" href="tel:${esc(telDial(v))}" dir="ltr">📞 ${esc(v)}</a>`:`<span class="pdt muted" dir="ltr">${esc(v)}</span>`):'';
-  const mail=v=>v?`<a class="pdt" href="mailto:${esc(v)}" dir="ltr">✉ ${esc(v)}</a>`:'';
+  const mail=v=>v?`<a class="pdt" ${mailA(v)} dir="ltr">✉ ${esc(v)}</a>`:'';
   const par=(who,nm,ph)=>nm||ph?`<div class="pdp"><span class="muted small">${who}</span> <b>${esc(nm||'')}</b> ${tel(ph)}</div>`:'';
   return `<div class="bar"><input type="search" data-in="pdq" placeholder="חיפוש בחור, הורה או עיר…" value="${esc(V.pdq||'')}" autocomplete="off">${mselBtn('pdc')}
    ${M.size?`<button class="btn ${only?'pri':''}" data-act="pdM" data-v="1">הבחורים שלי (${M.size})</button><button class="btn ${only?'':'pri'}" data-act="pdM" data-v="0">כל הישיבה</button>`:''}</div>
@@ -4969,6 +4976,8 @@ async function rowWarn(x){const o=ropts(x),R=await letterXml(x,o),w=[];
   if(R.miss.some(k=>NK.includes(k)))w.push('לא הוגדרה חזרה הבאה: בחר חזרה או הזן תאריך ושעה בשדה שמעל');
   if(mk.length)w.push('חסר: '+mk.map(k=>k.replace(/_/g,' ')).join(', '));
   if(x.r.name&&!/^פרשת\s/.test(x.r.name))w.push('החזרה "'+x.r.name+'" אינה פרשה, והנוסח הקיים מדבר על "שבת כיבוד הורים"');
+  if(x.level>=2&&x.level<emphFrom())w.push('השורה "זהו האיחור ה… · איחורים קודמים" לא נכנסת למכתב הזה, כי לפי ההגדרות היא מופיעה רק מהאיחור ה'+(ORD[emphFrom()]||emphFrom())+' (הגדרות ← המכתב ← איחורים קודמים במכתב)');
+  else if(x.level>=2){try{const T=await tplLoad();if(!T.xml.replace(/<[^>]+>/g,'').includes('איחורים_קודמים'))w.push('בנוסח המכתב השמור אין את השורה של האיחורים הקודמים')}catch(e){}}
   return w}
 function wireNext(m,onChange){
   const sel=$('#lN',m);sel.addEventListener('change',()=>{LS.nextId=sel.value;$('#lMan',m).innerHTML=nManHtml();onChange()});
@@ -5048,7 +5057,7 @@ function vLetterSettings0(w){
   const dis=w?'':'disabled',custom=!!CFG().letterTpl&&!ltOldEdit();
   return `<div class="card"><h3>מכתב להורים</h3>
   <p class="small">התבנית הנוכחית: <b>${esc(tplName())}</b>. המכתב נבנה מקובץ ה-Word עצמו (עיצוב, גופנים וצורות נשמרים), ובכל איחור מתמלאים בו הסימנים בצורת <b>{{…}}</b>.</p>${ltOldEdit()?'<p class="small" style="color:var(--wait)">המכתב עבר לעימוד החדש. שינויים בנוסח שנעשו באפליקציה לפני כן היו על העימוד הקודם, ולכן הם לא נכנסו. אם צריך, עורכים שוב ב"✏ עריכת הנוסח".</p>':''}
-  <div class="frm"><label class="fld"><span>שורת "זהו האיחור ה… · איחורים קודמים" מופיעה החל מאיחור</span><select data-ch="ltEmph" ${dis}>${[2,3,4].map(n=>`<option value="${n}" ${emphFrom()===n?'selected':''}>איחור ${ORD[n]}</option>`).join('')}</select></label></div>
+  
   <div class="btnrow"><button class="btn pri" data-act="ltPrev">תצוגה מקדימה על איחור קיים</button>${w?'<button class="btn" data-act="ltEdit">✏ עריכת הנוסח</button>':''}<button class="btn" data-act="ltDl">הורד את התבנית (Word)</button>${w?`<label class="btn" style="cursor:pointer">העלה תבנית חדשה<input type="file" accept=".docx" data-ch="ltUp" style="display:none"></label>`:''}${w&&custom?'<button class="btn" data-act="ltReset">חזור למכתב המקורי</button>':''}</div>
   <details style="margin-top:12px"><summary class="small" style="cursor:pointer">הסימנים שאפשר לשים בתבנית ב-Word</summary><div class="small muted" style="margin:8px 0">הקלד אותם בדיוק, כולל הסוגריים המסולסלים.</div>
   <div class="phg">${PH.map(([k,t])=>`<div><code>{{${k}}}</code><span class="muted small"> ${esc(t)}</span></div>`).join('')}</div></details></div>`}
