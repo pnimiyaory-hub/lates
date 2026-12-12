@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="11.12 13:28">
+<head><meta name="app-build" content="12.12 20:10">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -252,6 +252,8 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     (o.trips||[]).forEach(t=>{if(t&&t.id)ops.push(bt=>bt.set(Fs.doc(fs,'trips',String(t.id)),strip(t)))});
     (o.teachers||[]).forEach(t=>{if(t&&t.id)ops.push(bt=>bt.set(Fs.doc(fs,'teachers',String(t.id)),strip(t)))});
     (o.team||[]).forEach(t=>{if(t&&t.id&&String(t.id).includes('@'))ops.push(bt=>bt.set(Fs.doc(fs,'team',String(t.id).toLowerCase()),strip(t)))});
+    (o.dorm||[]).forEach(x=>{if(x&&x.id)ops.push(bt=>bt.set(Fs.doc(fs,'dorm',String(x.id)),strip(x)))});
+    if(o.font&&typeof o.font==='object'&&o.font.b64)ops.push(bt=>bt.set(Fs.doc(fs,'config','font'),strip(o.font)));
     let n=ops.length;
     Object.keys(BUN).forEach(name=>{
       const b=BUN[name],groups={};
@@ -555,7 +557,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 
 .pdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.pdc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pdh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.pdcity{margin-inline-start:auto;font-size:12px;color:var(--muted)}.pdp{margin:3px 0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.pdt{text-decoration:none;color:var(--accent);white-space:nowrap;font-size:14px}
 
-.bar.dnav{flex-wrap:nowrap;gap:6px}.dnav .dwrap{flex:1;min-width:0}.dnav>.btn{flex:none}@media (max-width:560px){.dnav .dbtn .gl{display:none}}.dml{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dmr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.dmn{flex:1;min-width:140px}.dmb{display:flex;gap:6px}.dmb .btn{min-height:40px;padding:6px 12px}.dsum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}.dsb{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;color:inherit;cursor:pointer;min-height:36px}.dsb.on{background:var(--fg);color:var(--bg);border-color:transparent}.dsb small{font-size:12px}.dcf{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.chip input[type=radio],.chip input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0 0 0 4px;vertical-align:middle;flex:none}.qb.go{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}.ssec{display:flex;width:100%;gap:10px;align-items:baseline;text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;font:inherit;color:inherit}.ssec b{font-size:16px}.ssec i{margin-inline-start:auto;font-style:normal;color:var(--muted)}.ssec.on{border-color:var(--accent)}
+.sjws{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:6px}.sjw{display:flex;gap:6px;align-items:center;flex:1 1 210px;min-width:0}.sjw>span{white-space:nowrap;color:var(--muted)}.sjw select{flex:1;min-width:0;min-height:36px;padding:4px 8px}.sjw select.sjno{border-color:var(--wait);background:var(--wait-soft)}.bar.dnav{flex-wrap:nowrap;gap:6px}.dnav .dwrap{flex:1;min-width:0}.dnav>.btn{flex:none}@media (max-width:560px){.dnav .dbtn .gl{display:none}}.dml{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dmr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.dmn{flex:1;min-width:140px}.dmb{display:flex;gap:6px}.dmb .btn{min-height:40px;padding:6px 12px}.dsum{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:14px}.dsb{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;color:inherit;cursor:pointer;min-height:36px}.dsb.on{background:var(--fg);color:var(--bg);border-color:transparent}.dsb small{font-size:12px}.dcf{border-top:1px solid var(--line);padding:8px 0;margin-top:8px}.chip input[type=radio],.chip input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0 0 0 4px;vertical-align:middle;flex:none}.qb.go{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}.ssec{display:flex;width:100%;gap:10px;align-items:baseline;text-align:right;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;font:inherit;color:inherit}.ssec b{font-size:16px}.ssec i{margin-inline-start:auto;font-style:normal;color:var(--muted)}.ssec.on{border-color:var(--accent)}
 
 .tkr{border-top:1px solid var(--line);padding:8px 0}.tkr:first-of-type{border-top:0}.tkr textarea{width:100%;margin-top:4px;min-height:52px}
 
@@ -1244,9 +1246,9 @@ ACT.rpt=async el=>{const k=el.dataset.k,f=el.dataset.f,r=REPORTS[k];if(!r)return
   busy(1);try{const pdf=await rPdf(m);await saveOut(fn+'.pdf',pdf,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
 
 /* ================= areas (modules), shared base data, per-area permissions ================= */
-const MODS=[{k:'study',t:'לימודים והערכה',ic:'📚',sub:'לוח מבחנים, ציונים וגיליונות הערכה'},{k:'late',t:'מעקב איחורים',ic:'🕒',sub:''},{k:'trip',t:'יציאה לבריכה',ic:'🏊',sub:'נוכחות, אוטובוסים ואישורי הורים'},{k:'dorm',t:'פנימיה',ic:'🛏',sub:'נוכחות של צוות הפנימיה'},{k:'core',t:'נתוני בסיס',ic:'📋',sub:'בחורים, הורים, שיעורים וחזרות · משותף לכל המערכת'},{k:'admin',t:'ניהול',ic:'⚙️',sub:'משתמשים, הרשאות וגיבוי'}];
+const MODS=[{k:'study',t:'לימודים והערכה',ic:'📚',sub:'נוכחות, מבחנים, ציונים וגיליונות הערכה'},{k:'late',t:'מעקב איחורים',ic:'🕒',sub:''},{k:'trip',t:'יציאה לבריכה',ic:'🏊',sub:'נוכחות, אוטובוסים ואישורי הורים'},{k:'dorm',t:'פנימיה',ic:'🛏',sub:'נוכחות של צוות הפנימיה'},{k:'core',t:'נתוני בסיס',ic:'📋',sub:'בחורים, הורים, שיעורים וחזרות · משותף לכל המערכת'},{k:'admin',t:'ניהול',ic:'⚙️',sub:'משתמשים, הרשאות וגיבוי'}];
 const LEG={manager:3,staff:2,signer:2,viewer:1};
-function tMods(t){const L=LEG[t&&t.role]||1,m=(t&&t.mods)||{};return{late:m.late!=null?+m.late:L,core:m.core!=null?+m.core:Math.min(L,2),study:m.study!=null?+m.study:1,trip:m.trip!=null?+m.trip:0,dorm:m.dorm!=null?+m.dorm:0}}
+function tMods(t){const L=LEG[t&&t.role]||1,m=(t&&t.mods)||{};return{late:m.late!=null?+m.late:L,core:m.core!=null?+m.core:Math.min(L,2),study:m.study!=null?+m.study:1,trip:m.trip!=null?+m.trip:0,dorm:m.dorm!=null?+m.dorm:0,gr:m.gr?1:0}}
 function modLv(k){if(IS_OWNER)return 3;const t=myTeam();if(!t)return window.__FB?0:1;return tMods(t)[k]||0}
 const canCoreW=()=>(IS_OWNER||modLv('core')>=2)&&platW()&&!yearRO();
 const canAdmin=()=>IS_OWNER||canSet()||isAdmU();
@@ -1262,7 +1264,7 @@ const TABMOD={ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'l
 
 function doRender(){
   if(!READY)return;const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null;
-  calcRole();autoSnap();ensureDir();tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
+  calcRole();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
@@ -1282,7 +1284,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 11.12 13:28</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 12.12 20:10</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1321,7 +1323,7 @@ function vCoreRet(){
 /* --- administration: backup --- */
 function vBackup(){
   return `${vRollCard()}<div class="card"><h3>ייצוא לאקסל</h3><p class="small muted">כל נתוני מעקב האיחורים בגיליונות נפרדים: יומן מלא, לפי דרגה, לפי מצב, היסטוריה, לפי חזרה, לפי שיעור, לפי בחור ורשימת הבחורים.</p>${dl?'<button class="btn pri" data-act="exportAll">⬇ ייצוא מלא לאקסל</button>':'<div class="muted small">הורדת קבצים אינה זמינה בתצוגה הזו.</div>'}</div>
-  ${dl&&canSet()?`<div class="card"><h3>גיבוי מלא</h3><p class="small muted">קובץ אחד עם כל הנתונים: בחורים והורים, חזרות, איחורים, הגדרות, ארכיון המכתבים ויומן הפעולות. כדאי להוריד גיבוי מדי פעם ולשמור אותו במקום מוגן, כי יש בו פרטי הורים.</p><div class="btnrow"><button class="btn pri" data-act="backupJson">⬇ גיבוי מלא (קובץ לשחזור)</button>${window.__FB&&IS_OWNER?'<label class="btn" style="cursor:pointer">⬆ שחזור / ייבוא מקובץ גיבוי<input type="file" accept=".json,application/json" data-ch="importJson" hidden></label>':''}</div></div>`:''}${vSnaps()}`}
+  ${dl&&canSet()?`<div class="card"><h3>גיבוי מלא</h3><p class="small muted">קובץ אחד עם כל הנתונים של כל האזורים: בחורים והורים, צוות ומשתמשים, איחורים ומכתבים, לימודים (מערכת שעות, קבוצות, נוכחות, מבחנים וציונים), בריכה, רשימות הפנימיה, לוח השנה, ההגדרות, הגופן של המכתב ויומן הפעולות. סיסמאות המשתמשים לא נכללות. כדאי להוריד גיבוי מדי פעם ולשמור אותו במקום מוגן, כי יש בו פרטי הורים.</p><div class="btnrow"><button class="btn pri" data-act="backupJson">⬇ גיבוי מלא (קובץ לשחזור)</button>${window.__FB&&IS_OWNER?'<label class="btn" style="cursor:pointer">⬆ שחזור / ייבוא מקובץ גיבוי<input type="file" accept=".json,application/json" data-ch="importJson" hidden></label>':''}</div></div>`:''}${vSnaps()}`}
 
 /* --- base data: students and parents --- */
 function vCoreStu(){
@@ -1420,9 +1422,9 @@ function parMatch(D,map){
 async function bulkUpd(col,list){LASTCOL=col;if(db.bulkUpdate)return db.bulkUpdate(col,list);for(const x of list)await db.collection(col).doc(x.id).update(clean(x.d))}
 
 /* --- users: one access level per area --- */
-const MLV={late:[[0,'אין גישה'],[1,'צפייה'],[2,'צוות'],[3,'מנהל']],core:[[0,'אין גישה'],[1,'צפייה'],[2,'עריכה']],study:[[0,'אין גישה'],[1,'צפייה'],[2,'מורה'],[3,'משגיח'],[4,'עריכה מלאה']],dorm:[[0,'אין גישה'],[1,'צפייה'],[2,'מדריך'],[3,'מנהל פנימיה']],trip:[[0,'אין גישה'],[1,'צפייה'],[2,'עריכה']]};
+const MLV={late:[[0,'אין גישה'],[1,'צפייה'],[2,'צוות'],[3,'מנהל']],core:[[0,'אין גישה'],[1,'צפייה'],[2,'עריכה']],study:[[0,'אין גישה'],[1,'צפייה'],[2,'מורה'],[3,'משגיח'],[4,'עריכה מלאה']],dorm:[[0,'אין גישה'],[1,'צפייה'],[2,'מדריך'],[3,'מנהל פנימיה']],trip:[[0,'אין גישה'],[1,'צפייה'],[2,'עריכה']],gr:[[0,'לבחורים שלו'],[1,'לכל הישיבה']]};
 function modSelects(t,canE){const m=tMods(t);
-  return `<span class="mods">${[['late','מעקב איחורים'],['study','לימודים והערכה'],['trip','יציאה לבריכה'],['dorm','פנימיה'],['core','נתוני בסיס']].map(([k,n])=>`<label class="msel"><span>${n}</span><select data-ch="tmMod" data-m="${k}" data-id="${esc(t.id)}" ${canE?'':'disabled'}>${MLV[k].map(([v,l])=>`<option value="${v}" ${m[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</span>`}
+  return `<span class="mods">${[['late','מעקב איחורים'],['study','לימודים והערכה'],['trip','יציאה לבריכה'],['dorm','פנימיה'],['core','נתוני בסיס']].map(([k,n])=>`<label class="msel"><span>${n}</span><select data-ch="tmMod" data-m="${k}" data-id="${esc(t.id)}" ${canE?'':'disabled'}>${MLV[k].map(([v,l])=>`<option value="${v}" ${m[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`+(k==='study'&&m.study===2?`<label class="msel" title="מורה מקליד ציונים רק לבחורים שלו, במקצועות שלו. כאן אפשר לתת לו להקליד ציונים לכל הישיבה"><span>הקלדת ציונים</span><select data-ch="tmMod" data-m="gr" data-id="${esc(t.id)}" ${canE?'':'disabled'}>${MLV.gr.map(([v,l])=>`<option value="${v}" ${m.gr===v?'selected':''}>${l}</option>`).join('')}</select></label>`:'')).join('')}</span>`}
 CHG.tmMod=v=>{if(!canTeamW())return;const t=S.team.find(z=>z.id===v.dataset.id);if(!t)return;
   const m=Object.assign(tMods(t),{[v.dataset.m]:+v.value}),role=m.late>=3?'manager':m.late>=2?'staff':'viewer';
   NEXTLOG='הרשאה של '+(t.name||t.id)+': '+({late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס'})[v.dataset.m]+' ← '+((MLV[v.dataset.m].find(x=>x[0]===+v.value)||[])[1]||'');W(upd('team',t.id,{mods:m,role}),'ההרשאה עודכנה ✓')};
@@ -1438,7 +1440,7 @@ const yearRO=()=>!!V.year&&V.year<activeY();
 function allYears(){const ys=new Set((S.retAll||[]).map(r=>schoolYear(r.date)).filter(Boolean));(S.examAll||[]).forEach(e=>{if(e.y)ys.add(e.y)});ys.add(activeY());return[...ys].sort((a,b)=>b-a)}
 function cutoffFor(c,y){if(c.cutoffs&&c.cutoffs[y]!=null)return c.cutoffs[y];return c.cutoff&&schoolYear(c.cutoff)===y?c.cutoff:''}
 function applyYear(){if(!V.year)V.year=activeY();const y=V.year;
-  S.returns=(S.retAll||[]).filter(r=>schoolYear(r.date)===y);S.exams=(S.examAll||[]).filter(e=>e.y===y);S.grps=(S.grpAll||[]).filter(g=>g.y===y);S.trips=(S.tripAll||[]).filter(t=>schoolYear(t.date)===y).sort((a,b)=>a.date<b.date?1:-1);const ids=new Set(S.returns.map(r=>r.id));
+  S.returns=(S.retAll||[]).filter(r=>schoolYear(r.date)===y);S.exams=(S.examAll||[]).filter(e=>e.y===y&&!e.del);S.examsDel=(S.examAll||[]).filter(e=>e.y===y&&e.del);S.grps=(S.grpAll||[]).filter(g=>g.y===y);S.trips=(S.tripAll||[]).filter(t=>schoolYear(t.date)===y).sort((a,b)=>a.date<b.date?1:-1);const ids=new Set(S.returns.map(r=>r.id));
   S.lates=(S.lateAll||[]).filter(l=>ids.has(l.returnId));
   S.letters=(S.letAll||[]).filter(a=>schoolYear(a.retDate||a.sentDate)===y);
   const live=(S.stuAll||[]).filter(s=>!s.deleted);
@@ -1530,10 +1532,15 @@ const mailA=v=>mailMob()?`href="mailto:${esc(v)}"`:`href="${esc(gmUrl(v))}" targ
 
 /* ================= monthly snapshots inside the system ================= */
 const SNAP_KEEP=4,SNAP_DAYS=30,SNAP_CH=300000;
-function backupObj(){return{app:'lates',v:1,exportedAt:new Date().toISOString(),config:S.cfg||null,returns:S.retAll.length?S.retAll:S.returns,students:S.stuAll.length?S.stuAll:S.students,lates:S.lateAll.length?S.lateAll:S.lates,letters:S.letAll.length?S.letAll:(S.letters||[]),log:S.log||[],team:S.team,visitors:S.visitors||[],teachers:S.teachers||[],exams:S.examAll||[],groups:S.grpAll||[],attend:S.attAll||[],evals:S.evAll||[],pulls:S.pullAll||[],events:S.evtAll||[],tasks:S.taskAll||[],cal:S.calAll||[],exits:S.exitAll||[],pgin:S.pgAll||[],studycfg:S.scfg||null,trips:S.tripAll||[],tripcfg:S.tcfg||null}}
+function backupObj(){return{app:'lates',v:1,exportedAt:new Date().toISOString(),config:S.cfg||null,returns:S.retAll.length?S.retAll:S.returns,students:S.stuAll.length?S.stuAll:S.students,lates:S.lateAll.length?S.lateAll:S.lates,letters:S.letAll.length?S.letAll:(S.letters||[]),log:S.log||[],team:S.team,visitors:S.visitors||[],teachers:S.teachers||[],exams:S.examAll||[],groups:S.grpAll||[],attend:S.attAll||[],evals:S.evAll||[],pulls:S.pullAll||[],events:S.evtAll||[],tasks:S.taskAll||[],cal:S.calAll||[],exits:S.exitAll||[],pgin:S.pgAll||[],studycfg:S.scfg||null,trips:S.tripAll||[],tripcfg:S.tcfg||null,
+  /* the lists of the dormitory staff, and the font file of the letter (loaded by bkReady before a backup) */
+  dorm:S.dormAll||[],font:S.bkFont&&S.bkFont.b64?S.bkFont:null}}
+/* read fresh before a backup: the font file is not kept in memory, and the dormitory lists may not have arrived yet */
+async function bkReady(){if(!db)return;try{const r=await db.collection('config').doc('font').get();S.bkFont=r.exists?r.data():null}catch(e){S.bkFont=null}
+  if(!S.dormAll){try{const r=await db.collection('dorm').get();S.dormAll=r.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){}}}
 let _snapChecked=false,_snapLoading=false;
 async function snapsLoad(){const r=await db.collection('bk').get();S.bk=r.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.at-a.at);return S.bk}
-async function snapMake(auto){const o=backupObj();if(!o.students.length&&!o.lates.length)return false;
+async function snapMake(auto){await bkReady();const o=backupObj();if(!o.students.length&&!o.lates.length)return false;
   const js=JSON.stringify(o),parts=Math.ceil(js.length/SNAP_CH),id=String(Date.now());
   for(let i=0;i<parts;i++)await db.collection('bkp').doc(id+'_'+i).set({d:js.slice(i*SNAP_CH,(i+1)*SNAP_CH)});
   await db.collection('bk').doc(id).set({at:Date.now(),by:myName()||'',auto:!!auto,parts,size:js.length,n:{students:o.students.length,lates:o.lates.length,returns:o.returns.length,letters:o.letters.length,teachers:o.teachers.length,exams:o.exams.length}});
@@ -1581,6 +1588,8 @@ const SJK={'':'אחר (מורה)',g:'גמרא (ר"מ)',h:'חסידות (משפי
 const canStudyW=()=>(IS_OWNER||modLv('study')>=2)&&platW()&&!yearRO()&&!shabLock();
 /* groups, timetable, subjects and the sheet: full editing (level 4) */
 const canStudyA=()=>(IS_OWNER||modLv('study')>=4)&&platW()&&!yearRO()&&!shabLock();
+/* the settings of the study area (timetable, subjects and who enters grades, cancelled lessons): the same permission as full editing */
+const canStudySet=()=>canStudyA();
 const putScfg=list=>put('studycfg','main',Object.assign({},S.scfg||{},{id:undefined,subjects:list.map(s=>({n:s.n,a:(s.a||[]).filter(Boolean),t:s.t||{},k:s.k||sjGuess(s.n)}))}));
 let _sjMig=false;function subjMigrate(){if(_sjMig||!S.scfg||!(S.scfg.subjects||[]).length||!canStudyA())return;const L=S.scfg.subjects;if(!L.some(s=>SUBJ_OLD[s.n]))return;_sjMig=true;
   const out=SUBJ_DEF.map(d=>{const ex=L.find(s=>s.n===d.n||SUBJ_OLD[s.n]===d.n);const a=[...new Set([...(ex?ex.a||[]:[]),...d.a,...(ex&&ex.n!==d.n?[ex.n]:[])])];return{n:d.n,a,t:(ex&&ex.t)||{}}});
@@ -1621,12 +1630,14 @@ function vExams(){
   const sec=(h,A)=>A.length?`<div class="sec"><h2>${h} <span class="cnt">${A.length}</span></h2></div>${exGroups(A).map(g=>`<div class="gh">${esc(g.k)}</div><div class="tl">${g.L.map(e=>exItem(e,w)).join('')}</div>`).join('')}`:'';
   return `<div class="bar">${mselBtn('exc')}
   ${sbo.length?mselBtn('exs'):''}
-  ${w?'<button class="btn pri" data-act="exEdit">＋ מבחן</button>':''}${w&&studyAdm()?'<label class="btn" style="cursor:pointer">⬆ ייבוא לוח מבחנים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="exImp" hidden></label>':''}${S.exams.length?'<button class="btn" data-act="exOut">🖨 הדפסה וקבצים</button>':''}</div>
+  ${w?'<button class="btn pri" data-act="exEdit">＋ מבחן</button>':''}${w&&studyAdm()?'<label class="btn" style="cursor:pointer">⬆ ייבוא לוח מבחנים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="exImp" hidden></label>':''}${S.exams.length?'<button class="btn" data-act="exOut">🖨 הדפסה וקבצים</button>':''}${exDelBtn()}</div>
   ${S.exams.length?`<div class="small muted" style="margin:-4px 0 10px">${L.length} מבחנים${(mvF('exc')||mvF('exs'))?' בתצוגה הזו':' בשנה'} · ${up.length?up.length+' קרובים':'אין מבחנים קרובים בלוח'}${S.exams.some(e=>!e.date)?' · '+S.exams.filter(e=>!e.date).length+' מבחנים בלי תאריך (מקובץ הציונים) מופיעים בלשונית "ציונים"':''}</div>`:''}
   ${S.exams.length?(sec('מבחנים קרובים',up)||`<div class="empty" style="padding:14px">אין מבחנים קרובים${(mvF('exc')||mvF('exs'))?' בתצוגה הזו':' בלוח'}.${w?' אפשר להוסיף מבחן או לייבא לוח מעודכן.':''}</div>`)+sec('מבחנים שהיו',past)
    :`<div class="empty">עדיין אין מבחנים בלוח של שנת ${esc(yLabel(V.year))}.${w?'<br>אפשר לייבא את לוח המבחנים מקובץ אקסל, או להוסיף מבחן ידנית.':''}</div>`}`}
 CHG.exc=v=>{V.exc=v.value;render()};CHG.exs=v=>{V.exs=v.value;render()};
 
+/* an exam is deleted by whoever has every grade, by the teacher of its own group, or by anyone while it has no grades */
+const exCanDel=x=>canStudyW()&&((typeof gAll==='function'&&gAll())||(x.gid&&exMyGrps().some(g=>g.id===x.gid))||!Object.values(x.g||{}).some(v=>v!=null));
 ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.id===el.dataset.id):null,cfg=CFG(),SB=subjList(),fromG=el.dataset.c!=null;
   /* the office picks classes; a teacher picks one of his study groups, and nothing else */
   const MG=exMyGrps(),byG=!studyAdm()&&!(studyAll()&&!MG.length),mine=x&&x.gid&&MG.some(g=>g.id===x.gid),lockC=byG&&x&&!mine;
@@ -1644,7 +1655,7 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
   <label class="fld full"><span>הערה</span><input id="eN" value="${esc(x?x.note||'':'')}"></label>
   <label class="fld full"><span>פירוט קצר לגיליון ההערכה (למשל: פרק ד' · י"ז חשון)</span><input id="eL" value="${esc(x?x.lbl||'':'')}"></label></div>
   ${x&&x.moved&&x.moved.length?`<div class="small muted" style="margin-top:6px">↻ הוזז בעבר מ${x.moved.map(z=>esc(hS(z.from))).join(', ומ')}. אם תשנה את התאריך, גם המועד הנוכחי יירשם כאן.</div>`:x?'<div class="small muted" style="margin-top:6px">אם תשנה את התאריך, המועד הקודם יירשם אוטומטית כ"הוזז מ...".</div>':''}
-  <div class="btnrow"><button class="btn pri" id="eSv">שמור</button>${x&&fromG&&!hasG(x,el.dataset.c)?`<button class="btn" id="eNo">לא התקיים בשיעור ${esc(el.dataset.c)}</button>`:''}${x?'<button class="btn bad" id="eDl">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
+  <div class="btnrow"><button class="btn pri" id="eSv">שמור</button>${x&&fromG&&!hasG(x,el.dataset.c)?`<button class="btn" id="eNo">לא התקיים בשיעור ${esc(el.dataset.c)}</button>`:''}${x&&exCanDel(x)?'<button class="btn bad" id="eDl">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   if($('#eNo',m))$('#eNo',m).onclick=async()=>{const c=el.dataset.c,rest=(x.cls&&x.cls.length?x.cls:cfg.classes).filter(k=>k!==c);
     if(!rest.length){const r=await ask('המבחן לא התקיים','המבחן הזה רשום רק לשיעור '+esc(c)+'. למחוק אותו מלוח המבחנים?',[{t:'לא',v:0},{t:'מחק',v:1,c:'bad'}]);if(r.v!==1)return;
       NEXTLOG='נמחק מבחן שלא התקיים: '+x.subj+(x.date?' מ'+hW(x.date):'')+' (שיעור '+c+')';if(await W(del('exams',x.id),'נמחק'))closeEl(m);return}
@@ -1666,8 +1677,28 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     if(x&&!ch.length){closeEl(m);return}
     NEXTLOG=x?'עודכן מבחן '+d.subj+' ('+(x.date?hS(x.date):x.lbl||'בלי תאריך')+'): '+ch.map(k=>k==='date'?(d.date?'הוזז ל'+hS(d.date):'תאריך'):F[k]).join(', '):'נוסף מבחן: '+d.subj+', '+(d.date?hS(d.date):'בלי תאריך')+', '+exClsTxt(d);
     if(await W(put('exams',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓'))closeEl(m)};
-  if(x)$('#eDl',m).onclick=async()=>{const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יימחקו גם '+ng+' ציונים שהוזנו בו.</b>':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
-    if(r.v===1){NEXTLOG='נמחק מבחן: '+x.subj+', '+(x.date?hS(x.date):x.lbl||'בלי תאריך')+', '+exClsTxt(x)+(ng?' ('+ng+' ציונים)':'');if(await W(del('exams',x.id),'נמחק'))closeEl(m)}}};
+  if(x&&$('#eDl',m))$('#eDl',m).onclick=async()=>{if(!exCanDel(x))return;const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יש בו '+ng+' ציונים.</b> המבחן והציונים יעברו ל"מבחנים שנמחקו", ואפשר יהיה לשחזר אותם במשך '+EX_KEEP+' יום. אחר כך הם נמחקים לצמיתות.':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
+    if(r.v===1){NEXTLOG='נמחק מבחן: '+x.subj+', '+(x.date?hS(x.date):x.lbl||'בלי תאריך')+', '+exClsTxt(x)+(ng?' ('+ng+' ציונים, אפשר לשחזר '+EX_KEEP+' יום)':'');
+      /* an exam with grades is not gone at once: it is hidden, and can be brought back with its grades */
+      if(await W(ng?upd('exams',x.id,{del:Date.now(),delBy:myName()||''}):del('exams',x.id),ng?'נמחק. אפשר לשחזר ב"מבחנים שנמחקו"':'נמחק'))closeEl(m)}}};
+
+/* --- exams that were deleted with grades in them: kept for a while, and can be restored --- */
+const EX_KEEP=30;
+const exDelSee=()=>(S.examsDel||[]).filter(e=>exSee(e)).sort((a,b)=>(b.del||0)-(a.del||0));
+const exDelLeft=e=>Math.max(0,EX_KEEP-Math.floor((Date.now()-(e.del||0))/864e5));
+const exCanRest=e=>canStudyW()&&((typeof gAll==='function'&&gAll())||(e.gid&&exMyGrps().some(g=>g.id===e.gid))||(!!e.delBy&&e.delBy===myName()));
+function exDelBtn(){const n=exDelSee().length;return n?`<button class="btn" data-act="exDelList">🗑 מבחנים שנמחקו (${n})</button>`:''}
+ACT.exDelList=()=>{const L=exDelSee();if(!L.length){toast('אין מבחנים שנמחקו');return}
+  const m=modal(`<h3>מבחנים שנמחקו</h3><p class="small muted">מבחן שנמחק עם ציונים נשמר כאן ${EX_KEEP} יום. "שחזור" מחזיר אותו ללוח המבחנים עם כל הציונים שלו. אחרי ${EX_KEEP} יום הוא נמחק לצמיתות.</p>
+   <div class="tl">${L.map(e=>{const ng=Object.values(e.g||{}).filter(v=>v!=null).length,d=exDelLeft(e);return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:180px"><b>${esc(e.subj)}</b> · ${esc(e.date?hWF(e.date):e.lbl||'בלי תאריך')} · ${esc(exClsTxt(e))}<br><span class="small muted">${ng} ציונים · נמחק ${e.delBy?'על ידי '+esc(e.delBy)+' ':''}ב${esc(hS(ilDate(new Date(e.del))))} · ${d?'נשארו '+d+' ימים לשחזור':'יימחק לצמיתות בקרוב'}</span></span>${exCanRest(e)?`<button class="btn sm pri" data-rs="${e.id}">↩ שחזור</button>`:''}</div>`}).join('')}</div>
+   <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
+  m.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rs]');if(!b)return;const e=(S.examsDel||[]).find(x=>x.id===b.dataset.rs);if(!e||!exCanRest(e))return;
+    const clash=e.date&&S.exams.find(z=>z.subj===e.subj&&z.date===e.date&&(!e.gid||!z.gid||z.gid===e.gid)&&(!(z.cls||[]).length||!(e.cls||[]).length||z.cls.some(c=>e.cls.includes(c))));
+    if(clash){const a=await ask('כבר קיים מבחן','בינתיים נוסף מבחן אחר ב'+esc(e.subj)+' באותו יום ל'+esc(exClsTxt(clash))+'. אחרי השחזור יהיו שני מבחנים, ואפשר יהיה למחוק אחד מהם. לשחזר?',[{t:'לא',v:0,c:'pri'},{t:'לשחזר',v:1}]);if(a.v!==1)return}
+    NEXTLOG='שוחזר מבחן שנמחק: '+e.subj+', '+(e.date?hS(e.date):e.lbl||'בלי תאריך')+', '+exClsTxt(e);if(await W(upd('exams',e.id,{del:null,delBy:null}),'המבחן שוחזר עם הציונים שלו ✓')){closeEl(m);render()}})};
+/* after the keeping time the deleted exams go for good: done quietly by a full editor's device */
+let _exPg=false;function exPurge(){if(_exPg||!S.examAll||!S.examAll.length)return;if(!canStudyA())return;_exPg=true;const lim=Date.now()-EX_KEEP*864e5,L=S.examAll.filter(e=>e.del&&e.del<lim);
+  L.forEach(e=>{NEXTLOG='נמחק לצמיתות מבחן שנמחק לפני '+EX_KEEP+' יום: '+e.subj+', '+(e.date?hS(e.date):e.lbl||'בלי תאריך');W(del('exams',e.id),false)})}
 
 /* --- print, PDF, Excel --- */
 ACT.exOut=()=>{const t=today(),L=exFilter(),hasUp=L.some(e=>e.date>=t),pr=!!window.__FB;
@@ -1732,7 +1763,7 @@ CHG.exImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())r
     it.time=anyTime(cell(r,'time'));const c=anyCls(cell(r,'cls'));it.cls=c.cls;if(c.bad)it.issues.push('שיעור לא מוכר: '+c.bad.join(', '));
     it.scope=cell(r,'scope');it.note=cell(r,'note');return it}).filter(it=>it.srcSubj||it.dateRaw);
   if(!items.length){toast('לא נמצאו מבחנים בקובץ','err');return}
-  const ck=a=>(a||[]).slice().sort().join(','),pool=(S.examAll||[]).filter(e=>e.y===sy),taken=new Set(),seen=new Set();
+  const ck=a=>(a||[]).slice().sort().join(','),pool=(S.examAll||[]).filter(e=>e.y===sy&&!e.del),taken=new Set(),seen=new Set();
   items.forEach(it=>{if(it.issues.length){it.st='bad';return}
     const k=it.subj+'|'+it.date+'|'+ck(it.cls)+'|'+norm(it.scope);if(seen.has(k)){it.st='dup';return}seen.add(k);
     let ex=it.scope&&pool.find(e=>!taken.has(e.id)&&e.subj===it.subj&&ck(e.cls)===ck(it.cls)&&norm(e.scope)===norm(it.scope));
@@ -1766,28 +1797,39 @@ CHG.exImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())r
     catch(e){toast('הייבוא נכשל: '+((e&&(e.message||e.code))||''),'err')}finally{busy(-1)}}};
 
 /* --- subjects --- */
-function vSubj(){const w=canStudyA(),SB=subjList(),cfg=CFG(),cnt=n=>S.exams.filter(e=>e.subj===n).length;
-  return `<div class="card"><h3>מקצועות</h3><p class="small muted" style="margin-bottom:10px">הסדר כאן הוא גם הסדר בגיליון ההערכה. "שמות בקבצים" הם השמות שבהם המקצוע מופיע בקבצי האקסל, כדי שהייבוא יזהה אותו לבד. המורה של כל שיעור ישמש בהמשך לתזכורות על הזנת ציונים.</p>
+/* the teacher of a subject in a class: the one set here; when none is set, the teachers of the study groups of that subject and class */
+function sjGrpT(s,c){if(typeof grpList!=='function'||typeof gxSn!=='function')return[];const k=gxSn(s.n),A=grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===k),B=A.filter(g=>(g.kind||'l')!=='s'),G=B.length?B:A;return[...new Set(G.map(g=>teaName(g.t)).filter(Boolean))]}
+function sjWho(s,c){if(s.t&&s.t[c]&&teaName(s.t[c]))return '<b>'+esc(teaName(s.t[c]))+'</b>';const G=sjGrpT(s,c);return G.length?'<b>'+esc(G.join(', '))+'</b> <span class="muted">(לפי הקבוצות)</span>':'<span class="muted">לא נקבע מורה</span>'}
+function vSubj(){const w=canStudySet(),SB=subjList(),cfg=CFG(),cnt=n=>S.exams.filter(e=>e.subj===n).length,T=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
+  /* who enters the grades of a class in a subject: one staff member picked here, or (nobody picked) the teachers of its study groups */
+  const who=(s,i,c)=>{const G=sjGrpT(s,c),cur=s.t&&s.t[c]&&teaName(s.t[c])?s.t[c]:'';
+    if(!w)return `שיעור ${esc(c)}: ${sjWho(s,c)}`;
+    return `<label class="sjw"><span>שיעור ${esc(c)}</span><select data-ch="sjT" data-i="${i}" data-c="${esc(c)}" class="${cur||G.length?'':'sjno'}"><option value="">${G.length?'לפי הקבוצות: '+esc(G.join(', ')):'— לא נקבע —'}</option>${T.map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`};
+  return `<div class="card"><h3>מקצועות</h3><p class="small muted" style="margin-bottom:6px">הסדר כאן הוא גם הסדר בגיליון ההערכה. "שמות בקבצים" הם השמות שבהם המקצוע מופיע בקבצי האקסל, כדי שהייבוא יזהה אותו לבד.</p>
+  <div class="small" style="margin-bottom:10px;line-height:1.7"><b>מי מזין את הציונים.</b> בכל מקצוע ושיעור אפשר לבחור איש צוות אחד. הוא מקליד ציונים לכל השיעור במקצוע הזה, מקבל את התזכורות על ציונים חסרים, ויש לו קובץ אקסל פשוט משלו. מתאים למקצועות שאין בהם שיעור בכיתה, כמו סדר בחברותות. כשלא נבחר אף אחד, מקלידים המורים של קבוצות הלימוד, כל אחד לבחורים שלו.${w?' הבחירה נשמרת מיד, ואפשר להחליף אותה בכל רגע.':''}</div>
   <div class="tl">${SB.map((s,i)=>`<div class="it"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:120px">${i+1}. ${esc(s.n)}</b><span class="small muted">${cnt(s.n)} מבחנים השנה</span>
     ${w?`<button class="btn sm" data-act="sjUp" data-i="${i}" ${i?'':'disabled'} title="הזז למעלה">▲</button><button class="btn sm" data-act="sjEd" data-i="${i}">עריכה</button>`:''}</div>
     ${s.a&&s.a.length?`<div class="small muted">שמות בקבצים: ${esc(s.a.join(' · '))}</div>`:''}
-    <div class="small">${SJK[s.k||'']?'<span class="muted">'+SJK[s.k||'']+' · </span>':''}${cfg.classes.map(c=>`שיעור ${esc(c)}: ${s.t&&s.t[c]&&teaName(s.t[c])?'<b>'+esc(teaName(s.t[c]))+'</b>':'<span class="muted">לא נקבע מורה</span>'}`).join(' · ')}</div></div>`).join('')}</div>
+    <div class="small ${w?'sjws':''}">${SJK[s.k||'']&&!w?'<span class="muted">'+SJK[s.k||'']+' · </span>':''}${cfg.classes.map(c=>who(s,i,c)).join(w?'':' · ')}</div></div>`).join('')}</div>
   ${w?'<div class="btnrow"><button class="btn" data-act="sjEd">＋ מקצוע חדש</button></div>':''}</div>`}
-ACT.sjUp=el=>{const i=+el.dataset.i;if(!i||!canStudyA())return;const SB=subjList().slice();[SB[i-1],SB[i]]=[SB[i],SB[i-1]];NEXTLOG='שינוי סדר המקצועות';W(putScfg(SB),'הסדר עודכן ✓')};
-ACT.sjEd=el=>{if(!canStudyA())return;const i=el.dataset.i!=null?+el.dataset.i:-1,SB=subjList(),s=i>=0?SB[i]:null,cfg=CFG(),T=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
+CHG.sjT=v=>{if(!canStudySet())return;const i=+v.dataset.i,c=v.dataset.c,SB=subjList(),s=SB[i];if(!s)return;const t=Object.assign({},s.t||{});if(v.value)t[c]=v.value;else delete t[c];
+  const L=SB.slice();L[i]=Object.assign({},s,{t});NEXTLOG='מזין הציונים ב'+s.n+', שיעור '+c+': '+(v.value?teaName(v.value):'לפי קבוצות הלימוד');W(putScfg(L),v.value?teaName(v.value)+' מזין את הציונים ב'+s.n+', שיעור '+c+' ✓':'הציונים ב'+s.n+', שיעור '+c+' לפי קבוצות הלימוד ✓')};
+ACT.sjUp=el=>{const i=+el.dataset.i;if(!i||!canStudySet())return;const SB=subjList().slice();[SB[i-1],SB[i]]=[SB[i],SB[i-1]];NEXTLOG='שינוי סדר המקצועות';W(putScfg(SB),'הסדר עודכן ✓')};
+ACT.sjEd=el=>{if(!canStudySet())return;const i=el.dataset.i!=null?+el.dataset.i:-1,SB=subjList(),s=i>=0?SB[i]:null,cfg=CFG(),T=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   const m=modal(`<h3>${s?'עריכת מקצוע':'מקצוע חדש'}</h3><div class="frm"><label class="fld full"><span>שם המקצוע</span><input id="jN" value="${esc(s?s.n:'')}"></label>
   <label class="fld full"><span>שמות נוספים שבהם המקצוע מופיע בקבצים (מופרדים בפסיק)</span><input id="jA" value="${esc(s?(s.a||[]).join(', '):'')}"></label>
   <label class="fld full"><span>סוג המקצוע (קובע את התואר של הרב בקבוצות הלימוד)</span><select id="jK">${Object.entries(SJK).map(([k,t])=>`<option value="${k}" ${(s&&s.k||sjGuess(s?s.n:''))===k?'selected':''}>${t}</option>`).join('')}</select></label>
-  ${cfg.classes.map(c=>`<label class="fld"><span>המורה בשיעור ${esc(c)}</span><select data-jt="${esc(c)}"><option value="">—</option>${T.map(t=>`<option value="${t.id}" ${s&&s.t&&s.t[c]===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`).join('')}</div>
+  ${cfg.classes.map(c=>`<label class="fld"><span>מזין הציונים בשיעור ${esc(c)}</span><select data-jt="${esc(c)}"><option value="">לפי קבוצות הלימוד</option>${T.map(t=>`<option value="${t.id}" ${s&&s.t&&s.t[c]===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`).join('')}</div>
   ${T.length?'':'<div class="small muted">כדי לבחור מורים, הוסף אותם קודם בנתוני בסיס, בלשונית מורים.</div>'}
   <div class="btnrow"><button class="btn pri" id="jS">שמור</button>${s?'<button class="btn bad" id="jD">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   $('#jS',m).onclick=async()=>{const n=$('#jN',m).value.trim().replace(/\s+/g,' ');if(!n){toast('חסר שם','err');return}
     if(SB.some((z,j)=>j!==i&&norm(z.n)===norm(n))){toast('מקצוע בשם הזה כבר קיים','err');return}
+    if(s&&s.n!==n&&!canStudyA()&&(S.examAll||[]).some(e=>e.subj===s.n)){toast('שינוי שם של מקצוע שיש בו מבחנים אפשרי רק כשהזנת הציונים פתוחה','err');return}
     const t={};m.querySelectorAll('[data-jt]').forEach(x=>{if(x.value)t[x.dataset.jt]=x.value});
     const ns={n,a:$('#jA',m).value.split(/[,،]/).map(x=>x.trim()).filter(Boolean),t,k:$('#jK',m).value},L=SB.slice();if(s)L[i]=ns;else L.push(ns);
     NEXTLOG=s?'עודכן המקצוע '+n:'נוסף מקצוע: '+n;if(!await W(putScfg(L),'נשמר ✓'))return;
     if(s&&s.n!==n){const ex=(S.examAll||[]).filter(e=>e.subj===s.n);if(ex.length)await W(bulkUpd('exams',ex.map(e=>({id:e.id,d:{subj:n}}))),false)}closeEl(m)};
-  if(s)$('#jD',m).onclick=async()=>{if((S.examAll||[]).some(e=>e.subj===s.n)){toast('יש מבחנים במקצוע הזה. אפשר לשנות לו שם, אבל לא למחוק.','err');return}
+  if(s)$('#jD',m).onclick=async()=>{if(!canStudySet())return;if((S.examAll||[]).some(e=>e.subj===s.n)){toast('יש מבחנים במקצוע הזה. אפשר לשנות לו שם, אבל לא למחוק.','err');return}
     const r=await ask('מחיקת מקצוע','למחוק את '+esc(s.n)+'?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v!==1)return;NEXTLOG='נמחק המקצוע '+s.n;if(await W(putScfg(SB.filter((_,j)=>j!==i)),'נמחק'))closeEl(m)}};
 
 /* ================= pool outings: attendance, buses, parents' approvals ================= */
@@ -1799,7 +1841,19 @@ const TBUS_DEF=[{id:'b1',name:'אוטובוס 1',cls:['א'],seats:0,driver:'',st
 function curTrip(){const L=S.trips||[];if(V.trip){const x=L.find(t=>t.id===V.trip);if(x)return x}const t=today();
   return L.filter(x=>x.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0]||L[0]||null}
 const tStu=()=>S.students.filter(s=>s.active!==false).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
-const tSt=(T,sid)=>(T.st||{})[sid]||'';
+/* a permit to be out of the yeshiva for the whole outing (its hours, or 08:00-20:00 of its day when no hours were set) marks "not present" by itself;
+   'in' is kept when someone says he is here in spite of the permit */
+function tAway(T,sid){if(typeof exCalc!=='function')return null;const L=exCalc().by.get(sid)||[];if(!L.length)return null;const a=T.date+'T'+(T.tO||'08:00'),b=T.date+'T'+(T.tB||'20:00');
+  return L.find(x=>(x.a||'')<=a&&(x.b||'9999-12-31T23:59')>=b)||null}
+const tSt=(T,sid)=>{const v=(T.st||{})[sid];return v==='in'?'':v||(tAway(T,sid)?'out':'')};
+const tAuto=(T,sid)=>!(T.st||{})[sid]&&!!tAway(T,sid);
+ACT.tHours=()=>{const T=curTrip();if(!T||!canTripW())return;
+  const m=modal(`<h3>שעות היציאה · ${esc(hW(T.date))}</h3><div class="frm"><label class="fld"><span>יוצאים מהישיבה</span><input class="tpk" id="tHo" inputmode="numeric" placeholder="14:00" value="${esc(T.tO||'')}" autocomplete="off"></label><label class="fld"><span>חוזרים לישיבה</span><input class="tpk" id="tHb" inputmode="numeric" placeholder="18:30" value="${esc(T.tB||'')}" autocomplete="off"></label></div>
+  <p class="small muted">בין השעות האלה השיעורים שבמערכת השעות מתבטלים לבד, ולא נדרשת בהם נוכחות. בחור שיש לו אישור יציאה לכל הזמן הזה מסומן "לא נמצא". אפשר להשאיר ריק.</p>
+  <div class="btnrow"><button class="btn pri" id="tHs">שמור</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  $('#tHs',m).onclick=async()=>{const a=$('#tHo',m).value.trim(),b=$('#tHb',m).value.trim(),A=a?parseTime(a):'',B=b?parseTime(b):'';if((a&&!A)||(b&&!B)){toast('שעה לא תקינה','err');return}
+    if(!!A!==!!B){toast('צריך גם שעת יציאה וגם שעת חזרה','err');return}if(A&&B&&tMin(B)<=tMin(A)){toast('שעת החזרה צריכה להיות אחרי שעת היציאה','err');return}
+    NEXTLOG='שעות היציאה לבריכה '+hS(T.date)+': '+(A?A+' עד '+B:'בלי שעות');if(await W(upd('trips',T.id,{tO:A||null,tB:B||null}),'נשמר ✓'))closeEl(m)}};
 function tDefBus(T,c){const B=T.buses||[];return (B.find(b=>(b.cls||[]).includes(c))||B[0]||{}).id}
 function tBus(T,s){const m=(T.mv||{})[s.id];return m&&(T.buses||[]).some(b=>b.id===m)?m:tDefBus(T,s.cls)}
 const tMoved=(T,s)=>tBus(T,s)!==tDefBus(T,s.cls);
@@ -1834,7 +1888,7 @@ const tSwimMk=(A,s)=>{const i=A.I[s.id];return i&&(i.noSwim)?'לא יודע לש
 
 /* --- shared bar --- */
 function tBar(T){const L=S.trips||[],w=canTripW();
-  return `<div class="bar">${L.length?`<select data-ch="tripSel">${L.map(t=>`<option value="${t.id}" ${T&&T.id===t.id?'selected':''}>${esc(hW(t.date))}${t.date<today()?' (עבר)':''}</option>`).join('')}</select>`:''}${w?'<button class="btn" data-act="tripNew">＋ יציאה חדשה</button>':''}</div>`}
+  return `<div class="bar">${L.length?`<select data-ch="tripSel">${L.map(t=>`<option value="${t.id}" ${T&&T.id===t.id?'selected':''}>${esc(hW(t.date))}${t.date<today()?' (עבר)':''}</option>`).join('')}</select>`:''}${T&&w?`<button class="btn" data-act="tHours" title="שעת היציאה ושעת החזרה">🕐 ${T.tO&&T.tB?esc(T.tO)+'–'+esc(T.tB):'שעות היציאה'}</button>`:T&&T.tO&&T.tB?`<span class="small muted">🕐 ${esc(T.tO)}–${esc(T.tB)}</span>`:''}${w?'<button class="btn" data-act="tripNew">＋ יציאה חדשה</button>':''}</div>`}
 CHG.tripSel=v=>{V.trip=v.value;render()};
 ACT.tGo=el=>{V.tab=el.dataset.v;render();window.scrollTo(0,0)};
 const tNames=L=>L.map(s=>esc(s.name)+(s.cls?' <span class="muted">('+esc(s.cls)+')</span>':'')).join(' · ');
@@ -1884,7 +1938,7 @@ ACT.tBuses=()=>{const T=curTrip();if(!T||!canTripW())return;let B=JSON.parse(JSO
       const mv=Object.assign({},T.mv||{});Object.keys(mv).forEach(k=>{if(!B.some(b=>b.id===mv[k]))mv[k]=null});
       NEXTLOG='עודכנו פרטי האוטובוסים ליציאה של '+hS(T.date);if(await W(upd('trips',T.id,{buses:B,mv}),'נשמר ✓'))closeEl(m)}})};
 ACT.tDel=async()=>{const T=curTrip();if(!T||!canTripW())return;const r=await ask('מחיקת יציאה','למחוק את היציאה של <b>'+esc(hWF(T.date))+'</b>, כולל הנוכחות, השיבוץ ואישורי ההורים שהועלו? אי אפשר לבטל את זה.',[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
-  if(r.v!==1)return;NEXTLOG='נמחקה היציאה לבריכה של '+hS(T.date);if(await W(del('trips',T.id),'נמחק')){V.trip='';render()}};
+  if(r.v!==1)return;NEXTLOG='נמחקה היציאה לבריכה של '+hS(T.date);if(await W(del('trips',T.id),'נמחק')){if(typeof dormPoolGone==='function')dormPoolGone(T.id);V.trip='';render()}};
 
 /* --- attendance and buses --- */
 function tHist(T,sid){return (S.tripAll||[]).filter(t=>t.id!==T.id&&t.date<T.date&&(t.mv||{})[sid]).map(t=>t.date).sort()}
@@ -1906,17 +1960,17 @@ function vTripAtt(){const T=curTrip();if(!T)return vTripSum();if(canTripW()&&typ
   const stl={'':['נמצא',''],out:['לא נמצא','out'],noret:['לא חוזר','nr']};
   const row=s=>{const st=tSt(T,s.id),db=tDefBus(T,s.cls),bus=tBus(T,s),own=M.B.find(b=>b.id===db),mv=bus!==db,canMv=M.B.length>1&&(mv||(own&&own.cls.length>1));const am=tAprMk(A,s),sw=tSwimMk(A,s),h=tHist(T,s.id).length;
     return `<div class="it trow ${stl[st][1]} ${w?'clk':''}" ${w?`data-act="tCyc" data-id="${s.id}"`:''}><span class="tn">${esc(s.name)}${h?` <span class="small muted">(עבר ${h===1?'פעם אחת':h+' פעמים'})</span>`:''}</span>
-    ${am?`<span class="tg ${am==='לא מאשר'?'bad':'warn'}">${am}</span>`:''}${sw&&st!=='out'?`<span class="tg">${sw}</span>`:''}<span class="tst">${stl[st][0]}</span>
+    ${am?`<span class="tg ${am==='לא מאשר'?'bad':'warn'}">${am}</span>`:''}${sw&&st!=='out'?`<span class="tg">${sw}</span>`:''}${tAuto(T,s.id)?`<span class="tg" title="${esc(exTxt(tAway(T,s.id)))}">🏠 יציאה באישור</span>`:''}<span class="tst">${stl[st][0]}</span>
     ${canMv?`<button class="btn sm ${mv?'pri':''}" data-stop data-act="tMv" data-id="${s.id}">🚌 ${mv?'עובר ל'+esc((M.B.find(b=>b.id===bus)||{}).name||''):'העבר'}</button>`:''}</div>`};
   return `${tBar(T)}<div class="kns">${M.B.map(b=>`<div class="kn ${b.over?'bad':''}"><b>${b.go} / ${b.ret}</b><span>${esc(b.name)} · הלוך / חזור${b.seats?' · '+b.load+' מתוך '+b.seats:''}</span></div>`).join('')}</div>
   ${P&&w?`<div class="card" style="padding:10px 12px"><div class="small">${P.need==null?'כדי לקבל הצעה כמה בחורים להעביר, הזן מספר מקומות ב<button class="btn sm" data-act="tBuses">פרטי האוטובוסים</button>':P.need?`מוצע להעביר עוד <b>${P.need}</b> בחורים ל${esc(P.target.name)} (${esc(P.why)}): ${P.per.filter(x=>x.n).map(x=>x.n+' משיעור '+esc(x.c)).join(' ו־')}.`:`אין צורך להעביר עוד בחורים (${esc(P.why)}).`}</div>
    <div class="btnrow" style="margin:8px 0 0"><button class="btn sm pri" data-act="tPlan">הצעת שיבוץ לפי תור</button>${M.ST.some(s=>tMoved(T,s))?'<button class="btn sm" data-act="tMvClr">ביטול כל המעברים</button>':''}</div></div>`:''}
-  <div class="small muted" style="margin:6px 0 10px">${w?'לחיצה על בחור מחליפה מצב: נמצא ← לא נמצא ← לא חוזר. ':''}"לא חוזר" נוסע הלוך ונמצא בבריכה, אבל לא חוזר באוטובוס.</div>
+  <div class="small muted" style="margin:6px 0 10px">${w?'לחיצה על בחור מחליפה מצב: נמצא ← לא נמצא ← לא חוזר. ':''}"לא חוזר" נוסע הלוך ונמצא בבריכה, אבל לא חוזר באוטובוס. בחור עם אישור יציאה לזמן היציאה מסומן "לא נמצא" לבד${w?', ולחיצה עליו מחזירה אותו ל"נמצא"':''}.</div>
   ${cl.map(c=>{const L=M.ST.filter(s=>s.cls===c);if(!L.length)return '';const pr=L.filter(s=>tSt(T,s.id)!=='out').length;
     return `<div class="gh">שיעור ${esc(c)} · ${L.length} בחורים · ${pr} יוצאים</div><div class="tl">${L.map(row).join('')}</div>`}).join('')}
   ${M.ST.some(s=>!cl.includes(s.cls))?`<div class="gh">בלי שיעור</div><div class="tl">${M.ST.filter(s=>!cl.includes(s.cls)).map(row).join('')}</div>`:''}`}
-ACT.tCyc=el=>{const T=curTrip();if(!T||!canTripW())return;const id=el.dataset.id,cur=tSt(T,id),nx=cur===''?'out':cur==='out'?'noret':'';
-  const s=S.students.find(x=>x.id===id);NEXTLOG=(s?s.name:'')+': '+({'':'נמצא',out:'לא נמצא',noret:'לא חוזר'})[nx]+' (יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['st.'+id]:nx||null}),false)};
+ACT.tCyc=el=>{const T=curTrip();if(!T||!canTripW())return;const id=el.dataset.id,raw=(T.st||{})[id]||'',away=!!tAway(T,id),nx=raw===''?(away?'in':'out'):raw==='in'?'out':raw==='out'?'noret':'';
+  const s=S.students.find(x=>x.id===id);NEXTLOG=(s?s.name:'')+': '+({'':away?'לא נמצא (יציאה באישור)':'נמצא',in:'נמצא, למרות אישור היציאה',out:'לא נמצא',noret:'לא חוזר'})[nx]+' (יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['st.'+id]:nx||null}),false)};
 ACT.tMv=el=>{const T=curTrip();if(!T||!canTripW())return;const s=S.students.find(x=>x.id===el.dataset.id);if(!s)return;const B=T.buses||[],db=tDefBus(T,s.cls),cur=tBus(T,s);
   const go=to=>{NEXTLOG=s.name+(to===db?': חזר לאוטובוס הרגיל':': עובר ל'+((B.find(b=>b.id===to)||{}).name||''))+' (יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['mv.'+s.id]:to===db?null:to}),false)};
   if(B.length===2){go(cur===db?B.find(b=>b.id!==db).id:db);return}
@@ -2106,7 +2160,8 @@ function xSheet(sh,idx){const R=sh.raw?sh.rows:sh.info?xInfo(sh):xAuto(sh),nc=Ma
   const W=sh.cols||Array.from({length:nc},(_,c)=>{let m=6;R.forEach((r,i)=>{const x=r[c];if(!x)return;const v=x.v!==undefined?x.v:x;if(sh.info&&c===0&&i<3)return;
     let l=xLen(v);if(x.s==='hdr'||x.s==='hdr2')l=Math.min(l,Math.max(8,...String(v).split(/\s+/).map(w=>w.length))+4);m=Math.max(m,l)});return Math.min(sh.info?60:48,Math.round(m*1.15+2))});
   let pane='';if(fr||fc){const tl=xRef(fr,fc),ap=fr&&fc?'bottomRight':fr?'bottomLeft':'topRight';pane=`<pane${fc?` xSplit="${fc}"`:''}${fr?` ySplit="${fr}"`:''} topLeftCell="${tl}" activePane="${ap}" state="frozen"/><selection pane="${ap}" activeCell="${tl}" sqref="${tl}"/>`}
-  const rows=R.map((r,i)=>{const ht=sh.heights&&sh.heights[i];return `<row r="${i+1}"${ht?` ht="${ht}" customHeight="1"`:''}>${r.map((x,c)=>{if(x==null||x==='')return '';
+  const hR=new Set(sh.hideRows||[]),hC=new Set(sh.hideCols||[]);
+  const rows=R.map((r,i)=>{const ht=sh.heights&&sh.heights[i];return `<row r="${i+1}"${ht?` ht="${ht}" customHeight="1"`:''}${hR.has(i)?' hidden="1"':''}>${r.map((x,c)=>{if(x==null||x==='')return '';
     const o=(x&&typeof x==='object'&&!(x instanceof Date))?x:{v:x},s=XS[o.s]||0,ref=xRef(i,c),v=o.v;
     if(o.f){const cv=v==null||v===''?'':typeof v==='number'?`<v>${v}</v>`:`<v>${xEsc(v)}</v>`;return `<c r="${ref}" s="${s}"${typeof v==='string'&&v!==''?' t="str"':''}><f>${xEsc(o.f)}</f>${cv}</c>`}
     if(v==null||v==='')return s?`<c r="${ref}" s="${s}"/>`:'';
@@ -2118,7 +2173,7 @@ function xSheet(sh,idx){const R=sh.raw?sh.rows:sh.info?xInfo(sh):xAuto(sh),nc=Ma
   const xml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${xRef(Math.max(0,nr-1),nc-1)}"/>
 <sheetViews><sheetView rightToLeft="1"${idx===0?' tabSelected="1"':''} workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>
-<cols>${W.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${fref?`<autoFilter ref="${fref}"/>`:''}${mg.length?`<mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}
+<cols>${W.map((w,c)=>`<col min="${c+1}" max="${c+1}" width="${w}" customWidth="1"${hC.has(c)?' hidden="1"':''}/>`).join('')}</cols><sheetData>${rows}</sheetData>${fref?`<autoFilter ref="${fref}"/>`:''}${mg.length?`<mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}
 <pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.land===false?'portrait':'landscape'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
   return{xml,fref}}
 async function xDeflate(d){try{if(typeof CompressionStream==='undefined')throw 0;return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())}catch(e){return null}}
@@ -2197,7 +2252,28 @@ function gData(c,SBs,L0){const LC=clsStu(c),L=L0||LC,G=SBs.map(s=>({s,E:exOf(c,s
     return{st,sub,all:gAvg(ok),miss:G.reduce((a,g)=>a+g.E.filter(e=>HG.has(e.id)&&gv(e,st.id)==null&&exFor1(e,st.id,c)).length,0)}});
   const R=stu.filter(x=>x.all!=null).map(x=>x.all).sort((a,b)=>b-a);stu.forEach(x=>x.rank=x.all==null?null:R.indexOf(x.all)+1);
   return{c,L,G,HG,stu}}
-function gCell(e,s,c,w,HG){const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),na=v==null&&HG.has(e.id)&&!exFor1(e,s.id,c),cl=(GST[k]||(v==null&&HG.has(e.id)?(na?'gna':'gm'):''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
+/* --- who may type a grade ---
+   every grade: the supervisors and the full editors, and a teacher who got "grades for the whole yeshiva" in the users screen.
+   a teacher otherwise: only his own students in his own subjects - the members of a study group of his in the subject (a "grades only" group counts;
+   a seder group only when the subject has no other group), an exam of a group of his, a class whose teacher he is in the subjects tab,
+   and a timetable row whose mashgiach he is with "enters grades too" */
+const grAll=()=>{const t=typeof myTeam==='function'?myTeam():null;return !!(t&&typeof tMods==='function'&&tMods(t).gr)};
+const gAll=()=>IS_OWNER||studyAll()||grAll();
+const gAllW=()=>canStudyW()&&gAll();
+let _gmy=null;
+function gMyC(){const me=myTid();if(!_gmy||_gmy.r!==S.grps||_gmy.me!==me||_gmy.sc!==S.scfg)_gmy={r:S.grps,me,sc:S.scfg,m:new Map(),s:new Map()};return _gmy}
+function gMyG(subj,c){const C=gMyC(),k=gxSn(subj)+'|'+c;let G=C.m.get(k);
+  if(!G){const A=typeof grpList!=='function'?[]:grpList().filter(g=>g.t&&(g.cls||[]).includes(c)&&gxSn(g.subj)===gxSn(subj)),B=A.filter(g=>(g.kind||'l')!=='s');G=(B.length?B:A).filter(g=>g.t===C.me);C.m.set(k,G)}return G}
+function gSubjMine(subj,c){const C=gMyC(),k=subj+'|'+c;let r=C.s.get(k);
+  if(r==null){const sj=subjList().find(s=>s.n===subj);r=!!C.me&&(!!(sj&&sj.t&&sj.t[c]===C.me)||(typeof ttRows==='function'&&[0,1,2,3,4,5,6].some(d=>ttRows(d).some(x=>x.g&&x.m===C.me&&(x.c||{})[c]===subj))));C.s.set(k,r)}return r}
+/* may he do anything in this subject and class (add an exam's grades, order the exams) */
+const gSubjW=(subj,c)=>canStudyW()&&(gAll()||gSubjMine(subj,c)||gMyG(subj,c).length>0);
+function gCanW(e,sid,c){if(!canStudyW())return false;if(gAll())return true;if(!myTid())return false;if(gSubjMine(e.subj,c))return true;const d=e.date||today(),t=today();
+  /* his student: in the group today, or when the exam took place (an exam without a date: whoever was ever in the group) */
+  const in1=g=>gMemC(g,t,c).has(sid)||(e.date?gMemC(g,d,c).has(sid):gpEver(g).includes(sid));
+  if(e.gid){const g=grpById(e.gid);return !!g&&g.t===myTid()&&in1(g)}
+  return gMyG(e.subj,c).some(in1)}
+function gCell(e,s,c,w0,HG){const w=w0&&gCanW(e,s.id,c);const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),na=v==null&&HG.has(e.id)&&!exFor1(e,s.id,c),cl=(GST[k]||(v==null&&HG.has(e.id)?(na?'gna':'gm'):''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
   return `<td class="gc">${w?`<input class="gi ${cl}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric" value="${v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)&&!na?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
 function gSum(D){const{L,G,HG,stu}=D,tot=G.reduce((a,g)=>a+g.E.length,0),ent=G.reduce((a,g)=>a+g.E.reduce((b,e)=>b+L.filter(s=>gv(e,s.id)!=null).length,0),0),miss=stu.reduce((a,x)=>a+x.miss,0),
     av=gAvg(stu.map(x=>x.all).filter(x=>x!=null)),low=stu.filter(x=>x.all!=null&&x.all<60).length;
@@ -2215,18 +2291,19 @@ function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!V.gc||
   if(!V.gs||(typeof V.gs==='string'&&V.gs!=='*'&&!SB.some(s=>s.n===V.gs))){const has=SB.filter(s=>exOf(C[0],s.n).length);V.gs=(has[0]||SB[0]||{}).n||''}
   const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg'),one=!GF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
   const bar=`<div class="bar">${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}
-  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button><button class="btn" data-act="gPlain">📄 אקסל פשוט לפי מורה</button>':''}${V.gAud||(typeof auVisible==='function'&&auVisible())?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}</div>`;
+  ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w&&gAll()?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button><button class="btn" data-act="gPlain">📄 אקסל פשוט לפי מורה</button>':''}${w&&S.exams.some(e=>e.g)?'<label class="btn" style="cursor:pointer" title="קובץ אקסל פשוט שתוקנו בו ציונים">⬆ העלאת קובץ מתוקן<input type="file" accept=".xlsx,.xls" data-ch="gpImp" hidden></label>':''}${V.gAud||(typeof auVisible==='function'&&auVisible())?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}${typeof exDelBtn==='function'?exDelBtn():''}</div>`;
   if(V.gAud&&typeof vAudit==='function')return vAudit(bar);
-  if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?'אפשר להקליד ציונים גם כאן. ':''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+(GF?ggBlocks().map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
+  if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?(gAll()?'אפשר להקליד ציונים גם כאן. ':'אפשר להקליד כאן ציונים לבחורים שלך, במקצועות שלך. שאר הציונים לצפייה בלבד. '):''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+(GF?ggBlocks().map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
   const E=exOf(c,gs1),P=shCfg(),D=gData(c,SB.filter(s=>s.n===gs1)),{stu,HG}=D;
-  const head=E.map((e,i)=>`<th class="gh2"><button class="gth" ${w?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:''} title="${esc(e.src&&e.src[c]?String(e.src[c]).replace(/#\d+$/,''):'')}">מבחן ${i+1}<small>${esc(shLbl(e)||' ')}</small><small class="muted">${[e.date?(shDay(e.date)!==shLbl(e)?esc(shDay(e.date)):''):'בלי תאריך',inPer(e,P)?'':'לא בתקופה'].filter(Boolean).join(' · ')||' '}</small></button>${w?`<span class="gmv">${i?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="-1" title="הזז ימינה">›</button>`:''}${i<E.length-1?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="1" title="הזז שמאלה">‹</button>`:''}</span>`:''}</th>`).join('');
-  return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?'מקלידים ציון בין 0 ל־100, ומקש האנטר עובר לבחור הבא. ':''}משבצת צהובה היא ציון חסר, ומודפסת בגיליון כ־0. לחיצה על כותרת מבחן פותחת את הפרטים שלו, כולל הפירוט לגיליון.</div>
+  const head=E.map((e,i)=>`<th class="gh2"><button class="gth" ${w?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:''} title="${esc(e.src&&e.src[c]?String(e.src[c]).replace(/#\d+$/,''):'')}">מבחן ${i+1}<small>${esc(shLbl(e)||' ')}</small><small class="muted">${[e.date?(shDay(e.date)!==shLbl(e)?esc(shDay(e.date)):''):'בלי תאריך',inPer(e,P)?'':'לא בתקופה'].filter(Boolean).join(' · ')||' '}</small></button>${w&&gSubjW(gs1,c)?`<span class="gmv">${i?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="-1" title="הזז ימינה">›</button>`:''}${i<E.length-1?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="1" title="הזז שמאלה">‹</button>`:''}</span>`:''}</th>`).join('');
+  return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?(gAll()||gSubjW(gs1,c)?'מקלידים ציון בין 0 ל־100, ומקש האנטר עובר לבחור הבא. '+(gAll()?'':'אפשר להקליד רק לבחורים שלך. '):'המקצוע הזה בשיעור '+esc(c)+' אינו שלך, ולכן הציונים כאן לצפייה בלבד. '):''}משבצת צהובה היא ציון חסר, ומודפסת בגיליון כ־0. לחיצה על כותרת מבחן פותחת את הפרטים שלו, כולל הפירוט לגיליון.</div>
   ${!E.length?`<div class="empty">אין עדיין מבחנים ב${esc(gs1)} לשיעור ${esc(c)}.${w?'<br>אפשר לייבא את קובץ הציונים, או להוסיף מבחן.':''}</div>`
   :gSum(D)+`<div class="tw gw"><table class="gtab"><thead><tr><th class="gn">בחור</th>${head}<th class="gav">ממוצע</th></tr></thead><tbody>${stu.map(x=>`<tr><td class="gn">${esc(x.st.name)}</td>${E.map(e=>gCell(e,x.st,c,w,HG)).join('')}<td class="gav">${gR(x.all)}</td></tr>`).join('')}</tbody>
    ${gFoot(D,[...E.map(e=>({e})),{avg:gAvg(stu.map(x=>x.all).filter(x=>x!=null))}])}</table></div>`}`}
 ACT.gGo=el=>{V.gc=el.dataset.c;V.gs=el.dataset.s;render();window.scrollTo(0,0)};
 CHG.gc=v=>{V.gc=v.value;render()};CHG.gs=v=>{V.gs=v.value;render()};
 CHG.gIn=async v=>{if(!canStudyW())return;const e=S.exams.find(x=>x.id===v.dataset.e),sid=v.dataset.s;if(!e)return;const old=gv(e,sid),raw=v.value.trim();
+  if(!gCanW(e,sid,((S.students.find(x=>x.id===sid)||{}).cls)||String(v.dataset.col||'').split('_')[0])){toast('אין לך הרשאה להקליד את הציון הזה','err');v.value=old==null?'':old;return}
   let n=raw===''||raw==='-'?null:Number(raw.replace(',','.'));
   if(n!=null&&(isNaN(n)||n<0||n>100)){toast('ציון חייב להיות מספר בין 0 ל־100','err');v.value=old==null?'':old;v.classList.add('badf');setTimeout(()=>v.classList.remove('badf'),1500);return}
   if(n!=null)n=Math.round(n*10)/10;if(n===old)return;const s=S.students.find(x=>x.id===sid);
@@ -2235,7 +2312,7 @@ CHG.gIn=async v=>{if(!canStudyW())return;const e=S.exams.find(x=>x.id===v.datase
 const GST={};function gMark(k,c){if(c)GST[k]=c;else delete GST[k];const[a,b]=k.split('|'),el=document.getElementById('g_'+a+'_'+b);if(el){el.classList.remove('gp','gk','gf');if(c)el.classList.add(c)}}
 document.addEventListener('keydown',e=>{const t=e.target;if(!t||!t.matches||!t.matches('.gi')||e.key!=='Enter')return;e.preventDefault();
   const col=[...document.querySelectorAll(`.gi[data-col="${t.dataset.col}"]`)],i=col.indexOf(t);t.blur();const nx=col[i+1];if(nx){nx.focus();nx.select()}});
-ACT.gMv=el=>{if(!canStudyW())return;const c=mvOne('gc'),s1=mvOne('gs');if(!c||!s1)return;const E=exOf(c,s1),i=E.findIndex(e=>e.id===el.dataset.id),j=i+(+el.dataset.d);if(i<0||j<0||j>=E.length)return;
+ACT.gMv=el=>{if(!canStudyW())return;const c=mvOne('gc'),s1=mvOne('gs');if(!c||!s1||!gSubjW(s1,c))return;const E=exOf(c,s1),i=E.findIndex(e=>e.id===el.dataset.id),j=i+(+el.dataset.d);if(i<0||j<0||j>=E.length)return;
   [E[i],E[j]]=[E[j],E[i]];NEXTLOG='שינוי סדר המבחנים ב'+s1+' לשיעור '+c;W(bulkUpd('exams',E.map((e,k)=>({id:e.id,d:{['o.'+c]:k+1}}))),false)};
 /* --- the grades workbook: summary, a sheet per class with live formulas, the exams, and all grades as rows for filtering --- */
 function gxClass(D){const{c,L,G,HG,stu}=D,R0=[{v:'בחור',s:'hdr'}],R1=[{v:'',s:'hdr'}],M=[[0,0,1,0]],W=[26];let col=1;const sc=[];
@@ -2331,7 +2408,7 @@ function splitName(full,s){const t=String(full).replace(/\s+/g,' ').trim(),L=s?n
 function parseG(v){if(v==null)return null;const s=String(v).trim();if(!s||/^[-—–]$/.test(s)||/%$/.test(s))return null;const n=Number(s.replace(',','.'));if(isNaN(n))return{bad:s};
   if(n<0||n>100){const f=n>100&&n<1000&&Math.floor(n/10)<=100?Math.floor(n/10):null;return{bad:n,fix:f}}return n}
 const isN=x=>typeof x==='number';
-CHG.gImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
+CHG.gImp=async v=>{if(!gAllW()){v.value='';toast('ייבוא ציונים לכל הישיבה פתוח רק למי שיש לו הרשאת ציונים לכל הישיבה','err');return}const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
   let wb;try{wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const cl=CFG().classes,sy=V.year,P=shCfg(),out=[],errs=[];
   for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];let R=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
@@ -2355,9 +2432,9 @@ CHG.gImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())re
     keep.forEach(k=>{const col=C.cols[k];(by[col.subj]=by[col.subj]||[]).push(k)});
     const subs=Object.keys(by).sort((a,b)=>subjOrder(a)-subjOrder(b)).map(sj=>{const occ={},used=new Set();return{subj:sj,ex:by[sj].map((k,i)=>{const col=C.cols[k],mg=C.merges.find(x=>x.on!==false&&x.ia===k),nm=mg&&gN(C.cols[mg.ib].name).length>gN(col.name).length?C.cols[mg.ib].name:col.name;
       const nk=gN(col.name);occ[nk]=(occ[nk]||0)+1;const src=nk+'#'+occ[nk],dt=nameDate(nm,sy);
-      let ex=(S.examAll||[]).find(e=>e.y===sy&&e.subj===sj&&(e.src||{})[C.c]===src&&!used.has(e.id));
-      if(!ex&&dt)ex=(S.examAll||[]).find(e=>e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!used.has(e.id));
-      if(!ex){const R=C.rows.filter(r=>r.m.s&&isN(r.vals[k]));if(R.length>=2)ex=(S.examAll||[]).find(e=>e.subj===sj&&exFor(e,C.c)&&!used.has(e.id)&&R.every(r=>gv(e,r.m.s.id)===r.vals[k]));}
+      let ex=(S.examAll||[]).find(e=>!e.del&&e.y===sy&&e.subj===sj&&(e.src||{})[C.c]===src&&!used.has(e.id));
+      if(!ex&&dt)ex=(S.examAll||[]).find(e=>!e.del&&e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!used.has(e.id));
+      if(!ex){const R=C.rows.filter(r=>r.m.s&&isN(r.vals[k]));if(R.length>=2)ex=(S.examAll||[]).find(e=>!e.del&&e.subj===sj&&exFor(e,C.c)&&!used.has(e.id)&&R.every(r=>gv(e,r.m.s.id)===r.vals[k]));}
       if(ex)used.add(ex.id);
       const sd=((LBL_SEED[C.c]||{})[sj]||[]),chk=((LBL_N[C.c]||{})[sj]),seedOk=sd.length===by[sj].length&&(!chk||gN(C.cols[by[sj][0]].name).startsWith(gN(chk)));
       const lbl=seedOk?sd[i]:ex&&ex.lbl!=null?ex.lbl:exAutoLbl(nm,dt);return{k,mk:mg?mg.ib:null,name:nm,src,dt,ex,lbl}})}});return{C,ci,subs}});
@@ -2560,7 +2637,7 @@ async function shSendOpen(s){if(!canStudyA())return;const P=shCfg(),T=shTels(s),
    <div class="tl" style="margin-top:8px">${T.map(t=>`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">${t.who}${t.nm?' · '+esc(t.nm):''} · <span dir="ltr" style="white-space:nowrap">${esc(t.tel)}</span></span>${mob?`<a class="small" href="${esc(waLink(t.tel))}" target="_blank" rel="noopener">פתיחת הצ'אט</a>`:''}<button class="btn sm pri" data-w="${t.k}" disabled>💬 וואטסאפ</button></div>`).join('')}
     ${M.length?`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">מייל · <span dir="ltr">${M.map(esc).join(', ')}</span></span><button class="btn sm pri" id="sE" disabled>✉ ${ML.url?'שליחה במייל':'מייל'}</button></div>`:''}
     ${!T.length&&!M.length?'<div class="it">אין לבחור הזה טלפון או מייל של ההורים. אפשר להוסיף אותם בנתוני הבסיס, או להוריד את הקובץ ולשלוח בדרך אחרת.</div>':''}</div>
-   ${T.length?`<p class="small muted">${mob?'"וואטסאפ" פותח את חלון השיתוף עם הקובץ: בוחרים וואטסאפ ואת ההורה. אם ההורה לא שמור באנשי הקשר, לוחצים קודם "פתיחת הצ\'אט", שולחים בו את ההודעה, וחוזרים לכאן.':'"וואטסאפ" פותח את הצ\'אט עם ההורה עם ההודעה, ומוריד את הקובץ למחשב. גוררים את הקובץ לחלון הצ\'אט ושולחים.'}</p>`:''}
+   ${T.length?`<p class="small muted">${mob?'"וואטסאפ" פותח את חלון השיתוף עם הקובץ: בוחרים וואטסאפ ואת ההורה. אם ההורה לא שמור באנשי הקשר, לוחצים קודם "פתיחת הצ\'אט", שולחים בו את ההודעה, וחוזרים לכאן.':'"וואטסאפ" פותח את הצ\'אט של ההורה עם ההודעה מוכנה, ומוריד את הגיליון למחשב. בצ\'אט: Enter לשליחת ההודעה, ואז גוררים את הקובץ לחלון הצ\'אט ושולחים. (גיליון הוא קובץ של כמה עמודים, ולכן אי אפשר להעתיק אותו כמו מכתב איחור.)'}</p>${mob?'':`<label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sApp" ${waApp()?'checked':''}> לפתוח באפליקציית וואטסאפ שבמחשב הזה (בלי דפדפן)</label>`}`:''}
    ${M.length&&!ML.url?'<p class="small muted">"מייל" פותח את ג\'ימייל עם ההודעה ומוריד את הקובץ, ומצרפים אותו להודעה.</p>':''}
    <p class="small" id="sS" style="color:var(--done)">${shStat(s).join(' · ')}</p><p class="small muted" id="sP">מכין את הקובץ…</p>
    <div class="btnrow"><button class="btn" id="sD" disabled>📄 הורדת הקובץ</button><button class="btn" data-close>סגור</button></div>`,'sm');
@@ -2568,9 +2645,10 @@ async function shSendOpen(s){if(!canStudyA())return;const P=shCfg(),T=shTels(s),
   $('#sP',m).textContent='';m.querySelectorAll('[data-w],#sE,#sD').forEach(b=>b.disabled=false);
   const file=()=>new File([pdf],shFile(s),{type:'application/pdf'}),msg=()=>$('#sM',m)?$('#sM',m).value.replace(/\s+$/,''):shMsg(P.mbody,s),done=()=>{$('#sS',m).textContent=shStat(s).join(' · ')};
   $('#sD',m).onclick=()=>saveOut(shFile(s),pdf,'pdf');
+  const ap=$('#sApp',m);if(ap)ap.onchange=()=>{try{localStorage.setItem('waApp',ap.checked?'1':'0')}catch(e){}};
   m.querySelectorAll('[data-w]').forEach(b=>b.onclick=async()=>{const t=T.find(x=>x.k===b.dataset.w);
     if(mob&&navigator.canShare&&navigator.canShare({files:[file()]})){try{await navigator.share({files:[file()],text:msg()})}catch(e){if(!(e&&e.name==='AbortError'))toast('השיתוף לא הצליח','err');return}}
-    else{saveOut(shFile(s),pdf,'pdf');window.open(waLink(t.tel,msg()),'_blank','noopener')}
+    else{saveOut(shFile(s),pdf,'pdf');waGo(waUrl(t.tel,msg()));toast('הגיליון ירד למחשב. בצ\'אט: Enter, ואז גוררים את הקובץ')}
     await shMark(s,t.k);logIt('נשלח בוואטסאפ גיליון הערכה ל'+t.who+' של '+s.name,'');setTimeout(done,600)});
   if($('#sE',m))$('#sE',m).onclick=async()=>{const b=$('#sE',m);
     if(!mailCfg().url){saveOut(shFile(s),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(M.join(','))+'&su='+encodeURIComponent(shMsg(P.msub,s))+'&body='+encodeURIComponent(msg()+(P.mnr?'\n\n'+P.mnr:'')),'_blank','noopener');
@@ -2691,7 +2769,7 @@ function gMissing(){const t=today(),from=addDays(t,-7),out=[];
     if(!hasG(e,c))out.push({e,c,g:G.length===1?G[0]:null})})});return out}
 /* the teacher's own group in a class and subject, when he opens grades from a reminder */
 function ggMine(c,subj){if(studyAll()||typeof grpList!=='function')return '';const me=myTid();if(!me)return '';const L=exGrpsC({subj},c).filter(g=>g.t===me);return L.length===1?L[0].id:''}
-function gRemind(e,c,g){const sj=subjList().find(s=>s.n===e.subj),tid=g&&g.t?g.t:sj&&sj.t&&sj.t[c],tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!tea.phone||!telOk(tea.phone))return null;
+function gRemind(e,c,g){const sj=subjList().find(s=>s.n===e.subj),tid=(sj&&sj.t&&sj.t[c]&&teaName(sj.t[c])?sj.t[c]:'')||(g&&g.t)||'',tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!tea.phone||!telOk(tea.phone))return null;
   const txt='שלום '+tea.name+',\nתזכורת: עדיין לא הוזנו ציונים למבחן ב'+e.subj+' בשיעור '+c+' מ'+hW(e.date)+'.\nאפשר להזין את הציונים כאן:\n'+location.origin+location.pathname+'\nתודה,\n'+(myName()||'');
   return{name:tea.name,url:waLink(tea.phone,txt)}}
 try{if(location.hostname==='t.test')window.__SHT={shStu,shName,S,V,mailGs,shPage,SHCSS}}catch(e){}
@@ -2734,40 +2812,158 @@ function exPartial(){const t=today(),lim=addDays(t,-7),late=addDays(t,-2),now=Da
 
 /* ---- a plain grades file: a sheet per teacher with each of his study groups, the students and the grade of every exam.
    No averages, ranks or summaries ---- */
-function gpGroups(tid){return grpList().filter(g=>g.t===tid&&(g.kind||'l')!=='s').sort((a,b)=>String(a.subj).localeCompare(String(b.subj),'he')||String(gCls(a)).localeCompare(String(gCls(b)),'he'))}
+/* a class of a subject whose grades one staff member enters (picked in the subjects tab) is a section of his file like a study group: the whole class.
+   His own groups of the same subject that it covers are left out, so nobody appears twice */
+const gpVid=(n,c)=>'sj|'+n+'|'+c;
+const gpVObj=(s,c)=>({id:gpVid(s.n,c),virt:1,t:s.t[c],subj:s.n,cls:[c],all:true,kind:'g',ti:'',m:{}});
+function gpVirt(tid){const out=[];subjList().forEach(s=>CFG().classes.forEach(c=>{if(s.t&&s.t[c]&&(tid?s.t[c]===tid:teaName(s.t[c])))out.push(gpVObj(s,c))}));return out}
+function gpById(id){if(String(id).indexOf('sj|')!==0)return grpById(id);const r=String(id).slice(3),k=r.lastIndexOf('|'),n=r.slice(0,k),c=r.slice(k+1),s=subjList().find(z=>z.n===n);return s&&s.t&&s.t[c]?gpVObj(s,c):null}
+function gpGroups(tid){const V=gpVirt(tid),cov=g=>(g.cls||[]).length&&(g.cls||[]).every(c=>V.some(v=>v.cls[0]===c&&gxSn(v.subj)===gxSn(g.subj)));
+  return [...grpList().filter(g=>g.t===tid&&(g.kind||'l')!=='s'&&!cov(g)),...V].sort((a,b)=>String(a.subj).localeCompare(String(b.subj),'he')||String(gCls(a)).localeCompare(String(gCls(b)),'he'))}
+/* everyone who was ever in the group (a group of whole classes has no such list) */
+function gpEver(g,seen){if(!g)return[];if(g.link){if((seen||[]).includes(g.id))return[];return gpEver(grpById(g.link),[...(seen||[]),g.id])}return g.all?[]:Object.keys(g.m||{})}
+/* a grade of someone who left belongs to the group only in an exam he took while he was in it */
+const gpOutOk=(g,e,s)=>e.gid?e.gid===g.id:(!e.date||gMem(g,e.date).includes(s.id));
 function gpBlock(g){const d=today(),mem=new Set(gMem(g,d)),sj=subjList().find(s=>gxSn(s.n)===gxSn(g.subj)),sn=sj?sj.n:g.subj;
-  const L=S.students.filter(s=>s.active!==false&&mem.has(s.id)).sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'));
-  const seen=new Set(),E=[];(g.cls||[]).forEach(c=>exOf(c,sn).forEach(e=>{if(seen.has(e.id))return;
-    if(e.gid?e.gid===g.id:L.some(s=>s.cls===c&&(gv(e,s.id)!=null||exFor1(e,s.id,c)))){seen.add(e.id);E.push(e)}}));
-  return{g,sn,L,E}}
-function gpSheet(tid){const B=gpGroups(tid).map(gpBlock),tn=teaName(tid)||'מורה',multi=B.some(b=>(b.g.cls||[]).length>1),rows=[[{v:'ציונים · '+tn,s:'title'}],[]];let mx=0;
-  B.forEach(b=>{const lab=e=>{const i=b.E.indexOf(e)+1,lb=shLbl(e),dd=e.date?shDay(e.date):'';return 'מבחן '+i+(lb?' · '+lb:'')+(dd&&dd!==lb?' · '+dd:'')};
-    rows.push([{v:(gTitle(b.g)?gTitle(b.g)+' · ':'')+b.sn+' · '+gCls(b.g),s:'sec'}]);
+  const byN=(a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he');
+  const L=S.students.filter(s=>s.active!==false&&mem.has(s.id)).sort(byN);
+  const seen=new Set(),X=[];(g.cls||[]).forEach(c=>exOf(c,sn).forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);X.push(e)}}));
+  /* whoever left the group, and has a grade in an exam of it: he stays in the file, under the members */
+  const ever=new Set(gpEver(g)),out=S.students.filter(s=>s.active!==false&&!s.deleted&&!mem.has(s.id)&&ever.has(s.id)&&X.some(e=>gv(e,s.id)!=null&&gpOutOk(g,e,s))).sort(byN);
+  const E=X.filter(e=>e.gid?e.gid===g.id:(g.cls||[]).some(c=>exFor(e,c)&&(L.some(s=>s.cls===c&&(gv(e,s.id)!=null||exFor1(e,s.id,c)))||out.some(s=>s.cls===c&&gv(e,s.id)!=null&&gpOutOk(g,e,s)))));
+  return{g,sn,L,out,E}}
+/* the plain file can come back corrected (gpImp below). For that it carries keys that the reader never sees: a hidden last column with the key of each row
+   (#t teacher, #g group, #h header, #e exam ids, #s student, #o the title above those who left the group) and, under each header, a hidden row with the id of the exam of each column */
+const GP_NOTE='אפשר לתקן ציונים בקובץ הזה ולהעלות אותו חזרה לאפליקציה: לימודים ← ציונים ← "העלאת קובץ מתוקן". לא לשנות שמות וכותרות.';
+const GP_OUT='עזבו את הקבוצה (הציונים שלהם מהמבחנים שנבחנו בה):';
+const gpSn=g=>{const sj=subjList().find(s=>gxSn(s.n)===gxSn(g.subj));return sj?sj.n:g.subj};
+const gpSecLbl=g=>(gTitle(g)?gTitle(g)+' · ':'')+gpSn(g)+' · '+gCls(g)+(g.virt?' · כל השיעור':'');
+const gpExLbl=(E,e)=>{const i=E.indexOf(e)+1,lb=shLbl(e),dd=e.date?shDay(e.date):'';return 'מבחן '+i+(lb?' · '+lb:'')+(dd&&dd!==lb?' · '+dd:'')};
+function gpSheet(tid){const B=gpGroups(tid).map(gpBlock),tn=teaName(tid)||'מורה',multi=B.some(b=>(b.g.cls||[]).length>1),mx=Math.max(1,...B.map(b=>b.E.length)),KC=(multi?2:1)+mx,hide=[];
+  const key=(row,k)=>{while(row.length<KC)row.push('');row.push({v:k,s:'muted'});return row};
+  const rows=[key([{v:'ציונים · '+tn,s:'title'}],'#t:'+tid),[{v:GP_NOTE,s:'muted'}],[]];
+  B.forEach(b=>{rows.push(key([{v:gpSecLbl(b.g),s:'sec'}],'#g:'+b.g.id));
     if(!b.E.length){rows.push([{v:'אין עדיין מבחנים בקבוצה הזו',s:'muted'}]);rows.push([]);return}
-    mx=Math.max(mx,b.E.length);
-    rows.push([{v:'בחור',s:'hdr'},...(multi?[{v:'שיעור',s:'hdr'}]:[]),...b.E.map(e=>({v:lab(e),s:'hdr2'}))]);
-    b.L.forEach(st=>rows.push([{v:st.name,s:'txt'},...(multi?[{v:st.cls||'',s:'txtc'}]:[]),...b.E.map(e=>{const v=gv(e,st.id);return v==null?'':{v,s:'num'}})]));
+    rows.push(key([{v:'בחור',s:'hdr'},...(multi?[{v:'שיעור',s:'hdr'}]:[]),...b.E.map(e=>({v:gpExLbl(b.E,e),s:'hdr2'}))],'#h'));
+    hide.push(rows.length);rows.push(key(['',...(multi?['']:[]),...b.E.map(e=>({v:e.id,s:'muted'}))],'#e'));
+    b.L.forEach(st=>rows.push(key([{v:st.name,s:'txt'},...(multi?[{v:st.cls||'',s:'txtc'}]:[]),...b.E.map(e=>{const v=gv(e,st.id);return v==null?'':{v,s:'num'}})],'#s:'+st.id)));
+    if(b.out.length){rows.push(key([{v:GP_OUT,s:'muted'}],'#o'));
+      b.out.forEach(st=>rows.push(key([{v:st.name,s:'txt'},...(multi?[{v:st.cls||'',s:'txtc'}]:[]),...b.E.map(e=>{const v=gpOutOk(b.g,e,st)?gv(e,st.id):null;return v==null?'':{v,s:'num'}})],'#s:'+st.id)))}
     rows.push([])});
-  if(!B.length)rows.push([{v:'אין למורה הזה קבוצות לימוד',s:'muted'}]);
-  return{name:tn,raw:true,rows,cols:[26,...(multi?[8]:[]),...Array(Math.max(1,mx)).fill(18)]}}
+  if(!B.length)rows.push([{v:'אין למורה הזה קבוצות לימוד או מקצועות שהוא מזין בהם ציונים',s:'muted'}]);
+  return{name:tn,raw:true,rows,cols:[26,...(multi?[8]:[]),...Array(mx).fill(18),4],hideCols:[KC],hideRows:hide}}
 function gpSave(ids){if(!ids.length){toast('לא נבחר מורה','err');return}const sh=ids.map(gpSheet);
   xlsxSave(sh,fname(ids.length===1?'ציונים - '+(teaName(ids[0])||'מורה')+' - '+today():'ציונים לפי מורה - '+today())+'.xlsx')}
-ACT.gPlain=()=>{const all=studyAll(),me=myTid(),T=(S.teachers||[]).filter(t=>gpGroups(t.id).length).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),L=all?T:T.filter(t=>t.id===me);
-  if(!L.length){toast('אין קבוצות לימוד לייצוא','err');return}if(!all){gpSave([L[0].id]);return}
-  const m=modal(`<h3>📄 אקסל ציונים פשוט</h3><p class="small muted">לכל מורה שבוחרים יוצא גיליון אחד: כל קבוצות הלימוד שלו, ובכל קבוצה הבחורים והציון בכל מבחן. בלי ממוצעים ובלי סיכומים.</p>
+ACT.gPlain=()=>{const all=gAll(),me=myTid(),T=(S.teachers||[]).filter(t=>gpGroups(t.id).length).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),L=all?T:T.filter(t=>t.id===me);
+  if(!L.length){toast(all?'אין קבוצות לימוד לייצוא':'אין לך קבוצות לימוד או מקצועות שאתה מזין בהם ציונים','err');return}if(!all){gpSave([L[0].id]);return}
+  const m=modal(`<h3>📄 אקסל ציונים פשוט</h3><p class="small muted">לכל מורה שבוחרים יוצא גיליון אחד: כל קבוצות הלימוד שלו והמקצועות שהוא מזין בהם ציונים, ובכל אחד הבחורים והציון בכל מבחן. בלי ממוצעים ובלי סיכומים.</p>
    <div class="bar" style="margin-bottom:6px"><button class="btn sm" id="gpA">לסמן את כולם</button><button class="btn sm" id="gpN">לנקות</button></div>
    <div class="chips" style="max-height:50vh;overflow:auto">${L.map(t=>`<label class="chip"><input type="checkbox" value="${esc(t.id)}" ${t.id===me?'checked':''}> ${esc(t.name)} <span class="muted small">(${gpGroups(t.id).length})</span></label>`).join('')}</div>
    <div class="btnrow"><button class="btn pri" id="gpGo">⬇ ייצוא לאקסל</button><button class="btn" data-close>סגור</button></div>`,'sm');
   const cb=()=>[...m.querySelectorAll('.chips input')];$('#gpA',m).onclick=()=>cb().forEach(x=>x.checked=true);$('#gpN',m).onclick=()=>cb().forEach(x=>x.checked=false);
   $('#gpGo',m).onclick=()=>{const ids=cb().filter(x=>x.checked).map(x=>x.value);if(!ids.length){toast('לא נבחר מורה','err');return}gpSave(ids)}};
 
+/* ---- the plain file comes back: grades corrected in it are updated in place. A grade belongs to a student in an exam, so nothing can be added twice.
+   The keys of the file find the group, the exams and the students. The visible name decides when it disagrees with its key (sorting the visible
+   columns alone moves names away from their keys), and a file without keys (an older export, or a copy of the cells) is read by its titles and names.
+   Whatever is not certain is not written, and is shown for a decision ---- */
+function gpRead(wb){const out=[],KEY=/^#(t:|g:|s:|h$|e$|o$)/,keyOf=r=>{for(const c of r||[]){const s=String(c).trim();if(KEY.test(s))return s}return ''};
+  for(const sn of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true}).map(r=>r.map(c=>c==null?'':c));
+    const T=String((R[0]||[])[0]||'').replace(/^ציונים\s*·\s*/,'').trim()||sn,tk=R.map(keyOf).find(k=>k.startsWith('#t:'));
+    let tid=tk?tk.slice(3):'';if(!tid||!(S.teachers||[]).some(t=>t.id===tid)){const L=(S.teachers||[]).filter(t=>nmKey(t.name)===nmKey(T));tid=L.length===1?L[0].id:''}
+    const blocks=[];
+    for(let i=0;i<R.length;i++){const r=R[i];if(norm(r[0])!=='בחור')continue;
+      let j=i-1;while(j>=0&&!R[j].some(c=>String(c).trim()))j--;const sec=j>=0?String(R[j][0]).trim():'',gk=j>=0?keyOf(R[j]):'';
+      const multi=norm(r[1])==='שיעור',cols=[];for(let c=multi?2:1;c<r.length;c++){const t=String(r[c]).trim();if(t&&!KEY.test(t))cols.push({c,t})}
+      let k=i+1,ids=null;if(R[k]&&keyOf(R[k])==='#e'){ids=R[k];k++}
+      const rows=[];for(;k<R.length;k++){const x=R[k],nm=String(x[0]).trim(),sk=keyOf(x);if(!nm||norm(nm)==='בחור'||sk.startsWith('#g:'))break;if(sk==='#o'||nm.indexOf('עזבו את הקבוצה')===0)continue;
+        rows.push({nm,cls:multi?String(x[1]).trim():'',sid:sk.startsWith('#s:')?sk.slice(3):'',v:cols.map(col=>x[col.c])})}
+      /* the title of the next group, when the empty row between the groups was removed */
+      if(R[k]&&norm(R[k][0])==='בחור'&&rows.length&&!rows[rows.length-1].sid&&rows[rows.length-1].v.every(v=>String(v).trim()===''))rows.pop();
+      blocks.push({sn,sec,gid:gk.startsWith('#g:')?gk.slice(3):'',cols:cols.map(col=>({t:col.t,id:ids?String(ids[col.c]==null?'':ids[col.c]).trim():''})),rows});i=k-1}
+    out.push({sn,T,tid,blocks})}
+  return out}
+function gpPlan(F){const me=myTid(),all=gAll(),IT=new Map(),P={grp:0,ex:new Set(),stu:new Set(),noGrp:[],noEx:[],noStu:[],denied:[],notMine:[],ask:[],conf:[],moved:0};
+  const strip=t=>norm(String(t).replace(/^מבחן\s*\d+\s*(·\s*)?/,''));
+  F.forEach(sh=>sh.blocks.forEach(b=>{let g=b.gid?gpById(b.gid):null;
+    if(!g){const pool=sh.tid?gpGroups(sh.tid):[...grpList().filter(x=>(x.kind||'l')!=='s'),...gpVirt('')],hit=pool.filter(x=>norm(gpSecLbl(x))===norm(b.sec));if(hit.length===1)g=hit[0]}
+    if(!g){P.noGrp.push('גיליון "'+sh.sn+'": '+(b.sec||'קבוצה בלי כותרת'));return}
+    if(!all&&g.t!==me){P.denied.push(gpSecLbl(g));return}
+    P.grp++;const B=gpBlock(g),sec=gpSecLbl(g);
+    const EX=b.cols.map(col=>{let e=col.id?S.exams.find(x=>x.id===col.id):null;
+      if(!e){const full=B.E.filter(x=>norm(gpExLbl(B.E,x))===norm(col.t));if(full.length===1)e=full[0];else{const part=B.E.filter(x=>strip(gpExLbl(B.E,x))===strip(col.t));if(part.length===1)e=part[0]}}
+      if(!e)P.noEx.push(sec+': "'+col.t+'"'+(col.id&&(S.examsDel||[]).some(x=>x.id===col.id)?' (המבחן נמחק. אפשר לשחזר אותו ב"מבחנים שנמחקו")':''));return e});
+    const act=S.students.filter(s=>s.active!==false&&!s.deleted),byName=(nm,cls)=>{const k=nmKey(nm);let L=[...B.L,...B.out].filter(s=>nmKey(s.name)===k);if(L.length>1&&cls)L=L.filter(s=>s.cls===cls);
+      if(!L.length)L=act.filter(s=>nmKey(s.name)===k&&(g.cls||[]).includes(s.cls)&&(!cls||s.cls===cls));return L.length===1?L[0]:null};
+    b.rows.forEach(r=>{let s=r.sid?S.students.find(x=>x.id===r.sid):null,q=null;
+      if(s&&nmKey(s.name)!==nmKey(r.nm)){const o=byName(r.nm,r.cls);if(o){if(o.id!==s.id)P.moved++;s=o}else q={nm:r.nm,s,sec,on:false,items:[]}}
+      if(!s)s=byName(r.nm,r.cls);if(!s){if(r.v.some(v=>String(v).trim()!==''))P.noStu.push(sec+': "'+r.nm+'"');return}
+      if(q)P.ask.push(q);
+      const left=B.out.some(z=>z.id===s.id);
+      EX.forEach((e,ci)=>{if(!e)return;if(left&&!gpOutOk(g,e,s))return;if(!all&&!gCanW(e,s.id,s.cls)){const p0=parseG(r.v[ci]),n0=typeof p0==='number'?Math.round(p0*10)/10:p0;if(n0!=null&&n0!==gv(e,s.id)&&!P.notMine.includes(sec+': '+s.name))P.notMine.push(sec+': '+s.name);return}const pv=parseG(r.v[ci]),n=typeof pv==='number'?Math.round(pv*10)/10:pv,k=e.id+'|'+s.id,old=gv(e,s.id),it={k,e,s,g,sec,lbl:gpExLbl(B.E,e),n,old,q};
+        P.ex.add(e.id);P.stu.add(s.id);const was=IT.get(k);
+        if(!was){IT.set(k,it);return}
+        /* the same student in the same exam twice in the file: the same grade is fine, an empty one gives way, two grades are not written */
+        const a=was.n,b2=n,num=x=>typeof x==='number';if(b2==null||(num(a)&&num(b2)&&a===b2))return;if(a==null){IT.set(k,it);return}
+        was.conf=(was.conf||[was.n&&was.n.bad!==undefined?was.n.bad:was.n]).concat([n&&n.bad!==undefined?n.bad:n])})})}));
+  const L=[...IT.values()];P.conf=L.filter(x=>x.conf);const ok=L.filter(x=>!x.conf);
+  P.bad=ok.filter(x=>x.n&&typeof x.n==='object');P.chg=ok.filter(x=>typeof x.n==='number'&&x.old!=null&&x.old!==x.n);P.add=ok.filter(x=>typeof x.n==='number'&&x.old==null);
+  P.clr=ok.filter(x=>x.n==null&&x.old!=null);P.same=ok.filter(x=>typeof x.n==='number'&&x.old===x.n).length;return P}
+CHG.gpImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
+  let wb;try{wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  const F=gpRead(wb);if(!F.some(x=>x.blocks.length)){toast('זה לא קובץ "אקסל פשוט לפי מורה": לא נמצאה בו שורת כותרת "בחור"','err');return}
+  const P=gpPlan(F),nG=n=>n===1?'ציון אחד':n+' ציונים',noq=L=>L.filter(x=>!x.q),row=x=>`<tr><td>${esc(x.s.name)}</td><td class="small">${esc(x.sec)}<br>${esc(x.lbl)}</td><td class="num">${x.old==null?'—':x.old}</td><td class="num"><b>${x.n==null?'—':x.n}</b></td></tr>`;
+  const tbl=(L)=>`<div class="tw" style="max-height:38vh;overflow:auto"><table class="t"><thead><tr><th>בחור</th><th>קבוצה ומבחן</th><th>במערכת</th><th>בקובץ</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`;
+  const li=(t,A)=>A.length?`<div class="small" style="margin-top:8px"><b>${t} (${A.length})</b><div class="muted">${A.slice(0,12).map(esc).join('<br>')}${A.length>12?'<br>ועוד '+(A.length-12)+'…':''}</div></div>`:'';
+  const nothing=!P.chg.length&&!P.add.length&&!P.clr.length&&!P.bad.length&&!P.ask.length;
+  const m=modal(`<h3>העלאת קובץ ציונים מתוקן</h3>
+   <p class="small">בקובץ: ${P.grp===1?'קבוצה אחת':P.grp+' קבוצות'}, ${P.ex.size===1?'מבחן אחד':P.ex.size+' מבחנים'}, ${P.stu.size} בחורים. ציונים שזהים למה שבמערכת (${P.same}) נשארים כמו שהם. שום ציון לא נוסף פעמיים: בקובץ מתקנים רק את הציון של בחור במבחן קיים.</p>
+   ${nothing&&!P.conf.length?'<div class="card" style="border-color:var(--done)"><b>אין מה לעדכן.</b> כל הציונים שבקובץ זהים למה שבמערכת.</div>':''}
+   ${noq(P.chg).length?`<h4>ציונים שיתוקנו (${noq(P.chg).length})</h4>${tbl(noq(P.chg))}`:''}
+   ${noq(P.add).length?`<h4>ציונים חדשים, למי שלא היה לו ציון (${noq(P.add).length})</h4>${tbl(noq(P.add))}`:''}
+   ${P.clr.length?`<div class="card" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gpClr"><span><b>למחוק גם ${nG(P.clr.length)} שהתא ${P.clr.length===1?'שלו':'שלהם'} בקובץ ריק</b><br><span class="small muted">בלי הסימון, ציון שהתא שלו ריק נשאר במערכת כמו שהוא.</span></span></label><details class="small" style="margin-top:6px"><summary>לראות אותם</summary>${tbl(P.clr)}</details></div>`:''}
+   ${P.ask.length?`<div class="card" style="margin:8px 0;border-color:var(--wait)"><b>צריך החלטה: השם בקובץ שונה מהשם במערכת (${P.ask.length})</b><div class="small muted">מסמנים רק אם זה אותו בחור. בלי סימון הציונים של השורה לא נקלטים.</div>${P.ask.map((q,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-gq="${i}"><span>בקובץ: <b>${esc(q.nm)}</b> · במערכת: <b>${esc(q.s.name)}</b> <span class="muted small">(${esc(q.sec)})</span>${(()=>{const L=[...P.chg,...P.add].filter(x=>x.q===q);return L.length?'<br><span class="small">'+L.map(x=>esc(x.lbl)+': '+(x.old==null?'—':x.old)+' ← <b>'+x.n+'</b>').join(' · ')+'</span>':'<br><span class="small muted">אין בשורה ציון ששונה ממה שבמערכת.</span>'})()}</span></label>`).join('')}</div>`:''}
+   ${P.bad.length?`<div class="card" style="margin:8px 0;border-color:var(--bad)"><b>ציונים שאינם אפשריים (${P.bad.length})</b><div class="small muted">ציון הוא מספר בין 0 ל־100. אפשר לתקן כאן, או להשאיר ריק ולא לשנות את הציון שבמערכת.</div>${P.bad.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:170px"><b>${esc(x.s.name)}</b><br><span class="small muted">${esc(x.sec)} · ${esc(x.lbl)}</span></span><span>בקובץ: <b>${esc(x.n.bad)}</b></span><span>במערכת: ${x.old==null?'—':x.old}</span><span>יירשם: <input data-gb="${i}" style="width:64px" inputmode="numeric" value="${x.n.fix!=null?x.n.fix:''}" placeholder="בלי שינוי"></span></label>`).join('')}</div>`:''}
+   ${P.conf.length?`<div class="card" style="margin:8px 0;border-color:var(--bad)"><b>מופיע פעמיים בקובץ עם ציונים שונים (${P.conf.length})</b><div class="small muted">לא נקלט. צריך להשאיר בקובץ ציון אחד ולהעלות שוב.</div>${P.conf.map(x=>`<div class="it small"><b>${esc(x.s.name)}</b> · ${esc(x.sec)} · ${esc(x.lbl)}: ${x.conf.map(esc).join(' וגם ')}</div>`).join('')}</div>`:''}
+   ${P.moved?`<p class="small" style="color:var(--wait)">ב־${P.moved} שורות השמות בקובץ הוזזו מהמקום המקורי שלהם (למשל במיון). הציונים נקלטים לפי השם שכתוב בשורה.</p>`:''}
+   ${li('קבוצות שלא זוהו ולא נקלטו',P.noGrp)}${li('עמודות שלא זוהה להן מבחן ולא נקלטו (מבחן חדש יוצרים בלוח המבחנים)',P.noEx)}${li('שורות שלא זוהה בהן בחור ולא נקלטו',P.noStu)}${li('קבוצות של מורה אחר, שאין לך הרשאה לעדכן',P.denied)}${li('בחורים שאינם בקבוצה שלך, והציונים שלהם לא נקלטו',P.notMine)}
+   <div class="btnrow"><button class="btn pri" id="gpGo"></button><button class="btn" data-close>${nothing?'סגור':'ביטול'}</button></div>`,'lg');
+  const picks=()=>{const L=[...P.chg,...P.add].filter(x=>!x.q||x.q.on);if($('#gpClr',m)&&$('#gpClr',m).checked)L.push(...P.clr.filter(x=>!x.q||x.q.on));
+    P.bad.forEach((x,i)=>{if(x.q&&!x.q.on)return;const el=m.querySelector(`[data-gb="${i}"]`),raw=el?el.value.trim():'';if(raw==='')return;const n=Number(raw.replace(',','.'));if(isNaN(n)||n<0||n>100){L.push({badIn:1});return}const r=Math.round(n*10)/10;if(r!==x.old)L.push(Object.assign({},x,{n:r}))});return L};
+  const btn=$('#gpGo',m),sync=()=>{m.querySelectorAll('[data-gq]').forEach(c=>{P.ask[+c.dataset.gq].on=c.checked});const L=picks(),n=L.filter(x=>!x.badIn).length;btn.textContent=L.some(x=>x.badIn)?'יש ציון לא תקין בתיקונים':n?'עדכון '+nG(n):'אין מה לעדכן';btn.disabled=!n||L.some(x=>x.badIn)};
+  m.addEventListener('change',sync);m.addEventListener('input',sync);sync();
+  btn.onclick=async()=>{const L=picks().filter(x=>!x.badIn);if(!L.length||!canStudyW())return;btn.disabled=true;const by=new Map(),now=Date.now();L.forEach(x=>{if(!by.has(x.e.id))by.set(x.e.id,{e:x.e,lbl:x.lbl,sec:x.sec,L:[]});by.get(x.e.id).L.push(x)});
+    let ok=0,fail=0;for(const o of by.values()){const d={};o.L.forEach(x=>{d['g.'+x.s.id]=x.n;d['gt.'+x.s.id]=now});
+      NEXTLOG='ציונים מקובץ מתוקן: '+o.e.subj+', '+o.lbl+' ('+o.sec+'): '+o.L.length+' ציונים. '+o.L.slice(0,8).map(x=>x.s.name+' '+(x.old==null?'—':x.old)+' ← '+(x.n==null?'ריק':x.n)).join(', ')+(o.L.length>8?' ועוד':'');
+      if(await W(upd('exams',o.e.id,d),false))ok+=o.L.length;else fail+=o.L.length}
+    closeEl(m);toast(fail?('עודכנו '+ok+' ציונים, '+fail+' לא נשמרו'):(ok===1?'עודכן ציון אחד ✓':'עודכנו '+ok+' ציונים ✓'),fail?'err':undefined);render()}};
+
 /* ================= timetable (מערכת שעות) and the Shabbat lock ================= */
-/* Shabbat: from Friday 13:00 until Sunday 06:00 (Israel time) nothing is entered in the study area */
+/* Shabbat: from Friday 13:00 until Shabbat is over (45 minutes after sunset, Israel time) nothing is entered in the study area. Yom Tov: the same, see below */
 function ilNow(d){d=d||window.__NOW||new Date();try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(d),g=t=>(p.find(x=>x.type===t)||{}).value;
   return{wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),h:(+g('hour'))%24,mi:+g('minute')}}catch(e){return{wd:d.getDay(),h:d.getHours(),mi:d.getMinutes()}}}
-function shabLock(d){const t=ilNow(d);return(t.wd===5&&t.h>=13)||t.wd===6||(t.wd===0&&t.h<6)}
+/* Yom Tov, as kept in Israel: the same lock, from 13:00 on the eve until the holiday is over. The days come from the Hebrew calendar itself */
+const YT_DAYS={Tishri:{1:'ראש השנה',2:'ראש השנה',10:'יום כיפור',15:'סוכות',22:'שמיני עצרת ושמחת תורה'},Nisan:{15:'פסח',21:'שביעי של פסח'},Sivan:{6:'שבועות'}};
+const YTF=new Intl.DateTimeFormat('en-u-ca-hebrew',{day:'numeric',month:'long',timeZone:'UTC'}),_ytC={};
+function ytOf(s){if(!s)return '';if(s in _ytC)return _ytC[s];let r='';try{const o={};YTF.formatToParts(new Date(s+'T12:00:00Z')).forEach(p=>o[p.type]=p.value);r=(YT_DAYS[o.month]||{})[+o.day]||''}catch(e){}return _ytC[s]=r}
+const isYT=s=>!!ytOf(s),holyDay=s=>pd(s).getDay()===6||isYT(s);
+function ilDate(d){d=d||window.__NOW||new Date();try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}catch(e){return iso(d)}}
+/* the holiday that locks now ('' when none) */
+function ytNow(d){const s=ilDate(d),t=ilNow(d);return ytOf(s)||(t.h>=13?ytOf(addDays(s,1)):'')||(t.h<6?ytOf(addDays(s,-1)):'')}
+/* no lessons of the timetable on Yom Tov, and from 13:00 on its eve */
+const ytOff=(d,hm)=>isYT(d)||(isYT(addDays(d,1))&&(tMin(hm)||0)>=13*60);
+const shabOnly=d=>{const t=ilNow(d);return(t.wd===5&&t.h>=13)||t.wd===6||(t.wd===0&&t.h<6)};
+/* the holy time is over: on its last day from 45 minutes after sunset, and through the night until the morning */
+function holyOver(d){try{const t=ilNow(d),s=ilDate(d);if(holyDay(s))return !holyDay(addDays(s,1))&&typeof sunsetMin==='function'&&t.h*60+t.mi>=sunsetMin(s)+45;return t.h<6&&holyDay(addDays(s,-1))}catch(e){return false}}
+function shabLock(d){return (shabOnly(d)||!!ytNow(d))&&!holyOver(d)}
+/* the server keeps the same lock by the dates in config/yt, written here a year ahead (1 = the eve, 2 = a holy day before another one, 4 = the last day, 3 = the morning after) */
+let _ytS=false;function ytSync(){if(_ytS||!IS_OWNER||!db||!window.__FB)return;_ytS=true;setTimeout(async()=>{try{const t=ilDate(),m={},K=s=>s.replace(/-/g,'');
+  for(let i=-3;i<400;i++){const s=addDays(t,i);if(!isYT(s))continue;const nx=addDays(s,1),pv=addDays(s,-1);m[K(s)]=holyDay(nx)?2:4;if(!holyDay(pv))m[K(pv)]=1;if(!holyDay(nx))m[K(nx)]=3}
+  const sig=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]])),r=await db.collection('config').doc('yt').get();if(r.exists&&sig(r.data().d||{})===sig(m))return;
+  await db.collection('config').doc('yt').set({d:m,at:Date.now()})}catch(e){console.warn('yt',e)}},9000)}
 let SHAB_ST=null;setInterval(()=>{const s=shabLock();if(SHAB_ST!==null&&s!==SHAB_ST&&typeof render==='function')render();SHAB_ST=s},60000);
-const shabBanner=()=>shabLock()?'<div class="card" style="border-color:var(--wait);background:var(--wait-soft)"><b>🕯 שבת</b> · מיום שישי ב־13:00 ועד יום ראשון ב־06:00 אין הזנה של ציונים, נוכחות ושינויים. אפשר לצפות בלבד.</div>':'';
+const shabBanner=()=>{if(!shabLock())return '';const y=shabOnly()?'':ytNow();
+  return '<div class="card" style="border-color:var(--wait);background:var(--wait-soft)"><b>🕯 '+(y?esc(y):'שבת')+'</b> · '+(y?'מערב החג ב־13:00 ועד צאת החג':'מיום שישי ב־13:00 ועד צאת השבת')+' אין הזנה של ציונים, נוכחות ושינויים. אפשר לצפות בלבד.</div>'};
 
 /* data: studycfg.main.tt = {days:{0..6:[rows]}, acts:[{n,att}], since, hist:[{since,days}]}
    row = {id, a:'07:30', b:'08:15', n:'label', c:{class:'subject or activity'}, m:'teacher id of the mashgiach', g:true if the mashgiach also enters grades} */
@@ -2780,16 +2976,50 @@ const ttSel=()=>{if(!Array.isArray(V.ttd)||!V.ttd.length)V.ttd=[0,1,2,3,4];retur
 const ttStaff=()=>(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
 const ttKind=v=>!v?'':subjList().some(s=>s.n===v)?'l':(ttCfg().acts.find(a=>a.n===v)?(ttCfg().acts.find(a=>a.n===v).att?'a':'o'):'o');
 const ttSame=(x,y)=>x&&y&&x.a===y.a&&x.b===y.b&&(x.n||'')===(y.n||'')&&(x.m||'')===(y.m||'')&&!!x.g===!!y.g&&!!x.dorm===!!y.dorm&&JSON.stringify(x.c||{})===JSON.stringify(y.c||{});
-/* save the selected days; once a day, the previous timetable is kept in history for the reports */
-async function ttSave(days,msg,before){const t=ttCfg(),d={},td=today();days.forEach(k=>d['tt.days.'+k]=ttRowsRaw(k));
-  if(t.since!==td){if(t.since&&before)d['tt.hist']=[...t.hist.slice(-19),{since:t.since,days:before}];d['tt.since']=td;S.scfg.tt.since=td}
-  NEXTLOG=msg;if(S.scfg.__local){delete S.scfg.__local;await W(put('studycfg','main',{subjects:subjList(),tt:S.scfg.tt}),false)}else await W(upd('studycfg','main',d),false)}
+/* ---------- the timetable of days that passed ----------
+   a change applies from the day it is made. What a weekday had until then is kept as a version (tt.ver: k the weekday, u the first date it is no longer
+   true for, rows), and a date that passed reads the version that was true for it. A correction of a mistake can be made in the past too: then the same
+   change is made in the kept versions as well (or, when whole days are replaced, their versions go) */
+const ttVer=()=>{const t=(S.scfg&&S.scfg.tt)||{};return Array.isArray(t.ver)?t.ver:[]};
+const ttByA=(x,y)=>tMin(x.a)-tMin(y.a),ttClone=x=>JSON.parse(JSON.stringify(x));
+function ttRowsOn(d){const wd=pd(d).getDay();if(!d||d>=today())return ttRows(wd);let best=null;ttVer().forEach(v=>{if(v.k===wd&&v.u>d&&(!best||v.u<best.u))best=v});return best?(best.rows||[]).slice().sort(ttByA):ttRows(wd)}
+const ttSameDay=(a,b)=>{a=(a||[]).slice().sort(ttByA);b=(b||[]).slice().sort(ttByA);return a.length===b.length&&a.every((r,i)=>r.id===b[i].id&&ttSame(r,b[i]))};
+function ttVerNext(days,before,mode,fn){let L=ttVer().slice(),chg=false;const td=today();
+  if(mode==='retro'){if(fn)L=L.map(v=>{if(!days.includes(v.k))return v;const rows=ttClone(v.rows||[]).map(r=>Object.assign(r,{c:r.c||{}}));fn(rows,v.k);rows.sort(ttByA);if(ttSameDay(rows,v.rows))return v;chg=true;return Object.assign({},v,{rows})});
+    else{const n=L.length;L=L.filter(v=>!days.includes(v.k));chg=L.length!==n}}
+  else if(before)days.forEach(k=>{const was=before[k]||[];if(ttSameDay(was,ttRowsRaw(k))||L.some(v=>v.k===k&&v.u===td))return;L.push({k,u:td,rows:was});chg=true});
+  if(!chg)return null;const lim=addDays(td,-400);L=L.filter(v=>v.u>lim);
+  /* the settings document has a size limit: when the versions grow too big, the oldest go first (very old dates then read a later version) */
+  while(L.length>1&&JSON.stringify(L).length>TT_VER_MAX){const o=L.reduce((m,v)=>v.u<m.u?v:m,L[0]);L=L.filter(v=>v!==o)}return L}
+const TT_VER_MAX=300000;
+/* the old whole-week history is not used any more, and it is heavy: it goes with the next save */
+function ttHistDrop(d){const t=(S.scfg&&S.scfg.tt)||{};if((t.hist||[]).length){d['tt.hist']=[];t.hist=[]}return d}
+/* the past matters only once attendance is being recorded */
+const ttPastOn=()=>typeof attFrom==='function'&&today()>attFrom();
+const TT_MODE_MS=15*60e3,ttModeCur=()=>{const m=V.ttM;return m&&Date.now()-m.at<TT_MODE_MS?m.m:''};
+const ttExpl=info=>`<p class="small">הבחירה נשארת לכל השינויים שתעשה עכשיו במערכת השעות, ואפשר להחליף אותה בשורה שמעל הטבלה.</p>
+ <div class="card" style="margin:8px 0"><b>מהיום והלאה</b> · הרגיל<div class="small" style="margin-top:4px">הימים שעברו נשארים בדיוק כמו שהיו: אותם שיעורים, אותה נוכחות ואותם דוחות.</div></div>
+ <div class="card" style="margin:8px 0;border-color:var(--wait);background:var(--wait-soft)"><b>גם על ימים שעברו</b> · רק לתיקון טעות במערכת<div class="small" style="margin-top:4px;line-height:1.7">השינוי נעשה גם במערכת של הימים שעברו, ולכן:<br>
+  • שורה או מקצוע שמוסיפים יופיעו בימים שעברו כשיעורים ריקים, בלי נוכחות, וייכנסו לדוחות ולהתראות על שיעורים שלא נרשמו.<br>
+  • שורה שמוחקים או משנים: שיעורים שעברו ולא נרשמה בהם נוכחות ייעלמו מהדוחות. נוכחות שכבר נרשמה לא נמחקת, אבל היא נשארת לפי המערכת הישנה ועלולה להופיע כשיעור נפרד, מחוץ למערכת השעות.<br>
+  • רשימות הפנימיה של הימים שעברו ישתנו באותו אופן.</div>${info?`<div class="small" style="margin-top:6px"><b>${info}</b></div>`:''}</div>`;
+async function ttMode(info){if(!ttPastOn())return 'now';try{if(location.hostname==='t.test'&&window.__TTM)return window.__TTM}catch(e){}const cur=ttModeCur();if(cur){V.ttM.at=Date.now();return cur}
+  const a=await ask('ממתי השינוי חל?',ttExpl(info),[{t:'מהיום והלאה',v:0,c:'pri'},{t:'גם על ימים שעברו',v:1}]);if(a.v==null)return null;V.ttM={m:a.v===1?'retro':'now',at:Date.now()};return V.ttM.m}
+ACT.ttModeSet=async()=>{if(!canStudySet())return;V.ttM=null;await ttMode('');render()};
+/* what the past holds for a change, for the question */
+function ttInfo(kind,id){const sel=ttSel(),t=today(),f=typeof attFrom==='function'?attFrom():t;
+  if(kind==='add'){let n=0;for(let d=f;d<t;d=addDays(d,1))if(sel.includes(pd(d).getDay()))n++;return n?'השורה החדשה תיכנס '+(n===1?'ליום אחד שעבר':'ל־'+n+' ימים שעברו')+', כשיעור בלי נוכחות.':''}
+  const n=(S.attAll||[]).filter(e=>e.r===id&&e.d<t&&sel.includes(pd(e.d).getDay())).length;return n?'בשורה הזו כבר נרשמה נוכחות '+(n===1?'בשיעור אחד שעבר':'ב־'+n+' שיעורים שעברו')+'.':'בשורה הזו עוד לא נרשמה נוכחות בימים שעברו.'}
+async function ttSave(days,msg,before,mode,fn){const d={};days.forEach(k=>d['tt.days.'+k]=ttRowsRaw(k));
+  const nv=ttVerNext(days,before,mode,fn);if(nv){d['tt.ver']=nv;S.scfg.tt.ver=nv}ttHistDrop(d);
+  NEXTLOG=msg+(mode==='retro'?' (גם לימים שעברו)':'');if(S.scfg.__local){delete S.scfg.__local;await W(put('studycfg','main',{subjects:subjList(),tt:S.scfg.tt}),false)}else await W(upd('studycfg','main',d),false)}
 const ttRowsRaw=k=>(S.scfg.tt.days[k]||[]);
 function ttLocal(){if(!S.scfg)S.scfg={id:'main',subjects:subjList(),__local:1};if(!S.scfg.tt)S.scfg.tt={};if(!S.scfg.tt.days)S.scfg.tt.days={};return S.scfg.tt.days}
 /* apply one change to every selected day that has the row (or, for a new row, to every selected day) */
-function ttApply(fn,msg){if(!canStudyA())return;const D=ttLocal(),sel=ttSel(),before=JSON.parse(JSON.stringify(D));sel.forEach(k=>{D[k]=(D[k]||[]).map(r=>Object.assign({},r,{c:Object.assign({},r.c||{})}));fn(D[k],k);D[k].sort((x,y)=>tMin(x.a)-tMin(y.a))});render();ttSave(sel,msg,before)}
+async function ttApply(fn,msg,info){if(!canStudySet())return;const mode=await ttMode(info||'');if(!mode){render();return}
+  const D=ttLocal(),sel=ttSel(),before=JSON.parse(JSON.stringify(D));sel.forEach(k=>{D[k]=(D[k]||[]).map(r=>Object.assign({},r,{c:Object.assign({},r.c||{})}));fn(D[k],k);D[k].sort((x,y)=>tMin(x.a)-tMin(y.a))});render();if(mode==='retro')toast('השינוי נעשה גם במערכת של הימים שעברו');ttSave(sel,msg,before,mode,fn)}
 function ttShift(rows,from,delta,skip){if(!V.ttNoPush&&delta)rows.forEach(r=>{if(r!==skip&&tMin(r.a)>=from){r.a=tStr(tMin(r.a)+delta);r.b=tStr(tMin(r.b)+delta)}})}
-function vTT(){const w=canStudyA(),cl=CFG().classes,sel=ttSel(),base=sel[0],R=ttRows(base),t=ttCfg(),SB=subjList(),ST=ttStaff(),MS=ST.filter(x=>(x.roles||[]).includes('mash'));
+function vTT(){const w=canStudySet(),cl=CFG().classes,sel=ttSel(),base=sel[0],R=ttRows(base),t=ttCfg(),SB=subjList(),ST=ttStaff(),MS=ST.filter(x=>(x.roles||[]).includes('mash'));
   const diff=sel.slice(1).filter(k=>{const o=ttRows(k);return o.length!==R.length||R.some((r,i)=>!ttSame(r,o[i]))});
   const opt=(v)=>`<option value="">—</option><optgroup label="מקצועות">${SB.map(s=>`<option ${s.n===v?'selected':''}>${esc(s.n)}</option>`).join('')}</optgroup><optgroup label="פעילויות">${t.acts.map(a=>`<option ${a.n===v?'selected':''}>${esc(a.n)}</option>`).join('')}</optgroup>`;
   const mopt=v=>`<option value="">— אין —</option>${(MS.length?MS:ST).map(x=>`<option value="${x.id}" ${x.id===v?'selected':''}>${esc(x.name)}</option>`).join('')}`;
@@ -2803,6 +3033,7 @@ function vTT(){const w=canStudyA(),cl=CFG().classes,sel=ttSel(),base=sel[0],R=tt
   return `<div class="card"><h3>מערכת שעות</h3>
    <div class="bar" style="margin-bottom:6px">${DAYN.map((d,k)=>`<button class="btn sm ${sel.includes(k)?'pri':''}" data-act="ttDay" data-k="${k}" title="יום ${DAYL[k]}">${d}</button>`).join('')}
     <button class="btn sm" data-act="ttDays" data-v="0,1,2,3,4">א–ה</button>${w?`<button class="btn sm" data-act="ttCopy">העתקת יום…</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מאקסל<input type="file" accept=".xlsx,.xls" data-ch="ttImp" hidden></label>`:''}${dl?'<button class="btn sm" data-act="ttXlsx">⬇ הורדה לאקסל</button>':''}${w?`<label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-ch="ttPush" ${V.ttNoPush?'':'checked'}> שינוי שעה מזיז את כל השורות שאחריה</label>`:''}</div>
+   ${w&&ttPastOn()?(md=>`<div class="card ttmd" style="padding:8px 12px;margin:0 0 8px;${md==='retro'?'border-color:var(--wait);background:var(--wait-soft)':''}"><span class="small">${md==='retro'?'⚠ השינויים שתעשה עכשיו חלים <b>גם על ימים שעברו</b>. מתאים רק לתיקון טעות במערכת.':md==='now'?'השינויים שתעשה עכשיו חלים <b>מהיום והלאה</b>. הימים שעברו נשארים כמו שהיו.':'שינוי במערכת השעות חל מהיום והלאה, והימים שעברו נשארים כמו שהיו. בשינוי הראשון תישאל אם להחיל אותו גם על ימים שעברו.'}</span>${md?' <button class="btn sm" data-act="ttModeSet">החלפת הבחירה</button>':''}</div>`)(ttModeCur()):''}
    ${w?`<div class="small muted" style="line-height:1.7">
     ${sel.length>1?`<div>• בחרת כמה ימים יחד (${sel.map(k=>DAYN[k]).join(', ')}). שינוי כאן נעשה בכל הימים האלה.</div>`:''}
     ${diff.length?`<div style="color:var(--wait)">• המערכת של ${diff.length>1?'ימים '+diff.map(k=>DAYN[k]).join(', '):'יום '+DAYN[diff[0]]} לא זהה לזו של יום ${DAYN[base]}. מוצגת המערכת של יום ${DAYN[base]}, ושינוי בשורה נעשה רק בימים שיש בהם את אותה שורה. כדי לערוך יום אחד לבד, בוחרים רק אותו.</div>`:''}
@@ -2821,28 +3052,29 @@ CHG.ttT=v=>{const id=v.dataset.id,f=v.dataset.f,nv=tMin(v.value);if(nv==null)ret
   if(f==='b'&&nv<=tMin(base.a)){toast('שעת הסיום צריכה להיות אחרי שעת ההתחלה','err');render();return}
   const delta=nv-tMin(base[f]);if(!delta)return;
   ttApply(rows=>{const r=rows.find(z=>z.id===id);if(!r)return;const oldB=tMin(r.b);
-    if(f==='a'){r.a=tStr(tMin(r.a)+delta);r.b=tStr(oldB+delta)}else r.b=tStr(oldB+delta);ttShift(rows,oldB,delta,r)},'מערכת שעות: שינוי שעה '+base.a+'–'+base.b+' ('+ttSel().map(k=>DAYN[k]).join(',')+')')};
-CHG.ttN=v=>{const id=v.dataset.id,n=v.value.trim();ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r)r.n=n},'מערכת שעות: שם שורה "'+n+'"')};
-CHG.ttC=v=>{const id=v.dataset.id,c=v.dataset.c,val=v.value;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(!r)return;if(val)r.c[c]=val;else delete r.c[c]},'מערכת שעות: שיעור '+c+' · '+(val||'ריק'))};
-CHG.ttM=v=>{const id=v.dataset.id,m=v.value;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r){r.m=m;if(!m)r.g=false}},'מערכת שעות: משגיח '+(teaName(m)||'—'))};
-CHG.ttDorm=v=>{const id=v.dataset.id,on=v.checked;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r){if(on)r.dorm=1;else delete r.dorm}},'מערכת שעות: '+(on?'סומן':'בוטל')+' צוות פנימיה')};
-CHG.ttG=v=>{const id=v.dataset.id,g=v.checked;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r)r.g=g},'מערכת שעות: המשגיח '+(g?'מזין':'לא מזין')+' ציונים')};
+    if(f==='a'){r.a=tStr(tMin(r.a)+delta);r.b=tStr(oldB+delta)}else r.b=tStr(oldB+delta);ttShift(rows,oldB,delta,r)},'מערכת שעות: שינוי שעה '+base.a+'–'+base.b+' ('+ttSel().map(k=>DAYN[k]).join(',')+')',ttInfo('row',id))};
+CHG.ttN=v=>{const id=v.dataset.id,n=v.value.trim();ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r)r.n=n},'מערכת שעות: שם שורה "'+n+'"',ttInfo('row',id))};
+CHG.ttC=v=>{const id=v.dataset.id,c=v.dataset.c,val=v.value;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(!r)return;if(val)r.c[c]=val;else delete r.c[c]},'מערכת שעות: שיעור '+c+' · '+(val||'ריק'),ttInfo('row',id))};
+CHG.ttM=v=>{const id=v.dataset.id,m=v.value;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r){r.m=m;if(!m)r.g=false}},'מערכת שעות: משגיח '+(teaName(m)||'—'),ttInfo('row',id))};
+CHG.ttDorm=v=>{const id=v.dataset.id,on=v.checked;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r){if(on)r.dorm=1;else delete r.dorm}},'מערכת שעות: '+(on?'סומן':'בוטל')+' צוות פנימיה',ttInfo('row',id))};
+CHG.ttG=v=>{const id=v.dataset.id,g=v.checked;ttApply(rows=>{const r=rows.find(z=>z.id===id);if(r)r.g=g},'מערכת שעות: המשגיח '+(g?'מזין':'לא מזין')+' ציונים',ttInfo('row',id))};
 ACT.ttAdd=el=>{const id=el.dataset.id,top=!!el.dataset.top,R=ttRows(ttSel()[0]),after=id?R.find(r=>r.id===id):top?null:R[R.length-1],nid=uid();
   const prevDur=after?tMin(after.b)-tMin(after.a):45,dur=Math.max(5,Math.min(prevDur,60));
   ttApply(rows=>{const S2=rows.slice().sort((x,y)=>tMin(x.a)-tMin(y.a)),ref=after&&(rows.find(r=>r.id===after.id)||after);
     const start=top?(S2.length?tMin(S2[0].a):480):ref?tMin(ref.b):(S2.length?tMin(S2[S2.length-1].b):480);
-    ttShift(rows,start,dur);rows.push({id:nid,a:tStr(start),b:tStr(start+dur),n:'',c:{},m:'',g:false})},'מערכת שעות: נוספה שורה')};
+    ttShift(rows,start,dur);rows.push({id:nid,a:tStr(start),b:tStr(start+dur),n:'',c:{},m:'',g:false})},'מערכת שעות: נוספה שורה',ttInfo('add'))};
 ACT.ttDel=async el=>{const id=el.dataset.id,r0=ttRows(ttSel()[0]).find(r=>r.id===id);if(!r0)return;
   const a=await ask('מחיקת שורה','למחוק את השורה '+r0.a+'–'+r0.b+(r0.n?' ('+esc(r0.n)+')':'')+' בימים '+ttSel().map(k=>DAYN[k]).join(', ')+'?'+(V.ttNoPush?'':'<br><span class="small muted">השורות שאחריה יוקדמו בהתאם.</span>'),[{t:'לא',v:0},{t:'מחק',v:1,c:'bad'}]);if(a.v!==1)return;
-  ttApply(rows=>{const i=rows.findIndex(z=>z.id===id);if(i<0)return;const r=rows[i];rows.splice(i,1);ttShift(rows,tMin(r.b),-(tMin(r.b)-tMin(r.a)))},'מערכת שעות: נמחקה שורה '+r0.a+'–'+r0.b)};
-ACT.ttCopy=async()=>{if(!canStudyA())return;const sel=ttSel();
+  ttApply(rows=>{const i=rows.findIndex(z=>z.id===id);if(i<0)return;const r=rows[i];rows.splice(i,1);ttShift(rows,tMin(r.b),-(tMin(r.b)-tMin(r.a)))},'מערכת שעות: נמחקה שורה '+r0.a+'–'+r0.b,ttInfo('row',id))};
+ACT.ttCopy=async()=>{if(!canStudySet())return;const sel=ttSel();
   const m=modal(`<h3>העתקת יום</h3><div class="frm"><label class="fld"><span>להעתיק את יום</span><select id="cF">${DAYN.map((d,k)=>`<option value="${k}">${DAYL[k]}${ttRows(k).length?' ('+ttRows(k).length+' שורות)':''}</option>`).join('')}</select></label></div>
    <p class="small">אל הימים: ${DAYN.map((d,k)=>`<label class="chip"><input type="checkbox" data-cT="${k}" ${sel.includes(k)?'checked':''}> ${d}</label>`).join(' ')}</p>
    <p class="small muted">המערכת של הימים שסימנת תוחלף במערכת של היום שבחרת. אחרי ההעתקה, שינוי שתעשה בכמה ימים יחד יחול על כולם.</p>
    <div class="btnrow"><button class="btn pri" id="cGo">העתק</button><button class="btn" data-close>ביטול</button></div>`,'sm');
-  $('#cGo',m).onclick=()=>{const f=+$('#cF',m).value,T=[...m.querySelectorAll('[data-cT]')].filter(x=>x.checked).map(x=>+x.dataset.ct).filter(k=>k!==f);if(!T.length){toast('לא נבחרו ימים','err');return}
-    const D=ttLocal(),before=JSON.parse(JSON.stringify(D)),src=JSON.parse(JSON.stringify(D[f]||[]));T.forEach(k=>D[k]=JSON.parse(JSON.stringify(src)));closeEl(m);V.ttd=[f,...T].sort((a,b)=>a-b);render();ttSave(T,'מערכת שעות: יום '+DAYL[f]+' הועתק לימים '+T.map(k=>DAYN[k]).join(','),before)}};
-function ttActs(fn,msg){if(!canStudyA())return;ttLocal();const A=ttCfg().acts.map(a=>Object.assign({},a));fn(A);S.scfg.tt.acts=A;render();NEXTLOG=msg;W(upd('studycfg','main',{'tt.acts':A}),false)}
+  $('#cGo',m).onclick=async()=>{const f=+$('#cF',m).value,T=[...m.querySelectorAll('[data-cT]')].filter(x=>x.checked).map(x=>+x.dataset.ct).filter(k=>k!==f);if(!T.length){toast('לא נבחרו ימים','err');return}
+    closeEl(m);const mode=await ttMode('המערכת של '+(T.length>1?'הימים ':'יום ')+T.map(k=>DAYN[k]).join(', ')+' תוחלף כולה.');if(!mode)return;
+    const D=ttLocal(),before=JSON.parse(JSON.stringify(D)),src=JSON.parse(JSON.stringify(D[f]||[]));T.forEach(k=>D[k]=JSON.parse(JSON.stringify(src)));V.ttd=[f,...T].sort((a,b)=>a-b);render();ttSave(T,'מערכת שעות: יום '+DAYL[f]+' הועתק לימים '+T.map(k=>DAYN[k]).join(','),before,mode,null)}};
+function ttActs(fn,msg){if(!canStudySet())return;ttLocal();const A=ttCfg().acts.map(a=>Object.assign({},a));fn(A);S.scfg.tt.acts=A;render();NEXTLOG=msg;W(upd('studycfg','main',{'tt.acts':A}),false)}
 CHG.ttActAtt=v=>{const i=+v.dataset.i;ttActs(A=>{A[i].att=v.checked?1:0},'פעילות '+ttCfg().acts[i].n+': '+(v.checked?'יש':'אין')+' נוכחות')};
 ACT.ttActDel=async el=>{const i=+el.dataset.i,a=ttCfg().acts[i];if(!a)return;const used=[0,1,2,3,4,5,6].some(k=>ttRows(k).some(r=>Object.values(r.c||{}).includes(a.n)));
   if(used){toast('הפעילות משובצת במערכת השעות. קודם מחליפים אותה במשבצות.','err');return}ttActs(A=>A.splice(i,1),'נמחקה פעילות: '+a.n)};
@@ -2855,40 +3087,64 @@ function parseDays(s){const out=new Set();String(s||'').split(/[,،\s]+/).filter
 function fmtDays(ks){const r=[];let i=0;while(i<ks.length){let j=i;while(j+1<ks.length&&ks[j+1]===ks[j]+1)j++;r.push(j-i>=2?DAYN[ks[i]]+'–'+DAYN[ks[j]]:ks.slice(i,j+1).map(k=>DAYN[k]).join(','));i=j+1}return r.join(',')}
 const anyT=v=>{const s=String(v||'').trim();if(/^\d+(\.\d+)?$/.test(s)&&+s<1)return tStr(Math.round(+s*1440));const m=/(\d{1,2})[:.](\d{2})/.exec(s);return m?tStr(+m[1]*60+(+m[2])):''};
 ACT.ttXlsx=()=>{const cl=CFG().classes,seen={},L=[];
-  for(let k=0;k<7;k++)ttRows(k).forEach(r=>{const key=r.id+'|'+JSON.stringify([r.a,r.b,r.n||'',r.c||{},r.m||'',!!r.g]);if(seen[key])seen[key].d.push(k);else{seen[key]={r,d:[k]};L.push(seen[key])}});
+  for(let k=0;k<7;k++)ttRows(k).forEach(r=>{const key=r.id+'|'+JSON.stringify([r.a,r.b,r.n||'',r.c||{},r.m||'',!!r.g,!!r.dorm]);if(seen[key])seen[key].d.push(k);else{seen[key]={r,d:[k]};L.push(seen[key])}});
   L.sort((x,y)=>x.d[0]-y.d[0]||tMin(x.r.a)-tMin(y.r.a));
-  const rows=[['ימים','מ־','עד','שם','כל השיעורים',...cl.map(c=>'שיעור '+c),'משגיח','המשגיח מזין ציונים']];
+  const rows=[['ימים','מ־','עד','שם','כל השיעורים',...cl.map(c=>'שיעור '+c),'משגיח','המשגיח מזין ציונים','צוות פנימיה']];
   L.forEach(({r,d})=>{const v=cl.map(c=>(r.c||{})[c]||''),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const all=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||'';
-    rows.push([fmtDays(d),r.a,r.b,r.n||'',all,...v.map(x=>x===all?'':x),teaName(r.m)||'',r.g?'כן':''])});
+    rows.push([fmtDays(d),r.a,r.b,r.n||'',all,...v.map(x=>x===all?'':(x||(all?'—':''))),teaName(r.m)||'',r.g?'כן':'',r.dorm?'כן':''])});
   if(rows.length<2){toast('המערכת עדיין ריקה','err');return}
   xlsxSave([{name:'מערכת שעות',rows}],'מערכת שעות - '+today()+'.xlsx')};
-CHG.ttImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyA())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
+CHG.ttImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudySet())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
   let R;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'}),sn=wb.SheetNames.find(n=>/מערכת|שעות/.test(n))||wb.SheetNames[0];R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const hi=R.findIndex(r=>r.some(c=>/^ימים$/.test(c))&&r.some(c=>/^עד$/.test(c)));if(hi<0){toast('לא נמצאה שורת הכותרות (ימים, מ־, עד)','err');return}
   const H=R[hi].map(x=>x.replace(/['׳]/g,'')),ci=re=>H.findIndex(h=>re.test(h)),cl=CFG().classes;
-  const c={d:ci(/^ימים$/),a:ci(/^מ/),b:ci(/^עד$/),n:ci(/^שם$/),all:ci(/כל השיעורים/),m:ci(/^משגיח$/),g:ci(/מזין ציונים/)},cc={};cl.forEach(k=>cc[k]=H.findIndex(h=>h==='שיעור '+k));
+  const c={d:ci(/^ימים$/),a:ci(/^מ/),b:ci(/^עד$/),n:ci(/^שם$/),all:ci(/כל השיעורים/),m:ci(/^משגיח$/),g:ci(/מזין ציונים/),dm:ci(/צוות פנימיה/)},cc={},YES=/כן|v|✓|1/i;cl.forEach(k=>cc[k]=H.findIndex(h=>h==='שיעור '+k));
   const SB=subjList(),acts=ttCfg().acts.map(a=>Object.assign({},a)),newA=[],findV=x=>{if(!x)return'';const bx=sNorm(x),s=SB.find(z=>sNorm(z.n)===bx||(z.a||[]).some(y=>sNorm(y)===bx));if(s)return s.n;const a=acts.find(z=>norm(z.n)===norm(x));if(a)return a.n;
     newA.push(x);acts.push({n:x,att:0});return x};
   const rows=[],bad=[];R.slice(hi+1).forEach((r,i)=>{const d=parseDays(r[c.d]);if(!d.length)return;const a=anyT(r[c.a]),b=anyT(r[c.b]);if(!a){bad.push(i+hi+2);return}
-    const cells={};cl.forEach(k=>{const v=(cc[k]>=0&&r[cc[k]])||(c.all>=0?r[c.all]:'');const n=findV(v);if(n)cells[k]=n});
-    rows.push({d,a,b,n:c.n>=0?r[c.n]:'',c:cells,mn:c.m>=0?r[c.m]:'',g:c.g>=0&&/כן|v|✓|1/i.test(r[c.g]||'')})});
+    /* a class cell with only a dash = nothing for this class, even when "all classes" has a value */
+    const cells={};cl.forEach(k=>{const raw=cc[k]>=0?r[cc[k]]:'',v=/^[-–—]+$/.test(raw)?'':(raw||(c.all>=0?r[c.all]:''));const n=findV(v);if(n)cells[k]=n});
+    rows.push({d,a,b,n:c.n>=0?r[c.n]:'',c:cells,mn:c.m>=0?r[c.m]:'',g:c.g>=0&&YES.test(r[c.g]||''),dm:c.dm>=0?(YES.test(r[c.dm]||'')?1:0):null})});
   if(!rows.length){toast('לא נמצאו שורות בקובץ','err');return}
   /* a new activity gets attendance when the file gives it a mashgiach somewhere */
   newA.forEach(n=>{const a=acts.find(z=>z.n===n);if(a)a.att=rows.some(r=>r.mn&&Object.values(r.c).includes(n))?1:0});
   const mNames=[...new Set(rows.map(r=>r.mn).filter(Boolean))],mm={};mNames.forEach(n=>mm[n]=typeof gTeaMatch==='function'?gTeaMatch(n):'');
   const days=[...new Set(rows.flatMap(r=>r.d))].sort((a,b)=>a-b),need=mNames.filter(n=>!mm[n]),ST=ttStaff(),uA=[...new Set(newA)];
+  /* the rows of the file, per day. A row that is already in the timetable keeps its id, so that attendance already recorded,
+     the "dormitory staff" mark and the dormitory times stay attached to it: 1. same start and same subjects, 2. same subjects (in time order),
+     3. same start with a subject in common (or the same name, for a row without subjects) */
+  const bt=(x,y)=>tMin(x.a)-tMin(y.a),ck=r=>JSON.stringify(Object.keys(r.c||{}).filter(k=>r.c[k]).sort().map(k=>[k,r.c[k]]));
+  const old0=JSON.parse(JSON.stringify(ttCfg().days)),N={};days.forEach(k=>N[k]=[]);
+  rows.forEach((r,ri)=>r.d.forEach(k=>N[k].push({_r:ri,a:r.a,b:r.b||'',n:r.n,c:Object.assign({},r.c)})));
+  days.forEach(k=>{N[k].sort(bt);N[k].forEach((r,i)=>{if(!r.b){const nx=N[k][i+1];r.b=nx?nx.a:tStr(tMin(r.a)+30)}});
+    const O=(old0[k]||[]).slice().sort(bt),used=new Set(),take=(n,o)=>{used.add(o);n._o=o},free=o=>!used.has(o);
+    N[k].forEach(n=>{const o=O.find(o=>free(o)&&o.a===n.a&&ck(o)===ck(n)&&(ck(n)!=='[]'||(o.n||'')===(n.n||'')));if(o)take(n,o)});
+    N[k].forEach(n=>{if(n._o)return;const o=O.find(o=>free(o)&&ck(o)===ck(n)&&(ck(n)!=='[]'||(o.n||'')===(n.n||'')));if(o)take(n,o)});
+    N[k].forEach(n=>{if(n._o)return;const vs=Object.values(n.c||{}).filter(Boolean),o=O.find(o=>free(o)&&o.a===n.a&&(vs.length?Object.values(o.c||{}).some(v=>vs.includes(v)):!Object.values(o.c||{}).some(Boolean)));if(o)take(n,o)});
+    N[k].forEach(n=>{if(n._o)n.id=n._o.id})});
+  rows.forEach((r,ri)=>{const mine=days.flatMap(k=>N[k].filter(n=>n._r===ri).map(n=>[k,n])),ids=[...new Set(mine.filter(x=>x[1].id).map(x=>x[1].id))];let fresh=null;
+    mine.forEach(([k,n])=>{if(n.id)return;const X=ids.length===1?ids[0]:null;n.id=X&&!N[k].some(z=>z.id===X)?X:(fresh||(fresh=uid()))})});
+  /* what the import changes, and attendance already recorded in rows that go away */
+  const kept=days.reduce((t,k)=>t+N[k].filter(n=>n._o).length,0),added=days.reduce((t,k)=>t+N[k].filter(n=>!n._o).length,0);
+  const gone=days.flatMap(k=>(old0[k]||[]).filter(o=>!N[k].some(n=>n.id===o.id)).map(o=>({k,o})));
+  const goneAtt=gone.reduce((t,x)=>t+(S.attAll||[]).filter(e=>e.r===x.o.id&&pd(e.d).getDay()===x.k).length,0),goneDorm=gone.filter(x=>x.o.dorm).length;
+  const hadOld=days.some(k=>(old0[k]||[]).length);
   const m=modal(`<h3>ייבוא מערכת שעות</h3><p class="small">${rows.length} שורות בקובץ, לימים ${days.map(k=>DAYL[k]).join(', ')}. המערכת של הימים האלה תוחלף במה שבקובץ.${bad.length?' <span style="color:var(--wait)">שורות בלי שעת התחלה לא נקלטו: '+bad.join(', ')+'.</span>':''}</p>
    <div class="tl">${days.map(k=>{const n=rows.filter(r=>r.d.includes(k)).length;return `<div class="it small">יום ${DAYL[k]}: ${n} שורות</div>`}).join('')}</div>
+   ${hadOld?`<p class="small" id="iSum">שורות שכבר קיימות במערכת נשארות כמו שהן, עם הנוכחות שנרשמה בהן והסימון "צוות פנימיה": <b>${kept}</b>. חדשות: <b>${added}</b>. יוסרו: <b>${gone.length}</b>.</p>`:''}
+   ${goneAtt||goneDorm?`<div class="card" id="iWarn" style="border-color:var(--bad);background:var(--bad-soft,#fdecec)"><b>⚠ שים לב</b><div class="small" style="margin-top:4px">${goneAtt?`בשורות שיוסרו כבר נרשמה נוכחות ב־<b>${goneAtt}</b> שיעורים. הרישומים לא נמחקים, אבל יוצגו כשיעורים נפרדים, מחוץ למערכת השעות. `:''}${goneDorm?(goneDorm===1?'אחת מהשורות שיוסרו מסומנת "צוות פנימיה", והרשימה שלה לא תיפתח יותר. ':`<b>${goneDorm}</b> מהשורות שיוסרו מסומנות "צוות פנימיה", והרשימות שלהן לא ייפתחו יותר. `):''}אם זו לא הכוונה, כדאי לבטל ולתקן בקובץ. שורה מזוהה לפי המקצועות והשעה שלה.</div></div>`:''}
    ${uA.length?`<h4>פעילויות חדשות (${uA.length})</h4><p class="small muted">מסמנים בהן אם יש נוכחות. אפשר לשנות גם אחר כך.</p><div class="chips">${uA.map(n=>`<label class="chip"><input type="checkbox" data-na="${esc(n)}" ${acts.find(a=>a.n===n).att?'checked':''}> ${esc(n)}</label>`).join(' ')}</div>`:''}
    ${need.length?`<h4>משגיחים שלא נמצאו בצוות</h4><div class="tl">${need.map(n=>`<div class="it" style="display:flex;gap:8px;align-items:center"><b style="flex:1">${esc(n)}</b><select data-nm="${esc(n)}"><option value="">— בלי משגיח —</option>${ST.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`).join('')}</div>`:''}
-   <div class="btnrow"><button class="btn pri" id="iGo">ייבוא</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+   <div class="btnrow"><button class="btn pri" id="iGo">${goneAtt||goneDorm?'לייבא בכל זאת':'ייבוא'}</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   $('#iGo',m).onclick=async()=>{m.querySelectorAll('[data-na]').forEach(x=>{const a=acts.find(z=>z.n===x.dataset.na);if(a)a.att=x.checked?1:0});m.querySelectorAll('[data-nm]').forEach(x=>mm[x.dataset.nm]=x.value);closeEl(m);
-    const D=ttLocal(),before=JSON.parse(JSON.stringify(D));days.forEach(k=>D[k]=[]);
-    rows.forEach(r=>{const id=uid();let b=r.b;r.d.forEach(k=>D[k].push({id,a:r.a,b:b||'',n:r.n,c:Object.assign({},r.c),m:mm[r.mn]||'',g:!!r.g&&!!mm[r.mn]}))});
-    days.forEach(k=>{D[k].sort((x,y)=>tMin(x.a)-tMin(y.a));D[k].forEach((r,i)=>{if(!r.b){const nx=D[k][i+1];r.b=nx?nx.a:tStr(tMin(r.a)+30)}})});
+    const mode=await ttMode('המערכת של '+(days.length>1?'הימים ':'יום ')+days.map(k=>DAYN[k]).join(', ')+' תוחלף במה שבקובץ.');if(!mode)return;
+    const D=ttLocal(),before=JSON.parse(JSON.stringify(D));
+    days.forEach(k=>{D[k]=N[k].map(n=>{const r=rows[n._r],o={id:n.id,a:n.a,b:n.b,n:n.n,c:n.c,m:mm[r.mn]||'',g:!!r.g&&!!mm[r.mn]};
+      /* the dormitory mark: from the file when it has the column, otherwise as it was */
+      if(r.dm!=null?r.dm:(n._o&&n._o.dorm))o.dorm=1;return o})});
     S.scfg.tt.acts=acts;V.ttd=days.filter(k=>k<5).length?days.filter(k=>k<5):[days[0]];render();
-    const t=ttCfg(),d={'tt.acts':acts},td=today();days.forEach(k=>d['tt.days.'+k]=D[k]);if(t.since!==td){if(t.since)d['tt.hist']=[...t.hist.slice(-19),{since:t.since,days:before}];d['tt.since']=td;S.scfg.tt.since=td}
-    NEXTLOG='יובאה מערכת שעות מאקסל ('+days.map(k=>DAYN[k]).join(',')+')';if(S.scfg.__local){delete S.scfg.__local;await W(put('studycfg','main',{subjects:subjList(),tt:S.scfg.tt}),'יובאה ✓')}else await W(upd('studycfg','main',d),'המערכת יובאה ✓')}};
+    const d={'tt.acts':acts};days.forEach(k=>d['tt.days.'+k]=D[k]);const nv=ttVerNext(days,before,mode,null);if(nv){d['tt.ver']=nv;S.scfg.tt.ver=nv}ttHistDrop(d);
+    NEXTLOG='יובאה מערכת שעות מאקסל ('+days.map(k=>DAYN[k]).join(',')+')'+(mode==='retro'?' (גם לימים שעברו)':'');if(S.scfg.__local){delete S.scfg.__local;await W(put('studycfg','main',{subjects:subjList(),tt:S.scfg.tt}),'יובאה ✓')}else await W(upd('studycfg','main',d),'המערכת יובאה ✓')}};
 
 /* ================= study groups (קבוצות לימוד) =================
    group = {id, y, subj, kind:'l' lesson | 's' seder or prayer (attendance by a mashgiach) | 'g' grades only,
@@ -3129,9 +3385,9 @@ function evIdx(a){const m=new Map();a.forEach(x=>m.set(x.id,x));S.evMap=m}
 function lFromE(e){return{key:e.id,d:e.d,rid:e.r||'',a:e.a,b:e.b,g:e.g||'',act:e.act||'',subj:e.subj||'',cls:e.cls||[],t:e.t||'',m:e.m||''}}
 function dayLessons(d){if(typeof attOn==='function'&&!attOn(d))return [];const out=new Map(),wd=pd(d).getDay(),off=typeof lOff==='function'?lOff:()=>false;
   /* rows of the dormitory staff are marked in their own shared list, not as lessons */
-  (typeof dlyRows==='function'?dlyRows(d,ttRows(wd)):ttRows(wd)).filter(r=>!r.dorm).forEach(r=>{const by={};Object.entries(r.c||{}).forEach(([c,v])=>{if(v)(by[v]=by[v]||[]).push(c)});
+  (typeof dlyRows==='function'?dlyRows(d,ttRowsOn(d)):ttRowsOn(d)).filter(r=>!r.dorm).forEach(r=>{const by={};Object.entries(r.c||{}).forEach(([c,v])=>{if(v)(by[v]=by[v]||[]).push(c)});
     Object.entries(by).forEach(([v,cl])=>{const k=ttKind(v),G=grpList().filter(g=>g.subj===v&&(g.cls||[]).some(c=>cl.includes(c)));
-      const one=(g,act,t)=>{if(typeof calOff==='function'&&calOff(d,r.a))return;if(off(d,r.a))return;const key=d+'_'+r.id+'_'+(g?g.id:'a'+hashS(v));out.set(key,{key,d,rid:r.id,a:r.a,b:r.b,g:g?g.id:'',act,subj:v,cls:g?(g.cls||[]).filter(c=>cl.includes(c)):cl,t:t||'',m:r.m||'',dl:r.dl?1:0})};
+      const one=(g,act,t)=>{if(typeof calOff==='function'&&calOff(d,r.a))return;if(off(d,r.a))return;if(ytOff(d,r.a))return;if(typeof poolOff==='function'&&poolOff(d,r.a))return;const key=d+'_'+r.id+'_'+(g?g.id:'a'+hashS(v));out.set(key,{key,d,rid:r.id,a:r.a,b:r.b,g:g?g.id:'',act,subj:v,cls:g?(g.cls||[]).filter(c=>cl.includes(c)):cl,t:t||'',m:r.m||'',dl:r.dl?1:0})};
       if(k==='l')G.filter(g=>(g.kind||'l')==='l').forEach(g=>one(g,'',g.t));
       else if(k==='a'){const GS=G.filter(g=>g.kind==='s');if(GS.length)GS.forEach(g=>one(g,v,g.t||r.m));else one(null,v,r.m)}})});
   ((S.attByD&&S.attByD.get(d))||[]).forEach(e=>{if(!off(d,e.a))out.set(e.id,lFromE(e))});
@@ -3259,8 +3515,8 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
   return `${typeof dlyBan==='function'?dlyBan(d):''}${mashCard()}${myPullsCard()}${P.length?apprCard(P):''}${studyAdm()?taskCard():''}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar dnav"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
-   <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}
-   ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));return o?'🧳 '+esc(o.n)+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
+   <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof poolBan==='function'?poolBan(d):''}
+   ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));return o?'🧳 '+esc(o.n)+'. אין שיעורים.':isYT(d)?'🕯 '+esc(ytOf(d))+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
    ${canTeach()?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px">${d===today()?'<button class="btn sm" data-act="plNew">🙋 לקחת בחורים אליי</button>':''}${(tid||all_)&&d<=today()?'<button class="btn sm" data-act="lExtra">＋ שיעור שלא במערכת השעות</button>':''}</div>`:''}</div>
   ${all_?exitCard():''}${cur?lPanel(cur):''}${myWeekCard()}${all_?boardCard(all,cur,d):''}${evCard()}${all_?evtCard():''}${all_?attRepCard():''}`}
 
@@ -3861,6 +4117,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
    <div class="card dc"><h3>ציונים: מי הזין לאחרונה</h3>${GR.length?GR.slice(0,6).map(o=>row(`<b>${esc(o.tn)}</b><div class="small muted">${esc([...o.sub].slice(0,2).join(' · '))}${o.sub.size>2?' ועוד':''}</div>`,`${o.n} ציונים<br>${esc(dAgo(o.last))}`)).join('')+more(GR,6):'<div class="muted small">לא הוזנו ציונים בשבוע האחרון.</div>'}
      ${NG.length?`<div class="dsub">מבחנים שעברו ועדיין אין בהם ציונים (${NG.length})</div>${NG.slice(0,4).map(x=>row(esc(x.e.subj)+' · שיעור '+esc(x.c),esc(hW(x.e.date)),`data-act="dGr" data-c="${esc(x.c)}" data-s="${esc(x.e.subj)}"`)).join('')}${more(NG,4)}`:''}</div>
    <div class="card dc"><h3>חיסורים ואיחורים בשבוע האחרון</h3>${ST.length?ST.slice(0,7).map(x=>row(`${esc(stN(x.sid))} <span class="muted small">${esc(stC(x.sid))}</span>`,[x.ab?x.ab+' חיס׳':'',x.lt?x.lt+' איח׳':''].filter(Boolean).join(' · '))).join('')+more(ST,7)+`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dStu">לדוח הנוכחות המלא</button></div>`:'<div class="dok">✓ לא נרשמו חיסורים או איחורים השבוע</div>'}</div>
+   ${typeof dormSumCard==='function'?dormSumCard():''}
    <div class="card dc"><h3>בשבוע הקרוב</h3>${EX.length||CA.length?`${CA.slice(0,3).map(e=>row('📅 '+esc(e.n),esc(hW(e.d)))).join('')}${EX.slice(0,6).map(e=>row(`📝 ${esc(e.subj)} <span class="muted small">${esc((e.cls||[]).join(', ')||'כל השיעורים')}</span>`,esc(hW(e.date)))).join('')}${more(EX,6)}`:'<div class="muted small">אין מבחנים או אירועים בשבוע הקרוב.</div>'}</div>
    ${LG.length?`<div class="card dc"><h3>שינויים אחרונים</h3>${LG.map(x=>row(`${esc(x.text||'')}<div class="small muted">${esc(x.who||'')}</div>`,esc(dAgo(x.ts)))).join('')}</div>`:''}
   </div>`}
@@ -3986,8 +4243,9 @@ function sunsetMin(d){const D=pd(d),y=D.getFullYear(),mo=D.getMonth(),da=D.getDa
   const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g)),de=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
   const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat)*Math.cos(de))-Math.tan(lat)*Math.tan(de))/rad;let off=120;
   try{off=(+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(new Date(Date.UTC(y,mo,da,12)))%24-12)*60}catch(e){}return 720-4*(lng-ha)-eq+off}
-function motzash(){const t=ilNow();return t.wd===6&&t.h*60+t.mi>=sunsetMin(today())+45}
-const dlyW=()=>(IS_OWNER||modLv('study')>=4)&&platW()&&!yearRO()&&(!shabLock()||motzash());
+/* after nightfall at the end of Shabbat or Yom Tov, when the next day is an ordinary one */
+function motzash(){const t=ilNow(),s=ilDate();return holyDay(s)&&!holyDay(addDays(s,1))&&t.h*60+t.mi>=sunsetMin(s)+45}
+const dlyW=()=>(IS_OWNER||modLv('study')>=4)&&platW()&&!yearRO()&&!shabLock();
 const dlyHM=n=>{n=Math.round(+n||0);return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
 const dlyNm=r=>Object.values(r.c||{}).find(Boolean)||r.n||'';
 /* the farbrengen of the evening before: the morning after it starts late. A farbrengen during the day of Shabbat does not move Sunday */
@@ -4018,7 +4276,7 @@ function dlyApply(rows,D,tp){const c=dlyCfg(),L=tMin(c.L);if(!D)return rows;tp=t
 function dlyRows(d,rows){const x=dlyDay(d);return x?dlyApply(rows,x.D):rows}
 /* the day a change is usually made for: tomorrow; after midnight, the morning that is about to start */
 function dlyNext(){const t=today();let d=ilNow().h<6?t:addDays(t,1);if(pd(d).getDay()===6)d=addDays(d,1);return d}
-function dlyTable(d,D){const L=tMin(dlyCfg().L),M=ttRows(pd(d).getDay()).filter(r=>tMin(r.a)<L),by=new Map(dlyApply(M,D).map(r=>[r.id,r]));
+function dlyTable(d,D){const L=tMin(dlyCfg().L),M=ttRowsOn(d).filter(r=>tMin(r.a)<L),by=new Map(dlyApply(M,D).map(r=>[r.id,r]));
   if(!M.length)return '<div class="small muted">אין ביום הזה שורות במערכת השעות לפני '+esc(dlyCfg().L)+'.</div>';
   return `<table class="dlyt"><thead><tr><th></th><th>רגיל</th><th>${D?'ביום הזה':''}</th></tr></thead><tbody>${M.map(r=>{const n=by.get(r.id);
     return `<tr><td>${esc(dlyNm(r))}</td><td>${esc(r.a)}–${esc(r.b)}</td><td>${!D?'':n?'<b>'+esc(n.a)+'–'+esc(n.b)+'</b>':'<span class="muted">מבוטל</span>'}</td></tr>`}).join('')}
@@ -4101,8 +4359,9 @@ const ltOldEdit=()=>{const c=CFG();return !!c.letterTpl&&/נערך באפליק�
 const ltTplB64=()=>{const c=CFG();return c.letterTpl&&!ltOldEdit()?c.letterTpl:LETTER_TPL_B64};
 
 /* ---- the task line: the wording of the task chosen for the late (CFG().taskText = {task: wording}).
-   Changing the task of a late changes the letter at once. A task without a wording of its own gets the sentence of the original letter;
-   a wording left empty on purpose means no task line ---- */
+   Changing the task of a late changes the letter at once. Only the task named "החתמת מכתב" starts with the signing sentence of the original letter.
+   A task without a wording, a wording left empty on purpose, and a late without a task: no "required" part in the letter (its heading goes too),
+   and the first and the last of these are flagged, so that a letter never asks for something the task is not ---- */
 const LT_TASK0="חזרת בנכם שיחי' לישיבה בתאריך {{יום_חזרה_הבאה}} {{תאריך_חזרה_הבאה}} בשעה {{שעת_חזרה_הבאה}} תתאפשר רק באמצעות מכתב זה מודפס וחתום על ידכם ועל ידו.";
 const LT_TASK3="נדרשת שיחה של ההורים עם הרב שמח לפני החזרה.\nאין לחזור לישיבה ללא אישור מהרב שמח.";
 /* built-in wordings by the name of the task; a task added with one of these names starts with its wording */
@@ -4110,14 +4369,16 @@ const LT_TT={'החתמת מכתב':LT_TASK0,'שיחת הורים עם הרב ש�
 /* the wording of a task: what was typed and not saved yet, what was saved, the earlier per-level wording of the level whose automatic task it is, or the built-in one */
 function ltTaskText(t){if(V.tkD&&V.tkD[t]!=null)return V.tkD[t];const c=CFG(),T=c.taskText||{};if(T[t]!=null)return String(T[t]);
   const L=c.ltTask,i=(c.ladder||[]).findIndex(l=>l.task===t);if(L&&i>=0&&L[i+1]!=null)return String(L[i+1]);return LT_TT[t]!=null?LT_TT[t]:null}
-function ltTaskLinesFor(task){const v=task?ltTaskText(task):null;return String(v==null?LT_TASK0:v).split(/\n+/).map(z=>z.trim()).filter(Boolean)}
+function ltTaskLinesFor(task){const v=task?ltTaskText(task):null;return String(v==null?'':v).split(/\n+/).map(z=>z.trim()).filter(Boolean)}
+/* why the letter has no "required" part, when it is not on purpose: 'none' = the late has no task, 'text' = the task has no wording yet */
+const ltTaskMiss=task=>!task?'none':ltTaskText(task)==null?'text':'';
 /* a saved wording without the line of earlier lates gets it back, after the paragraph that explains how the time is recorded */
 const LT_HIST_P="{{רק_באיחור_חוזר}}יצוין כי זהו האיחור ה{{מספר_סידורי}} של {{שם_פרטי}} שיחי'. איחורים קודמים: {{איחורים_קודמים}}";
 function ltHistEnsure(doc){const P=[...doc.getElementsByTagNameNS(WNS,'p')];if(P.some(p=>ptext(p).includes('{{איחורים_קודמים}}')))return;
   const a=P.find(p=>/הגיע בזמן הנקוב/.test(ptext(p)))||P.find(p=>ptext(p).includes('{{פרט_הגעה}}'));if(!a)return;a.parentNode.insertBefore(mkPara(doc,a,LT_HIST_P),a.nextSibling)}
 function ltInsert(doc,lv,M){ltHistEnsure(doc);const P=[...doc.getElementsByTagNameNS(WNS,'p')],K='{{שורת_המטלה}}',own=P.find(p=>ptext(p).includes(K));
   if(!own){if(typeof lvInsert==='function')lvInsert(doc,lv);return}
-  const L=ltTaskLinesFor(M&&M['מטלה']);if(!L.length){own.parentNode.removeChild(own);return}
+  const L=ltTaskLinesFor(M&&M['מטלה']);if(!L.length){const hd=own.previousElementSibling;if(hd&&hd.localName==='p'&&/הנדרש/.test(ptext(hd))&&/:\s*$/.test(ptext(hd)))hd.parentNode.removeChild(hd);own.parentNode.removeChild(own);return}
   let prev=own;L.slice(1).forEach(ln=>{const q=mkPara(doc,own,ln);own.parentNode.insertBefore(q,prev.nextSibling);prev=q});setParaText(own,ptext(own).replace(K,L[0]))}
 /* the earlier lates that are listed: from this level on, also the ones from before the counting date (0 = never) */
 const ltHistFrom=()=>{const v=CFG().ltHistFrom;return v==null?2:+v};
@@ -4278,7 +4539,7 @@ const offTxt=x=>!x.a&&!x.b?'כל היום':!x.a?'עד '+x.b:!x.b?'מ־'+x.a:x.a+
 
 /* the lessons of a day without the cancellations: to show what a cancellation removes */
 function offLessons(d){const s=S.scfg;if(!s)return[];const o=s.off;s.off=Object.assign({},o||{},{[d]:[]});try{return dayLessons(d)}finally{s.off=o}}
-ACT.offEd=el=>{if(!canStudyA())return;let d=el.dataset.d||V.myD||today();const ga=el.dataset.a||'',gb=el.dataset.b||'',gap=!!el.dataset.gap;
+ACT.offEd=el=>{if(!canStudySet())return;let d=el.dataset.d||V.myD||today();const ga=el.dataset.a||'',gb=el.dataset.b||'',gap=!!el.dataset.gap;
   /* the range it opens with: from a gap that was found, or the whole day */
   const k0=!ga&&!gb?'all':!ga&&gb==='14:30'?'am':ga==='14:30'&&!gb?'pm':'h';
   const m=modal(`<h3>ביטול שיעורים</h3>${gap?`<div class="lwarn small" style="margin-bottom:8px">ב${esc(hW(d))}, ${esc(offTxt({a:ga,b:gb}))}, לא נרשמה נוכחות אצל אף אחד מהצוות. אם השיעורים לא התקיימו, מוסיפים סיבה ומאשרים.</div>`:''}<p class="small muted">שיעורים שבוטלו לא נדרשת בהם נוכחות, הם לא נספרים בדוחות, והמורים לא מקבלים עליהם תזכורת. אפשר לבטל גם בדיעבד.</p>
@@ -4299,19 +4560,19 @@ ACT.offEd=el=>{if(!canStudyA())return;let d=el.dataset.d||V.myD||today();const g
   $('#ofS',m).onclick=async()=>{const r=rng();if(r.a&&r.b&&tMin(r.b)<=tMin(r.a)){toast('שעת הסיום לפני שעת ההתחלה','err');return}
     const x={a:r.a,b:r.b,why:$('#ofW',m).value.trim(),by:myName()||'',at:Date.now()},nx=[...offOf(d),x];LASTCOL='studycfg';NEXTLOG='בוטלו שיעורים: '+hW(d)+' · '+offTxt(x)+(x.why?' · '+x.why:'');
     if(await W(S.scfg?upd('studycfg','main',{['off.'+d]:nx}):put('studycfg','main',{subjects:subjList(),off:{[d]:nx}}),'השיעורים בוטלו ✓'))closeEl(m)}};
-ACT.attFromEd=()=>{if(!canStudyA())return;const m=modal(`<h3>תחילת רישום הנוכחות</h3><p class="small muted">לפני התאריך הזה אין במערכת שיעורים ולא נדרשת נוכחות, ומה שנרשם לפניו לא נספר בדוחות.</p>
+ACT.attFromEd=()=>{if(!canStudySet())return;const m=modal(`<h3>תחילת רישום הנוכחות</h3><p class="small muted">לפני התאריך הזה אין במערכת שיעורים ולא נדרשת נוכחות, ומה שנרשם לפניו לא נספר בדוחות.</p>
    <div class="frm"><label class="fld"><span>מתאריך</span>${dIn('afD',attFrom())}</label></div><div class="btnrow"><button class="btn pri" id="afS">שמור</button><button class="btn" data-close>סגור</button></div>`,'sm');
   $('#afS',m).onclick=async()=>{const v=$('#afD',m).value;if(!v){toast('חסר תאריך','err');return}LASTCOL='studycfg';NEXTLOG='תחילת רישום הנוכחות: '+hW(v);
     if(await W(S.scfg?upd('studycfg','main',{attFrom:v}):put('studycfg','main',{subjects:subjList(),attFrom:v}),'נשמר ✓'))closeEl(m)}};
 /* the card on the overview */
-function offCard(){if(!studyAdm())return '';const t=today(),w=canStudyA(),o=(S.scfg&&S.scfg.off)||{};
+function offCard(){if(!studyAdm())return '';const t=today(),w=canStudySet(),o=(S.scfg&&S.scfg.off)||{};
   const L=Object.keys(o).filter(d=>d>=addDays(t,-14)&&d<=addDays(t,30)&&offOf(d).length).sort();
   return `<div class="card dc"><h3>ביטול שיעורים</h3>
    <div class="drow"><span>רישום הנוכחות ${attFrom()>t?'יתחיל':'התחיל'} ב<b>${esc(hW(attFrom()))}</b></span><span class="dm">${w?'<button class="btn sm" data-act="attFromEd">שינוי</button>':''}</span></div>
    ${L.map(d=>`<div class="drow ${w?'clk':''}" ${w?`data-act="offEd" data-d="${d}"`:''}><span>${esc(hW(d))}</span><span class="dm">${offOf(d).map(x=>esc(offTxt(x))+(x.why?' · '+esc(x.why):'')).join('<br>')}</span></div>`).join('')}
    ${w?'<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="offEd">ביטול שיעורים ביום מסוים</button></div>':''}</div>`}
 /* on the lessons screen: what was cancelled on the day, and the button for the office */
-function offBan(d){const L=offOf(d),pre=!attOn(d),w=canStudyA()&&studyAdm();
+function offBan(d){const L=offOf(d),pre=!attOn(d),w=canStudySet()&&studyAdm();
   if(!L.length&&!pre&&!w)return '';
   if(pre)return `<div class="card dlyb small">היום הזה לפני תחילת רישום הנוכחות (${esc(hW(attFrom()))}), ולכן אין בו שיעורים.</div>`;
   return L.length||w?`<div class="small" style="margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${L.length?`<span>🚫 בוטלו שיעורים: ${L.map(x=>esc(offTxt(x))+(x.why?' · '+esc(x.why):'')).join(', ')}</span>`:''}${w?`<button class="btn sm" data-act="offEd" data-d="${d}">ביטול שיעורים ביום הזה</button>`:''}</div>`:''}
@@ -4364,7 +4625,7 @@ function vSettings(){const cfg=CFG(),w=canSet()&&platW(),dis=w?'':'disabled',sec
 function trCard(w){const c=CFG(),lad=c.ladder||[],dis=w?'':'disabled',TM=S.team.filter(t=>!t.bot&&!t.blk&&t.role!=='owner'&&tMods(t).late>=2&&tMods(t).late<3);
   return `<div class="card"><h3>רשימת הטיפולים</h3><p class="small muted">באיחור חדש הטיפול נבחר לבד לפי מספר האיחור, והמשפט שלו נכנס למכתב אחרי "הנדרש, טרם חזרתו לישיבה:", מודגש על רקע צהוב. אפשר כמה שורות, וסימנים כמו {{תאריך_חזרה_הבאה}}. משפט ריק: בלי שורה כזו במכתב.</p>
    ${c.tasks.map((t,i)=>{const v=ltTaskText(t),m=tkMeta(t);return `<div class="tkr"><div class="bar" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(t)}</b><span class="bar" style="flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ltPvT" data-i="${i}">👁 מכתב לדוגמה</button>${w?`<button class="x" data-act="renTask" data-i="${i}" title="שינוי השם">✎</button><button class="x" data-act="rmTask" data-i="${i}" title="הסרה">✕</button>`:''}</span></div>
-     <textarea id="tkt${i}" data-tk="${i}" data-in="tkTxt" rows="2" ${dis} placeholder="${v==null?esc(LT_TASK0):''}">${esc(v==null?'':v)}</textarea>${v==null?'<div class="small muted">עדיין בלי משפט משלו: נכנס המשפט של המכתב המקורי.</div>':''}
+     <textarea id="tkt${i}" data-tk="${i}" data-in="tkTxt" rows="2" ${dis} placeholder="${v==null?'מה נדרש מההורים או מהבחור בטיפול הזה':''}">${esc(v==null?'':v)}</textarea>${v==null?`<div class="small" style="color:var(--wait)">⚠ עדיין בלי משפט. במכתב ובהודעה להורים לא יופיע החלק "הנדרש, טרם חזרתו לישיבה"${m.let?', למרות שנשלח עליו מכתב':''}.</div>`:''}
      <div class="bar" style="margin-top:6px;gap:6px"><span class="small muted">נבחר לבד באיחור:</span>${[0,1,2,3].map(k=>`<button type="button" class="btn sm ${lad[k]&&lad[k].task===t?'pri':''}" ${dis} data-act="trLv" data-i="${i}" data-l="${k}">${['ראשון','שני','שלישי','רביעי ומעלה'][k]}</button>`).join('')}</div>
      <div class="bar" style="margin-top:6px;gap:14px"><label class="small"><input type="checkbox" data-ch="trLet" data-i="${i}" ${m.let?'checked':''} ${dis}> נשלח עליו מכתב להורים</label><label class="small"><input type="checkbox" data-ch="trMgr" data-i="${i}" ${m.mgr?'checked':''} ${dis}> רק מנהל או משגיח ראשי מסמן שבוצע</label></div></div>`}).join('')}
    ${w?`<div class="bar" style="margin-top:10px"><input class="grow" id="newTask" placeholder="טיפול חדש…"><button class="btn" data-act="addTask">הוסף</button></div><div class="small muted" style="margin-top:6px">השינויים נשמרים לבד. <b id="tkSt"></b></div>`:''}</div>
@@ -4407,17 +4668,18 @@ const dormOpen=s=>!(s.src==='tt'&&s.d===today()&&tMin(s.a)!=null&&nowMin()<tMin(
 /* extra staff of a special trip get the dormitory area only on its days */
 const dormX=()=>{const me=dormMe(),t=today(),y=addDays(t,-1);return (S.dormAll||[]).some(x=>(x.x||[]).includes(me)&&x.d>=y)||(typeof calAll==='function'&&calAll().some(e=>(e.staff||[]).includes(me)&&(e.d2||e.d)>=y))};
 /* Friday: until candle lighting (18 minutes before sunset); Shabbat: until it ends. The rest of the staff stays locked from Friday 13:00 */
-function dormShab(){const t=ilNow(),m=t.h*60+t.mi;if(t.wd===5)return typeof sunsetMin==='function'&&m>=sunsetMin(today())-18;if(t.wd===6)return !(typeof motzash==='function'&&motzash());return false}
+/* Shabbat and Yom Tov: closed from candle lighting on the eve until nightfall at the end (when the next day is an ordinary one) */
+function dormShab(){const t=ilNow(),m=t.h*60+t.mi,s=ilDate();if(holyDay(s))return !(typeof motzash==='function'&&motzash());if(holyDay(addDays(s,1)))return typeof sunsetMin==='function'&&m>=sunsetMin(s)-18;return false}
 const dStu=cls=>S.students.filter(s=>s.active!==false&&(!cls||cls.includes(s.cls))).sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'));
 const dIds=L=>{const A=new Set(L||[]);return S.students.filter(s=>A.has(s.id)).sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'))};
 
 function dormSess(d){if(!d)return[];const out=[],wd=pd(d).getDay(),cl=CFG().classes;
-  if(typeof attOn!=='function'||attOn(d)){const R=typeof dlyRows==='function'?dlyRows(d,ttRows(wd)):ttRows(wd);
+  if(typeof attOn!=='function'||attOn(d)){const R=typeof dlyRows==='function'?dlyRows(d,ttRowsOn(d)):ttRowsOn(d);
     R.filter(r=>r.dorm).forEach(r=>{if(typeof calOff==='function'&&calOff(d,r.a))return;if(typeof lOff==='function'&&lOff(d,r.a))return;
       const c=Object.keys(r.c||{}).filter(k=>r.c[k]),C=dCfg()[r.id]||{};out.push({id:d+'_t'+r.id,d,src:'tt',rid:r.id,name:C.n||(typeof dlyNm==='function'?dlyNm(r):r.n)||'פעילות',a:C.o||r.a,b:r.b,dl:C.l||'',cls:c.length?c:cl})})}
   (typeof calAll==='function'?calAll():[]).forEach(e=>{if(!(e.k==='farb'?e.dorm!==0:e.dorm))return;if(d<e.d||d>(e.d2||e.d))return;
     out.push({id:d+'_c'+e.id,d,src:'cal',name:e.n,a:/^\d{1,2}:\d{2}/.test(e.tm||'')?e.tm:'',tm:e.tm||'',cls:cl,x:e.staff||[]})});
-  (S.dormAll||[]).filter(x=>x.src==='pool'&&x.d===d).forEach(x=>out.push(Object.assign({},x,{cls:cl})));
+  (S.dormAll||[]).filter(x=>x.src==='pool'&&x.d===d&&!x.gone).forEach(x=>out.push(Object.assign({},x,{cls:cl})));
   const tm=s=>{const v=tMin(s.a);return v==null?(/מוצא/.test(s.tm||'')?1300:900):v};return out.sort((p,q)=>tm(p)-tm(q))}
 function dormSeen(s){const me=dormMe();return dormLv()>=1||((dormDoc(s.id)||{}).x||s.x||[]).includes(me)||(s.src==='pool'&&((dormDoc(s.id)||s).B||[]).some(b=>(b.st||[]).includes(me)))}
 function dormLists(s){if(s.src!=='pool')return[{k:'all',t:'כל הרשימה',L:dStu(s.cls)}];
@@ -4443,7 +4705,7 @@ function vDorm(){dormSub();const t=today(),d=V.dD||t,SS=dormSess(d).filter(dormS
   const chips=SS.length?`<div class="lchips">${SS.map(s=>{const n=dormCnt(s,dormDoc(s.id));return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${n?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small>${DSRC[s.src]||''}${n?' · ✓ '+n:''}</small></button>`}).join('')}</div>`
     :`<div class="muted small">אין ביום הזה זמנים של צוות הפנימיה.${dormLv()>=3?' הזמנים נפתחים לפי שורות במערכת השעות שמסומנות "צוות פנימיה", התוועדויות ואירועים מסומנים בלוח השנה, ויציאות לבריכה.':''}</div>`;
   return `${dormShab()?'<div class="card dlyb"><b>🕯 שבת</b> · אין הזנה עד מוצאי שבת.</div>':''}<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">נוכחות צוות הפנימיה</h3>${nav}</div>
-   <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${chips}</div>${cur?dormPanel(cur):''}${dormLv()>=3?dormInfo():''}`}
+   <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${chips}</div>${cur?dormPanel(cur):''}${dormLv()>=3?dormSumCard()+dormInfo():''}`}
 function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)return '';const lk=LS.some(l=>l.k===V.dL)?V.dL:LS[0].k;V.dL=lk;
   const L=LS.find(l=>l.k===lk),M=((doc.m||{})[lk])||{},w=dormCanW(s),op=dormOpen(s),cf=mvF('dcl'),q=norm(V.dq||'');let A=L.L;if(cf)A=A.filter(x=>cf.has(x.cls));
   const st=x=>{const v=M[x.id];if(v&&v.s)return v.s;return dormExit(x.id,s)?'ex':''};
@@ -4510,9 +4772,33 @@ function dormStrip(btn,s,sid){lStripClose();const base=tMin(s.dl),isT=s.d===toda
 const _dpH={};
 function dormPoolSync(T){if(!T||!T.date||!canTripW()||typeof tModel!=='function')return;const M=tModel(T);
   const B=M.B.map(b=>({k:b.id,n:b.name,st:(b.st||[]).slice(),s:b.L.filter(s=>tSt(T,s.id)!=='out').map(s=>s.id),r:b.L.filter(s=>!['out','noret'].includes(tSt(T,s.id))).map(s=>s.id)}));
-  const all=[...new Set(B.flatMap(b=>b.s))],x=[...new Set(B.flatMap(b=>b.st))],d={d:T.date,src:'pool',name:'יציאה לבריכה',B,all,x},h=JSON.stringify(d),id='pool_'+T.id,cur=dormDoc(id);
-  if(_dpH[id]===h)return;if(cur&&JSON.stringify({d:cur.d,src:cur.src,name:cur.name,B:cur.B,all:cur.all,x:cur.x})===h){_dpH[id]=h;return}
+  const all=[...new Set(B.flatMap(b=>b.s))],x=[...new Set(B.flatMap(b=>b.st))],d={d:T.date,src:'pool',name:'יציאה לבריכה',B,all,x,a:T.tO||'',b:T.tB||'',gone:0},h=JSON.stringify(d),id='pool_'+T.id,cur=dormDoc(id);
+  if(_dpH[id]===h)return;if(cur&&JSON.stringify({d:cur.d,src:cur.src,name:cur.name,B:cur.B,all:cur.all,x:cur.x,a:cur.a||'',b:cur.b||'',gone:cur.gone||0})===h){_dpH[id]=h;return}
   _dpH[id]=h;FBX().batch([{c:'dorm',id,d,merge:true}]).catch(e=>{delete _dpH[id];console.warn('dorm pool',e)})}
+/* an outing that was deleted: its list closes, and its hours no longer cancel lessons */
+function dormPoolGone(tid){const id='pool_'+tid;if(!dormDoc(id))return;delete _dpH[id];FBX().batch([{c:'dorm',id,d:{gone:1,a:'',b:''},merge:true}]).catch(e=>console.warn('dorm pool',e))}
+/* lessons of the timetable are off between the hours of a pool outing. The hours are kept on its shared list, which every user can read */
+const poolOf=d=>(S.dormAll||[]).find(x=>x.src==='pool'&&x.d===d&&!x.gone&&x.a&&x.b)||null;
+const poolOff=(d,hm)=>{const p=poolOf(d),m=tMin(hm);return !!p&&m!=null&&m>=tMin(p.a)&&m<tMin(p.b)};
+const poolBan=d=>{const p=poolOf(d);return p?`<div class="small" style="margin:0 0 8px">🏊 יציאה לבריכה ${esc(p.a)}–${esc(p.b)}. בשעות האלה אין שיעורים.</div>`:''};
+
+/* ---------- summary of the dorm lists: who was missing and who came late ---------- */
+const DLK=k=>/^go_/.test(k)?'עלייה לאוטובוס':k==='pool'?'בבריכה':/^back_/.test(k)?'חזרה לאוטובוס':'';
+function dormStats(a,b){const R=[],by=new Map(),stu=new Map(S.students.map(s=>[s.id,s]));
+  (S.dormAll||[]).forEach(x=>{if(x.id==='cfg'||x.gone||!x.d||x.d<a||x.d>b||!x.m)return;
+    Object.entries(x.m).forEach(([k,o])=>Object.entries(o||{}).forEach(([sid,v])=>{if(!v||!v.s)return;const st=stu.get(sid);if(!st)return;const late=v.s==='v'&&(v.m||0)>0;if(v.s!=='x'&&!late)return;
+      R.push({d:x.d,a:x.a||'',n:x.name||'',l:DLK(k),sid,nm:st.name,cls:st.cls||'',x:v.s==='x',m:late?v.m:0,t:v.t||'',by:v.by||''});
+      const q=by.get(sid)||{sid,nm:st.name,cls:st.cls||'',x:0,lt:0,min:0};if(v.s==='x')q.x++;else{q.lt++;q.min+=v.m}by.set(sid,q)}))});
+  R.sort((p,q)=>p.d<q.d?1:p.d>q.d?-1:String(p.a).localeCompare(String(q.a))||String(p.nm).localeCompare(String(q.nm),'he'));
+  return{R,B:[...by.values()].sort((p,q)=>(q.x*2+q.lt)-(p.x*2+p.lt)||String(p.nm).localeCompare(String(q.nm),'he'))}}
+function dormSumCard(){dormSub();const t=today(),w=addDays(t,-6),S7=dormStats(w,t);if(!S7.R.length&&!(S.dormAll||[]).some(x=>x.id!=='cfg'&&x.m))return '';
+  const B=S7.B,nx=B.reduce((n,q)=>n+q.x,0),nl=B.reduce((n,q)=>n+q.lt,0),all=V.dSumAll,L=all?B:B.slice(0,7);
+  return `<div class="card dc"><h3>פנימיה: חסרים ואיחורים בשבוע האחרון</h3>${B.length?`<div class="small muted" style="margin-bottom:6px">${nx} סימוני "חסר" · ${nl} איחורים · ${B.length} בחורים</div>${L.map(q=>`<div class="drow"><span>${esc(q.nm)} <span class="muted small">${esc(q.cls)}</span></span><span class="dm">${[q.x?q.x+' חסר':'',q.lt?q.lt+' איח׳ ('+q.min+' דק׳)':''].filter(Boolean).join(' · ')}</span></div>`).join('')}${B.length>7?`<div class="btnrow" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" data-act="dSumAll">${all?'להציג פחות':'להציג את כל '+B.length}</button></div>`:''}`:'<div class="dok">✓ בשבוע האחרון לא סומנו חסרים או איחורים</div>'}
+   <div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dormXlsx">⬇ אקסל מפורט</button></div></div>`}
+ACT.dSumAll=()=>{V.dSumAll=!V.dSumAll;render()};
+ACT.dormXlsx=()=>{const A=dormStats('0000-00-00','9999-99-99'),DW=['א','ב','ג','ד','ה','ו','ש'];if(!A.R.length){toast('אין עדיין חסרים או איחורים ברשימות הפנימיה');return}
+  xlsxSave([{name:'סיכום לפי בחור',rows:[['בחור','שיעור','חסר (פעמים)','איחורים (פעמים)','סך דקות איחור'],...A.B.map(q=>[q.nm,q.cls,q.x,q.lt,q.min])]},
+    {name:'פירוט',rows:[['תאריך','יום','תאריך עברי','שעה','פעילות','רשימה','בחור','שיעור','מצב','דקות איחור','שעת הגעה','סימן'],...A.R.map(r=>[pd(r.d),DW[pd(r.d).getDay()],hW(r.d),r.a,r.n,r.l,r.nm,r.cls,r.x?'חסר':'איחור',r.x?'':r.m,r.t,r.by])]}],fname('פנימיה - חסרים ואיחורים - '+today())+'.xlsx')};
 /* the extra staff of a calendar event: written on its sessions, so that they can mark */
 function dormCalX(e){if(!e||!(e.staff||[]).length)return;const ops=[];for(let d=e.d;d<=(e.d2||e.d);d=addDays(d,1))ops.push({c:'dorm',id:d+'_c'+e.id,d:{d,src:'cal',name:e.n,x:e.staff},merge:true});FBX().batch(ops).catch(er=>console.warn('dorm cal',er))}
 
@@ -4525,6 +4811,7 @@ function alerts(){
     if(!S.returns.some(r=>r.date>=t)){let hm='';try{hm=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long'}).format(new Date())}catch(e){}
       const open=dv().rows.some(x=>x.counted&&(x.status==='wait'||x.status==='prog'));add(open&&hm!=='Av'?'warn':'info','core','אין חזרה עתידית רשומה. בלי זה המכתבים להורים לא יידעו מתי להחזיר את המכתב החתום','cret')}
     const nt=S.returns.filter(r=>r.date>=t&&!r.time).length;if(nt)add('warn','core',nt+' חזרות עתידיות בלי שעה נדרשת','cret');
+    if(canCoreW()&&typeof calRetMiss==='function'){const M=calRetMiss().length;if(M)add('warn','core',(M===1?'חזרה אחת מלוח השנה עוד לא רשומה':M+' חזרות מלוח השנה עוד לא רשומות')+' ב"חזרות"','ccal')}
     const np=act.filter(s=>!(s.phone||s.phone2)).length;if(np)add('info','core',np+' בחורים בלי טלפון של ההורים','cstu:tel');
     const nm=act.filter(s=>!(s.email||s.email2)).length;if(nm)add('info','core',nm+' בחורים בלי מייל של ההורים','cstu:mail');
     const nb=act.filter(s=>stuBad(s).length).length;if(nb)add('info','core',nb+' בחורים שמספר הטלפון או המייל של ההורים נראה שגוי','cstu:bad');
@@ -4532,6 +4819,8 @@ function alerts(){
     if(tp)add('info','core',tp+' מורים בלי טלפון','ctea');if(te)add('info','core',te+' מורים בלי מייל. בלי מייל אי אפשר לשלוח להם הודעות במייל','ctea');if(tb)add('info','core',tb+' מורים שהטלפון או המייל שלהם נראה שגוי','ctea')}
   if(modLv('late')>=1){
     const d=dv(),cnt=d.rows.filter(x=>x.counted);
+    /* a treatment that a letter goes out on, and has no sentence: the letter would not say what is required */
+    if(canSet()&&typeof ltTaskMiss==='function'){const tn=(CFG().tasks||[]).filter(t=>tkMeta(t).let&&ltTaskMiss(t)==='text');if(tn.length)add('warn','late',(tn.length===1?'לטיפול "'+tn[0]+'" אין':'ל־'+tn.length+' טיפולים אין')+' משפט במכתב. המכתב שלו יוצא בלי החלק "הנדרש"','set:tr')}
     const mi=d.rows.filter(x=>x.min==null).length;if(mi)add('warn','late',mi+' איחורים בלי שעת הגעה או דקות','care:miss');
     const od=cnt.filter(x=>x.overdue).length;if(od)add('warn','late',od+' איחורים ממתינים להחלטה יותר מ-'+cfg.remind+' ימים','care:wait');
     const pn=cnt.filter(x=>x.status==='pend').length;if(pn&&canAppr())add('warn','late',pn+' סימוני "ביניים" ממתינים לאישור','care:pend');
@@ -4575,6 +4864,7 @@ ACT.alerts=()=>{const A=alerts();try{localStorage.setItem('alDay',today())}catch
 function alGo(go){go=String(go||'');
   /* a gap without attendance: the cancelling window, with the range already filled in */
   if(go.startsWith('offgap:')){const[d,a,b]=go.slice(7).split('|');V.mod='study';V.tab='dash';setTimeout(()=>{if(ACT.offEd)ACT.offEd({dataset:{d,a:a||'',b:b||'',gap:'1'}})},150);return}
+  if(go==='set:tr'){V.mod='late';V.tab='set';V.setSec='tr';return}
   const[tab,st]=go.split(':');
     V.tab=tab;if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){V.gAud=false;if(st){const[gc,gs,gg]=st.split('|');V.gc=gc;V.gs=gs;V.gg=gg||ggMine(gc,gs)}}
     else if(tab==='grp'){V.gHi=st||'';const L=st&&typeof gWrong==='function'?gWrong().filter(x=>x.s.id===st):[];V.gfS=[...new Set(L.map(x=>x.g.subj))];V.gfK=[];V.gfC=[];V.gfT=[];if(st)setTimeout(()=>{if(typeof gHist==='function')gHist(st)},150)}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
@@ -4583,15 +4873,29 @@ function alGo(go){go=String(go||'');
 const telIntl=p=>{const t=telParse(p);return !t?'':t.intl?t.d:'972'+t.d.slice(1)};
 const waLink=(p,txt)=>'https://wa.me/'+telIntl(p)+(txt?'?text='+encodeURIComponent(txt):'');
 /* staff roles: mashgiach and director are set by hand; ram / private ram / mashpia describe who teaches what */
-const SROLES={ram:'ר"מ',ramp:'ר"מ פרטני',mashpia:'משפיע',mash:'משגיח',menahel:'מנהל לימודים',pnim:'מנהל פנימיה',madr:'מדריך'};
+/* a changed role: where the usual access of the old role differs from that of the new one, offer to change the access too. An area whose usual level did not change keeps what it has */
+const MODN={late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס'};
+const roleDef=t=>{const R=(t&&t.roles)||[],out={};(R.length?R:['']).forEach(r=>{const d=defMods({roles:r?[r]:[]});Object.keys(MODN).forEach(k=>{out[k]=Math.max(out[k]||0,+(d[k]||0))})});return out};
+function roleDiff(t,oldT,newT){const a=roleDef(oldT),b=roleDef(newT),cur=tMods(t),out=[];Object.keys(MODN).forEach(k=>{const o=+(a[k]||0),n=+(b[k]||0),c=+(cur[k]||0);if(o!==n&&c!==n)out.push({k,c,n})});return out}
+async function roleMods(oldT,newT){const t=S.team.find(z=>!z.link&&z.role!=='owner'&&(z.tid===oldT.id||(oldT.email&&z.id===oldT.email)));if(!t||typeof defMods!=='function')return;
+  const D=roleDiff(t,oldT,newT);if(!D.length)return;const lv=(k,v)=>((MLV[k].find(z=>z[0]===v)||[])[1]||'');
+  const rows='<div class="tl" style="margin-top:8px">'+D.map(x=>'<div class="it"><b>'+MODN[x.k]+'</b>: '+esc(lv(x.k,x.c))+' ← <b>'+esc(lv(x.k,x.n))+'</b></div>').join('')+'</div>';
+  if(!(typeof canTeamW==='function'&&canTeamW())){await ask('התפקיד השתנה, ההרשאות לא','התפקיד של '+esc(newT.name)+' עודכן. ההרשאות שלו במערכת נשארו כמו שהיו. לפי התפקיד החדש מתאים:'+rows+'<p class="small muted" style="margin-top:8px">את ההרשאות משנה מנהל המשתמשים, בלשונית "משתמשים והרשאות".</p>',[{t:'הבנתי',v:0,c:'pri'}]);return}
+  const a=await ask('לעדכן גם את ההרשאות?','התפקיד של '+esc(newT.name)+' השתנה. לפי התפקיד החדש מתאים:'+rows,[{t:'להשאיר כמו שהן',v:0},{t:'לעדכן הרשאות',v:1,c:'pri'}]);
+  if(a.v!==1)return;const m=tMods(t);D.forEach(x=>m[x.k]=x.n);const role=roleOf(m);NEXTLOG='הרשאות של '+(t.name||newT.name)+' עודכנו לפי התפקיד: '+D.map(x=>MODN[x.k]+' ← '+lv(x.k,x.n)).join(', ');LASTCOL='team';
+  await W(FBX()?tmSync(t,{mods:m,role}):upd('team',t.id,{mods:m,role}),'ההרשאות עודכנו ✓')}
+const SROLES={ram:'ר"מ',ramp:'ר"מ פרטני',mashpia:'משפיע',mash:'משגיח',meshiv:'משיב',menahel:'מנהל לימודים',pnim:'מנהל פנימיה',madr:'מדריך'};
 const roleTxt=x=>(x.roles||[]).map(r=>SROLES[r]).filter(Boolean).join(' · ');
 function vCoreTea(){
-  const w=canCoreW(),A=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),f=V.teaR||'',L=f?A.filter(x=>(x.roles||[]).includes(f)):A;
+  const w=canCoreW(),A=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),F=chipL(V.teaR),L=F.length?A.filter(x=>(x.roles||[]).some(r=>F.includes(r))):A;
   return `<div class="bar">${w?'<button class="btn pri" data-act="teaEdit">＋ איש צוות</button><label class="btn" style="cursor:pointer">⬆ ייבוא מורים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="teaImp" hidden></label>':''}</div>
-  <div class="bar" style="margin-bottom:8px">${[['','הכל',A.length],...Object.entries(SROLES).map(([k,t])=>[k,t,A.filter(x=>(x.roles||[]).includes(k)).length])].map(([k,t,n])=>`<button class="btn sm ${f===k?'pri':''}" data-act="teaR" data-v="${k}">${t} (${n})</button>`).join('')}</div>
-  <div class="small muted" style="margin:-4px 0 10px">${L.length} ${f?esc(SROLES[f]):'אנשי צוות'}. את הכניסה למערכת (שם משתמש וסיסמה, או גוגל) נותנים במסך משתמשים והרשאות.</div>
-  ${L.length?`<div class="tw"><table><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th>מקצועות ושיעורים</th><th>גישה למערכת</th></tr></thead><tbody>${L.map(x=>`<tr class="${w?'clk':''}" ${w?`data-act="teaEdit" data-id="${x.id}"`:''}><td><b>${esc(x.name)}</b></td><td class="small">${esc(roleTxt(x))||'<span class="muted">—</span>'}</td>${telCell(x.phone)}${mailCell(x.email)}<td>${esc(x.subj||'')}</td><td>${teaAcc(x)}</td></tr>`).join('')}</tbody></table></div>`:(f?'<div class="empty">אין אנשי צוות בתפקיד הזה. מסמנים תפקיד בכרטיס של איש הצוות.</div>':'<div class="empty">עדיין לא הוזנו אנשי צוות.</div>')}`}
-ACT.teaR=el=>{V.teaR=el.dataset.v;render()};
+  <div class="bar" style="margin-bottom:8px">${[['','הכל',A.length],...Object.entries(SROLES).map(([k,t])=>[k,t,A.filter(x=>(x.roles||[]).includes(k)).length])].map(([k,t,n])=>`<button class="btn sm ${(k?F.includes(k):!F.length)?'pri':''}" data-act="teaR" data-v="${k}">${t} (${n})</button>`).join('')}</div>
+  <div class="small muted" style="margin:-4px 0 10px">${L.length} ${F.length===1?esc(SROLES[F[0]]):'אנשי צוות'}${F.length>1?' ('+F.map(k=>esc(SROLES[k])).join(', ')+')':''}. אפשר לסמן כמה תפקידים יחד. את הכניסה למערכת (שם משתמש וסיסמה, או גוגל) נותנים במסך משתמשים והרשאות.</div>
+  ${L.length?`<div class="tw"><table><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th>מקצועות ושיעורים</th><th>גישה למערכת</th></tr></thead><tbody>${L.map(x=>`<tr class="${w?'clk':''}" ${w?`data-act="teaEdit" data-id="${x.id}"`:''}><td><b>${esc(x.name)}</b></td><td class="small">${esc(roleTxt(x))||'<span class="muted">—</span>'}</td>${telCell(x.phone)}${mailCell(x.email)}<td>${esc(x.subj||'')}</td><td>${teaAcc(x)}</td></tr>`).join('')}</tbody></table></div>`:(F.length?'<div class="empty">אין אנשי צוות בתפקיד הזה. מסמנים תפקיד בכרטיס של איש הצוות.</div>':'<div class="empty">עדיין לא הוזנו אנשי צוות.</div>')}`}
+/* chip filters that take several items: a tap adds or removes one, "הכל" clears */
+function chipL(v){return Array.isArray(v)?v:(v?[v]:[])}
+function chipTog(v,k){if(!k)return[];const L=chipL(v).slice(),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);return L}
+ACT.teaR=el=>{V.teaR=chipTog(V.teaR,el.dataset.v);render()};
 ACT.teaEdit=el=>{const x=el.dataset.id?(S.teachers||[]).find(z=>z.id===el.dataset.id):null;
   const m=modal(`<h3>${x?'עריכת איש צוות':'איש צוות חדש'}</h3><div class="frm"><label class="fld full"><span>שם</span><input id="tN" value="${esc(x?x.name:'')}"></label>
   <label class="fld"><span>טלפון</span><input id="tP" inputmode="tel" dir="ltr" value="${esc(x?x.phone||'':'')}"></label><label class="fld"><span>מייל</span><input id="tE" type="email" dir="ltr" value="${esc(x?x.email||'':'')}"></label>
@@ -4607,7 +4911,7 @@ ACT.teaEdit=el=>{const x=el.dataset.id?(S.teachers||[]).find(z=>z.id===el.datase
     const TF={name:'שם',phone:'טלפון',email:'מייל',subj:'מקצועות',roles:'תפקיד'},ch=x?Object.keys(TF).filter(k=>String(x[k]||'')!==String(d[k]||'')):[];
     if(x&&!ch.length){closeEl(m);return}
     NEXTLOG=x?'עודכנו פרטי המורה '+n+': '+ch.map(k=>TF[k]).join(', '):'נוסף מורה: '+n;
-    if(await W(put('teachers',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),'נשמר ✓'))closeEl(m)};
+    if(await W(put('teachers',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),'נשמר ✓')){closeEl(m);if(x&&ch.includes('roles'))roleMods(x,d)}};
   if(x)$('#tDl',m).onclick=async()=>{const r=await ask('מחיקת מורה','למחוק את '+esc(x.name)+'?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){NEXTLOG='נמחק המורה: '+x.name;if(await W(del('teachers',x.id),'נמחק'))closeEl(m)}}};
 CHG.teaImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
   let rows;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
@@ -4985,6 +5289,9 @@ async function rowWarn(x){const o=ropts(x),R=await letterXml(x,o),w=[];
   if(mk.length)w.push('חסר: '+mk.map(k=>k.replace(/_/g,' ')).join(', '));
   if(x.r.name&&!/^פרשת\s/.test(x.r.name))w.push('החזרה "'+x.r.name+'" אינה פרשה, והנוסח הקיים מדבר על "שבת כיבוד הורים"');
   if(x.level>=2&&x.level<emphFrom())w.push('השורה "זהו האיחור ה… · איחורים קודמים" לא נכנסת למכתב הזה, כי לפי ההגדרות היא מופיעה רק מהאיחור ה'+(ORD[emphFrom()]||emphFrom())+' (הגדרות ← המכתב ← איחורים קודמים במכתב)');
+  {const tk=(x.l&&x.l.task)||x.tk||'',ms=typeof ltTaskMiss==='function'?ltTaskMiss(tk):'';
+    if(ms==='none')w.push('לאיחור הזה לא נבחר טיפול, ולכן במכתב אין את החלק "הנדרש, טרם חזרתו לישיבה". בוחרים טיפול בשורת האיחור');
+    else if(ms==='text')w.push('לטיפול "'+tk+'" עדיין לא נכתב משפט, ולכן במכתב אין את החלק "הנדרש, טרם חזרתו לישיבה". כותבים אותו בהגדרות ← טיפולים')}
   return w}
 function wireNext(m,onChange){
   const sel=$('#lN',m);sel.addEventListener('change',()=>{LS.nextId=sel.value;$('#lMan',m).innerHTML=nManHtml();onChange()});
@@ -5041,13 +5348,14 @@ ACT.bulkLetters=()=>{const L=selRows().filter(x=>x.counted);if(!L.length){toast(
 /* --- settings --- */
 CHG.cfgLog=v=>W(putCfg({logOpen:v.checked}),v.checked?'יומן הפעולות גלוי לכולם':'יומן הפעולות מוסתר');
 ACT.fbOut=async()=>{const a=await ask('יציאה מהחשבון','לצאת מהחשבון במכשיר הזה?',[{t:'לא',v:0},{t:'כן, צא',v:1,c:'pri'}]);if(a.v===1&&window.__FB)window.__FB.signOut()};
-ACT.backupJson=()=>{const o=backupObj();
-  saveOut('גיבוי-מעקב-איחורים-'+today()+'.json',new TextEncoder().encode(JSON.stringify(o)),'json').then(r=>{if(r&&S.cfg&&!yearRO())db.collection('config').doc('main').update({lastBackup:Date.now()}).catch(()=>{})})};
+ACT.backupJson=async()=>{await bkReady();const o=backupObj();
+  saveOut('גיבוי-מערכת-הישיבה-'+today()+'.json',new TextEncoder().encode(JSON.stringify(o)),'json').then(r=>{if(r&&S.cfg&&!yearRO())db.collection('config').doc('main').update({lastBackup:Date.now()}).catch(()=>{})})};
 CHG.importJson=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!window.__FB||!IS_OWNER)return;let o;
   try{o=JSON.parse(await f.text())}catch(e){toast('הקובץ אינו קובץ גיבוי תקין','err');return}
-  if(!o||o.app!=='lates'){toast('הקובץ אינו גיבוי של מעקב האיחורים','err');return}
+  if(!o||o.app!=='lates'){toast('הקובץ אינו קובץ גיבוי של המערכת','err');return}
   const n=k=>(o[k]||[]).length;
-  const a=await ask('ייבוא מקובץ גיבוי','בקובץ: '+n('students')+' בחורים, '+n('returns')+' חזרות, '+n('lates')+' איחורים, '+n('letters')+' מכתבים בארכיון, '+n('log')+' פעולות ביומן'+(o.config?' והגדרות':'')+'.<br>הייבוא מוסיף ומעדכן לפי הקובץ, ולא מוחק נתונים שאינם בקובץ. להמשיך?',[{t:'לא',v:0},{t:'כן, ייבא',v:1,c:'pri'}]);if(a.v!==1)return;
+  const parts=[['students','בחורים'],['teachers','אנשי צוות'],['returns','חזרות'],['lates','איחורים'],['letters','מכתבים בארכיון'],['groups','קבוצות לימוד'],['attend','רישומי נוכחות'],['exams','מבחנים'],['cal','אירועים בלוח השנה'],['trips','יציאות לבריכה'],['dorm','רשימות פנימיה'],['log','פעולות ביומן']].filter(x=>n(x[0])).map(x=>n(x[0])+' '+x[1]);
+  const a=await ask('ייבוא מקובץ גיבוי','בקובץ: '+(parts.join(', ')||'אין רשומות')+(o.config||o.studycfg?', וההגדרות':'')+(o.font?', והגופן של המכתב':'')+'.<br>הייבוא מוסיף ומעדכן לפי הקובץ, ולא מוחק נתונים שאינם בקובץ. להמשיך?',[{t:'לא',v:0},{t:'כן, ייבא',v:1,c:'pri'}]);if(a.v!==1)return;
   busy(1);try{const r=await window.__FB.importAll(o);toast('הייבוא הושלם ✓ ('+r+' פריטים)')}catch(e){toast('הייבוא נכשל: '+((e&&(e.message||e.code))||''),'err')}finally{busy(-1)}};
 CHG.ltEmph=v=>W(putCfg({letterEmph:+v.value}),'נשמר ✓');
 ACT.ltPrev=()=>{const d=dv(),L=d.rows.filter(x=>x.counted);const x=L.slice().reverse().find(y=>y.level>=2)||L[L.length-1];if(!x){toast('אין עדיין איחור לדוגמה','err');return}fsLetter(x,ropts(x))};
@@ -5280,7 +5588,7 @@ function teaAcc(x){const t=S.team.find(z=>!z.link&&(z.tid===x.id||(x.email&&z.id
 CHG.tmName=v=>{if(!canTeamW())return;const n=v.value.trim();const t=S.team.find(z=>z.id===v.dataset.id);if(!n||!t||n===t.name)return;NEXTLOG='שם משתמש עודכן: '+n;LASTCOL='team';W(FBX()?tmSync(t,{name:n}):upd('team',t.id,{name:n}),'השם עודכן ✓')};
 CHG.tmMod=v=>{if(!canTeamW())return;const t=S.team.find(z=>z.id===v.dataset.id);if(!t)return;
   const m=Object.assign(tMods(t),{[v.dataset.m]:+v.value}),role=roleOf(m);
-  NEXTLOG='הרשאה של '+(t.name||t.id)+': '+({late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס'})[v.dataset.m]+' ← '+((MLV[v.dataset.m].find(x=>x[0]===+v.value)||[])[1]||'');LASTCOL='team';
+  NEXTLOG='הרשאה של '+(t.name||t.id)+': '+({late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס',gr:'הקלדת ציונים'})[v.dataset.m]+' ← '+((MLV[v.dataset.m].find(x=>x[0]===+v.value)||[])[1]||'');LASTCOL='team';
   W(FBX()?tmSync(t,{mods:m,role}):upd('team',t.id,{mods:m,role}),'ההרשאה עודכנה ✓')};
 ACT.tmAdd=async el=>{if(!canTeamW())return;const id=el.dataset.id,tea=(S.teachers||[]).find(x=>x.email===id),nm=el.dataset.name||(tea&&tea.name)||'',mods=defMods(tea);NEXTLOG='נוסף משתמש: '+(nm||id);LASTCOL='team';
   const d=Object.assign({role:roleOf(mods),mods,name:nm,sv:2,ts:Date.now()},tea?{tid:tea.id}:{});
@@ -5535,13 +5843,24 @@ function calOff(d,hm){const m=tMin(hm);if(m==null)return false;return calAll().s
   const st=d===s?(tMin(e.tm)!=null?tMin(e.tm):(/שחרית/.test(e.tm||'')?600:0)):-1,rt=d===en?(tMin(e.tm2)!=null?tMin(e.tm2):24*60+1):24*60+1;return m>=st&&m<rt})}
 const calOn=d=>calAll().filter(e=>e.d===d||(e.d2&&e.d<=d&&e.d2>=d));
 function calLine(e){return [e.tm?esc(e.tm):'',e.d2&&e.d2!==e.d?'עד '+esc(hW(e.d2))+(e.tm2?' '+esc(e.tm2):''):''].filter(Boolean).join(' · ')}
-function vCoreCal(){const w=canCoreW(),t=today(),f=V.calF||'',L=calAll().filter(e=>(!f||e.k===f)&&(V.calPast||(e.d2||e.d)>=t)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:String(a.n).localeCompare(String(b.n),'he'));
+function vCoreCal(){const w=canCoreW(),t=today(),F=chipL(V.calF),L=calAll().filter(e=>(!F.length||F.includes(e.k)||(F.includes('other')&&!CALK[e.k]))&&(V.calPast||(e.d2||e.d)>=t)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:String(a.n).localeCompare(String(b.n),'he'));
   const by=[];L.forEach(e=>{const m=HMN.format(pd(e.d))+' '+yLabel(hParts(e.d).y);if(!by.length||by[by.length-1].m!==m)by.push({m,L:[]});by[by.length-1].L.push(e)});
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">לוח שנה</h3><div class="bar">${w?'<button class="btn pri" data-act="calEd">＋ אירוע</button><label class="btn" style="cursor:pointer">⬆ ייבוא מאקסל<input type="file" accept=".xlsx,.xls" data-ch="calImp" hidden></label>':''}${calAll().length?'<button class="btn" data-act="calXlsx">⬇ אקסל</button>':''}</div></div>
-   <p class="small muted">התוועדויות, שבתות בישיבה ובבית, וחופשות. בחופשה ובשבת בבית, מזמן היציאה ועד החזרה, אין שיעורים ולא נדרשת נוכחות. ביום של התוועדות או מבחן, המורים מקבלים תזכורת בלוח המודעות.</p>
-   <div class="bar" style="margin:6px 0"><button class="btn sm ${f?'':'pri'}" data-act="calF" data-v="">הכל</button>${Object.entries(CALK).map(([k,[n]])=>`<button class="btn sm ${f===k?'pri':''}" data-act="calF" data-v="${k}">${n}</button>`).join('')}<label class="small" style="margin-inline-start:8px"><input type="checkbox" data-ch="calPast" ${V.calPast?'checked':''} style="width:16px;height:16px;min-height:0"> גם מה שעבר</label></div>
+   <p class="small muted">התוועדויות, שבתות בישיבה ובבית, וחופשות. בחופשה ובשבת בבית, מזמן היציאה ועד החזרה, אין שיעורים ולא נדרשת נוכחות. שבת בבית או חופשה עם תאריך ושעת חזרה נרשמת לבד גם ב"חזרות" של מעקב האיחורים. ביום של התוועדות או מבחן, המורים מקבלים תזכורת בלוח המודעות.</p>
+   ${(()=>{const M=w?calRetMiss():[];return M.length?`<div class="card" style="border-color:var(--wait);background:var(--wait-soft)"><b>${M.length===1?'חזרה אחת מלוח השנה עוד לא רשומה':M.length+' חזרות מלוח השנה עוד לא רשומות'} ב"חזרות"</b><div class="small" style="margin:4px 0 8px">${M.map(e=>{const r=calRetOf(e);return esc(r.name)+' · '+esc(hW(r.date))+' '+esc(r.time)}).join('<br>')}</div><button class="btn sm pri" data-act="calRetAll">לרשום ב"חזרות"</button></div>`:''})()}
+   <div class="bar" style="margin:6px 0"><button class="btn sm ${F.length?'':'pri'}" data-act="calF" data-v="">הכל</button>${Object.entries(CALK).map(([k,[n]])=>`<button class="btn sm ${F.includes(k)?'pri':''}" data-act="calF" data-v="${k}">${n}</button>`).join('')}<label class="small" style="margin-inline-start:8px"><input type="checkbox" data-ch="calPast" ${V.calPast?'checked':''} style="width:16px;height:16px;min-height:0"> גם מה שעבר</label></div>
    ${by.length?by.map(g=>`<div class="calm">${esc(g.m)}</div>${g.L.map(e=>{const k=CALK[e.k]||CALK.other;return `<div class="cali ${(e.d2||e.d)<t?'past':''} ${e.d<=t&&(e.d2||e.d)>=t?'now':''}" ${w?`data-act="calEd" data-id="${esc(e.id)}"`:''}><span class="cald"><b>${esc(hW(e.d))}</b><small>${esc(gFmt(e.d))}</small></span><span class="calk" style="--c:${k[1]}">${k[0]}</span><span class="caln"><b>${esc(e.n)}</b><span class="small muted">${[calLine(e),e.note?esc(e.note):''].filter(Boolean).join(' · ')}</span></span></div>`}).join('')}`).join(''):`<div class="empty">${calAll().length?'אין אירועים בבחירה הזו.':'עדיין אין אירועים. אפשר לייבא מאקסל או להוסיף ידנית.'}</div>`}</div>`}
-ACT.calF=el=>{V.calF=el.dataset.v;render()};CHG.calPast=v=>{V.calPast=v.checked;render()};
+ACT.calF=el=>{V.calF=chipTog(V.calF,el.dataset.v);render()};CHG.calPast=v=>{V.calPast=v.checked;render()};
+/* a Shabbat at home or a vacation with a return date and hour is also a return of the late tracking: entered once, in the calendar */
+const calRetOf=e=>{const t=(e.k==='home'||e.k==='vac')&&e.d2?parseTime(e.tm2||''):null;if(!t)return null;const pm=/פרשת\s+[^·,(]+/.exec(e.n||'');
+  return{date:e.d2,time:t,name:pm?pm[0].trim():(e.n||''),note:e.k==='home'?'אחרי שבת':'אחרי חופשה'}};
+const calRetMiss=()=>{const t=addDays(today(),-1);return calAll().filter(e=>{const r=calRetOf(e);return r&&r.date>=t&&!S.returns.some(x=>x.date===r.date)})};
+async function calRetSync(e,quiet){const r=calRetOf(e);if(!r||!(canCoreW()||canW()))return 0;const ex=S.returns.find(x=>x.date===r.date);
+  if(!ex){NEXTLOG='נוספה חזרה מלוח השנה: '+r.name+' ('+hW(r.date)+' '+r.time+')';return (await W(put('returns',uid(),r),quiet?false:'נוספה גם חזרה ב"חזרות": '+hW(r.date)+' '+r.time))?1:0}
+  if(ex.time!==r.time&&!quiet){const a=await ask('שעת החזרה','ב"חזרות" רשומה לתאריך הזה השעה <b>'+esc(ex.time||'—')+'</b>, ובלוח השנה <b>'+esc(r.time)+'</b>.<br>לעדכן גם ב"חזרות"? דקות האיחור של מי שכבר נרשם באותה חזרה יחושבו לפי השעה החדשה.',[{t:'להשאיר '+esc(ex.time||'כמו שהיא'),v:0},{t:'לעדכן ל־'+r.time,v:1,c:'pri'}]);
+    if(a.v===1){NEXTLOG='עודכנה שעת החזרה מלוח השנה: '+hW(r.date)+', '+(ex.time||'—')+' ← '+r.time;await W(upd('returns',ex.id,{time:r.time}),'שעת החזרה עודכנה ✓')}}
+  return 0}
+ACT.calRetAll=async()=>{const L=calRetMiss();let n=0;for(const e of L)n+=await calRetSync(e,true);toast(n?(n===1?'נרשמה חזרה אחת ✓':'נרשמו '+n+' חזרות ✓'):'אין חזרות לרשום');render()};
 ACT.calEd=el=>{if(!canCoreW())return;const x=el.dataset.id?calAll().find(e=>e.id===el.dataset.id):null;
   const m=modal(`<h3>${x?'עריכת אירוע':'אירוע חדש'}</h3><div class="frm">
    <label class="fld"><span>סוג</span><select id="cK">${Object.entries(CALK).map(([k,[n]])=>`<option value="${k}" ${(x?x.k:'farb')===k?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -5556,7 +5875,7 @@ ACT.calEd=el=>{if(!canCoreW())return;const x=el.dataset.id?calAll().find(e=>e.id
   $('#cK',m).addEventListener('change',()=>{if(!x&&$('#cK',m).value==='farb'){$('#cDm',m).checked=true;cSync()}});
   $('#cS',m).onclick=async()=>{const d={k:$('#cK',m).value,n:$('#cN',m).value.trim(),d:$('#cD',m).value,tm:$('#cT',m).value.trim(),d2:$('#cD2',m).value,tm2:$('#cT2',m).value.trim(),note:$('#cO',m).value.trim(),dorm:$('#cDm',m).checked?1:0,staff:[...m.querySelectorAll('[data-cst]:checked')].map(z=>z.dataset.cst)};if(!d.dorm)d.staff=[];
     if(!d.n||!d.d){toast('חסר שם או תאריך','err');return}if(d.d2&&d.d2<d.d){toast('תאריך הסיום לפני תאריך ההתחלה','err');return}d.y=schoolYear(d.d);LASTCOL='cal';NEXTLOG=(x?'עודכן בלוח השנה: ':'נוסף ללוח השנה: ')+d.n+' ('+hW(d.d)+')';
-    const cid=x?x.id:'c'+hashS(d.d+'|'+d.n+'|'+Date.now());if(await W(put('cal',cid,d),'נשמר ✓')){closeEl(m);if(d.dorm&&typeof dormCalX==='function')dormCalX(Object.assign({id:cid},d))}};
+    const cid=x?x.id:'c'+hashS(d.d+'|'+d.n+'|'+Date.now());if(await W(put('cal',cid,d),'נשמר ✓')){closeEl(m);if(d.dorm&&typeof dormCalX==='function')dormCalX(Object.assign({id:cid},d));await calRetSync(Object.assign({id:cid},d))}};
   const X=$('#cX',m);if(X)X.onclick=async()=>{const r=await ask('מחיקה','למחוק את "'+esc(x.n)+'"?',[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);if(r.v!==1)return;LASTCOL='cal';NEXTLOG='נמחק מלוח השנה: '+x.n;if(await W(del('cal',x.id),'נמחק'))closeEl(m)}};
 const calPd=s=>{s=String(s||'').trim();let m;if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s)))return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');
   if((m=/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/.exec(s))){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
