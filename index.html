@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="13.12 12:56">
+<head><meta name="app-build" content="13.12 17:20">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1295,7 +1295,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 12:56</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 17:20</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3671,13 +3671,15 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar dnav"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof poolBan==='function'?poolBan(d):''}${joinBan(d)}
-   ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));return o?'🧳 '+esc(o.n)+'. אין שיעורים.':isYT(d)?'🕯 '+esc(ytOf(d))+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
+   ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));if(o){const end=d===(o.d2||o.d)&&!!o.d2,t2=end&&tMin(o.tm2)!=null?o.tm2:'';return '🧳 '+esc(o.n)+'. '+(t2&&d===today()&&nowMin()>=tMin(t2)?'מאז שעת החזרה ('+esc(t2)+') אין לך שיעורים היום לפי מערכת השעות.':t2?'השיעורים מתחילים ב־'+esc(t2)+', לפי שעת החזרה שבלוח השנה. שיעור שמתחיל לפני כן לא מופיע.':end?'אין שיעורים: זה יום החזרה, ובלוח השנה לא רשומה לו שעת חזרה. כשמוסיפים שם שעה, השיעורים שאחריה מופיעים.':'אין שיעורים.')}return isYT(d)?'🕯 '+esc(ytOf(d))+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
    ${canTeach()?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px">${d===today()?'<button class="btn sm" data-act="plNew">🙋 לקחת בחורים אליי</button>':''}${(tid||all_)&&d<=today()?'<button class="btn sm" data-act="lExtra">＋ שיעור שלא במערכת השעות</button>':''}</div>`:''}</div>
   ${all_?exitCard():''}${cur?lPanel(cur):''}${myWeekCard()}${all_?boardCard(all,cur,d):''}${evCard()}${all_?evtCard():''}${all_?attRepCard():''}`}
 
 /* jump straight into the lesson when the app is opened during it; small floating counters for the mashgiach and for whoever took students */
-let _tj=false;const _tj0=Date.now();
-let _tjW=0;function teachJump(){floatBadges();if(_tj||!READY)return;
+/* the nine seconds for the opening jump start when the app itself starts (after the sign-in), not when the page was loaded:
+   typing a user name and a password on a new device takes longer than that */
+let _tj=false,_tj0=0;
+let _tjW=0;function teachJump(){floatBadges();if(_tj||!READY)return;if(!_tj0)_tj0=Date.now();
   if(!_tjW){_tjW=1;['tab','mod'].forEach(k=>{const f=ACT[k];if(f)ACT[k]=function(){_tj=true;return f.apply(this,arguments)}})}  /* the user chose a screen himself: no jumping */
   /* where the app opens: the study director and the owner on the overview, teachers and mashgichim on their lessons (the nearest one opens by itself) */
   if(Date.now()-_tj0>9000){_tj=true;return}if(!IS_OWNER&&(!S.team.length||!myTeam()))return;
@@ -3933,10 +3935,22 @@ function pgSid(x,AL,A){const nk=nmKey(x.name||'');if(!nk)return '';if(AL.has(nk)
   const t=nmTok(x.name);if(t.length<2)return '';const near=(p,q)=>p===q||(p.length>=4&&q.length>=4&&lev(p,q)<=1);
   const C=A.filter(s=>{const u=nmTok(s.name);if(u.length!==t.length)return false;const left=u.slice();return t.every(w=>{const i=left.findIndex(v=>near(w,v));if(i<0)return false;left.splice(i,1);return true})});
   return C.length===1?C[0].id:''}
+/* one permit for several students (brothers who leave together): the names come separated by a comma, or joined by "ו".
+   each name is looked up by itself, and a first name alone takes the family name of the last one. a name that is not found goes to the office by itself */
+function pgSids(x,AL,A){const whole=pgSid(x,AL,A);if(whole)return {sids:[whole],un:[]};
+  const one=nm=>{const nk=nmKey(nm);if(AL.has(nk))return AL.get(nk)||'-';return pgSid({name:nm},AL,A)};
+  const look=P=>{if(P.length<2)return null;const last=nmTok(P[P.length-1]),fam=[last.slice(-1).join(' '),last.slice(-2).join(' ')];
+    return P.map((nm,i)=>{let r=one(nm);if(!r&&i<P.length-1)for(const f of fam){if(f&&(r=one(nm+' '+f)))break}return {nm,s:r}})};
+  const raw=String(x.name||''),cut=re=>raw.split(re).map(v=>v.trim()).filter(Boolean),C=look(cut(/\s*[,;\/&+\n]\s*/));
+  if(C)return {sids:[...new Set(C.filter(c=>c.s&&c.s!=='-').map(c=>c.s))],un:C.filter(c=>!c.s).map(c=>c.nm)};
+  const W=look(cut(/\s+ו(?=[א-ת])/));if(W&&W.every(c=>c.s&&c.s!=='-'))return {sids:[...new Set(W.map(c=>c.s))],un:[]};
+  return {sids:[],un:[raw]}}
 let _exC=null;
 function exCalc(){const M=S.exitAll||[],P=S.pgAll||[],St=S.students;if(_exC&&_exC.m===M&&_exC.p===P&&_exC.s===St)return _exC;
   const AL=pgAliases(),A=St.filter(s=>s.active!==false),pg=[],un=[];
-  pgLatest().forEach(x=>{if(!pgOk(x)||!x.a)return;const nk=nmKey(x.name||'');if(AL.has(nk)&&!AL.get(nk))return;const sid=pgSid(x,AL,A);if(!sid){un.push(x);return}pg.push({id:'pg:'+(x.code||x.id),sid,a:x.a,b:x.b||'',k:'pg',why:x.why||'',src:'pg',by:x.by||'',at:x.at||0,raw:x})});
+  pgLatest().forEach(x=>{if(!pgOk(x)||!x.a)return;const nk=nmKey(x.name||'');if(AL.has(nk)&&!AL.get(nk))return;const R=pgSids(x,AL,A),c=x.code||x.id,many=R.sids.length+R.un.length>1;
+    R.sids.forEach(sid=>pg.push({id:'pg:'+c+(many?':'+sid:''),sid,a:x.a,b:x.b||'',k:'pg',why:x.why||'',src:'pg',by:x.by||'',at:x.at||0,raw:x}));
+    R.un.forEach(nm=>un.push(many?Object.assign({},x,{name:nm,full:x.name}):x))});
   const all=[...M,...pg],by=new Map();all.forEach(x=>{if(!by.has(x.sid))by.set(x.sid,[]);by.get(x.sid).push(x)});_exC={m:M,p:P,s:St,all,by,un};return _exC}
 const exitAll=()=>exCalc().all;
 function exitIdx(){_exC=null}
@@ -3976,10 +3990,10 @@ function exitModal(o){if(!canTeach()||!studyAll())return;const x=o.x||null,now=t
 
 /* a name from Pgishonim we could not match: the office picks the student once, and from then on that name is recognised */
 function pgUn(){const lim=iso(new Date(Date.now()-7*864e5));return exCalc().un.filter(x=>(x.b||x.a||'')>=lim)}
-function pgUnCard(){const L=pgUn();if(!L.length||!studyAll())return '';const A=S.students.filter(s=>s.active!==false).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
+function pgUnCard(){const L=pgUn();if(!L.length||!studyAdm())return '';const A=S.students.filter(s=>s.active!==false).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   const f=t=>t?esc(hW(t.slice(0,10)))+' '+esc(t.slice(11)):'';
   return `<div class="card" style="border-color:var(--wait)"><h3>אישורים מפגישונים שלא זוהו (${L.length})</h3><div class="small muted" style="margin-bottom:6px">בחר מי הבחור. מהפעם הבאה השם הזה יזוהה לבד.</div>
-   <div class="tl">${L.map(x=>`<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(x.name)}</b> · ${esc(x.why||'')}<div class="small muted">${f(x.a)} ← ${f(x.b)}${x.by?' · '+esc(x.by):''}</div></div>
+   <div class="tl">${L.map(x=>`<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(x.name)}</b>${x.full?` <span class="small muted">(מתוך האישור של: ${esc(x.full)})</span>`:''} · ${esc(x.why||'')}<div class="small muted">${f(x.a)} ← ${f(x.b)}${x.by?' · '+esc(x.by):''}</div></div>
    ${canTeach()?`<select data-ch="pgPick" data-nk="${esc(nmKey(x.name))}" data-nm="${esc(x.name)}" style="max-width:220px"><option value="">בחר בחור…</option>${A.map(s=>`<option value="${s.id}">${esc(s.name)} · ${esc(s.cls||'')}</option>`).join('')}<option value="-">זה לא בחור שלנו</option></select>`:''}</div>`).join('')}</div></div>`}
 CHG.pgPick=v=>{if(!v.value||!studyAll()||!canTeach())return;const sid=v.value==='-'?'':v.value,nk=v.dataset.nk;LASTCOL='pgin';NEXTLOG='שם מפגישונים "'+v.dataset.nm+'" '+(sid?'זוהה כ'+stuName(sid):'סומן כלא שלנו');
   W(put('pgin','al'+hashS(nk),{alias:true,nk,sid,name:v.dataset.nm,a:'',by:myName()||'',at:Date.now()}),'נשמר ✓')};
@@ -5090,7 +5104,7 @@ try{if(location.hostname==='t.test')window.__DORM={dormSess,dormMigrate,dCF,dorm
 function alerts(){
   const A=[],add=(lv,area,text,go)=>A.push({lv,area,text,go});if(!READY||yearRO())return A;
   const t=today(),cfg=CFG(),act=S.students.filter(s=>s.active!==false);
-  if(modLv('core')>=1){
+  if(canCoreW()){
     const nc=act.filter(s=>!s.cls).length;if(nc)add('warn','core',nc+' בחורים בלי שיעור','cstu:cls');
     if(!S.returns.some(r=>r.date>=t)){let hm='';try{hm=new Intl.DateTimeFormat('en-u-ca-hebrew',{month:'long'}).format(new Date())}catch(e){}
       const open=dv().rows.some(x=>x.counted&&(x.status==='wait'||x.status==='prog'));add(open&&hm!=='Av'?'warn':'info','core','אין חזרה עתידית רשומה. בלי זה המכתבים להורים לא יידעו מתי להחזיר את המכתב החתום','cret')}
@@ -5101,7 +5115,7 @@ function alerts(){
     const nb=act.filter(s=>stuBad(s).length).length;if(nb)add('info','core',nb+' בחורים שמספר הטלפון או המייל של ההורים נראה שגוי','cstu:bad');
     const T=S.teachers||[],tp=T.filter(x=>!x.phone).length,te=T.filter(x=>!x.email).length,tb=T.filter(x=>teaBad(x).length).length;
     if(tp)add('info','core',tp+' מורים בלי טלפון','ctea');if(te)add('info','core',te+' מורים בלי מייל. בלי מייל אי אפשר לשלוח להם הודעות במייל','ctea');if(tb)add('info','core',tb+' מורים שהטלפון או המייל שלהם נראה שגוי','ctea')}
-  if(modLv('late')>=1){
+  if(modLv('late')>=2){
     const d=dv(),cnt=d.rows.filter(x=>x.counted);
     /* a treatment that a letter goes out on, and has no sentence: the letter would not say what is required */
     if(canSet()&&typeof ltTaskMiss==='function'){const tn=(CFG().tasks||[]).filter(t=>tkMeta(t).let&&ltTaskMiss(t)==='text');if(tn.length)add('warn','late',(tn.length===1?'לטיפול "'+tn[0]+'" אין':'ל־'+tn.length+' טיפולים אין')+' משפט במכתב. המכתב שלו יוצא בלי החלק "הנדרש"','set:tr')}
@@ -5113,7 +5127,7 @@ function alerts(){
   if(modLv('study')>=1){const fut=S.exams.filter(e=>e.date>=t),sw=canStudyA(),tw=canStudyW()&&!sw&&!studyAll(),me=myTid(),mineEC=(e,c)=>grpList().some(g=>g.t===me&&g.subj===e.subj&&(g.cls||[]).includes(c));
     if(typeof attPend==='function'){const an=absNow().length;if(an)add('warn','study',(an===1?'בחור אחד חסר':an+' בחורים חסרים')+' עכשיו בשיעורים שבאחריותך','my');
       if(studyAdm()){const tk=taskAll().filter(x=>x.k==='grp'&&x.st==='o').length;if(tk)add('warn','study',tk+(tk===1?' בקשה':' בקשות')+' לבירור שיבוץ מהמורים','my')}
-      if(studyAll()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my')}
+      if(studyAdm()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my')}
       if(typeof exPartial==='function'){const tid=typeof myTid==='function'?myTid():'',PX=exPartial().filter(x=>studyAdm()||(tid&&x.g&&x.g.t===tid));
         PX.forEach(x=>add(x.low?'warn':'info','study',(x.low?'רק ':'')+x.n+' מתוך '+x.size+' בחורים'+(x.g?' בקבוצה של '+(typeof gTea==='function'?gTea(x.g):''):'')+' קיבלו ציון במבחן '+x.e.subj+' לשיעור '+x.c+(x.e.date?' ('+hW(x.e.date)+')':'')+'. מי שאין לו ציון יקבל 0 בגיליון','grades:'+x.c+'|'+x.e.subj+(x.g?'|'+x.g.id:'')))}
       if(studyAdm()&&typeof gWrong==='function'){const by=new Map();gWrong().forEach(x=>{if(!by.has(x.s.id))by.set(x.s.id,[]);by.get(x.s.id).push(x)});
