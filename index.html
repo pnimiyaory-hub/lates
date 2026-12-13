@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="13.12 17:20">
+<head><meta name="app-build" content="13.12 18:58">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -85,7 +85,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     catch(e){const c=(e&&e.code)||'';
       if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await A.signInWithRedirect(auth,p)}catch(e2){showLogin('הכניסה נכשלה: '+esc(e2.code||e2.message||''))}}
       else if(!/popup-closed|cancelled-popup/.test(c))showLogin('הכניסה נכשלה: '+esc(c||e.message||''))}}
-  async function signOut(){try{await A.signOut(auth)}catch(e){}location.reload()}
+  async function signOut(){try{sessionStorage.removeItem('yDemo')}catch(e){}try{await A.signOut(auth)}catch(e){}location.reload()}
   const BAD='שם המשתמש או הסיסמה לא נכונים.';
   async function pwSignIn(u0,p){
     const un=unNorm(u0);if(!un||!p){showLogin('צריך למלא שם משתמש וסיסמה.',u0);return}
@@ -121,12 +121,12 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   const pwBad=c=>/wrong-password|invalid-credential|invalid-login|user-not-found|invalid-email/.test(c||'');
   async function secIn(e,pws){const a=sec();for(const p of pws.filter(Boolean)){try{return await A.signInWithEmailAndPassword(a,e,p)}catch(x){if(!pwBad(x&&x.code))throw x}}throw Object.assign(new Error('old password unknown'),{code:'old-pw'})}
   const acct={
-    create:async(e,p)=>{if(RO)throw roErr();const a=sec(),c=await A.createUserWithEmailAndPassword(a,e,p),uid=c.user.uid;try{await A.signOut(a)}catch(_){}return uid},
-    setPw:async(e,olds,p)=>{if(RO)throw roErr();const a=sec(),c=await secIn(e,olds);await A.updatePassword(c.user,p);const uid=c.user.uid;try{await A.signOut(a)}catch(_){}return uid},
-    remove:async(e,olds)=>{if(RO)throw roErr();const a=sec(),c=await secIn(e,olds);await A.deleteUser(c.user);try{await A.signOut(a)}catch(_){}}
+    create:async(e,p)=>{if(DEMO)throw demoErr();if(RO)throw roErr();const a=sec(),c=await A.createUserWithEmailAndPassword(a,e,p),uid=c.user.uid;try{await A.signOut(a)}catch(_){}return uid},
+    setPw:async(e,olds,p)=>{if(DEMO)throw demoErr();if(RO)throw roErr();const a=sec(),c=await secIn(e,olds);await A.updatePassword(c.user,p);const uid=c.user.uid;try{await A.signOut(a)}catch(_){}return uid},
+    remove:async(e,olds)=>{if(DEMO)throw demoErr();if(RO)throw roErr();const a=sec(),c=await secIn(e,olds);await A.deleteUser(c.user);try{await A.signOut(a)}catch(_){}}
   };
-  async function batch(ops){if(RO)throw roErr();for(let i=0;i<ops.length;i+=400){const bt=Fs.writeBatch(fs);ops.slice(i,i+400).forEach(o=>{const r=Fs.doc(fs,o.c,String(o.id));if(o.t==='del')bt.delete(r);else if(o.t==='upd')bt.update(r,o.d);else if(o.merge)bt.set(r,o.d,{merge:true});else bt.set(r,o.d)});await bt.commit()}}
-  async function getOne(c,id){const s=await Fs.getDoc(Fs.doc(fs,c,String(id)));return s.exists()?s.data():null}
+  async function batch(ops){if(DEMO){for(const o of ops){if(o.t==='del')dDel(o.c,o.id);else if(o.t==='upd'){await dNeed(o.c,o.id);dUpd(o.c,o.id,o.d)}else{if(o.merge)await dNeed(o.c,o.id);dSet(o.c,o.id,o.d,!!o.merge)}}return}if(RO)throw roErr();for(let i=0;i<ops.length;i+=400){const bt=Fs.writeBatch(fs);ops.slice(i,i+400).forEach(o=>{const r=Fs.doc(fs,o.c,String(o.id));if(o.t==='del')bt.delete(r);else if(o.t==='upd')bt.update(r,o.d);else if(o.merge)bt.set(r,o.d,{merge:true});else bt.set(r,o.d)});await bt.commit()}}
+  async function getOne(c,id){if(DEMO&&OV[c]&&OV[c].has(String(id)))return OV[c].get(String(id));const s=await Fs.getDoc(Fs.doc(fs,c,String(id)));return s.exists()?s.data():null}
 
   try{await A.getRedirectResult(auth)}catch(e){}
   let started=false,curEmail=null;
@@ -144,7 +144,9 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
       gate('<p style="margin:0 0 6px">החשבון <b dir="ltr">'+esc(email)+'</b> עדיין לא מורשה.</p><p style="color:#5d6b7e;margin:0 0 20px">שלח את כתובת המייל הזו לבעלים כדי שיוסיף אותך, ואחר כך רענן את הדף.</p><button id="fbRe" style="'+BTN+'background:#1f6fb5;color:#fff;border:0;margin-bottom:10px">רענון</button><br><button id="fbOut2" style="'+BTN+'background:#fff;border:1.5px solid #c7d0dc;color:#1c2430">כניסה עם חשבון אחר</button>');
       document.getElementById('fbRe').onclick=()=>location.reload();document.getElementById('fbOut2').onclick=signOut;return}
     started=true;curEmail=email;gate('');
-    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
+    /* a demo that was on stays on when this tab reloads (a phone reloads a tab by itself), until it is ended: otherwise what is tried next would be saved for real */
+    try{DEMO=sessionStorage.getItem('yDemo')===email}catch(e){}
+    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,setDemo:b=>setDemo(b),isDemo:()=>DEMO,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
     resolveReady({db:makeDb(),user:makeUser(u,email,role,name,td),dl:{save:saveFile}});
   });
 
@@ -164,13 +166,33 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   /* ---------- downloads ---------- */
   async function saveFile({filename,data}){
     const url=URL.createObjectURL(data),a=document.createElement('a');
-    a.href=url;a.download=filename;a.style.display='none';document.body.appendChild(a);a.click();
+    a.href=url;a.download=(DEMO?'הדגמה - ':'')+filename;a.style.display='none';document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},5000)}
 
   /* ---------- data ---------- */
   /* viewing the system as another user: nothing is written */
   let RO=false,ROok=new Set();const roB=n=>RO&&!ROok.has(n);const roErr=()=>Object.assign(new Error('במצב צפייה כמשתמש אחר לא שומרים שינויים'),{code:'view-as'});const roP=()=>Promise.reject(roErr());
   const IDX={},CUR={};               // bundle collections: id -> bundle doc id, id -> current data
+  /* demo: a sandbox. every write lands on a local layer over the real data and shows at once, and nothing is sent to the server.
+     OV[name]: id -> the local data (null = deleted here). SUBS / DSUB: the listeners of a collection / of one document, with the last real data each one got */
+  let DEMO=false;const OV={},SUBS={},DSUB={};
+  const demoErr=()=>Object.assign(new Error('במצב הדגמה אין אפשרות לבצע את הפעולה הזו'),{code:'demo'});
+  const dClone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+  const dList=(name,list)=>{const o=OV[name];if(!DEMO||!o||!o.size)return list;const seen=new Set(),out=[];list.forEach(([id,d])=>{seen.add(id);if(o.has(id)){const v=o.get(id);if(v!=null)out.push([id,v])}else out.push([id,d])});o.forEach((v,id)=>{if(!seen.has(id)&&v!=null)out.push([id,v])});return out};
+  const dDocSnap=(name,id,base)=>{const o=OV[name],v=DEMO&&o&&o.has(id)?o.get(id):base;return{exists:v!=null,data:()=>v==null?undefined:v}};
+  const dEmit=name=>{(SUBS[name]||[]).forEach(x=>{if(x.last)x.cb(snapList(dList(name,x.last)))});Object.keys(DSUB).forEach(k=>{if(k.indexOf(name+'/')!==0)return;const id=k.slice(name.length+1);DSUB[k].forEach(x=>{if(x.got)x.cb(dDocSnap(name,id,x.last))})})};
+  const DB0={};
+  const dCur=(name,id)=>{const o=OV[name];if(o&&o.has(id))return o.get(id);if(BUN[name])return CUR[name]&&CUR[name].get(id);
+    const x=(SUBS[name]||[]).find(z=>z.last);if(x){const r=x.last.find(z=>z[0]===id);return r?r[1]:null}const y=(DSUB[name+'/'+id]||[]).find(z=>z.got);if(y)return y.last;return DB0[name+'/'+id]};
+  /* a document nobody listens to: its real data is read once (a read only), so a change of one field keeps the rest of it */
+  const dNeed=async(name,id)=>{id=String(id);if(BUN[name]||dCur(name,id)!==undefined)return;try{const s=await Fs.getDoc(Fs.doc(fs,name,id));DB0[name+'/'+id]=s.exists()?s.data():null}catch(e){DB0[name+'/'+id]=null}};
+  const dPath=(base,d)=>{const m=dClone(base)||{};Object.keys(d).forEach(f=>{const p=String(f).split('.');let o=m;for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=d[f]===undefined?null:dClone(d[f])});return m};
+  const dMerge=(a,b)=>{if(!b||typeof b!=='object'||Array.isArray(b))return dClone(b);const m=a&&typeof a==='object'&&!Array.isArray(a)?dClone(a):{};Object.keys(b).forEach(k=>{m[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?dMerge(m[k],b[k]):(b[k]===undefined?null:dClone(b[k]))});return m};
+  const dPut=(name,id,v)=>{(OV[name]=OV[name]||new Map()).set(String(id),v)};
+  const dSet=(name,id,d,merge)=>{dPut(name,id,merge?dMerge(dCur(name,String(id)),d):dClone(d));dEmit(name)};
+  const dUpd=(name,id,d)=>{const c=dCur(name,String(id));if(c==null){const e=new Error('not found');e.code='not-found';throw e}dPut(name,id,dPath(c,d));dEmit(name)};
+  const dDel=(name,id)=>{dPut(name,id,null);dEmit(name)};
+  function setDemo(b){b=!!b;try{if(b)sessionStorage.setItem('yDemo',curEmail||'');else sessionStorage.removeItem('yDemo')}catch(e){}if(b===DEMO)return;DEMO=b;Object.keys(DB0).forEach(k=>delete DB0[k]);const N=new Set([...Object.keys(OV),...Object.keys(SUBS),...Object.keys(DSUB).map(k=>k.split('/')[0])]);if(!b)Object.keys(OV).forEach(k=>delete OV[k]);N.forEach(dEmit)}
   const bref=(b,k)=>Fs.doc(fs,b.c,k);
   const FP=(...p)=>new Fs.FieldPath(...p);
   const snapList=list=>({docs:list.map(([id,d])=>({id,exists:true,data:()=>d}))});
@@ -179,7 +201,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     const ix=new Map(),cur=new Map(),out=[];
     docs.forEach(dd=>{const m=(dd.data()||{}).m||{};Object.keys(m).forEach(id=>{ix.set(id,dd.id);cur.set(id,m[id]);out.push([id,m[id]])})});
     IDX[name]=ix;CUR[name]=cur;return out}
-  async function bSet(name,id,d){if(roB(name))throw roErr();
+  async function bSet(name,id,d){if(DEMO){dSet(name,id,d);return}if(roB(name))throw roErr();
     const b=BUN[name],k=b.key(d),old=IDX[name]&&IDX[name].get(id);
     const bt=Fs.writeBatch(fs);
     bt.set(bref(b,k),{k,m:{[id]:d}},{mergeFields:['k',FP('m',id)]});
@@ -187,7 +209,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     await bt.commit();
     if(!IDX[name])IDX[name]=new Map(),CUR[name]=new Map();
     IDX[name].set(id,k);CUR[name].set(id,d)}
-  async function bUpdate(name,id,d){if(roB(name))throw roErr();
+  async function bUpdate(name,id,d){if(DEMO){dUpd(name,id,d);return}if(roB(name))throw roErr();
     const b=BUN[name],k=IDX[name]&&IDX[name].get(id);
     if(!k){const e=new Error('not found');e.code='not-found';throw e}
     const cur=(CUR[name]&&CUR[name].get(id))||{};
@@ -197,52 +219,53 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     if(!args.length)return;
     await Fs.updateDoc(bref(b,k),...args);
     CUR[name].set(id,merged)}
-  async function bDelete(name,id){if(roB(name))throw roErr();
+  async function bDelete(name,id){if(DEMO){dDel(name,id);return}if(roB(name))throw roErr();
     const b=BUN[name],k=IDX[name]&&IDX[name].get(id);if(!k)return;
     await Fs.updateDoc(bref(b,k),FP('m',id),Fs.deleteField());
     IDX[name].delete(id);CUR[name].delete(id)}
   function docRef(name,id){
     const b=BUN[name];
     if(b)return{
-      get:async()=>{const d=CUR[name]&&CUR[name].get(id);return{exists:!!d,data:()=>d}},
-      onSnapshot:(cb)=>{cb({exists:!!(CUR[name]&&CUR[name].get(id)),data:()=>CUR[name]&&CUR[name].get(id)});return()=>{}},
+      get:async()=>dDocSnap(name,id,CUR[name]&&CUR[name].get(id)),
+      onSnapshot:(cb)=>{cb(dDocSnap(name,id,CUR[name]&&CUR[name].get(id)));return()=>{}},
       set:d=>bSet(name,id,d),update:d=>bUpdate(name,id,d),delete:()=>bDelete(name,id)};
     const r=Fs.doc(fs,name,id);
     return{
-      get:async()=>wrapDoc(await Fs.getDoc(r)),
-      onSnapshot:(cb,eb)=>Fs.onSnapshot(r,s=>cb(wrapDoc(s)),e=>{if(eb)eb(e)}),
-      set:d=>roB(name)?roP():Fs.setDoc(r,d),update:d=>roB(name)?roP():Fs.updateDoc(r,d),delete:()=>roB(name)?roP():Fs.deleteDoc(r)}}
+      get:async()=>{const w=wrapDoc(await Fs.getDoc(r));return DEMO?dDocSnap(name,id,w.exists?w.data():null):w},
+      onSnapshot:(cb,eb)=>{const k=name+'/'+id,x={cb,last:null,got:false};(DSUB[k]=DSUB[k]||[]).push(x);const un=Fs.onSnapshot(r,s=>{x.got=true;x.last=s.exists()?s.data():null;cb(DEMO?dDocSnap(name,id,x.last):wrapDoc(s))},e=>{if(eb)eb(e)});return()=>{DSUB[k]=(DSUB[k]||[]).filter(z=>z!==x);un()}},
+      set:async d=>{if(DEMO){dSet(name,id,d);return}return roB(name)?roP():Fs.setDoc(r,d)},update:async d=>{if(DEMO){await dNeed(name,id);dUpd(name,id,d);return}return roB(name)?roP():Fs.updateDoc(r,d)},delete:async()=>{if(DEMO){dDel(name,id);return}return roB(name)?roP():Fs.deleteDoc(r)}}}
   function collection(name){
     const b=BUN[name];
     const q={
       orderBy:()=>q,limit:()=>q,where:()=>q,
       doc:id=>docRef(name,id),
-      onSnapshot:(cb,eb)=>{
+      onSnapshot:(cb,eb)=>{const x={cb,last:null};(SUBS[name]=SUBS[name]||[]).push(x);const got=list=>{x.last=list;cb(snapList(dList(name,list)))};let un;
         if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;
-          return Fs.onSnapshot(qq,s=>cb(snapList(flatten(name,s.docs))),e=>{if(eb)eb(e)})}
-        return Fs.onSnapshot(Fs.collection(fs,name),s=>cb({docs:s.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()}))}),e=>{if(eb)eb(e)})},
+          un=Fs.onSnapshot(qq,s=>got(flatten(name,s.docs)),e=>{if(eb)eb(e)})}
+        else un=Fs.onSnapshot(Fs.collection(fs,name),s=>got(s.docs.map(d=>[d.id,d.data()])),e=>{if(eb)eb(e)});
+        return()=>{SUBS[name]=(SUBS[name]||[]).filter(z=>z!==x);un()}},
       get:async()=>{
-        if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;return snapList(flatten(name,(await Fs.getDocs(qq)).docs))}
-        const s=await Fs.getDocs(Fs.collection(fs,name));return{docs:s.docs.map(d=>({id:d.id,exists:true,data:()=>d.data()}))}}};
+        if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;return snapList(dList(name,flatten(name,(await Fs.getDocs(qq)).docs)))}
+        const s=await Fs.getDocs(Fs.collection(fs,name));return snapList(dList(name,s.docs.map(d=>[d.id,d.data()])))}};
     return q}
-  async function bulkUpdate(name,list){if(roB(name))throw roErr();const b=BUN[name];
+  async function bulkUpdate(name,list){if(DEMO){for(const x of list){await dNeed(name,x.id);dUpd(name,x.id,x.d)}return}if(roB(name))throw roErr();const b=BUN[name];
     if(!b){for(const x of list)await Fs.updateDoc(Fs.doc(fs,name,x.id),x.d);return}
     const by={};list.forEach(x=>{const k=IDX[name]&&IDX[name].get(x.id);if(k)(by[k]=by[k]||[]).push(x)});
     for(const k of Object.keys(by)){const args=[];by[k].forEach(x=>Object.keys(x.d).forEach(f=>args.push(FP('m',x.id,...String(f).split('.')),x.d[f]===undefined?null:x.d[f])));
       await Fs.updateDoc(bref(b,k),...args);by[k].forEach(x=>{const mg=JSON.parse(JSON.stringify(CUR[name].get(x.id)||{}));Object.keys(x.d).forEach(f=>{const p=String(f).split('.');let o=mg;for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=x.d[f]===undefined?null:x.d[f]});CUR[name].set(x.id,mg)})}}
   /* many new entries, or many removals, in one write per bundle document */
-  async function bulkSet(name,list){if(roB(name))throw roErr();const b=BUN[name],bt=Fs.writeBatch(fs);
+  async function bulkSet(name,list){if(DEMO){list.forEach(x=>dSet(name,x.id,x.d));return}if(roB(name))throw roErr();const b=BUN[name],bt=Fs.writeBatch(fs);
     if(!b){list.forEach(x=>bt.set(Fs.doc(fs,name,x.id),x.d));return bt.commit()}
     const by={};list.forEach(x=>{const k=b.key(x.d);(by[k]=by[k]||[]).push(x)});
     Object.keys(by).forEach(k=>{const m={};by[k].forEach(x=>m[x.id]=x.d);bt.set(bref(b,k),{k,m},{mergeFields:['k',...by[k].map(x=>FP('m',x.id))]})});
     await bt.commit();if(!IDX[name])IDX[name]=new Map(),CUR[name]=new Map();list.forEach(x=>{IDX[name].set(x.id,b.key(x.d));CUR[name].set(x.id,x.d)})}
-  async function bulkDelete(name,ids){if(roB(name))throw roErr();const b=BUN[name];if(!b){const bt=Fs.writeBatch(fs);ids.forEach(id=>bt.delete(Fs.doc(fs,name,id)));return bt.commit()}
+  async function bulkDelete(name,ids){if(DEMO){ids.forEach(id=>dDel(name,id));return}if(roB(name))throw roErr();const b=BUN[name];if(!b){const bt=Fs.writeBatch(fs);ids.forEach(id=>bt.delete(Fs.doc(fs,name,id)));return bt.commit()}
     const by={};ids.forEach(id=>{const k=IDX[name]&&IDX[name].get(id);if(k)(by[k]=by[k]||[]).push(id)});
     for(const k of Object.keys(by)){const args=[];by[k].forEach(id=>args.push(FP('m',id),Fs.deleteField()));await Fs.updateDoc(bref(b,k),...args);by[k].forEach(id=>{IDX[name].delete(id);CUR[name].delete(id)})}}
   function makeDb(){return{collection,bulkUpdate,bulkSet,bulkDelete,doc:p=>{const a=String(p).split('/');return docRef(a[0],a[1])}}}
 
   /* ---------- import / restore (owner only) ---------- */
-  async function importAll(o){if(RO)throw roErr();
+  async function importAll(o){if(DEMO)throw demoErr();if(RO)throw roErr();
     const strip=x=>{const d=Object.assign({},x);delete d.id;return JSON.parse(JSON.stringify(d))};
     const ops=[];
     if(o.config&&typeof o.config==='object')ops.push(bt=>bt.set(Fs.doc(fs,'config','main'),strip(o.config),{merge:true}));
@@ -324,6 +347,15 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .chip .x{border:0;background:none;color:var(--bad);font-weight:800;padding:0 0 0 4px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap;background:var(--surface)}
 @media(max-width:520px){.seg.setn{display:flex;width:100%}.seg.setn button{flex:1 1 40%}}
+.sdbar{margin:2px 0 10px;display:flex;flex-direction:column;gap:6px}.sdr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sdg{flex:1}.sdp.sdq{color:var(--muted)}
+.sdo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:10px 12px;margin:6px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.sdo .small{color:var(--muted)}.sdo.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,111,181,.22)}.sdo.on b::after{content:' ✓';color:var(--done)}
+.sdp{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:13.5px;font-weight:600;color:inherit;cursor:pointer;min-height:34px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.sdp.on{background:var(--fg);color:var(--bg);border-color:transparent}.sdp small{font-weight:400;opacity:.75}
+.tgh{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);margin:8px 2px 0}.tgh:first-child{margin-top:0}.tgh small{font-weight:400}
+.tile .tn.tnv{display:flex;align-items:center;gap:7px;padding:7px 0 7px 28px;font-size:15px;min-height:38px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.tile .tn.tnv:hover{text-decoration:none}
+.tck{flex:none;display:inline-flex;width:24px;height:24px;border:2px solid var(--done);border-radius:50%;align-items:center;justify-content:center;color:var(--done);font-size:13px;font-weight:800}.tnv:active .tck{background:var(--done);color:#fff}
+.tmore{position:absolute;top:3px;left:3px;border:0;background:none;font:inherit;font-size:19px;line-height:1;min-width:30px;min-height:30px;cursor:pointer;color:var(--muted);border-radius:8px}.tmore:hover{background:var(--surface2)}
+#asBar.dm .btn{color:#4a2f00;border-color:#e08a00}
+#asBar.dm{background:#fff3d6;border-top:2px solid #e08a00;color:#4a2f00}body.dmmode .top{box-shadow:inset 0 4px 0 #e08a00}.asd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 10px;border:1px solid #e08a00;border-radius:10px;background:#fffaf0;font:inherit;color:inherit;cursor:pointer}
 .dtag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:0;background:var(--wait-soft);color:var(--wait);font:inherit;font-size:12px;font-weight:600}.dtag.t{background:var(--surface2);color:var(--fg);cursor:pointer}
 .dbk{margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}.dpr{display:flex;gap:6px;align-items:center;margin-top:6px}
 .dpb{flex:1;text-align:start;border:2px solid var(--wait);background:var(--wait-soft);border-radius:10px;padding:9px 12px;font:inherit;color:var(--fg);cursor:pointer;min-height:44px}
@@ -1275,7 +1307,7 @@ const TABMOD={ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'l
 
 function doRender(){
   if(!READY)return;const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null;
-  calcRole();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
+  calcRole();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
@@ -1295,7 +1327,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 17:20</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 18:58</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1571,7 +1603,7 @@ async function snapMake(auto){await bkReady();const o=backupObj();if(!o.students
   for(const x of L.slice(SNAP_KEEP)){for(let i=0;i<(x.parts||0);i++)await db.collection('bkp').doc(x.id+'_'+i).delete().catch(()=>{});await db.collection('bk').doc(x.id).delete().catch(()=>{})}
   S.bk=L.slice(0,SNAP_KEEP);return true}
 async function snapGet(x){let js='';for(let i=0;i<(x.parts||0);i++){const r=await db.collection('bkp').doc(x.id+'_'+i).get();if(!r.exists)throw new Error('חלק מתמונת המצב חסר');js+=r.data().d}return JSON.parse(js)}
-function autoSnap(){if(_snapChecked||!IS_OWNER||!window.__FB||!READY)return;_snapChecked=true;
+function autoSnap(){if(_snapChecked||!IS_OWNER||!window.__FB||!READY||(typeof isDemo==='function'&&isDemo()))return;_snapChecked=true;
   setTimeout(async()=>{try{const L=await snapsLoad();if(L.length&&Date.now()-L[0].at<SNAP_DAYS*864e5)return;
     if(await snapMake(true)){toast('נשמרה תמונת מצב חודשית של כל הנתונים ✓');if(V.tab==='bak')render()}}catch(e){console.warn('snap',e)}},8000)}
 const snapWhen=x=>{const d=new Date(x.at);return hF(iso(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -2616,7 +2648,7 @@ async function shMark(s,f,x){const pk=shPK(),v=Object.assign({at:new Date().toIS
 const MERR={auth:'הכניסה למערכת פגה. רעננו את הדף ונסו שוב.',perm:'לחשבון שלך אין הרשאה לשלוח מיילים מהמערכת. אם הסקריפט של שליחת המיילים חובר לפני העדכון האחרון, צריך לעדכן אותו בהגדרות שליחת המיילים.',
   quota:'נגמרה המכסה היומית של ג\'ימייל, 100 נמענים ביום. את השאר אפשר לשלוח מחר מאותו מקום, ומי שכבר קיבל לא יקבל שוב.','no-to':'אין כתובת מייל תקינה.',
   net:'לא הצלחתי להתחבר לסקריפט השליחה. בדקו את החיבור לאינטרנט, ואת הקישור בהגדרות שליחת המיילים.'};
-async function mailPost(q,url){let tk='';try{tk=window.__FB&&window.__FB.token?await window.__FB.token():''}catch(e){}
+async function mailPost(q,url){if(typeof isDemo==='function'&&isDemo()&&!(q&&q.test)){toast('מצב הדגמה: המייל לא נשלח בפועל');return{ok:true,left:99,demo:true}}let tk='';try{tk=window.__FB&&window.__FB.token?await window.__FB.token():''}catch(e){}
   let r,j;try{r=await fetch(url||mailCfg().url,{method:'POST',body:JSON.stringify(Object.assign({token:tk},q))})}catch(e){throw Object.assign(new Error(MERR.net),{code:'net'})}
   try{j=await r.json()}catch(e){throw Object.assign(new Error(MERR.net),{code:'net'})}
   if(!j.ok)throw Object.assign(new Error(MERR[j.err]||('השליחה נכשלה: '+(j.err||''))),{code:j.err,left:j.left});return j}
@@ -2698,7 +2730,7 @@ async function shSendOpen(s){if(!canStudyA())return;const P=shCfg(),T=shTels(s),
     else{saveOut(shFile(s),pdf,'pdf');waGo(waUrl(t.tel,msg()));toast('הגיליון ירד למחשב. בצ\'אט: Enter, ואז גוררים את הקובץ')}
     await shMark(s,t.k);logIt('נשלח בוואטסאפ גיליון הערכה ל'+t.who+' של '+s.name,'');setTimeout(done,600)});
   if($('#sE',m))$('#sE',m).onclick=async()=>{const b=$('#sE',m);
-    if(!mailCfg().url){saveOut(shFile(s),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(M.join(','))+'&su='+encodeURIComponent(shMsg(P.msub,s))+'&body='+encodeURIComponent(msg()+(P.mnr?'\n\n'+P.mnr:'')),'_blank','noopener');
+    if(!mailCfg().url){saveOut(shFile(s),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent((typeof isDemo==='function'&&isDemo()?[]:M).join(','))+'&su='+encodeURIComponent(shMsg(P.msub,s))+'&body='+encodeURIComponent(msg()+(P.mnr?'\n\n'+P.mnr:'')),'_blank','noopener');
       await shMark(s,'m',{v:'g',to:M.join(', ')});logIt('נפתח בג\'ימייל גיליון הערכה להורי '+s.name,'');setTimeout(done,600);return}
     b.disabled=true;b.textContent='שולח…';busy(1);
     try{await shMailOne(s,pdf,msg());await shMark(s,'m',{to:M.join(', ')});logIt('נשלח במייל גיליון הערכה להורי '+s.name,'');toast('המייל נשלח ✓');setTimeout(done,600)}
@@ -3532,7 +3564,8 @@ const lWho=l=>teaName(l.t)||(l.act?'משגיח לא נקבע':'בלי רב');
 const lGrp=l=>{const g=l.g&&grpById(l.g);return g?gLbl(g):(l.act?l.act+' · ':'')+'שיעורים '+(l.cls||[]).join(', ')};
 /* teachers: their own lessons, back to the start of the school year; mashgiach / office and up: every lesson */
 /* attendance is for what took place: a lesson of a day to come is closed, and a lesson of today opens a little before it starts */
-const L_LEAD=10,lNotYet=l=>l.d>today()||(l.d===today()&&tMin(l.a)!=null&&nowMin()<tMin(l.a)-L_LEAD);
+/* in a demo every lesson is open, whatever its hour: nothing is saved there */
+const L_LEAD=10,lNotYet=l=>!(typeof isDemo==='function'&&isDemo())&&(l.d>today()||(l.d===today()&&tMin(l.a)!=null&&nowMin()<tMin(l.a)-L_LEAD));
 function lCanEdit(l){if(!canTeach()||lNotYet(l))return false;if(studyAll())return true;const me=myTid();if(!me)return false;
   if(schoolYear(l.d)!==schoolYear(today()))return false;return l.t===me||l.m===me||myRolesT().includes('menahel')}
 function attCanOk(e){if(studyAll())return true;const me=myTid();return !!me&&(e.m===me||myRolesT().includes('menahel'))}
@@ -3610,14 +3643,40 @@ ACT.apOk=el=>{const e=ATT(el.dataset.id),sid=el.dataset.sid;if(!e||!attCanOk(e)|
   W(upd('attend',e.id,{['s.'+sid]:v}),v.ap==='y'?'אושר ✓':'נרשם: לא אושר')};
 
 /* ---------- the screen ---------- */
-function tile(l,s,v,w){v=v||{};const k=v.k||'',pl=pullFor(l,s.id),xs=exState(l,s.id),xa=!!(xs&&xs.away),away=(pl&&pl.b==null)||xa,fl=V.flash&&V.flash.key===l.key&&(V.flash.sid===s.id||V.flash.sid==='*')?Date.now()-V.flash.ts:-1,on=fl>=0&&fl<1500;
+function tile(l,s,v,w,tp){v=v||{};const k=v.k||'',pl=pullFor(l,s.id),xs=exState(l,s.id),xa=!!(xs&&xs.away),away=(pl&&pl.b==null)||xa,fl=V.flash&&V.flash.key===l.key&&(V.flash.sid===s.id||V.flash.sid==='*')?Date.now()-V.flash.ts:-1,on=fl>=0&&fl<1500;
   const ex=v.x?(v.ap==='y'?'✓ באישור'+(v.why?' · '+v.why:''):v.ap==='n'?'✗ האישור נדחה':'⏳ באישור · ממתין'):'',kk=esc(l.key);
   const plb=(pl?`<button class="tpl ${pl.b==null?'':'rel'}" data-act="plBub" data-id="${esc(pl.id)}">🙋 ${pl.b==null?'אצל ':'חזר מ'}${esc(pl.by)}</button>`:'')+(xs?`<button class="tex ${xa?'':'rel'}" data-act="exBub" data-id="${esc(xs.x.id)}">🏠 ${xa?'באישור · '+esc(EXK[xs.x.k]||xs.x.k||'יציאה'):[xs.back!=null?'חוזר באישור עד '+tStr(xs.back):'',xs.out!=null?'יוצא באישור ב־'+tStr(xs.out):''].filter(Boolean).join(' · ')}</button>`:'');
   const wb=w&&!away;
   return `<div class="tile ${k?'k-'+k:''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${on?'fl':''}" ${on?`style="animation-delay:-${fl}ms"`:''}>
-   <button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button><div class="ts">${k?esc(markTxt(v)):''}${plb}${v.p?' <span class="tdis">הפריע</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p?'&nbsp;':''}</div>
+   ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${k?esc(markTxt(v)):''}${plb}${v.p?' <span class="tdis">הפריע</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p?'&nbsp;':''}</div>
    ${wb?`<div class="tb"><button class="tbb l ${k==='l'?'on':''}" data-act="lLate" data-k="${kk}" data-sid="${s.id}">איחור</button><button class="tbb a ${k==='a'?'on':''}" data-act="lAbs" data-k="${kk}" data-sid="${s.id}">חיסור</button><button class="tbb p ${v.p?'on':''}" data-act="lDis" data-k="${kk}" data-sid="${s.id}">הפרעה</button></div>
-   ${k?`<button class="tx ${v.x?'on':''} ${v.ap||''}" data-act="lExc" data-k="${kk}" data-sid="${s.id}">${esc(ex)||'סמן כבאישור'}</button>`:''}`:(ex?`<div class="small">${esc(ex)}</div>`:'')}<span class="tok">✓</span></div>`}
+   ${k?`<button class="tx ${v.x?'on':''} ${v.ap||''}" data-act="lExc" data-k="${kk}" data-sid="${s.id}">${esc(ex)||'סמן כבאישור'}</button>`:''}${tp==='back'?`<button class="tx" data-act="lUnseen" data-k="${kk}" data-sid="${s.id}">↩ להחזיר לרשימה</button>`:''}`:(ex?`<div class="small">${esc(ex)}</div>`:'')}<span class="tok">✓</span></div>`}
+/* ---------- a seder is the whole yeshiva together: the list can show some of the classes only, in the order of the names or class by class.
+   and each mashgiach picks how he marks: only the exceptions (everyone counts as present), or one by one: a tap on a name says "he is here"
+   and takes him off the list, into "present", from where he can be put back. late, absent and disruption stay exactly the same marks.
+   the choice is kept on the device, per user; "he is here" is kept in the entry of the seder (v), apart from the marks, so no report changes ---------- */
+function sdP(){try{return JSON.parse(localStorage.getItem('sdp_'+meId())||'{}')||{}}catch(e){return {}}}
+function sdPut(o){try{localStorage.setItem('sdp_'+meId(),JSON.stringify(Object.assign(sdP(),o)))}catch(e){}}
+const sdCls=SS=>{const have=new Set(SS.map(s=>s.cls).filter(Boolean)),C=CFG().classes.filter(c=>have.has(c));have.forEach(c=>{if(!C.includes(c))C.push(c)});return C};
+const sdSel=(l,CL)=>V.sdC&&V.sdC.key===l.key?V.sdC.c.filter(c=>CL.includes(c)):[];
+ACT.sdC=el=>{const l=lByKey(el.dataset.k);if(!l)return;const c=el.dataset.v,CL=sdCls(lStu(l));let cur=sdSel(l,CL);
+  if(!c)cur=[];else{cur=cur.includes(c)?cur.filter(x=>x!==c):[...cur,c];if(cur.length>=CL.length)cur=[]}V.sdC={key:l.key,c:cur};render()};
+ACT.sdV=el=>{V.sdV={key:el.dataset.k,v:el.dataset.v||''};render()};
+ACT.lSeen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
+  if(!e){const d=lEntry(l,lIds(l));d.s={};d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
+  return W(upd('attend',l.key,{['v.'+sid]:1}),false)};
+ACT.lUnseen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l)||!ATT(l.key))return;LASTCOL='attend';return W(upd('attend',l.key,{['v.'+sid]:null}),false)};
+/* one quiet row over the list: the classes to show (used all the time), and one button for what is chosen once (how to mark, the order) */
+function sdBar(l,SS,w,P,CL,cf,tap,nShow){if(!l.act||(CL.length<2&&!w))return '';const kk=esc(l.key);
+  return `<div class="sdbar"><div class="sdr">${CL.length>1?`<span class="small muted">שיעור:</span><button class="sdp ${cf.length?'':'on'}" data-act="sdC" data-k="${kk}" data-v="">הכל</button>${CL.map(c=>`<button class="sdp ${cf.includes(c)?'on':''}" data-act="sdC" data-k="${kk}" data-v="${esc(c)}" aria-label="שיעור ${esc(c)}">${esc(c)}</button>`).join('')}`:''}<span class="sdg"></span><button class="sdp sdq" data-act="sdOpt" data-k="${kk}">⚙ תצוגה</button></div>
+   ${cf.length?`<div class="small muted">מוצגים ${nShow} מתוך ${SS.length}. הסיכום שלמעלה הוא של כל הסדר.</div>`:''}</div>`}
+ACT.sdOpt=el=>{const l=lByKey(el.dataset.k);if(!l)return;const w=lCanEdit(l),CL=sdCls(lStu(l));
+  const draw=()=>{const P=sdP(),o=(k,v,t,sub)=>`<button class="sdo ${(P[k]||'')===v?'on':''}" data-k="${k}" data-v="${v}"><b>${t}</b>${sub?`<span class="small">${sub}</span>`:''}</button>`;
+    return `${w?`<div class="dsub" style="margin-top:0">אופן הסימון</div>${o('m','','רק חריגים','כולם נחשבים נוכחים, ומסמנים רק מי שאיחר, חסר או הפריע.')}${o('m','tap','כל בחור בנפרד','לוחצים על השם של כל בחור שנמצא, והוא עובר ל"נוכחים".')}`:''}${CL.length>1?`<div class="dsub"${w?'':' style="margin-top:0"'}>סדר הרשימה</div>${o('o','','לפי א״ב')}${o('o','cls','לפי שיעור, ובתוכו לפי א״ב')}`:''}`};
+  const m=modal(`<h3>תצוגת הסדר</h3><div id="sdoB">${draw()}</div><div class="small muted" style="margin-top:10px">הבחירה נשמרת במכשיר הזה, לכל הסדרים.</div><div class="btnrow"><button class="btn pri" data-close>סגור</button></div>`,'sm');
+  $('#sdoB',m).onclick=e=>{const b=e.target.closest('.sdo');if(!b)return;sdPut({[b.dataset.k]:b.dataset.v});if(b.dataset.k==='m')V.sdV=null;$('#sdoB',m).innerHTML=draw();render()}};
+/* the tiles, with a heading for each class when the order is class by class */
+function sdTiles(A,byC,one){if(!byC)return A.map(one).join('');let cur=null,h='';A.forEach(s=>{const c=s.cls||'';if(c!==cur){cur=c;h+=`<div class="tgh">${c?'שיעור '+esc(c):'בלי שיעור'} <small>${A.filter(x=>(x.cls||'')===c).length}</small></div>`}h+=one(s)});return h}
 /* ---------- a class joins a seder for one day, in place of its own lesson of that time ---------- */
 const lJoinC=l=>{const have=new Set([...(l.cls||[]),...(l.xc||[])]);return CFG().classes.filter(c=>!have.has(c)&&S.students.some(s=>s.active!==false&&s.cls===c))};
 /* the lessons of a class at the time of another lesson */
@@ -3635,21 +3694,32 @@ ACT.lJoin=el=>{const l=lByKey(el.dataset.k);if(!l||!l.act||!lCanEdit(l))return;c
 ACT.lUnjoin=async el=>{const l=lByKey(el.dataset.k),c=el.dataset.c;if(!l||!lCanEdit(l)||!(l.xc||[]).includes(c))return;const e=ATT(l.key);if(!e)return;
   const out=S.students.filter(s=>s.cls===c).map(s=>s.id),mk=out.filter(id=>e.s&&e.s[id]).length;
   const a=await ask('ביטול הצירוף','להוציא את שיעור '+esc(c)+' מהרשימה של היום?'+(mk?'<br>'+(mk===1?'סימון אחד שנרשם כאן לבחור מהשיעור הזה יימחק.':mk+' סימונים שנרשמו כאן לבחורים מהשיעור הזה יימחקו.'):'')+'<br><span class="small muted">השיעור שלהם באותה שעה יחזור למערכת של היום.</span>',[{t:'לא',v:0},{t:'כן, להוציא',v:1,c:'pri'}]);if(a.v!==1)return;
-  const xc=(l.xc||[]).filter(x=>x!==c),cls=l.g?(l.cls||[]):(l.cls||[]).filter(x=>x!==c),d={xc,cls,L:(e.L||[]).filter(id=>!out.includes(id))};out.forEach(id=>{if(e.s&&e.s[id])d['s.'+id]=null});
+  const xc=(l.xc||[]).filter(x=>x!==c),cls=l.g?(l.cls||[]):(l.cls||[]).filter(x=>x!==c),d={xc,cls,L:(e.L||[]).filter(id=>!out.includes(id))};out.forEach(id=>{if(e.s&&e.s[id])d['s.'+id]=null;if(e.v&&e.v[id])d['v.'+id]=null});
   NEXTLOG='בוטל הצירוף של שיעור '+c+' ל'+l.subj+' '+l.a+'–'+l.b+' ב'+hS(l.d);LASTCOL='attend';W(upd('attend',l.key,d),'שיעור '+c+' הוצא מהרשימה')};
 /* for everyone who looks at that day */
 function joinBan(d){const J=dayLessons(d).filter(l=>(l.xc||[]).length);return J.map(l=>`<div class="small" style="margin:0 0 8px">🔀 שיעור ${esc(l.xc.join(', '))} הצטרף היום ל${esc(l.subj)} (${esc(l.a)}–${esc(l.b)}), והשיעור שלו באותה שעה לא מתקיים.</div>`).join('')}
 /* a lesson that waits for its hour opens by itself when the hour comes */
 let _lnY=null;setInterval(()=>{try{const l=V.myL&&lByKey(V.myL);if(!l){_lnY=null;return}const y=lNotYet(l);if(_lnY!==null&&y!==_lnY&&!document.querySelector('.mb.on')&&typeof render==='function')render();_lnY=y}catch(e){}},20000);
 function lPanel(l){const e=ATT(l.key),SS=lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c=k=>SS.filter(s=>st[s.id]&&st[s.id].k===k).length,dis=SS.filter(s=>st[s.id]&&st[s.id].p).length,aw=SS.filter(s=>{const p=pullFor(l,s.id);return p&&p.b==null}).length,xw=SS.filter(s=>{const x=exState(l,s.id);return x&&x.away}).length;
+  const sd=!!l.act,P=sd?sdP():{},CL=sd?sdCls(SS):[],cf=sd?sdSel(l,CL):[],tap=sd&&w&&P.m==='tap',byC=sd&&P.o==='cls'&&CL.length>1&&cf.length!==1,ci=x=>{const i=CL.indexOf(x.cls);return i<0?99:i};
+  let A=cf.length?SS.filter(s=>cf.includes(s.cls)):SS;if(byC)A=A.slice().sort((a,b)=>ci(a)-ci(b));
+  const sv=(e&&e.v)||{},tst=s=>{const v=st[s.id]||{};if(v.k==='a')return 'x';const pl=pullFor(l,s.id),xs=exState(l,s.id);if((pl&&pl.b==null)||(xs&&xs.away))return 'ex';return v.k==='l'||v.p||sv[s.id]?'v':''};
+  const G={'':[],v:[],x:[],ex:[]};if(tap)A.forEach(s=>G[tst(s)].push(s));const vw=tap&&V.sdV&&V.sdV.key===l.key&&G[V.sdV.v]?V.sdV.v:'',kk=esc(l.key);
+  const TB=(k,t,col,sub)=>`<button class="dsb ${vw===k?'on':''}" data-act="sdV" data-k="${kk}" data-v="${k}"${col&&vw!==k?` style="color:${col}"`:''}>${t} <b>${G[k].length}</b>${sub||''}</button>`,nl=G.v.filter(s=>(st[s.id]||{}).k==='l').length;
+  const VT={v:'נוכחים',x:'חסרים',ex:'ביציאה באישור או אצל רב אחר'};
+  const body=!tap?sdTiles(A,byC,s=>tile(l,s,st[s.id],w))
+    :`</div><div class="dsum">${TB('','נשארו')}${TB('v','נוכחים','var(--done)',nl?` <small>(${nl} באיחור)</small>`:'')}${TB('x','חסרים','var(--bad)')}${G.ex.length?TB('ex','ביציאה'):''}<span class="muted small">מתוך ${A.length}</span></div>
+     ${vw?`<div class="dsub">${VT[vw]} (${G[vw].length}) <button class="btn sm" data-act="sdV" data-k="${kk}" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div>`:''}
+     ${G[vw].length?`<div class="tiles">${sdTiles(G[vw],byC,s=>tile(l,s,st[s.id],w,vw===''?'todo':vw==='v'&&sv[s.id]?'back':''))}`:`<div>${vw?'<div class="muted small">אין.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>'}`}`;
   const fl=V.flash&&V.flash.key===l.key&&V.flash.sid==='*'&&Date.now()-V.flash.ts<1500,sentN=l.d<today()&&inPerD(l.d,shCfg())?SS.filter(s=>shSentAt(s.id)).length:0;
   return `<div class="card lsn" id="lsn"><div class="lh"><div style="flex:1;min-width:0"><div class="lt">${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div><div class="small muted">${esc(lGrp(l))}${l.act?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div></div><button class="btn sm" data-act="lClose" aria-label="סגור">✕</button></div>
    <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${xw?`<span class="q">${xw===1?'אחד יצא':xw+' יצאו'} באישור</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')?`<span class="b">${c('a')===1?'חיסור אחד':c('a')+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}
-    ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>`:(w?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
-   ${w?`<div class="small muted" style="margin:-2px 0 8px">${e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
+    ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>`:(w&&!tap?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
+   ${sdBar(l,SS,w,P,CL,cf,tap,A.length)}
+   ${w?`<div class="small muted" style="margin:-2px 0 8px">${tap?'לחיצה על שם הבחור = נמצא, והוא עובר ל"נוכחים". איחור, חיסור והפרעה מסמנים כרגיל. מי שנשאר בלי סימון נחשב נוכח.':e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
    ${lJoinBar(l,w)}
    ${sentN?`<div class="small" style="color:var(--wait);margin:-2px 0 8px">⚠ הגיליון של ${sentN===1?'בחור אחד':sentN+' בחורים'} כאן כבר נשלח או הודפס. מה שתשנה עכשיו יסומן במשרד כשינוי שעוד לא נשלח להורים.</div>`:''}
-   ${SS.length?`<div class="tiles">${SS.map(s=>tile(l,s,st[s.id],w)).join('')}</div>`:'<div class="empty">אין בחורים בקבוצה הזו. אפשר לשבץ בלשונית "קבוצות לימוד".</div>'}
+   ${SS.length?`<div class="tiles">${body}</div>`:'<div class="empty">אין בחורים בקבוצה הזו. אפשר לשבץ בלשונית "קבוצות לימוד".</div>'}
    ${l.g&&canTeach()&&SS.length?`<div class="small muted lq">חושב שאחד הבחורים כאן לא אמור להיות בקבוצה הזו? <button class="lnk" data-act="lAsk" data-k="${esc(l.key)}">לחץ כאן</button></div>`:''}</div>`}
 function lChip(l,cur){const e=ATT(l.key),n=e?Object.values(e.s||{}).filter(v=>v&&v.k).length:0;
   return `<button class="lchip ${cur&&cur.key===l.key?'on':''} ${e?'ok':''}" data-act="lOpen" data-k="${esc(l.key)}"><b>${l.dl?'<span title="הזמנים נדחו היום">⏰</span> ':''}${esc(l.a)}</b> ${esc(l.subj)}<small>${esc(l.g?(gTitle(grpById(l.g)||{})||''):'')} ${esc((l.cls||[]).join(', '))}${e?' · ✓'+(n?' '+n:''):''}</small></button>`}
@@ -3922,10 +3992,16 @@ const pgOk=x=>/אושר/.test(x.st||'')&&!/לא אושר|נדחה|בוטל|מב�
    Each field is split again by its label, so permits that already came in are read correctly too */
 const PGLB=/(עד\s+תאריך|תאריך|עבור|מאת|סטטוס[^:\n]{0,15}|סיבה|ה?קישור(?:\s+ה?אישי)?)\s*:/g;
 function pgDt(s){const d=String(s||'').match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/),t=String(s||'').match(/(\d{1,2}):(\d{2})/);if(!d)return '';return d[3]+'-'+('0'+d[2]).slice(-2)+'-'+('0'+d[1]).slice(-2)+'T'+(t?('0'+t[1]).slice(-2)+':'+t[2]:'00:00')}
-function pgNorm(x){const raw=String(x.name||'');if(!/(מאת|תאריך|סטטוס|סיבה)\s*:/.test(raw))return x;
-  const b=('עבור: '+raw).replace(PGLB,'\n$1:'),L=re=>{const m=b.match(re);return m?m[1].trim():''};
-  return Object.assign({},x,{name:L(/(?:^|\n)\s*עבור\s*:\s*([^\n]+)/),by:L(/(?:^|\n)\s*מאת\s*:\s*([^\n]+)/)||x.by,a:pgDt(L(/(?:^|\n)\s*תאריך\s*:\s*([^\n]+)/))||x.a,
-    b:pgDt(L(/(?:^|\n)\s*עד\s+תאריך\s*:\s*([^\n]+)/))||x.b,st:L(/(?:^|\n)\s*סטטוס[^:\n]*:\s*([^\n]+)/)||x.st,why:L(/(?:^|\n)\s*סיבה\s*:\s*([^\n]+)/)||x.why})}
+/* the personal link of the permit is of no use here. it is taken out of every field, with its label, however the mail came in:
+   only the name, the reason and the hours are shown */
+const PGLK=/https?:\/\/|www\.|קישור|לינק/;
+const pgCut=s=>String(s||'').replace(/(?:ה?(?:קישור|לינק)[^:\n]{0,20}:)?\s*(?:https?:\/\/|www\.)\S*/g,' ').replace(/ה?(?:קישור|לינק)(?:\s+ה?אישי)?\s*:\s*/g,' ').replace(/\s{2,}/g,' ').replace(/^[\s·,;|–-]+|[\s·,;|–-]+$/g,'');
+function pgNorm(x){const raw=String(x.name||'');let y=x;
+  if(/(מאת|תאריך|סטטוס|סיבה)\s*:/.test(raw)){const b=('עבור: '+raw).replace(PGLB,'\n$1:'),L=re=>{const m=b.match(re);return m?m[1].trim():''};
+    y=Object.assign({},x,{name:L(/(?:^|\n)\s*עבור\s*:\s*([^\n]+)/),by:L(/(?:^|\n)\s*מאת\s*:\s*([^\n]+)/)||x.by,a:pgDt(L(/(?:^|\n)\s*תאריך\s*:\s*([^\n]+)/))||x.a,
+      b:pgDt(L(/(?:^|\n)\s*עד\s+תאריך\s*:\s*([^\n]+)/))||x.b,st:L(/(?:^|\n)\s*סטטוס[^:\n]*:\s*([^\n]+)/)||x.st,why:L(/(?:^|\n)\s*סיבה\s*:\s*([^\n]+)/)||x.why})}
+  const C=['name','by','st','why'].filter(k=>y[k]&&PGLK.test(y[k]));if(!C.length)return y;
+  const z=Object.assign({},y);C.forEach(k=>z[k]=pgCut(z[k]));return z}
 function pgLatest(){const by=new Map();pgAll().forEach(x0=>{if(x0.alias)return;const x=pgNorm(x0),c=x.code||x.id,o=by.get(c);if(!o||(x.at||0)>(o.at||0))by.set(c,x)});return [...by.values()]}
 function pgAliases(){const m=new Map();pgAll().forEach(x=>{if(x.alias&&x.nk)m.set(x.nk,x.sid)});return m}
 /* Pgishonim writes "first name … last name"; our list is "last name first": the key of the name ignores the order */
@@ -4178,7 +4254,7 @@ async function ltSendOpen(x,o){if(!canW()||!x.s)return;const P=ltM(),T=shTels(x.
     else{const cp=await imgToClip(png);if(!cp)saveOut(ltFile(x,o,'png'),png,'png');waGo(waUrl(t.tel,msg()));toast(cp?'המכתב הועתק. בצ\'אט: Enter, ואז Ctrl+V ו־Enter':'המכתב ירד כתמונה. גוררים אותו לצ\'אט')}
     await ltMark(x,t.k);logIt('נשלח בוואטסאפ מכתב איחור ל'+t.who+' של '+stName(x),'');setTimeout(done,700)});
   if($('#lsE',m))$('#lsE',m).onclick=async()=>{const b=$('#lsE',m);
-    if(!mailCfg().url){saveOut(ltFile(x,o,'pdf'),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(M.join(','))+'&su='+encodeURIComponent(ltFill(P.sub,x,o))+'&body='+encodeURIComponent(msg()+(P.nr?'\n\n'+P.nr:'')),'_blank','noopener');
+    if(!mailCfg().url){saveOut(ltFile(x,o,'pdf'),pdf,'pdf');window.open('https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent((typeof isDemo==='function'&&isDemo()?[]:M).join(','))+'&su='+encodeURIComponent(ltFill(P.sub,x,o))+'&body='+encodeURIComponent(msg()+(P.nr?'\n\n'+P.nr:'')),'_blank','noopener');
       await ltMark(x,'m',{v:'g',to:M.join(', ')});logIt('נפתח בג\'ימייל מכתב איחור להורי '+stName(x),'');setTimeout(done,700);return}
     b.disabled=true;b.textContent='שולח…';busy(1);
     try{await ltMailOne(x,o,pdf,msg());await ltMark(x,'m',{to:M.join(', ')});logIt('נשלח במייל מכתב איחור להורי '+stName(x),'');toast('המייל נשלח ✓');setTimeout(done,700)}
@@ -5169,7 +5245,8 @@ function alGo(go){go=String(go||'');
 
 /* ================= teachers (base data) ================= */
 const telIntl=p=>{const t=telParse(p);return !t?'':t.intl?t.d:'972'+t.d.slice(1)};
-const waLink=(p,txt)=>'https://wa.me/'+telIntl(p)+(txt?'?text='+encodeURIComponent(txt):'');
+/* in a demo the message opens without the number, so nothing can go to a parent by mistake */
+const waLink=(p,txt)=>'https://wa.me/'+(typeof isDemo==='function'&&isDemo()?'':telIntl(p))+(txt?'?text='+encodeURIComponent(txt):'');
 /* staff roles: mashgiach and director are set by hand; ram / private ram / mashpia describe who teaches what */
 /* a changed role: where the usual access of the old role differs from that of the new one, offer to change the access too. An area whose usual level did not change keeps what it has */
 const MODN={late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס'};
@@ -6038,23 +6115,40 @@ function asOk(){return !!FBX()&&!AS.id&&(IS_OWNER||isAdmU())}
 ACT.asPick=()=>{if(!asOk())return;
   const L=S.team.filter(t=>!t.link&&!t.bot&&t.id!==MYID&&t.role!=='owner').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'he'));
   const area=t=>{const m=tMods(t);return [['late','איחורים'],['study','לימודים'],['trip','בריכה'],['dorm','פנימיה'],['core','נתוני בסיס']].filter(([k])=>m[k]>=1).map(([,n])=>n).join(' · ')||'בלי גישה'};
-  const m=modal(`<h3>צפייה כמשתמש אחר</h3><p class="small muted">תראה את המערכת בדיוק כמו שהוא רואה אותה: אותם אזורים, אותם כפתורים ואותן הרשאות. אפשר להזין ולתקן בשמו נוכחות, ציונים והערכות, וזה נרשם על שמך. שאר השינויים לא נשמרים.</p>
+  const dm=isDemo();
+  const m=modal(`<h3>צפייה כמשתמש אחר</h3>${dm?'<p class="small" style="color:var(--wait)">🧪 מצב הדגמה פעיל: תראה את המערכת כמו שהוא רואה אותה, וכל מה שתזין בשמו לא נשמר.</p>':`<p class="small muted">תראה את המערכת בדיוק כמו שהוא רואה אותה: אותם אזורים, אותם כפתורים ואותן הרשאות. אפשר להזין ולתקן בשמו נוכחות, ציונים והערכות, וזה נרשם על שמך. שאר השינויים לא נשמרים.</p>
+  ${demoOk()?'<button class="asd" id="asDemo"><b>🧪 מצב הדגמה</b><span class="small muted">לנסות את המערכת בלי לשמור כלום. אחרי הכניסה אפשר גם לבחור כאן משתמש.</span></button>':''}`}
   ${L.length>8?'<input id="asQ" placeholder="חיפוש לפי שם" autocomplete="off" style="margin-bottom:8px">':''}
   <div id="asL" style="max-height:55vh;overflow:auto">${L.map(t=>`<button class="asi" data-id="${esc(t.id)}" data-k="${esc(nmKey((t.name||'')+' '+(t.un||'')))}"><b>${esc(t.name||t.un||t.id)}</b><span class="small muted">${esc(area(t))}${t.blk?' · חסום':''}</span></button>`).join('')||'<div class="muted small">אין משתמשים אחרים.</div>'}</div>
   <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
-  const q=$('#asQ',m);if(q)q.oninput=()=>{const k=nmKey(q.value);m.querySelectorAll('.asi').forEach(b=>b.hidden=!!k&&!b.dataset.k.includes(k))};
-  m.querySelectorAll('.asi').forEach(b=>b.onclick=()=>{const t=S.team.find(z=>z.id===b.dataset.id);closeEl(m);if(t)asEnter(t)})};
+  const q=$('#asQ',m);if(q)q.oninput=()=>{const k=nmKey(q.value);m.querySelectorAll('.asi[data-id]').forEach(b=>b.hidden=!!k&&!b.dataset.k.includes(k))};
+  const dB=$('#asDemo',m);if(dB)dB.onclick=()=>{closeEl(m);ACT.demoOn()};
+  m.querySelectorAll('.asi[data-id]').forEach(b=>b.onclick=()=>{const t=S.team.find(z=>z.id===b.dataset.id);closeEl(m);if(t)asEnter(t)})};
 function asEnter(t){const m=tMods(t);
   Object.assign(AS,{real:myName(),nm:t.name||t.un||'',own:IS_OWNER,w:PLAT.w,mod:V.mod,tab:V.tab,pwAll:V.pwAll,fo:ACT.fbOut});AS.id=t.id;
-  /* attendance, grades and evaluations can be entered on his behalf (under the real name); nothing else is saved */
+  /* attendance, grades and evaluations can be entered on his behalf (under the real name); nothing else is saved. inside a demo nothing at all is saved */
   IS_OWNER=false;PLAT.w=Math.max(m.late,m.core,m.study,m.trip,m.dorm||0)>=2;FBX().setRO(true,['attend','exams','evals','log','dorm']);V.pwAll=false;ACT.fbOut=()=>asExit();
-  let b=document.getElementById('asBar');if(!b){b=document.createElement('div');b.id='asBar';document.body.appendChild(b)}
-  b.innerHTML=`<span>👁 כך המערכת נראית אצל <b>${esc(t.name||t.un||'')}</b>. נוכחות, ציונים והערכות נשמרים על שמך; שאר השינויים לא.</span><button class="btn sm" id="asX">חזרה אליי</button>`;
-  b.querySelector('#asX').onclick=asExit;document.body.classList.add('asmode');
+  asBarDraw();
   try{logIt('צפייה במערכת כמו '+(t.name||t.un||''),'team')}catch(_){}
   V.mod='late';V.tab='home';if(typeof landNow==='function')landNow();dirty();render();window.scrollTo(0,0)}
 function asExit(){if(!AS.id)return;IS_OWNER=AS.own;PLAT.w=AS.w;FBX().setRO(false);ACT.fbOut=AS.fo;V.pwAll=AS.pwAll;V.mod=AS.mod;V.tab=AS.tab;V.myL='';V.myD=today();AS.id=null;
-  const b=document.getElementById('asBar');if(b)b.remove();document.body.classList.remove('asmode');dirty();render()}
+  asBarDraw();dirty();render()}
+/* the strip at the bottom of the screen: who the system is shown as, and whether this is a demo */
+function asBarDraw(){let b=document.getElementById('asBar');const dm=isDemo(),as=!!AS.id;document.body.classList.toggle('asmode',dm||as);document.body.classList.toggle('dmmode',dm);
+  if(!dm&&!as){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='asBar';document.body.appendChild(b)}b.className=dm?'dm':'';
+  b.innerHTML=`<span>${dm?'🧪 <b>מצב הדגמה</b> · שום דבר לא נשמר.'+(as?' המערכת מוצגת כמו אצל <b>'+esc(AS.nm)+'</b>.':''):'👁 כך המערכת נראית אצל <b>'+esc(AS.nm)+'</b>. נוכחות, ציונים והערכות נשמרים על שמך; שאר השינויים לא.'}</span>${as?'<button class="btn sm" id="asX">חזרה אליי</button>':''}${dm?'<button class="btn sm" id="dmX">סיום ההדגמה</button>':''}`;
+  const x=b.querySelector('#asX');if(x)x.onclick=asExit;const d=b.querySelector('#dmX');if(d)d.onclick=demoExit}
+
+/* ---------- demo: trying the system freely. whatever is entered shows on this screen only: nothing is sent to the server,
+   so it reaches no sheet, no report and no log, and nobody else sees it. ending it reloads the page, which leaves no trace.
+   the mode itself survives a reload of the tab (kept for this tab and this user), so nobody goes on "trying" on real data without noticing ---------- */
+function isDemo(){const f=FBX();return !!(f&&f.isDemo&&f.isDemo())}
+function demoOk(){const f=FBX();return !!(f&&f.setDemo)&&!isDemo()&&!AS.id&&(IS_OWNER||isAdmU())}
+ACT.demoOn=async()=>{if(!demoOk())return;
+  const a=await ask('🧪 מצב הדגמה','מצב לניסוי ולהיכרות עם המערכת:<ul style="margin:8px 0;padding-inline-start:20px"><li>כל השיעורים והסדרים פתוחים להזנה, גם כאלה שעוד לא התחילו.</li><li>מה שתזין נראה רק על המסך הזה. <b>שום דבר לא נשמר</b>: לא בנוכחות, לא בגיליונות, לא בדוחות ולא ביומן הפעולות, ואף אחד אחר לא רואה את זה.</li><li>מיילים לא נשלחים, והודעות ווטסאפ נפתחות בלי מספר של הורה.</li><li>אפשר גם לבחור משתמש (בלחיצה על השם שלך למעלה) ולהזין בשמו, וגם זה לא נשמר.</li></ul><span class="small muted">ההדגמה נמשכת עד שלוחצים "סיום ההדגמה" בפס הכתום שבתחתית המסך. רענון של הדף מנקה את מה שהוזן, והמצב נשאר.</span>',[{t:'ביטול',v:0},{t:'כניסה להדגמה',v:1,c:'pri'}]);if(a.v!==1||!demoOk())return;
+  FBX().setDemo(true);asBarDraw();toast('מצב הדגמה פעיל: שום דבר לא נשמר');dirty();render()};
+function demoExit(){if(!isDemo())return;try{FBX().setDemo(false)}catch(e){}const b=document.getElementById('asBar');if(b)b.innerHTML='<span>מסיים את ההדגמה…</span>';location.reload()}
 
 /* ---------- exit permits from Pgishonim: a small Google script in the dedicated mailbox reads each permit email and writes it here ---------- */
 /* it signs in as a system user (team.bot = 'pg') that can only write the permits and its own status, and cannot read anything */
