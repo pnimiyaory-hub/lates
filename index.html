@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="13.12 00:50">
+<head><meta name="app-build" content="13.12 12:56">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1295,7 +1295,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 00:50</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 12:56</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1635,7 +1635,8 @@ function subjFind(raw){const base=sNorm(String(raw||'').replace(/\(.*?\)/g,'')),
 const teaName=id=>{const t=(S.teachers||[]).find(x=>x.id===id);return t?t.name:''};
 
 /* --- exams --- */
-const exSort=(a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.time||'').localeCompare(String(b.time||''))||subjIdx(a.subj)-subjIdx(b.subj)||String((a.cls||[]).join()).localeCompare(String((b.cls||[]).join())));
+/* an exam that came from a column of a grades file has no date: it sorts by the day it was added, and then by its place in the file */
+const exSort=(a,b)=>{const x=a.date||a.sd||'',y=b.date||b.sd||'';return x<y?-1:x>y?1:(((a.fo||0)-(b.fo||0))||String(a.time||'').localeCompare(String(b.time||''))||subjIdx(a.subj)-subjIdx(b.subj)||String((a.cls||[]).join()).localeCompare(String((b.cls||[]).join())))};
 const exFor=(e,c)=>!e.cls||!e.cls.length||e.cls.includes(c);
 const exOrd=c=>(a,b)=>{const x=(a.o||{})[c],y=(b.o||{})[c];return (x!=null&&y!=null)?x-y:(x!=null)?-1:(y!=null)?1:exSort(a,b)};
 /* an exam of a study group (gid): its teacher creates it, and only the students of the group get it in grades and sheets */
@@ -2242,6 +2243,10 @@ const SH_DEF={months:'אלול - כסלו',date:'',due:'',from:'',to:'',
   f1:'"ענווים הגיע זמן גאולתכם, ולכן, עמדו הכן כולכם לקבלת פני משיח צדקנו"',f2:'יחי אדוננו מורנו ורבינו מלך המשיח לעולם ועד',
   mbody:'שלום רב,\nמצורף גיליון ההערכה של בנכם הת\' {שם} לחודשים {חודשים} {שנה}.\n\nבברכה,\nהנהלת הישיבה',msub:'גיליון הערכה - הת\' {שם} - {חודשים} {שנה}',mnr:'נא לא להשיב למייל זה.',mname:''};
 const shCfg=()=>Object.assign({},SH_DEF,(S.scfg&&S.scfg.sheet)||{});
+/* a subject taken out of the sheets of one study group, for one period (the group did not have exams in it) */
+const shHidL=()=>((S.scfg&&S.scfg.sheet&&S.scfg.sheet.hide)||[]).slice(),shHid=()=>{const m=shCfg().months;return new Set(shHidL().filter(h=>h.pr===m).map(h=>h.g))};
+function shSubjOff(s,sj){const H=shHid();if(!H.size)return false;for(const id of H){const g=typeof gpById==='function'?gpById(id):null;if(g&&gxSn(g.subj)===gxSn(sj.n)&&(g.virt?(g.cls||[]).includes(s.cls):gMem(g).includes(s.id)))return true}return false}
+const shHidPut=L=>W(put('studycfg','main',Object.assign({},S.scfg||{},{id:undefined,subjects:subjList(),sheet:Object.assign({},(S.scfg&&S.scfg.sheet)||{},{hide:L})})),false);
 const asc=s=>String(s||'').replace(/״/g,'"').replace(/׳/g,"'");
 const shDay=d=>{const o=hp(d);return o?asc(o.day)+' '+o.month.replace('כסליו','כסלו'):''};
 const shDate=d=>{const o=hp(d);return o?shDay(d)+" ה'"+asc(o.year):''};
@@ -2323,8 +2328,8 @@ function gBlock(c,SBs,w,title,o){const D=gData(c,SBs,o&&o.L),{G,stu,HG}=D,ttl=o&
    <tbody>${stu.map(x=>`<tr><td class="gn">${esc(x.st.name)}</td>${G.map((g,gi)=>g.E.map(e=>gCell(e,x.st,c,w,HG)).join('')+`<td class="gav">${gR(x.sub[gi])}</td>`).join('')}<td class="gav">${gR(x.all)}</td></tr>`).join('')}</tbody>${gFoot(D,cols)}</table></div>`}
 function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!V.gc||(typeof V.gc==='string'&&V.gc!=='*'&&!cl.includes(V.gc)))V.gc=cl[0]||'';const C=mvL('gc');
   if(!V.gs||(typeof V.gs==='string'&&V.gs!=='*'&&!SB.some(s=>s.n===V.gs))){const has=SB.filter(s=>exOf(C[0],s.n).length);V.gs=(has[0]||SB[0]||{}).n||''}
-  const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg'),one=!GF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
-  const bar=`<div class="bar">${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}
+  const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg')||(mvF('gtea')?new Set(mvL('gg')):null),one=!GF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
+  const bar=`<div class="bar">${mtItems().length?mselBtn('gtea'):''}${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}
   ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w&&gAll()?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button><button class="btn" data-act="gPlain">📄 אקסל פשוט לפי מורה</button>':''}${w&&S.exams.some(e=>e.g)?'<label class="btn" style="cursor:pointer" title="קובץ אקסל פשוט שתוקנו בו ציונים">⬆ העלאת קובץ מתוקן<input type="file" accept=".xlsx,.xls" data-ch="gpImp" hidden></label>':''}${V.gAud||(typeof auVisible==='function'&&auVisible())?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}${typeof exDelBtn==='function'?exDelBtn():''}</div>`;
   if(V.gAud&&typeof vAudit==='function')return vAudit(bar);
   if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?(gAll()?'אפשר להקליד ציונים גם כאן. ':'אפשר להקליד כאן ציונים לבחורים שלך, במקצועות שלך. שאר הציונים לצפייה בלבד. '):''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.</div>`+(GF?ggBlocks().map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
@@ -2423,7 +2428,7 @@ function gxSheetPer(D){const P=shCfg(),sb=[];D.forEach(d=>d.G.forEach(g=>{if(shE
     rows.push([dLab(d),s.name,...cells,avs.length?g1(gAvg(avs)):'',miss,ev,dt(x.m),[x.wf?'אבא '+dt(x.wf):'',x.wm?'אמא '+dt(x.wm):''].filter(Boolean).join(', '),dt(x.pr)])}));
   rows.push([]);rows.push([{v:'הגיליון של התקופה "'+P.months+'". ציון חסר מודפס בגיליון כ־0, ולכן גם כאן הוא נספר כ־0 בממוצע.',s:'note'}]);
   return{name:fname('גיליון '+P.months).replace(/[\[\]:*?\/\\]/g,'').slice(0,31),rows,freeze:{r:1,c:2}}}
-ACT.gXlsx=()=>{const SB=subjList(),C=mvL('gc'),GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg');
+ACT.gXlsx=()=>{const SB=subjList(),C=mvL('gc'),GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg')||(mvF('gtea')?new Set(mvL('gg')):null);
   const D=(GF?ggBlocks().map(b=>Object.assign(gData(b.c,b.SBs,b.L),{lab:b.t,nm:b.nm})):C.map(c=>gData(c,SBs))).filter(d=>d.G.length);if(!D.length){toast('אין עדיין ציונים להורדה בבחירה הזו','err');return}
   const yl=yLabel(V.year),scope=GF?mvTxt('gg'):mvTxt('gc')+' · '+mvTxt('gs');
   xlsxSave([gxSummary(D,SBs,scope,yl),gxTeachers(D),gxSheetPer(D),...D.map(gxClass),gxExams(D),gxRaw(D)],fname('ציונים - '+scope.replace(' · ',' - ')+' - '+yl+' - '+today())+'.xlsx')};
@@ -2561,7 +2566,7 @@ function shStu(s){const P=shCfg(),c=s.cls,n=shName(s),nm=`${esc(n.first)} שי' 
       return[`<td class="n3" colspan="2"><table class="n3t"><tr>${C.map((L,ci)=>`<td>${L.map((e,j)=>ex(e,ci*per+j+1)).join('')}</td>`).join('')}</tr></table></td>`]}
     const per=Math.ceil(E.length/2)||1,A=E.slice(0,per),B=E.slice(per);
     return[`<td>${A.map((e,j)=>ex(e,j+1)).join('')}</td><td>${B.map((e,j)=>ex(e,per+j+1)).join('')}</td>`]};
-  const SB=subjList(),rows=[];for(let i=0;i<SB.length;i+=2)rows.push([SB[i],SB[i+1]]);
+  const SB=subjList().filter(sj=>!shSubjOff(s,sj)),rows=[];for(let i=0;i<SB.length;i+=2)rows.push([SB[i],SB[i+1]]);
   const p2=`<div class="t1">גיליון ציונים ~ שנת הלימודים ה'${esc(y)}</div><div class="t2">חודשים ${esc(P.months)}</div><div class="t3">הת' <b>${nm}</b>  ~  שיעור ${esc(c)}'</div>
    <table class="gt"><colgroup><col style="width:137.67px"/><col style="width:137px"/><col style="width:158.73px"/><col style="width:161.07px"/></colgroup>
    ${rows.map(r=>`<tr><td class="sh" colspan="2">${r[0]?esc(r[0].n)+':'+AH(r[0].n):''}</td><td class="sh" colspan="2">${r[1]?esc(r[1].n)+':'+AH(r[1].n):''}</td></tr><tr class="gc">${cells(r[0])}${cells(r[1])}</tr>`).join('')}</table>@@SXB@@
@@ -2586,9 +2591,9 @@ async function shPdf(L,name){if(typeof shMarkMany==='function')shMarkMany(L,'pr'
 /* --- scope (one class or all) and sending to parents --- */
 const shScope=()=>mvL('shc');
 /* the sheets can be narrowed to the members of chosen study groups, on top of the chosen classes */
-function shgItems(){const C=shScope();if(typeof grpList!=='function')return [];return grpList().filter(g=>g.t&&(g.cls||[]).some(c=>C.includes(c))&&gMem(g).length)
+function shgItems(){const C=shScope(),TF=mvF('shtea');if(typeof grpList!=='function')return [];return grpList().filter(g=>g.t&&(!TF||TF.has(g.t))&&(g.cls||[]).some(c=>C.includes(c))&&gMem(g).length)
   .sort((a,b)=>String(gTea(a)).localeCompare(String(gTea(b)),'he')||String(a.subj).localeCompare(String(b.subj),'he'))}
-const shgSet=()=>{const f=mvF('shg');if(!f)return null;const o=new Set();f.forEach(id=>gMem(grpById(id)).forEach(x=>o.add(x)));return o};
+const shgSet=()=>{const f=mvF('shg')||(mvF('shtea')?new Set(mvL('shg')):null);if(!f)return null;const o=new Set();f.forEach(id=>gMem(grpById(id)).forEach(x=>o.add(x)));return o};
 const shCls=k=>{const f=shgSet(),L=clsStu(k);return f?L.filter(x=>f.has(x.id)):L};
 const shAll=()=>shScope().flatMap(shCls);
 const shScN=()=>mvTxt('shc');
@@ -2639,7 +2644,7 @@ function vSheets(){const w=canStudyA(),P=shCfg(),cl=CFG().classes,SB=subjList();
     <label class="fld"><span>מבחנים מלוח המבחנים מתאריך</span>${dIn('shFr',P.from,'data-sh="from"')}</label><label class="fld"><span>עד תאריך</span>${dIn('shTo',P.to,'data-sh="to"')}</label></div>
     <p class="small muted">נכנסים לגיליון מבחנים של התקופה "${esc(P.months)}" שיש בהם ציונים: מבחנים שיובאו מקובץ הציונים לתקופה הזו, מבחנים שנוספו בלשונית הציונים, ומבחנים מלוח המבחנים בין התאריכים האלה.</p></details>
    <div class="btnrow"><button class="btn pri" data-act="shSave">שמור</button><button class="btn" data-act="shEdT">סגירה בלי לשמור</button></div>`:`<div style="margin-top:6px">${sum}</div>`}</div>
-  ${typeof evSetCard==='function'?evSetCard():''}<div class="card"><h3>הפקת גיליונות</h3><div class="bar">${mselBtn('shc')}${shgItems().length?mselBtn('shg'):''}</div>${shgSet()?'<p class="small muted">מוצגים רק הבחורים של קבוצות הלימוד שנבחרו.</p>':''}
+  ${typeof evSetCard==='function'?evSetCard():''}<div class="card"><h3>הפקת גיליונות</h3><div class="bar">${mtItems().length?mselBtn('shtea'):''}${mselBtn('shc')}${shgItems().length?mselBtn('shg'):''}</div>${shgSet()?'<p class="small muted">מוצגים רק הבחורים של המורים וקבוצות הלימוד שנבחרו.</p>':''}${[...shHid()].map(id=>{const g=gpById(id);return g?`<p class="small" style="color:var(--wait)">המקצוע <b>${esc(g.subj)}</b> לא מופיע בתקופה הזו בגיליונות של הקבוצה: ${esc(gpSecLbl(g))}${w?` · <button class="lnk" data-act="shHidX" data-id="${esc(id)}">להחזיר</button>`:''}</p>`:''}).join('')}
    ${ST.map(x=>`<p class="small">${all?'<b>שיעור '+esc(x.k)+'</b> · ':''}${x.LL.length} בחורים · ${x.tot} מבחנים: ${x.cnt.filter(y=>y[1]).map(y=>esc(y[0])+' '+y[1]).join(' · ')||'אין עדיין מבחנים עם ציונים'}</p>
    ${x.noG.length?`<p class="small" style="color:var(--wait)">⚠ ${pre(x)}${x.noG.length} מבחנים בתקופה בלי אף ציון, והם לא ייכנסו לגיליון: ${x.noG.map(e=>esc(e.subj+(e.date?' · '+shDay(e.date):''))).join(', ')}</p>`:''}
    ${x.empty.length?`<p class="small" style="color:var(--wait)">⚠ ${pre(x)}${x.empty.length} בחורים בלי אף ציון: ${x.empty.map(s=>esc(s.name)).join(', ')}</p>`:''}`).join('')}
@@ -2654,6 +2659,7 @@ CHG.shc=v=>{V.shc=v.value;render()};
 ACT.shEdT=()=>{V.shEd=!V.shEd;render()};
 ACT.shSave=()=>{if(!canStudyA())return;const P=shCfg(),d={};document.querySelectorAll('[data-sh]').forEach(x=>d[x.dataset.sh]=x.tagName==='TEXTAREA'?x.value.replace(/\s+$/,''):x.value.trim());const sheet=Object.assign({},(S.scfg&&S.scfg.sheet)||{},d);
   NEXTLOG='עודכנו פרטי גיליון ההערכה ('+(d.months||P.months)+')';W(put('studycfg','main',Object.assign({},S.scfg||{},{id:undefined,subjects:subjList(),sheet})),'נשמר ✓').then(ok=>{if(ok){V.shEd=false;render()}})};
+ACT.shHidX=async el=>{if(!canStudyA())return;const m=shCfg().months,id=el.dataset.id;NEXTLOG='גיליונות הערכה: המקצוע חזר לגיליונות של הקבוצה';if(await shHidPut(shHidL().filter(h=>!(h.g===id&&h.pr===m)))){toast('המקצוע חזר לגיליונות ✓');render()}};
 ACT.shOut=el=>{const L=shAll();if(!L.length)return;if(el.dataset.f==='print')return shPrint(L);shPdf(L,'גיליונות הערכה - '+shScN()+' - '+shCfg().months)};
 const PVCSS=sc=>`<style>${SHCSS}.pv{width:${Math.round(794*sc)}px;height:${Math.round(1123*sc)}px;overflow:hidden;border:1px solid var(--line);box-shadow:0 2px 8px #0002;flex:0 0 auto;background:#fff}.pv>.shp{transform:scale(${sc});transform-origin:top right}.pvr{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}</style>`;
 function shPrevBtns(m,s,pfx){const p=m.querySelector(`[data-pp="${pfx}${s.id}"]`),d=m.querySelector(`[data-pd="${pfx}${s.id}"]`),x=m.querySelector(`[data-ps="${pfx}${s.id}"]`);
@@ -2817,8 +2823,8 @@ try{if(location.hostname==='t.test')window.__SHT={shStu,shName,S,V,mailGs,shPage
 
 /* ---- grades of a study group: only the students of one teacher's group ---- */
 const dLab=d=>d.lab||'שיעור '+d.c;
-function ggItems(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList();if(typeof grpList!=='function')return [];
-  return grpList().filter(g=>g.t&&(g.kind||'l')!=='s'&&(g.cls||[]).some(c=>C.includes(c))&&SB.some(s=>GS.includes(s.n)&&gxSn(s.n)===gxSn(g.subj)))
+function ggItems(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList(),TF=mvF('gtea');if(typeof grpList!=='function')return [];
+  return grpList().filter(g=>g.t&&(!TF||TF.has(g.t))&&(g.kind||'l')!=='s'&&(g.cls||[]).some(c=>C.includes(c))&&SB.some(s=>GS.includes(s.n)&&gxSn(s.n)===gxSn(g.subj)))
     .sort((a,b)=>String(gTea(a)).localeCompare(String(gTea(b)),'he')||String(a.subj).localeCompare(String(b.subj),'he'))}
 function ggBlocks(){const C=mvL('gc'),SB=subjList(),used={},out=[];
   mvL('gg').map(id=>grpById(id)).filter(Boolean).forEach(g=>{const sj=SB.find(s=>gxSn(s.n)===gxSn(g.subj));if(!sj)return;const mem=new Set(gMem(g));
@@ -2913,7 +2919,9 @@ function gpRead(wb){const out=[],KEY=/^#(t:|g:|s:|h$|e$|o$)/,keyOf=r=>{for(const
     const T=String((R[0]||[])[0]||'').replace(/^ציונים\s*·\s*/,'').trim()||sn,tk=R.map(keyOf).find(k=>k.startsWith('#t:'));
     let tid=tk?tk.slice(3):'';if(!tid||!(S.teachers||[]).some(t=>t.id===tid)){const L=(S.teachers||[]).filter(t=>nmKey(t.name)===nmKey(T));tid=L.length===1?L[0].id:''}
     const blocks=[];
-    for(let i=0;i<R.length;i++){const r=R[i];if(norm(r[0])!=='בחור')continue;
+    for(let i=0;i<R.length;i++){const r=R[i];
+      if(String(r[0]).trim().indexOf('אין עדיין מבחנים')===0){let j=i-1;while(j>=0&&!R[j].some(c=>String(c).trim()))j--;const gk=j>=0?keyOf(R[j]):'';blocks.push({sn,sec:j>=0?String(R[j][0]).trim():'',gid:gk.startsWith('#g:')?gk.slice(3):'',cols:[],rows:[],none:true});continue}
+      if(norm(r[0])!=='בחור')continue;
       let j=i-1;while(j>=0&&!R[j].some(c=>String(c).trim()))j--;const sec=j>=0?String(R[j][0]).trim():'',gk=j>=0?keyOf(R[j]):'';
       const multi=norm(r[1])==='שיעור',cols=[];for(let c=multi?2:1;c<r.length;c++){const t=String(r[c]).trim();if(t&&!KEY.test(t))cols.push({c,t})}
       let k=i+1,ids=null;if(R[k]&&keyOf(R[k])==='#e'){ids=R[k];k++}
@@ -2924,29 +2932,46 @@ function gpRead(wb){const out=[],KEY=/^#(t:|g:|s:|h$|e$|o$)/,keyOf=r=>{for(const
       blocks.push({sn,sec,gid:gk.startsWith('#g:')?gk.slice(3):'',cols:cols.map(col=>({t:col.t,id:ids?String(ids[col.c]==null?'':ids[col.c]).trim():''})),rows});i=k-1}
     out.push({sn,T,tid,blocks})}
   return out}
-function gpPlan(F){const me=myTid(),all=gAll(),IT=new Map(),P={grp:0,ex:new Set(),stu:new Set(),noGrp:[],noEx:[],noStu:[],denied:[],notMine:[],ask:[],conf:[],moved:0};
+function gpPlan(F){const me=myTid(),all=gAll(),IT=new Map(),P={grp:0,ex:new Set(),stu:new Set(),noGrp:[],noEx:[],noStu:[],denied:[],notMine:[],ask:[],conf:[],moved:0,newEx:[],gone:[],noExG:[],alias:[],outStu:[]};
   const strip=t=>norm(String(t).replace(/^מבחן\s*\d+\s*(·\s*)?/,''));
   F.forEach(sh=>sh.blocks.forEach(b=>{let g=b.gid?gpById(b.gid):null;
-    if(!g){const pool=sh.tid?gpGroups(sh.tid):[...grpList().filter(x=>(x.kind||'l')!=='s'),...gpVirt('')],hit=pool.filter(x=>norm(gpSecLbl(x))===norm(b.sec));if(hit.length===1)g=hit[0]}
+    if(!g){const pool=sh.tid?gpGroups(sh.tid):[...grpList().filter(x=>(x.kind||'l')!=='s'),...gpVirt('')],sx=t=>norm(String(t).replace(/\s*·\s*כל השיעור\s*$/,''));let hit=pool.filter(x=>norm(gpSecLbl(x))===norm(b.sec));if(!hit.length)hit=pool.filter(x=>sx(gpSecLbl(x))===sx(b.sec));if(hit.length===1)g=hit[0]}
     if(!g){P.noGrp.push('גיליון "'+sh.sn+'": '+(b.sec||'קבוצה בלי כותרת'));return}
     if(!all&&g.t!==me){P.denied.push(gpSecLbl(g));return}
     P.grp++;const B=gpBlock(g),sec=gpSecLbl(g);
-    const EX=b.cols.map(col=>{let e=col.id?S.exams.find(x=>x.id===col.id):null;
-      if(!e){const full=B.E.filter(x=>norm(gpExLbl(B.E,x))===norm(col.t));if(full.length===1)e=full[0];else{const part=B.E.filter(x=>strip(gpExLbl(B.E,x))===strip(col.t));if(part.length===1)e=part[0]}}
-      if(!e)P.noEx.push(sec+': "'+col.t+'"'+(col.id&&(S.examsDel||[]).some(x=>x.id===col.id)?' (המבחן נמחק. אפשר לשחזר אותו ב"מבחנים שנמחקו")':''));return e});
+    if(b.none&&!P.noExG.some(x=>x.g.id===g.id))P.noExG.push({g,sec,sn:B.sn,off:shHid().has(g.id)});
+    const NX={},seenS=new Set();
+    const fkOf=x=>(x.fk||{})[g.id]||'',byId=new Set();
+    const EX=b.cols.map((col,ci)=>{let e=col.id?S.exams.find(x=>x.id===col.id):null;const T=String(col.t).trim();if(e)byId.add(e.id);
+      if(!e){const al=B.E.filter(x=>fkOf(x)===T);if(al.length===1)e=al[0]}
+      if(!e){const free=B.E.filter(x=>!fkOf(x)),full=free.filter(x=>norm(gpExLbl(B.E,x))===norm(col.t));if(full.length===1)e=full[0];else{const st=strip(col.t),part=st?free.filter(x=>strip(gpExLbl(B.E,x))===st):[];if(part.length===1)e=part[0]}}
+      if(!e){if(col.id&&(S.examsDel||[]).some(x=>x.id===col.id))P.noEx.push(sec+': "'+col.t+'" (המבחן נמחק. אפשר לשחזר אותו ב"מבחנים שנמחקו")');
+        else NX[ci]={g,sec,sn:B.sn,t:col.t,lbl:String(col.t).replace(/^מבחן\s*\d+\s*(·\s*)?/,'').trim(),fo:+((/^מבחן\s*(\d+)/.exec(T)||[])[1]||0)||(ci+1),L:[],bad:0}}return e});
+    b.cols.forEach((col,ci)=>{const mm=/^מבחן\s*(\d+)$/.exec(String(col.t).trim());if(EX[ci]||!NX[ci]||!mm)return;const e=B.E[+mm[1]-1];if(e&&!EX.includes(e)&&!fkOf(e)){EX[ci]=e;delete NX[ci]}});
+    /* a file without the hidden keys: the title of each column is kept on its exam, so that the same file finds the same exams again */
+    b.cols.forEach((col,ci)=>{const e=EX[ci],T=String(col.t).trim();if(e&&T&&!byId.has(e.id)&&fkOf(e)!==T&&!P.alias.some(x=>x.e.id===e.id&&x.g.id===g.id))P.alias.push({e,g,fk:T})});
     const act=S.students.filter(s=>s.active!==false&&!s.deleted),byName=(nm,cls)=>{const k=nmKey(nm);let L=[...B.L,...B.out].filter(s=>nmKey(s.name)===k);if(L.length>1&&cls)L=L.filter(s=>s.cls===cls);
       if(!L.length)L=act.filter(s=>nmKey(s.name)===k&&(g.cls||[]).includes(s.cls)&&(!cls||s.cls===cls));return L.length===1?L[0]:null};
     b.rows.forEach(r=>{let s=r.sid?S.students.find(x=>x.id===r.sid):null,q=null;
       if(s&&nmKey(s.name)!==nmKey(r.nm)){const o=byName(r.nm,r.cls);if(o){if(o.id!==s.id)P.moved++;s=o}else q={nm:r.nm,s,sec,on:false,items:[]}}
       if(!s)s=byName(r.nm,r.cls);if(!s){if(r.v.some(v=>String(v).trim()!==''))P.noStu.push(sec+': "'+r.nm+'"');return}
+      seenS.add(s.id);
       if(q)P.ask.push(q);
       const left=B.out.some(z=>z.id===s.id);
+      /* a column that is new in the file: its grades wait for the exam that will be opened for it */
+      if(!left&&!q)Object.keys(NX).forEach(ci=>{const nx=NX[ci],pv=parseG(r.v[ci]);if(pv==null)return;if(typeof pv!=='number'){nx.bad++;return}const n=Math.round(pv*10)/10,was=nx.L.find(o=>o.s.id===s.id);if(was){if(was.n!==n)nx.bad++;return}nx.L.push({s,n})});
       EX.forEach((e,ci)=>{if(!e)return;if(left&&!gpOutOk(g,e,s))return;if(!all&&!gCanW(e,s.id,s.cls)){const p0=parseG(r.v[ci]),n0=typeof p0==='number'?Math.round(p0*10)/10:p0;if(n0!=null&&n0!==gv(e,s.id)&&!P.notMine.includes(sec+': '+s.name))P.notMine.push(sec+': '+s.name);return}const pv=parseG(r.v[ci]),n=typeof pv==='number'?Math.round(pv*10)/10:pv,k=e.id+'|'+s.id,old=gv(e,s.id),it={k,e,s,g,sec,lbl:gpExLbl(B.E,e),n,old,q};
         P.ex.add(e.id);P.stu.add(s.id);const was=IT.get(k);
         if(!was){IT.set(k,it);return}
         /* the same student in the same exam twice in the file: the same grade is fine, an empty one gives way, two grades are not written */
         const a=was.n,b2=n,num=x=>typeof x==='number';if(b2==null||(num(a)&&num(b2)&&a===b2))return;if(a==null){IT.set(k,it);return}
-        was.conf=(was.conf||[was.n&&was.n.bad!==undefined?was.n.bad:was.n]).concat([n&&n.bad!==undefined?n.bad:n])})})}));
+        was.conf=(was.conf||[was.n&&was.n.bad!==undefined?was.n.bad:was.n]).concat([n&&n.bad!==undefined?n.bad:n])})});
+    Object.values(NX).forEach(nx=>{if(nx.L.length)P.newEx.push(nx);else P.noEx.push(sec+': "'+nx.t+'" (עמודה חדשה בלי ציונים)')});
+    /* members of the group that the file does not list at all (only a group with a list of its own) */
+    if(!b.none&&b.rows.length&&!g.virt&&!g.all&&!g.link)B.L.forEach(st=>{if(!seenS.has(st.id)&&!P.outStu.some(x=>x.s.id===st.id&&x.g.id===g.id))P.outStu.push({g,sec,s:st,n:B.E.filter(e=>gv(e,st.id)!=null).length})});
+    const inF=new Set(EX.filter(Boolean).map(e=>e.id)),mem=[...B.L,...B.out],ids=new Set(mem.map(s=>s.id));
+    B.E.forEach(e=>{if(inF.has(e.id)||P.gone.some(x=>x.e.id===e.id&&x.g.id===g.id))return;if(!all&&!(e.gid&&e.gid===g.id))return;
+      P.gone.push({e,g,sec,lbl:gpExLbl(B.E,e),mine:mem.filter(s=>gv(e,s.id)!=null),oth:Object.keys(e.g||{}).filter(sid=>gv(e,sid)!=null&&!ids.has(sid)).length})})}));
   const L=[...IT.values()];P.conf=L.filter(x=>x.conf);const ok=L.filter(x=>!x.conf);
   P.bad=ok.filter(x=>x.n&&typeof x.n==='object');P.chg=ok.filter(x=>typeof x.n==='number'&&x.old!=null&&x.old!==x.n);P.add=ok.filter(x=>typeof x.n==='number'&&x.old==null);
   P.clr=ok.filter(x=>x.n==null&&x.old!=null);P.same=ok.filter(x=>typeof x.n==='number'&&x.old===x.n).length;return P}
@@ -2956,28 +2981,46 @@ CHG.gpImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())r
   const P=gpPlan(F),nG=n=>n===1?'ציון אחד':n+' ציונים',noq=L=>L.filter(x=>!x.q),row=x=>`<tr><td>${esc(x.s.name)}</td><td class="small">${esc(x.sec)}<br>${esc(x.lbl)}</td><td class="num">${x.old==null?'—':x.old}</td><td class="num"><b>${x.n==null?'—':x.n}</b></td></tr>`;
   const tbl=(L)=>`<div class="tw" style="max-height:38vh;overflow:auto"><table class="t"><thead><tr><th>בחור</th><th>קבוצה ומבחן</th><th>במערכת</th><th>בקובץ</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`;
   const li=(t,A)=>A.length?`<div class="small" style="margin-top:8px"><b>${t} (${A.length})</b><div class="muted">${A.slice(0,12).map(esc).join('<br>')}${A.length>12?'<br>ועוד '+(A.length-12)+'…':''}</div></div>`:'';
-  const nothing=!P.chg.length&&!P.add.length&&!P.clr.length&&!P.bad.length&&!P.ask.length;
+  const nothing=!P.chg.length&&!P.add.length&&!P.clr.length&&!P.bad.length&&!P.ask.length&&!P.newEx.length;
   const m=modal(`<h3>העלאת קובץ ציונים מתוקן</h3>
-   <p class="small">בקובץ: ${P.grp===1?'קבוצה אחת':P.grp+' קבוצות'}, ${P.ex.size===1?'מבחן אחד':P.ex.size+' מבחנים'}, ${P.stu.size} בחורים. ציונים שזהים למה שבמערכת (${P.same}) נשארים כמו שהם. שום ציון לא נוסף פעמיים: בקובץ מתקנים רק את הציון של בחור במבחן קיים.</p>
+   <p class="small">בקובץ: ${P.grp===1?'קבוצה אחת':P.grp+' קבוצות'}, ${P.ex.size===1?'מבחן אחד':P.ex.size+' מבחנים'}, ${P.stu.size} בחורים. ציונים שזהים למה שבמערכת (${P.same}) נשארים כמו שהם. שום ציון לא נוסף פעמיים: בקובץ מתקנים ציון של בחור במבחן קיים, ועמודה חדשה פותחת מבחן חדש.</p>
    ${nothing&&!P.conf.length?'<div class="card" style="border-color:var(--done)"><b>אין מה לעדכן.</b> כל הציונים שבקובץ זהים למה שבמערכת.</div>':''}
    ${noq(P.chg).length?`<h4>ציונים שיתוקנו (${noq(P.chg).length})</h4>${tbl(noq(P.chg))}`:''}
    ${noq(P.add).length?`<h4>ציונים חדשים, למי שלא היה לו ציון (${noq(P.add).length})</h4>${tbl(noq(P.add))}`:''}
+   ${P.newEx.length?`<div class="card" style="margin:8px 0;border-color:var(--done)"><b>מבחנים חדשים שבקובץ (${P.newEx.length})</b><div class="small muted">עמודה שאין לה מבחן במערכת. עם הסימון נפתח לה מבחן חדש עם הציונים שבעמודה. השם שלו הוא כותרת העמודה, ואפשר לקבוע לו תאריך בלוח המבחנים.</div>${P.newEx.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-gn="${i}" checked><span><b>${esc(x.t)}</b> <span class="muted small">(${esc(x.sec)})</span> · ${nG(x.L.length)}${x.bad?` · <span style="color:var(--wait)">${x.bad} תאים לא תקינים לא ייקלטו</span>`:''}</span></label>`).join('')}</div>`:''}
+   ${P.gone.length?`<div class="card" style="margin:8px 0;border-color:var(--bad)"><b>מבחנים שבמערכת ולא מופיעים בקובץ (${P.gone.length})</b><div class="small muted">מסמנים רק מבחן שנרשם בטעות. בלי סימון הוא נשאר כמו שהוא. מבחן שנמחק אפשר לשחזר 30 יום ב"מבחנים שנמחקו".</div>${P.gone.length>1?'<button class="lnk" id="gpGxAll" type="button">לסמן את כולם</button>':''}${P.gone.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-gx="${i}"><span><b>${esc(x.e.subj)} · ${esc(x.lbl)}</b> <span class="muted small">(${esc(x.sec)})</span><br><span class="small">${x.oth?`יימחקו ${nG(x.mine.length)} של בחורי הקבוצה. המבחן עצמו נשאר, כי יש בו ציונים של ${x.oth} בחורים אחרים.`:`המבחן יימחק${x.mine.length?', עם '+nG(x.mine.length):''}.`}</span></span></label>`).join('')}</div>`:''}
+   ${P.noExG.length&&canStudyA()?`<div class="card" style="margin:8px 0;border-color:var(--wait)"><b>קבוצות שבקובץ כתוב שאין להן מבחנים (${P.noExG.length})</b><div class="small muted">עם הסימון, המקצוע לא יופיע בגיליונות ההערכה של בחורי הקבוצה בתקופה הזו (${esc(shCfg().months)}). אפשר לבטל בלשונית הגיליונות.</div>${P.noExG.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-gh="${i}" ${x.off?'checked disabled':''}><span><b>${esc(x.sec)}</b>${x.off?' <span class="muted small">(כבר הוסר מהגיליונות)</span>':''}</span></label>`).join('')}</div>`:''}
+   ${P.outStu.length&&canStudyA()?`<div class="card" style="margin:8px 0;border-color:var(--wait)"><b>בחורים שבקבוצה במערכת ולא מופיעים בקובץ (${P.outStu.length})</b><div class="small muted">עם הסימון הבחור יוצא מהקבוצה, כאילו לא היה בה: הוא לא יופיע בציונים שלה ולא יקבל 0 במבחנים שלה. ציונים שכבר יש לו נשארים. בקבוצה של שיעור הוא יוצא גם מרשימות הנוכחות שלה. בלי סימון שום דבר לא משתנה.</div>${P.outStu.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-go="${i}"><span><b>${esc(x.s.name)}</b> <span class="muted small">(${esc(x.sec)})</span>${x.n?` · <span style="color:var(--wait)">יש לו ${nG(x.n)} במבחנים של הקבוצה</span>`:''}</span></label>`).join('')}</div>`:''}
    ${P.clr.length?`<div class="card" style="margin:8px 0"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="gpClr"><span><b>למחוק גם ${nG(P.clr.length)} שהתא ${P.clr.length===1?'שלו':'שלהם'} בקובץ ריק</b><br><span class="small muted">בלי הסימון, ציון שהתא שלו ריק נשאר במערכת כמו שהוא.</span></span></label><details class="small" style="margin-top:6px"><summary>לראות אותם</summary>${tbl(P.clr)}</details></div>`:''}
    ${P.ask.length?`<div class="card" style="margin:8px 0;border-color:var(--wait)"><b>צריך החלטה: השם בקובץ שונה מהשם במערכת (${P.ask.length})</b><div class="small muted">מסמנים רק אם זה אותו בחור. בלי סימון הציונים של השורה לא נקלטים.</div>${P.ask.map((q,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-gq="${i}"><span>בקובץ: <b>${esc(q.nm)}</b> · במערכת: <b>${esc(q.s.name)}</b> <span class="muted small">(${esc(q.sec)})</span>${(()=>{const L=[...P.chg,...P.add].filter(x=>x.q===q);return L.length?'<br><span class="small">'+L.map(x=>esc(x.lbl)+': '+(x.old==null?'—':x.old)+' ← <b>'+x.n+'</b>').join(' · ')+'</span>':'<br><span class="small muted">אין בשורה ציון ששונה ממה שבמערכת.</span>'})()}</span></label>`).join('')}</div>`:''}
    ${P.bad.length?`<div class="card" style="margin:8px 0;border-color:var(--bad)"><b>ציונים שאינם אפשריים (${P.bad.length})</b><div class="small muted">ציון הוא מספר בין 0 ל־100. אפשר לתקן כאן, או להשאיר ריק ולא לשנות את הציון שבמערכת.</div>${P.bad.map((x,i)=>`<label class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:170px"><b>${esc(x.s.name)}</b><br><span class="small muted">${esc(x.sec)} · ${esc(x.lbl)}</span></span><span>בקובץ: <b>${esc(x.n.bad)}</b></span><span>במערכת: ${x.old==null?'—':x.old}</span><span>יירשם: <input data-gb="${i}" style="width:64px" inputmode="numeric" value="${x.n.fix!=null?x.n.fix:''}" placeholder="בלי שינוי"></span></label>`).join('')}</div>`:''}
    ${P.conf.length?`<div class="card" style="margin:8px 0;border-color:var(--bad)"><b>מופיע פעמיים בקובץ עם ציונים שונים (${P.conf.length})</b><div class="small muted">לא נקלט. צריך להשאיר בקובץ ציון אחד ולהעלות שוב.</div>${P.conf.map(x=>`<div class="it small"><b>${esc(x.s.name)}</b> · ${esc(x.sec)} · ${esc(x.lbl)}: ${x.conf.map(esc).join(' וגם ')}</div>`).join('')}</div>`:''}
    ${P.moved?`<p class="small" style="color:var(--wait)">ב־${P.moved} שורות השמות בקובץ הוזזו מהמקום המקורי שלהם (למשל במיון). הציונים נקלטים לפי השם שכתוב בשורה.</p>`:''}
-   ${li('קבוצות שלא זוהו ולא נקלטו',P.noGrp)}${li('עמודות שלא זוהה להן מבחן ולא נקלטו (מבחן חדש יוצרים בלוח המבחנים)',P.noEx)}${li('שורות שלא זוהה בהן בחור ולא נקלטו',P.noStu)}${li('קבוצות של מורה אחר, שאין לך הרשאה לעדכן',P.denied)}${li('בחורים שאינם בקבוצה שלך, והציונים שלהם לא נקלטו',P.notMine)}
+   ${li('קבוצות שלא זוהו ולא נקלטו',P.noGrp)}${li('עמודות שלא נקלטו',P.noEx)}${li('שורות שלא זוהה בהן בחור ולא נקלטו',P.noStu)}${li('קבוצות של מורה אחר, שאין לך הרשאה לעדכן',P.denied)}${li('בחורים שאינם בקבוצה שלך, והציונים שלהם לא נקלטו',P.notMine)}
    <div class="btnrow"><button class="btn pri" id="gpGo"></button><button class="btn" data-close>${nothing?'סגור':'ביטול'}</button></div>`,'lg');
   const picks=()=>{const L=[...P.chg,...P.add].filter(x=>!x.q||x.q.on);if($('#gpClr',m)&&$('#gpClr',m).checked)L.push(...P.clr.filter(x=>!x.q||x.q.on));
     P.bad.forEach((x,i)=>{if(x.q&&!x.q.on)return;const el=m.querySelector(`[data-gb="${i}"]`),raw=el?el.value.trim():'';if(raw==='')return;const n=Number(raw.replace(',','.'));if(isNaN(n)||n<0||n>100){L.push({badIn:1});return}const r=Math.round(n*10)/10;if(r!==x.old)L.push(Object.assign({},x,{n:r}))});return L};
-  const btn=$('#gpGo',m),sync=()=>{m.querySelectorAll('[data-gq]').forEach(c=>{P.ask[+c.dataset.gq].on=c.checked});const L=picks(),n=L.filter(x=>!x.badIn).length;btn.textContent=L.some(x=>x.badIn)?'יש ציון לא תקין בתיקונים':n?'עדכון '+nG(n):'אין מה לעדכן';btn.disabled=!n||L.some(x=>x.badIn)};
+  const chk=(k,A)=>A.filter((x,i)=>{const c=m.querySelector(`[data-${k}="${i}"]`);return c&&c.checked}),nE=n=>n===1?'מבחן אחד':n+' מבחנים';
+  const btn=$('#gpGo',m),sync=()=>{m.querySelectorAll('[data-gq]').forEach(c=>{P.ask[+c.dataset.gq].on=c.checked});const L=picks(),n=L.filter(x=>!x.badIn).length,nn=chk('gn',P.newEx).length,nx=chk('gx',P.gone).length,nh=chk('gh',P.noExG).filter(x=>!x.off).length,no=chk('go',P.outStu).length,T=[];
+    if(n)T.push('עדכון '+nG(n));if(nn)T.push('הוספת '+nE(nn));if(nx)T.push('הסרת '+nE(nx));if(nh)T.push(nh===1?'הסרת מקצוע מהגיליונות':'הסרת '+nh+' מקצועות מהגיליונות');if(no)T.push(no===1?'הוצאת בחור מקבוצה':'הוצאת '+no+' בחורים מקבוצה');btn.textContent=L.some(x=>x.badIn)?'יש ציון לא תקין בתיקונים':T.length?T.join(' · '):'אין מה לעדכן';btn.disabled=!T.length||L.some(x=>x.badIn)};
+  if($('#gpGxAll',m))$('#gpGxAll',m).onclick=()=>{m.querySelectorAll('[data-gx]').forEach(c=>{c.checked=true});sync()};
   m.addEventListener('change',sync);m.addEventListener('input',sync);sync();
-  btn.onclick=async()=>{const L=picks().filter(x=>!x.badIn);if(!L.length||!canStudyW())return;btn.disabled=true;const by=new Map(),now=Date.now();L.forEach(x=>{if(!by.has(x.e.id))by.set(x.e.id,{e:x.e,lbl:x.lbl,sec:x.sec,L:[]});by.get(x.e.id).L.push(x)});
+  btn.onclick=async()=>{const L=picks().filter(x=>!x.badIn),NEW=chk('gn',P.newEx),GONE=chk('gx',P.gone),HID=chk('gh',P.noExG).filter(x=>!x.off),OUT=canStudyA()?chk('go',P.outStu):[];if((!L.length&&!NEW.length&&!GONE.length&&!HID.length&&!OUT.length)||!canStudyW())return;btn.disabled=true;const by=new Map(),now=Date.now();L.forEach(x=>{if(!by.has(x.e.id))by.set(x.e.id,{e:x.e,lbl:x.lbl,sec:x.sec,L:[]});by.get(x.e.id).L.push(x)});
     let ok=0,fail=0;for(const o of by.values()){const d={};o.L.forEach(x=>{d['g.'+x.s.id]=x.n;d['gt.'+x.s.id]=now});
       NEXTLOG='ציונים מקובץ מתוקן: '+o.e.subj+', '+o.lbl+' ('+o.sec+'): '+o.L.length+' ציונים. '+o.L.slice(0,8).map(x=>x.s.name+' '+(x.old==null?'—':x.old)+' ← '+(x.n==null?'ריק':x.n)).join(', ')+(o.L.length>8?' ועוד':'');
       if(await W(upd('exams',o.e.id,d),false))ok+=o.L.length;else fail+=o.L.length}
-    closeEl(m);toast(fail?('עודכנו '+ok+' ציונים, '+fail+' לא נשמרו'):(ok===1?'עודכן ציון אחד ✓':'עודכנו '+ok+' ציונים ✓'),fail?'err':undefined);render()}};
+    /* a new column of the file: a new exam of the group, in the period of the sheets (it has no date until one is set on the board) */
+    let okN=0,okX=0;for(const x of NEW){const g={},gt={};x.L.forEach(o=>{g[o.s.id]=o.n;gt[o.s.id]=now});const d={subj:x.sn,cls:(x.g.cls||[]).slice(),date:'',sd:today(),fo:x.fo,y:V.year,lbl:x.lbl,pr:shCfg().months||'',fk:{[x.g.id]:String(x.t).trim()},g,gt};if(!x.g.virt)d.gid=x.g.id;
+      NEXTLOG='מבחן חדש מקובץ ציונים: '+x.sn+', '+(x.lbl||x.t)+' ('+x.sec+'): '+nG(x.L.length);if(await W(put('exams',uid(),d),false))okN++;else fail++}
+    /* an exam that the file does not have: deleted (and kept for restoring) when only this group has grades in it, otherwise only the grades of this group are taken out */
+    for(const x of GONE){let p;if(!x.oth){NEXTLOG='מבחן הוסר לפי קובץ ציונים: '+x.e.subj+', '+x.lbl+' ('+x.sec+')'+(x.mine.length?', עם '+nG(x.mine.length):'');p=x.mine.length?upd('exams',x.e.id,{del:now,delBy:myName()||''}):del('exams',x.e.id)}
+      else{const d={};x.mine.forEach(s=>{d['g.'+s.id]=null;d['gt.'+s.id]=now});NEXTLOG='ציונים הוסרו לפי קובץ ציונים: '+x.e.subj+', '+x.lbl+' ('+x.sec+'): '+x.mine.map(s=>s.name+' '+gv(x.e,s.id)).slice(0,12).join(', ');p=upd('exams',x.e.id,d)}
+      if(await W(p,false))okX++;else fail++}
+    const gx=new Set(GONE.filter(x=>!x.oth).map(x=>x.e.id));for(const a of P.alias){if(gx.has(a.e.id))continue;const cur=S.exams.find(z=>z.id===a.e.id);if(cur)await W(upd('exams',a.e.id,{fk:Object.assign({},cur.fk||{},{[a.g.id]:a.fk})}),false)}
+    let okO=0;for(const x of OUT){NEXTLOG='קבוצת לימוד: '+x.s.name+' הוצא מהקבוצה '+x.sec+', לפי קובץ ציונים';if(await W(upd('groups',x.g.id,{['m.'+x.s.id]:[]}),false))okO++;else fail++}
+    let okH=0;if(HID.length&&canStudyA()){NEXTLOG='גיליונות הערכה: המקצוע הוסר לתקופה '+shCfg().months+' מ: '+HID.map(x=>x.sec).join(', ');if(await shHidPut([...shHidL(),...HID.map(x=>({g:x.g.id,pr:shCfg().months}))]))okH=HID.length;else fail++}
+    const T=[];if(okO)T.push(okO===1?'בחור אחד הוצא מהקבוצה':okO+' בחורים הוצאו מהקבוצה');if(okH)T.push(okH===1?'המקצוע הוסר מהגיליונות של הקבוצה':'הוסרו '+okH+' מקצועות מהגיליונות');if(ok)T.push(ok===1?'עודכן ציון אחד':'עודכנו '+ok+' ציונים');if(okN)T.push(okN===1?'נוסף מבחן אחד':'נוספו '+okN+' מבחנים');if(okX)T.push(okX===1?'הוסר מבחן אחד':'הוסרו '+okX+' מבחנים');
+    closeEl(m);toast((T.join(' · ')||'לא נשמר')+(fail?' · '+fail+' לא נשמרו':' ✓'),fail?'err':undefined);render()}};
 
 /* ================= timetable (מערכת שעות) and the Shabbat lock ================= */
 /* Shabbat: from Friday 13:00 until Shabbat is over (45 minutes after sunset, Israel time) nothing is entered in the study area. Yom Tov: the same, see below */
@@ -3227,6 +3270,45 @@ function gMoveAsk(sid,fromId,toId){if(!V.gRetro)return gMove(sid,fromId,toId);co
    <div class="btnrow"><button class="btn pri" id="gRo">העבר מהתאריך הזה</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   $('#gRo',m).onclick=()=>{const d=$('#gRd',m).value;if(!d){toast('בחר תאריך','err');return}if(d>today()){toast('תאריך עתידי: השתמש בשיבוץ רגיל','err');return}closeEl(m);gMove(sid,fromId,toId,d)}}
 CHG.gRetro=v=>{V.gRetro=v.checked;render()};
+/* ---------- moving students to another teacher, in all the subjects at once ----------
+   for each group of the first teacher that the student is in: the group of the second teacher in the same subject, for his class.
+   "from the start of the year" is as if he had always been there (never in the old group); a date works like the retro drag */
+function gbPlan(fromT,toT,sids){const G=grpList().filter(g=>!g.all&&!g.link),out=[];
+  sids.forEach(sid=>{const st=stuById(sid);if(!st)return;G.filter(a=>a.t===fromT&&gMem(a).includes(sid)).forEach(a=>{
+    const C0=G.filter(b=>b.t===toT&&b.id!==a.id&&norm(b.subj)===norm(a.subj)&&(b.cls||[]).includes(st.cls)),C1=C0.filter(b=>(b.kind||'l')===(a.kind||'l')),C=C1.length?C1:C0;
+    out.push({k:sid+'|'+a.id,sid,st,a,C,ng:S.exams.filter(e=>e.gid===a.id&&e.g&&e.g[sid]!=null).length})})});
+  return out.sort((x,y)=>String(x.st.name).localeCompare(String(y.st.name),'he')||gSubjOrder(x.a.subj)-gSubjOrder(y.a.subj))}
+ACT.gBulk=()=>{if(!canStudyA())return;const G=grpList().filter(g=>g.t&&!g.all&&!g.link),T=[...new Set(G.map(g=>g.t))].filter(t=>teaName(t)).sort((a,b)=>teaName(a).localeCompare(teaName(b),'he')),opt='<option value="">בחירה…</option>'+T.map(t=>`<option value="${esc(t)}">${esc(teaName(t))}</option>`).join('');
+  const m=modal(`<h3>העברת בחורים לרב אחר</h3><p class="small muted">הבחור עובר בכל מקצוע שבו לשני הרבנים יש קבוצה לשיעור שלו. שום ציון לא נמחק: הציונים נשארים של הבחור.</p>
+   <div class="frm"><label class="fld"><span>מהרב</span><select id="gbF">${opt}</select></label><label class="fld"><span>אל הרב</span><select id="gbT">${opt}</select></label></div>
+   <div id="gbS"></div>
+   <div style="margin-top:10px"><div class="small muted">ממתי</div><div class="seg" id="gbM"><button type="button" class="on" data-m="now">מהיום</button><button type="button" data-m="all">מתחילת השנה (רטרו מלא)</button><button type="button" data-m="date">מתאריך</button></div><div id="gbDw" style="display:none;margin-top:6px">${dIn('gbD',today())}</div><div class="small muted" id="gbMt" style="margin-top:4px"></div></div>
+   <div id="gbP" style="margin-top:10px"></div>
+   <div class="btnrow"><button class="btn pri" id="gbGo" disabled>העברה</button><button class="btn" data-close>ביטול</button></div>`);
+  let mode='now';const pick=new Set(),act={},tgt={};
+  const MT={now:'מהיום והלאה. מה שנרשם עד היום נשאר אצל הרב הקודם.',all:'כאילו הבחור היה אצל הרב החדש מתחילת השנה: הנוכחות, הציונים והדוחות מחושבים אצלו, גם בשיעורים שעברו.',date:'מהתאריך שנבחר, כמו בשיבוץ רטרו: נוכחות שנרשמה אצל הרב הקודם מאותו תאריך לא נספרת.'};
+  const plan=()=>{const f=$('#gbF',m).value,t=$('#gbT',m).value;return f&&t&&f!==t?gbPlan(f,t,[...pick]):[]};
+  const rowAct=r=>r.C.length?'mv':(act[r.k]||'keep'),todo=()=>plan().filter(r=>rowAct(r)!=='keep');
+  const drawS=()=>{const f=$('#gbF',m).value,box=$('#gbS',m);if(!f){box.innerHTML='';return}const M=new Map();G.filter(g=>g.t===f).forEach(g=>gMem(g).forEach(sid=>{const st=stuById(sid);if(st&&st.active!==false)M.set(sid,(M.get(sid)||0)+1)}));
+    const L=[...M.keys()].map(stuById).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'he')||String(a.name).localeCompare(String(b.name),'he'));
+    box.innerHTML=`<div class="small muted" style="margin-top:10px">הבחורים שעוברים (${L.length} בקבוצות של ${esc(teaName(f))})</div>${L.length>12?'<input type="search" id="gbQ" placeholder="חיפוש בחור…" autocomplete="off" style="margin:4px 0">':''}<div id="gbL" style="max-height:32vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 8px">${L.map(st=>`<label class="it" data-n="${esc(norm(st.name))}" style="display:flex;gap:8px;align-items:center;padding:3px 0"><input type="checkbox" data-s="${st.id}" ${pick.has(st.id)?'checked':''}><span>${esc(st.name)} <span class="muted small">${esc(st.cls||'')} · ${M.get(st.id)===1?'קבוצה אחת':M.get(st.id)+' קבוצות'}</span></span></label>`).join('')||'<div class="muted small">אין בחורים בקבוצות שלו.</div>'}</div>`;
+    const q=$('#gbQ',m);if(q)q.addEventListener('input',()=>{const v=norm(q.value);box.querySelectorAll('#gbL .it').forEach(x=>{x.style.display=!v||x.dataset.n.includes(v)?'':'none'})})};
+  const drawP=()=>{const P=plan(),box=$('#gbP',m),t=$('#gbT',m).value;$('#gbMt',m).textContent=MT[mode];$('#gbDw',m).style.display=mode==='date'?'':'none';
+    if(!P.length){box.innerHTML=pick.size&&t&&$('#gbF',m).value===t?'<div class="small" style="color:var(--wait)">בחרו שני רבנים שונים.</div>':'';$('#gbGo',m).disabled=true;$('#gbGo',m).textContent='העברה';return}
+    box.innerHTML=`<div class="tw"><table><thead><tr><th>בחור</th><th>מקצוע</th><th>עכשיו</th><th>אחרי ההעברה</th></tr></thead><tbody>${P.map(r=>{const b=r.C.length>1?(r.C.find(x=>x.id===tgt[r.k])||r.C[0]):r.C[0];
+      return `<tr><td><b>${esc(r.st.name)}</b></td><td>${esc(r.a.subj)}${r.ng?`<div class="small muted">${r.ng===1?'ציון אחד':r.ng+' ציונים'} במבחנים של הקבוצה הקודמת נשארים רשומים בהם</div>`:''}</td><td>${esc(gTea(r.a))}</td><td>${r.C.length>1?`<select data-gt="${esc(r.k)}">${r.C.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(gTea(x)+' · '+gCls(x)+(x.kind==='g'?' · ציונים בלבד':''))}</option>`).join('')}</select>`:b?`<b>${esc(gTea(b))}</b>`:`<div class="small" style="color:var(--wait)">ל${esc(teaName(t))} אין קבוצה במקצוע הזה לשיעור ${esc(r.st.cls||'')}</div><select data-ga="${esc(r.k)}"><option value="keep" ${rowAct(r)==='keep'?'selected':''}>נשאר אצל ${esc(gTea(r.a))}</option><option value="out" ${rowAct(r)==='out'?'selected':''}>יוצא מהקבוצה (לא משובץ)</option></select>`}</td></tr>`}).join('')}</tbody></table></div>`;
+    const n=todo().length;$('#gbGo',m).disabled=!n;$('#gbGo',m).textContent=n?(n===1?'העברת שיבוץ אחד':'העברת '+n+' שיבוצים'):'אין מה להעביר'};
+  m.addEventListener('change',e=>{const x=e.target;if(x.id==='gbF'){pick.clear();drawS()}else if(x.dataset.s){x.checked?pick.add(x.dataset.s):pick.delete(x.dataset.s)}else if(x.dataset.ga)act[x.dataset.ga]=x.value;else if(x.dataset.gt)tgt[x.dataset.gt]=x.value;drawP()});
+  $('#gbM',m).addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;$('#gbM',m).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawP()});
+  $('#gbGo',m).onclick=async()=>{const R=todo();if(!R.length)return;let d=today();if(mode==='date'){d=$('#gbD',m).value;if(!d){toast('בחר תאריך','err');return}if(d>today()){toast('תאריך עתידי: בוחרים "מהיום"','err');return}}
+    const f=$('#gbF',m).value,t=$('#gbT',m).value,U={},put1=(gid,sid,P)=>{(U[gid]=U[gid]||{})['m.'+sid]=P};
+    R.forEach(r=>{const b=r.C.length>1?(r.C.find(x=>x.id===tgt[r.k])||r.C[0]):r.C[0],A=(((r.a.m||{})[r.sid])||[]);put1(r.a.id,r.sid,mode==='all'?[]:gCutFrom(A,d));
+      if(b){const B=(((b.m||{})[r.sid])||[]);put1(b.id,r.sid,mode==='all'?[{f:'',t:''}]:gAddFrom(B,d))}
+      (S.taskAll||[]).filter(k=>k.k==='grp'&&k.st==='o'&&k.sid===r.sid&&k.g===r.a.id).forEach(k=>{upd('tasks',k.id,{st:'d',dBy:myName()||'',dAt:Date.now()}).catch(()=>{})})});
+    const names=[...new Set(R.map(r=>r.st.name))];$('#gbGo',m).disabled=true;
+    NEXTLOG='העברה לרב אחר: '+names.join(', ')+' · '+teaName(f)+' ← '+teaName(t)+' · '+[...new Set(R.map(r=>r.a.subj))].join(', ')+(mode==='all'?' · מתחילת השנה':mode==='date'&&d!==today()?' · רטרו מ־'+hW(d):'');
+    if(await W(bulkUpd('groups',Object.entries(U).map(([id,dd])=>({id,d:dd}))),R.length===1?'הועבר ✓':'הועברו '+R.length+' שיבוצים ✓')){closeEl(m);render()}else $('#gbGo',m).disabled=false};
+  drawP()};
 
 /* ---------- the board ---------- */
 const gfArr=k=>Array.isArray(V[k])?V[k]:[];
@@ -3236,7 +3318,7 @@ function vGroups(){const w=canStudyA(),G=grpList(),cl=CFG().classes,fS=gfArr('gf
   const subs=[...new Set(G.map(g=>g.subj))].sort((a,b)=>gSubjOrder(a)-gSubjOrder(b)||a.localeCompare(b,'he')),teas=[...new Set(G.map(g=>g.t).filter(Boolean))].sort((a,b)=>teaName(a).localeCompare(teaName(b),'he'));
   const chip=(k,v,t,on)=>`<button class="btn sm gfc ${on?'pri':''}" data-act="gF" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
   const allBtn=(k,arr)=>`<button class="btn sm gfc ${arr.length?'':'pri'}" data-act="gF" data-k="${k}" data-v="">הכל</button>`;
-  const top=`<div class="card gfl"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">קבוצות לימוד</h3><div class="bar">${w?'<button class="btn pri" data-act="gEd">＋ קבוצה</button><label class="btn" style="cursor:pointer">⬆ ייבוא קבוצות מאקסל<input type="file" accept=".xlsx,.xls" data-ch="grpImp" hidden></label>':''}<button class="btn" data-act="gWide">${document.body.classList.contains('gwide')?'⤡ רוחב רגיל':'⤢ מסך רחב'}</button>${w?`<label class="small grt ${V.gRetro?'on':''}" title="בגרירה תתבקש לבחור מאיזה תאריך השיבוץ חל"><input type="checkbox" data-ch="gRetro" ${V.gRetro?'checked':''}> שיבוץ רטרו</label>`:''}</div></div>
+  const top=`<div class="card gfl"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">קבוצות לימוד</h3><div class="bar">${w?'<button class="btn pri" data-act="gEd">＋ קבוצה</button><button class="btn" data-act="gBulk">⇄ העברה לרב אחר</button><label class="btn" style="cursor:pointer">⬆ ייבוא קבוצות מאקסל<input type="file" accept=".xlsx,.xls" data-ch="grpImp" hidden></label>':''}<button class="btn" data-act="gWide">${document.body.classList.contains('gwide')?'⤡ רוחב רגיל':'⤢ מסך רחב'}</button>${w?`<label class="small grt ${V.gRetro?'on':''}" title="בגרירה תתבקש לבחור מאיזה תאריך השיבוץ חל"><input type="checkbox" data-ch="gRetro" ${V.gRetro?'checked':''}> שיבוץ רטרו</label>`:''}</div></div>
    ${G.length?`<div class="gfr"><span class="small muted">מקצוע:</span>${allBtn('gfS',fS)}${subs.map(s=>chip('gfS',s,s,fS.includes(s))).join('')}</div>
    <div class="gfr"><span class="small muted">סוג:</span>${allBtn('gfK',fK)}${Object.entries(GKN).map(([k,t])=>chip('gfK',k,t,fK.includes(k))).join('')}<span class="small muted" style="margin-inline-start:10px">שיעור:</span>${allBtn('gfC',fC)}${cl.map(c=>chip('gfC',c,c,fC.includes(c))).join('')}</div>
    <div class="gfr"><span class="small muted">רב:</span>${allBtn('gfT',fT)}${teas.map(t=>chip('gfT',t,teaName(t),fT.includes(t))).join('')}</div>
@@ -3923,6 +4005,10 @@ MS.gg={all:'',allT:'כל הקבוצות',unit:'קבוצות',vals:()=>ggItems().
 /* study groups in the evaluation sheets tab (the helpers are in grades.js) */
 MS.shg={all:'',allT:'כל קבוצות הלימוד',unit:'קבוצות',vals:()=>shgItems().map(g=>g.id),lab:id=>{const g=grpById(id);return g?gTea(g)+' · '+g.subj:''},cu:'בחורים',
   items:()=>shgItems().map(g=>({v:g.id,t:gTea(g)+' · '+g.subj+' · '+gCls(g),c:gMem(g).length}))};
+/* teachers: in the grades tab (their study groups) and in the evaluation sheets tab (the students of their groups). Picking a teacher opens all the classes */
+const mtItems=()=>{const m=new Map();(typeof grpList==='function'?grpList():[]).forEach(g=>{if(!g.t||!teaName(g.t)||(g.kind||'l')==='s')return;m.set(g.t,(m.get(g.t)||0)+1)});return [...m].map(([v,c])=>({v,t:teaName(v),c})).sort((a,b)=>String(a.t).localeCompare(String(b.t),'he'))};
+MS.gtea={all:'',allT:'כל המורים',unit:'מורים',vals:()=>mtItems().map(x=>x.v),lab:v=>teaName(v)||'',cu:'קבוצות',items:mtItems,on:()=>{if(!mvAll('gtea')){V.gc='*';V.gs='*';V.gg=''}}};
+MS.shtea={all:'',allT:'כל המורים',unit:'מורים',vals:()=>mtItems().map(x=>x.v),lab:v=>teaName(v)||'',cu:'קבוצות',items:mtItems,on:()=>{if(!mvAll('shtea')){V.shc='*';V.shg=''}}};
 function mvAll(k){const v=V[k];if(v==null||v===''||v==='*')return true;if(!Array.isArray(v))return false;const A=MS[k].vals();return A.length>0&&A.every(x=>v.includes(x))}
 function mvL(k){const A=MS[k].vals(),v=V[k];if(v==null||v===''||v==='*')return A;if(Array.isArray(v)){const L=A.filter(x=>v.includes(x));return L.length?L:A}return A.includes(v)?[v]:A}
 const mvF=k=>mvAll(k)?null:new Set(mvL(k));
@@ -3937,7 +4023,7 @@ ACT.msel=el=>{const k=el.dataset.k,d=MS[k];if(!d)return;const I=d.items(),all=mv
    <div class="btnrow"><button class="btn pri" id="msOk">הצג</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   const boxes=()=>[...m.querySelectorAll('.msl input')];
   const apply=vals=>{if(!vals.length){toast('צריך לבחור לפחות אחד','err');return}const A=d.vals();V[k]=vals.length===A.length&&A.length>1?d.all:vals.length===1?vals[0]:vals;
-    if(V.sel&&V.sel.clear&&(k==='ret'||k==='cls'))V.sel.clear();closeEl(m);render()};
+    if(d.on)d.on();if(V.sel&&V.sel.clear&&(k==='ret'||k==='cls'))V.sel.clear();closeEl(m);render()};
   $('#msA',m).onclick=()=>boxes().forEach(b=>b.checked=true);$('#msN',m).onclick=()=>boxes().forEach(b=>b.checked=false);
   m.querySelectorAll('[data-only]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();apply([b.dataset.only])});
   $('#msOk',m).onclick=()=>apply(boxes().filter(b=>b.checked).map(b=>b.value))};
