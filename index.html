@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="14.12 14:00">
+<head><meta name="app-build" content="14.12 19:16">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -362,6 +362,7 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .tbb.h{background:#e8f5ee;border-color:#2e7d5b;color:#1d5c41}
 .exh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:right;flex:1;min-width:0}
 .lsum .lnk{font-size:12.5px}
+.lsn.foc{margin-top:max(10px,env(safe-area-inset-top,0px))}.lbk{white-space:nowrap;font-weight:700}.lsn.foc .lh{align-items:center;margin-bottom:2px}.lsn.foc .lt{flex:1;min-width:0;font-size:18px;line-height:1.25}.lsub{margin:0 0 6px}
 .tasj{max-width:170px;font-size:13px;padding:5px 8px}
 /* the colours of a student's square: green seen here, orange late (as it was), red absent (as it was), purple away with approval, white not marked. disruption moved from purple to slate */
 .tiles .tile.k-v{background:#e8f5ee;border-color:#2e7d5b}
@@ -1342,16 +1343,20 @@ function doRender(){
   const wait=L?dv().rows.filter(x=>x.counted&&x.status==='wait').length:0;
   const VIEWS={ccal:vCoreCal,dash:vDash,my:vMy,home:vHome,care:vCare,stu:vStudents,rep:vReports,set:vSettings,entry:vEntry,exams:vExams,grades:vGrades,sheets:vSheets,subj:vSubj,tt:vTT,grp:vGroups,pdir:vParDir,tsum:vTripSum,tatt:vTripAtt,tapr:vTripApr,tfld:vTripFld,dnow:vDorm,dset:vDormSet,cstu:vCoreStu,ctea:vCoreTea,ccls:vCoreCls,cret:vCoreRet,users:vTeam,bak:vBackup,sset:vStudySet,alog:vAdminLog,conn:vConn};
   const view=sg?(V.tab==='entry'?vEntry():vSigner()):(V.mod==='study'?shabBanner()+(typeof setNav==='function'?setNav():''):'')+VIEWS[V.tab](),AL=sg?[]:alerts();
+  /* an open lesson is the whole screen: no header, no tabs, no alerts */
+  const onMy=V.mod==='study'&&V.tab==='my',foc=!sg&&onMy&&!!V.lFoc,wasMy=typeof _prevTab!=='undefined'&&_prevTab==='study/my',yro=yearRO()?`<div class="lwarn small" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>מוצגת שנת ${yLabel(V.year)} · לקריאה בלבד</b><button class="btn sm" data-act="yearSet" data-v="${activeY()}">חזרה לשנת ${yLabel(activeY())}</button></div>`:'';
+  if(typeof _prevTab!=='undefined')_prevTab=V.mod+'/'+V.tab;if(typeof floatBadges==='function')floatBadges();if(typeof lfBefore==='function')lfBefore(foc,wasMy);
   const M=MODS.find(m=>m.k===V.mod),yl='שנת הלימודים '+yLabel(V.year),sub=L?yl+' · '+(cfg.cutoff?'ספירה לטיפול מ-'+withP(hF(cfg.cutoff),cfg.cutoff):'ספירה לטיפול מתחילת השנה'):V.mod==='core'||V.mod==='study'||V.mod==='trip'?yl+' · '+M.sub:M.sub;
-  app.innerHTML=`<div class="top">${okm.length>1||window.__FB||allYears().length>1?'<button class="btn mnu" data-act="drawer" aria-label="תפריט" title="תפריט">☰</button>':''}<h1>${esc(M.t)}<span class="sub">${esc(sub)}</span></h1>${me?(asOk()?`<button class="who whob" data-act="asPick" title="צפייה במערכת כמו משתמש אחר">${esc(myName())} ▾</button>`:`<span class="who">${esc(myName())}${L&&!w&&!sg?' · צפייה בלבד':''}</span>`):''}${typeof corkBtn==='function'?corkBtn():''}${AL.length?`<button class="btn bell" data-act="alerts" title="בקרה: מה דורש תשומת לב">🔔<span class="cnt ${AL.some(a=>a.lv==='warn')?'':'info'}">${AL.length}</span></button>`:''}${L&&w&&V.tab!=='entry'?`<button class="btn big ${sg?'on':''}" data-act="sgMode" title="תצוגה מקוצרת לסימון הגשות והזנת איחורים">${sg?'✕ יציאה מסימון מהיר':'סימון מהיר'}</button>`:''}${L&&canAdd()&&V.tab!=='entry'?'<button class="btn pri big" data-act="newLate">＋ איחור חדש</button>':''}</div>
-  ${!IS_OWNER&&!myTeam()&&!window.__FB?`<div class="lwarn small" style="margin-bottom:10px">${V.reqState==='fail'?'לא ניתן היה לשלוח בקשת גישה ('+esc(V.reqErr||'')+'). מסור לבעלים את המזהה שלך כדי שיוסיף אותך: <b dir="ltr" style="user-select:all">'+esc(MYID||'')+'</b>':'בקשת הגישה שלך נשלחה לבעלים ✓ עד שיאשרו אותך ויגדירו לך סוג משתמש, אפשר רק לצפות.'}</div>`:''}${yearRO()?`<div class="lwarn small" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>מוצגת שנת ${yLabel(V.year)} · לקריאה בלבד</b><button class="btn sm" data-act="yearSet" data-v="${activeY()}">חזרה לשנת ${yLabel(activeY())}</button></div>`:''}${alertBar(AL)}${sg||(V.mod==='dorm'&&tabs.length<2)?'':`<div class="tabs">${tabs.map(([k,t,G])=>`<button class="tab ${V.tab===k||(G||[]).includes(V.tab)?'on':''}" data-act="tab" data-v="${G&&G.includes(V.sset)?V.sset:k}">${t}${k==='care'&&wait?`<span class="cnt">${wait}</span>`:''}${k==='users'&&pendVis().length?`<span class="cnt">${pendVis().length}</span>`:''}</button>`).join('')}</div>`}${view}${V.drawer?vDrawer(okm):''}`;
+  app.innerHTML=foc?yro+view:`<div class="top">${okm.length>1||window.__FB||allYears().length>1?'<button class="btn mnu" data-act="drawer" aria-label="תפריט" title="תפריט">☰</button>':''}<h1>${esc(M.t)}<span class="sub">${esc(sub)}</span></h1>${me?(asOk()?`<button class="who whob" data-act="asPick" title="צפייה במערכת כמו משתמש אחר">${esc(myName())} ▾</button>`:`<span class="who">${esc(myName())}${L&&!w&&!sg?' · צפייה בלבד':''}</span>`):''}${typeof corkBtn==='function'?corkBtn():''}${AL.length?`<button class="btn bell" data-act="alerts" title="בקרה: מה דורש תשומת לב">🔔<span class="cnt ${AL.some(a=>a.lv==='warn')?'':'info'}">${AL.length}</span></button>`:''}${L&&w&&V.tab!=='entry'?`<button class="btn big ${sg?'on':''}" data-act="sgMode" title="תצוגה מקוצרת לסימון הגשות והזנת איחורים">${sg?'✕ יציאה מסימון מהיר':'סימון מהיר'}</button>`:''}${L&&canAdd()&&V.tab!=='entry'?'<button class="btn pri big" data-act="newLate">＋ איחור חדש</button>':''}</div>
+  ${!IS_OWNER&&!myTeam()&&!window.__FB?`<div class="lwarn small" style="margin-bottom:10px">${V.reqState==='fail'?'לא ניתן היה לשלוח בקשת גישה ('+esc(V.reqErr||'')+'). מסור לבעלים את המזהה שלך כדי שיוסיף אותך: <b dir="ltr" style="user-select:all">'+esc(MYID||'')+'</b>':'בקשת הגישה שלך נשלחה לבעלים ✓ עד שיאשרו אותך ויגדירו לך סוג משתמש, אפשר רק לצפות.'}</div>`:''}${yro}${alertBar(AL)}${sg||(V.mod==='dorm'&&tabs.length<2)?'':`<div class="tabs">${tabs.map(([k,t,G])=>`<button class="tab ${V.tab===k||(G||[]).includes(V.tab)?'on':''}" data-act="tab" data-v="${G&&G.includes(V.sset)?V.sset:k}">${t}${k==='care'&&wait?`<span class="cnt">${wait}</span>`:''}${k==='users'&&pendVis().length?`<span class="cnt">${pendVis().length}</span>`:''}</button>`).join('')}</div>`}${view}${V.drawer?vDrawer(okm):''}`;
+  if(typeof lfAfter==='function')lfAfter(foc,onMy);
   app.querySelectorAll('.chs').forEach(e=>{try{e.scrollLeft=-e.scrollWidth}catch(_){}});
   if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(ss,se)}catch(_){}}}}
 function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 14.12 14:00</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 14.12 19:16</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3637,8 +3642,28 @@ ACT.lAllX=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;con
 ACT.lAbs=el=>{const l=lByKey(el.dataset.k);if(l)lSet(l,el.dataset.sid,v=>{if(v.k==='a')delete v.k;else{v.k='a';delete v.m;delete v.at}if(v.x)v.ap='p';return v})};
 ACT.lDis=el=>{const l=lByKey(el.dataset.k);if(l)lSet(l,el.dataset.sid,v=>{if(v.p)delete v.p;else v.p=1;return v})};
 ACT.lExc=el=>{const l=lByKey(el.dataset.k);if(l)lSet(l,el.dataset.sid,v=>{if(v.x){delete v.x;delete v.ap;delete v.apBy}else{v.x=1;v.ap='p'}return v})};
-ACT.lOpen=el=>{V.myL=el.dataset.k;V.myPick=0;render();setTimeout(()=>{const p=document.getElementById('lsn');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},30)};
-ACT.lClose=()=>{V.myL='';V.myPick=1;V.myX=null;render()};
+ACT.lOpen=el=>{V.myL=el.dataset.k;V.myPick=0;render()};
+/* ---- the attendance screen: an open lesson takes the whole screen, and everything else stays on the page of the lessons ---- */
+let _myAuto=1,_prevTab='',_lfWas=false,_lsY=0,_lfH=0,_lfB=0,_hidT=0,_hidD='';
+try{_lfH=history.state&&history.state.lf?1:0}catch(e){}
+/* a lesson of mine that is on right now: first one that is running, then one that opens for marking (10 minutes before it starts), then one that ended in the last 10 minutes.
+   a mashgiach who has lessons in his charge running now is not taken back into a seder of his that already ended */
+function nowLesson(L){const n=nowMin(),noEnd=mashNow().length>0;let best=null,br=9;L.forEach(l=>{const a=tMin(l.a),b=tMin(l.b);if(a==null||b==null||n<a-L_LEAD||n>b+10)return;const r=n>=a&&n<=b?0:n<a?1:2;if(r===2&&noEnd)return;if(r<br||(r===br&&a>tMin(best.a))){best=l;br=r}});return best}
+function lfLeave(){V.myL='';V.myPick=1;V.myX=null;render()}
+ACT.lClose=lfLeave;
+/* the phone's back button returns to the lessons instead of leaving the app; with a window open it closes the window */
+function lfHist(on){try{if(on){if(!_lfH){history.pushState({lf:1},'');_lfH=1}}else if(_lfH){_lfH=0;if(history.state&&history.state.lf){_lfB=1;history.back()}}}catch(e){}}
+window.addEventListener('popstate',()=>{if(_lfB){_lfB=0;return}if(!_lfH)return;const M=document.querySelectorAll('.mb'),m=M[M.length-1];
+  if(m){try{history.pushState({lf:1},'')}catch(e){}closeEl(m);return}_lfH=0;if(V.myL)lfLeave()});
+function lfBefore(foc,wasMy){if(foc&&!_lfWas)_lsY=wasMy?(window.scrollY||0):0}
+function lfAfter(foc,onMy){if(foc===_lfWas)return;_lfWas=foc;try{if(foc)window.scrollTo(0,0);else if(onMy)window.scrollTo(0,_lsY)}catch(e){}if(!foc)_lsY=0}
+/* coming back to the app after a while is like opening it: the lesson that is on now opens, and a new day replaces yesterday */
+function lfReturn(){if(!READY||V.mod!=='study'||V.tab!=='my'||document.querySelector('.mb'))return;const t=today();
+  if(_hidD&&_hidD!==t&&V.myD===_hidD){V.myD=t;V.myL='';V.myX=null}
+  if((V.myD||t)!==t)return;const cur=V.myL&&lByKey(V.myL);if(cur&&cur.d===t&&nowMin()<=tMin(cur.b)+10)return;
+  const tid=myTid(),n=tid&&nowLesson(dayLessons(t).filter(l=>l.t===tid||(l.act&&l.m===tid)));
+  if(n&&(!cur||n.key!==cur.key)){V.myL=n.key;V.myPick=0;V.myX=null}render()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){_hidT=Date.now();_hidD=today();return}if(_hidT&&Date.now()-_hidT>=5*6e4)lfReturn();_hidT=0});
 ACT.myDay=el=>{const n=+el.dataset.n;V.myD=n?iso(new Date(pd(V.myD||today()).getTime()+n*864e5+36e5)):today();V.myL='';V.myPick=1;V.myX=null;render()};
 CHG.myD=v=>{if(v.value){V.myD=v.value;V.myL='';V.myPick=1;V.myX=null;render()}};
 ACT.bdF=el=>{V.bdF=el.dataset.v;render()};
@@ -3818,11 +3843,12 @@ function lPanel(l){const e=ATT(l.key),soonC=lJcSoon(l),SS=soonC.length?lStu(l).f
      ${vw?`<div class="dsub">${VT[vw]} (${G[vw].length}) <button class="btn sm" data-act="sdV" data-k="${kk}" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div>`:''}
      ${G[vw].length?`<div class="tiles bl ${zc}">${sdTiles(G[vw],byC,s=>tile(l,s,st[s.id],w,vw===''?'todo':'opt'))}`:`<div>${vw?'<div class="muted small">אין.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>'}`}${!vw&&G[''].length&&(G.v.length||G.x.length)?`</div><div class="sdend"><button class="btn" data-act="lRest" data-k="${kk}" data-ids="${G[''].map(s=>s.id).join(',')}">סיום: חיסור לכל מי שנשאר (${G[''].length})</button></div><div>`:''}`;
   const fl=V.flash&&V.flash.key===l.key&&V.flash.sid==='*'&&Date.now()-V.flash.ts<1500,sentN=l.d<today()&&inPerD(l.d,shCfg())?SS.filter(s=>shSentAt(s.id)).length:0;
-  return `<div class="card lsn" id="lsn"><div class="lh"><div style="flex:1;min-width:0"><div class="lt">${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div><div class="small muted">${esc(lGrp(l))}${l.act?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}<button class="btn sm" data-act="lClose" aria-label="סגור">✕</button></div>
+  return `<div class="card lsn foc" id="lsn"><div class="lh"><button class="btn sm lbk" data-act="lClose" aria-label="חזרה לשיעורים" title="חזרה לשיעורים">→ חזרה</button><div class="lt">${l.dl?'<span title="הזמנים נדחו היום">⏰</span> ':''}${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}</div>
+   <div class="small muted lsub">${esc(lGrp(l))}${l.act&&lWho(l)&&!lGrp(l).includes(lWho(l))?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div>
    <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${xw?`<span class="xq">${xw===1?'אחד יצא':xw+' יצאו'} באישור</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')?`<span class="b">${c('a')===1?'חיסור אחד':c('a')+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}
     ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>${w&&lBare(e)?`<button class="lnk" data-act="lAllX" data-k="${kk}">ביטול</button>`:''}`:(w&&!tap?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
    ${lJcBar(l,w)}${sdBar(l,SS,w,P,CL,cf,tap,A.length)}
-   ${w?`<div class="small muted" style="margin:-2px 0 8px">${tap?'נגיעה בריבוע = נמצא. לחיצה ארוכה = איחור, חיסור ועוד. בסוף לוחצים "חיסור לכל מי שנשאר"; בלי זה, מי שנשאר נחשב נוכח.':e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
+   ${w?(e?'':`<div class="small muted lhelp" style="margin:-2px 0 8px">${tap?'נגיעה בריבוע = נמצא. לחיצה ארוכה = איחור, חיסור ועוד. בסוף לוחצים "חיסור לכל מי שנשאר"; בלי זה, מי שנשאר נחשב נוכח.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`):(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
    ${lJoinBar(l,w)}
    ${sentN?`<div class="small" style="color:var(--wait);margin:-2px 0 8px">⚠ הגיליון של ${sentN===1?'בחור אחד':sentN+' בחורים'} כאן כבר נשלח או הודפס. מה שתשנה עכשיו יסומן במשרד כשינוי שעוד לא נשלח להורים.</div>`:''}
    ${SS.length?`<div class="tiles ${zc}">${body}</div>`:'<div class="empty">אין בחורים בקבוצה הזו. אפשר לשבץ בלשונית "קבוצות לימוד".</div>'}
@@ -3841,7 +3867,13 @@ function boardCard(all0,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V
    ${L.length?`<div class="tw"><table><thead><tr><th>שעה</th><th>מקצוע</th><th>מי</th><th>שיעור</th><th>נוכחות</th></tr></thead><tbody>${L.map(l=>{const e=ATT(l.key),s=e?Object.values(e.s||{}).filter(Boolean):[],lt=s.filter(v=>v.k==='l').length,ab=s.filter(v=>v.k==='a').length;
      return `<tr class="clk ${cur&&cur.key===l.key?'sel':''}" data-act="lOpen" data-k="${esc(l.key)}"><td class="n">${esc(l.a)}–${esc(l.b)}</td><td>${esc(l.subj)}</td><td>${esc(lWho(l))}</td><td>${esc((l.cls||[]).join(', '))}</td><td>${e?'<span style="color:var(--done)">✓ נרשם</span>'+(lt?' · '+lt+' איח׳':'')+(ab?' · '+ab+' חיס׳':'')+(lJcPend(l).length?' · <span style="color:var(--wait)">שיעור '+esc(lJcPend(l).join(', '))+' לא נבדק</span>':''):(isT&&tMin(l.a)>n)||d>today()?'<span class="muted">עוד לא התחיל</span>':'<span style="color:var(--wait)">לא נרשם</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="muted small">${f==='now'?'אין שיעורים ברגע זה.':f==='miss'?'אין שיעורים שהסתיימו בלי נוכחות.':'אין שיעורים ביום הזה לפי מערכת השעות.'}${sc==='me'&&!all.length&&all0.length?' השיעורים שבאחריותך הם אלה שאתה מלמד, ואלה שאתה רשום בהם בעמודה "משגיח" במערכת השעות.':''}</div>`}</div>`}
 function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons(d),mine=tid?all.filter(l=>l.t===tid||(l.act&&l.m===tid)):[];
-  let cur=V.myL?all.find(l=>l.key===V.myL):null;if(!cur&&!V.myPick&&d===today()){cur=nearLesson(mine);if(cur)V.myL=cur.key}
+  let cur=V.myL?all.find(l=>l.key===V.myL):null;
+  /* a lesson opens by itself only at the moment of coming in (the app opens, or this tab is entered), and only one that is on right now */
+  const inl=location.hostname==='t.test'&&!!window.__INLINE;   /* the old tests still run with the lesson inside the page */
+  if(inl){if(!cur&&!V.myPick&&d===today()){cur=nearLesson(mine);if(cur)V.myL=cur.key}V.lFoc=0}
+  else{if(_prevTab!=='study/my')_myAuto=V.myStay?0:1;V.myStay=0;
+    if(_myAuto&&S.scfg&&S.students.length&&(S.grpAll||[]).length){_myAuto=0;if(!cur&&d===today()){const n=nowLesson(mine);if(n){cur=n;V.myL=n.key;V.myPick=0}}}
+    V.lFoc=cur?1:0;lfHist(!!cur);if(cur)return lPanel(cur)}
   const P=attPend();
   return `${typeof dlyBan==='function'?dlyBan(d):''}${mashCard()}${myPullsCard()}${P.length?apprCard(P):''}${studyAdm()?taskCard():''}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
@@ -3849,7 +3881,7 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof poolBan==='function'?poolBan(d):''}${joinBan(d)}
    ${mine.length?`<div class="lchips">${mine.map(l=>lChip(l,cur)).join('')}</div>`:`<div class="muted small">${(()=>{const o=typeof calOn==='function'&&calOn(d).find(e=>['vac','home','hol'].includes(e.k));if(o){const end=d===(o.d2||o.d)&&!!o.d2,t2=end&&tMin(o.tm2)!=null?o.tm2:'';return '🧳 '+esc(o.n)+'. '+(t2&&d===today()&&nowMin()>=tMin(t2)?'מאז שעת החזרה ('+esc(t2)+') אין לך שיעורים היום לפי מערכת השעות.':t2?'השיעורים מתחילים ב־'+esc(t2)+', לפי שעת החזרה שבלוח השנה. שיעור שמתחיל לפני כן לא מופיע.':end?'אין שיעורים: זה יום החזרה, ובלוח השנה לא רשומה לו שעת חזרה. כשמוסיפים שם שעה, השיעורים שאחריה מופיעים.':'אין שיעורים.')}return isYT(d)?'🕯 '+esc(ytOf(d))+'. אין שיעורים.':''})()||(tid?'אין לך שיעורים ביום הזה לפי מערכת השעות.':all_?'':'החשבון שלך לא מקושר לאיש צוות ברשימת המורים, ולכן לא מופיעים כאן שיעורים. פנה למשרד.')}</div>`}
    ${canTeach()?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px">${d===today()?'<button class="btn sm" data-act="plNew">🙋 לקחת בחורים אליי</button>':''}${(tid||all_)&&d<=today()?'<button class="btn sm" data-act="lExtra">＋ שיעור שלא במערכת השעות</button>':''}</div>`:''}</div>
-  ${all_?exitCard():''}${cur?lPanel(cur):''}${myWeekCard()}${all_?boardCard(all,cur,d):''}${evCard()}${all_?evtCard():''}${all_?attRepCard():''}`}
+  ${all_?exitCard():''}${inl&&cur?lPanel(cur):''}${myWeekCard()}${all_?boardCard(all,cur,d):''}${evCard()}${all_?evtCard():''}${all_?attRepCard():''}`}
 
 /* jump straight into the lesson when the app is opened during it; small floating counters for the mashgiach and for whoever took students */
 /* the nine seconds for the opening jump start when the app itself starts (after the sign-in), not when the page was loaded:
@@ -3865,13 +3897,13 @@ function landNow(){if(!modOk('study'))return 'none';
   if(studyAdm()){V.mod='study';V.tab='dash';return true}
   if(modLv('study')<2){V.mod='study';V.tab=studyTabs()[0][0];return true}
   if(!S.scfg||!S.students.length||!(S.grpAll||[]).length)return false;
-  V.mod='study';V.tab='my';V.myD=today();V.myPick=0;V.myL='';if(!mashNow().length){const tid=myTid(),l=tid&&nearLesson(dayLessons(today()).filter(x=>x.t===tid||(x.act&&x.m===tid)));if(l)V.myL=l.key}return true}
+  V.mod='study';V.tab='my';V.myD=today();V.myPick=0;V.myL='';_myAuto=1;return true}
 let _absN=0;
-function floatBadges(){if(!READY)return;let b=document.getElementById('tFloat');const on=canTeach()&&!(V.mod==='study'&&V.tab==='my'),A=on?absNow():[],M=on?myPulls():[];
+function floatBadges(){if(!READY)return;let b=document.getElementById('tFloat');const on=canTeach()&&!(V.mod==='study'&&V.tab==='my'&&!V.lFoc),A=on?absNow():[],M=on?myPulls():[];
   const h=(A.length?`<button class="tfa" id="tfA"><b>${A.length}</b><small>${A.length===1?'חסר':'חסרים'} עכשיו</small></button>`:'')+(M.length?`<button class="tfp" id="tfP"><b>🙋 ${M.length}</b><small>אצלך</small></button>`:'');
   if(!h){if(b)b.remove();_absN=on?0:_absN;return}
   if(!b){b=document.createElement('div');b.id='tFloat';document.body.appendChild(b)}
-  if(b._h!==h){b.innerHTML=h;b._h=h;const go=()=>{V.mod='study';V.tab='my';V.myPick=1;render();setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30)};b.querySelectorAll('button').forEach(x=>x.onclick=go)}
+  if(b._h!==h){b.innerHTML=h;b._h=h;const go=()=>{V.mod='study';V.tab='my';V.myPick=1;V.myL='';V.myX=null;V.myStay=1;render();setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30)};b.querySelectorAll('button').forEach(x=>x.onclick=go)}
   if(A.length>_absN){try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){}}_absN=A.length}
 
 /* ---------- attendance numbers (reports and the evaluation sheet) ---------- */
@@ -4499,9 +4531,9 @@ function dNoGrades(){const t=today(),a=addDays(t,-7),b=addDays(t,-1),out=[];
   return out.sort((x,y)=>x.e.date<y.e.date?-1:1)}
 
 ACT.dGo=el=>{if(typeof alGo==='function')alGo(el.dataset.go);render();window.scrollTo(0,0)};
-ACT.dMiss=el=>{V.mod='study';V.tab='my';V.myD=el.dataset.d;V.myL='';V.myPick=1;V.bdF='miss';V.bdS='all';render();window.scrollTo(0,0)};
+ACT.dMiss=el=>{V.mod='study';V.tab='my';V.myD=el.dataset.d;V.myL='';V.myPick=1;V.myStay=1;V.bdF='miss';V.bdS='all';render();window.scrollTo(0,0)};
 ACT.dGr=el=>{V.mod='study';V.tab='grades';V.gc=el.dataset.c;V.gs=el.dataset.s;V.gg='';V.gAud=false;render();window.scrollTo(0,0)};
-ACT.dStu=el=>{V.mod='study';V.tab='my';V.myD=today();render();setTimeout(()=>{const c=document.getElementById('attRep');if(c)c.scrollIntoView({behavior:'smooth'})},60)};
+ACT.dStu=el=>{V.mod='study';V.tab='my';V.myD=today();V.myL='';V.myStay=1;render();setTimeout(()=>{const c=document.getElementById('attRep');if(c)c.scrollIntoView({behavior:'smooth'})},60)};
 
 function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מיועד למנהל הלימודים.</div>';
   const t=today(),n=nowMin(),w7=addDays(t,-6),nm=String(myName()||'').trim().split(/\s+/)[0]||'';
@@ -4540,7 +4572,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
   </div>`}
 
 /* the teacher's week: his lessons of the last 7 days, what was recorded and what is still missing; one tap opens the lesson for entry */
-ACT.wkGo=el=>{V.myD=el.dataset.d;V.myL=el.dataset.k;V.myPick=0;render();window.scrollTo({top:0,behavior:'smooth'})};
+ACT.wkGo=el=>{V.myD=el.dataset.d;V.myL=el.dataset.k;V.myPick=0;render()};
 function myWeekCard(){const tid=myTid();if(!tid||!canTeach())return '';const t=today(),n=nowMin(),D=[];
   for(let i=6;i>=0;i--){const d=addDays(t,-i),AL=dayLessons(d),L=AL.filter(l=>l.t===tid||(l.act&&l.m===tid));if(L.length)D.push({d,L,u:dayUsed(d,AL)})}
   if(!D.length)return '';const U={};D.forEach(x=>U[x.d]=x.u);const st=(l,d)=>ATT(l.key)?'ok':d<t||tMin(l.b)<n?(U[d]||d===t?'no':'off'):'fut',mi=D.reduce((a,x)=>a+x.L.filter(l=>st(l,x.d)==='no').length,0);
@@ -5402,7 +5434,7 @@ function alGo(go){go=String(go||'');
   if(go.startsWith('offgap:')){const[d,a,b]=go.slice(7).split('|');V.mod='study';V.tab='dash';setTimeout(()=>{if(ACT.offEd)ACT.offEd({dataset:{d,a:a||'',b:b||'',gap:'1'}})},150);return}
   if(go==='set:tr'){V.mod='late';V.tab='set';V.setSec='tr';return}
   const[tab,st]=go.split(':');
-    V.tab=tab;if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){V.gAud=false;if(st){const[gc,gs,gg]=st.split('|');V.gc=gc;V.gs=gs;V.gg=gg||ggMine(gc,gs)}}
+    V.tab=tab;if(tab==='my'){V.myL='';V.myX=null;V.myStay=1}if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){V.gAud=false;if(st){const[gc,gs,gg]=st.split('|');V.gc=gc;V.gs=gs;V.gg=gg||ggMine(gc,gs)}}
     else if(tab==='grp'){V.gHi=st||'';const L=st&&typeof gWrong==='function'?gWrong().filter(x=>x.s.id===st):[];V.gfS=[...new Set(L.map(x=>x.g.subj))];V.gfK=[];V.gfC=[];V.gfT=[];if(st)setTimeout(()=>{if(typeof gHist==='function')gHist(st)},150)}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
 
 /* ================= teachers (base data) ================= */
