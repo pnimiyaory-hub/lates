@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="14.12 08:27">
+<head><meta name="app-build" content="14.12 14:00">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -355,7 +355,7 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .tck{flex:none;display:inline-flex;width:24px;height:24px;border:2px solid var(--done);border-radius:50%;align-items:center;justify-content:center;color:var(--done);font-size:13px;font-weight:800}.tnv:active .tck{background:var(--done);color:#fff}
 .tmore{position:absolute;top:3px;left:3px;border:0;background:none;font:inherit;font-size:19px;line-height:1;min-width:30px;min-height:30px;cursor:pointer;color:var(--muted);border-radius:8px}.tmore:hover{background:var(--surface2)}
 #asBar.dm .btn{color:#4a2f00;border-color:#e08a00}
-.thl{display:inline-block;border:1px solid #2e7d5b;border-radius:8px;background:#e8f5ee;color:#1d5c41;font:inherit;font-size:11.5px;font-weight:700;padding:1px 7px;margin-inline-start:2px;cursor:pointer}span.thl{cursor:default}.thl.off{background:var(--surface2);color:var(--muted);border-color:var(--line);font-weight:600}
+.thl{display:inline-block;border:1px solid var(--wait);border-radius:8px;background:#fff6e0;color:#7a4d00;font:inherit;font-size:11.5px;font-weight:700;padding:1px 7px;margin-inline-start:2px;cursor:pointer}span.thl{cursor:default}.thl.off{background:var(--surface2);color:var(--muted);border-color:var(--line);font-weight:600}
 .tiles.sz-s{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:5px}.sz-s .tile{padding:5px 4px 4px}.lsn .lt .muted{white-space:nowrap}.lsn .lh{gap:6px}.sz-s .tile .tn{font-size:13px}.sz-s .tile .ts{font-size:11px;margin:1px 0 4px}.sz-s .tbb{min-height:32px;font-size:10.5px;padding:0;min-width:0;border-radius:6px}.sz-s .tile .tb{gap:2px}.sz-s .tex,.sz-s .tpl,.sz-s .thl{font-size:10.5px;padding:1px 4px}
 .tiles.sz-l{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.sz-l .tile{padding:11px 11px 10px}.sz-l .tile .tn{font-size:17.5px}.sz-l .tile .ts{font-size:13.5px}.sz-l .tbb{min-height:46px;font-size:15px}
 .sdz{display:flex;gap:6px}.sdz .sdo{flex:1;align-items:center;text-align:center}
@@ -363,6 +363,22 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .exh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:right;flex:1;min-width:0}
 .lsum .lnk{font-size:12.5px}
 .tasj{max-width:170px;font-size:13px;padding:5px 8px}
+/* the colours of a student's square: green seen here, orange late (as it was), red absent (as it was), purple away with approval, white not marked. disruption moved from purple to slate */
+.tiles .tile.k-v{background:#e8f5ee;border-color:#2e7d5b}
+.tiles .tile.k-exit,.tiles .tile.k-a.apy{background:#efe8fa;border-color:#7b4bb7}
+.tile .tex,button.tex,span.tex{background:#7b4bb7}.tile .tex.rel,.tex.rel{background:var(--surface2);color:#7b4bb7;border:1px solid #7b4bb7}
+.tiles .tile.dis{box-shadow:inset -4px 0 0 #455a64}.tb .tbb.p.on{background:#455a64;border-color:#455a64}.tile .tdis,.tdis{background:#455a64}.lsum span.p{color:#455a64}.lsum .xq{color:#7b4bb7;font-weight:700}
+.tiles .tile.tpv{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.tiles .tile.tpv:active{background:#e8f5ee;border-color:#2e7d5b}
+.sdend{margin:12px 0 2px;display:flex;justify-content:center}
+/* squares without buttons ("one by one"): the name only, and what was marked. touch = here; long press = the choices */
+.tiles.bl{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:7px}.tiles.bl.sz-s{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}.tiles.bl.sz-l{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.tile.bl{cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:8px 9px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.sz-s .tile.bl{min-height:46px;padding:6px}.sz-l .tile.bl{min-height:76px;padding:12px}
+.tile.bl .tn{padding:0;font-size:15px;cursor:pointer}.sz-s .tile.bl .tn{font-size:13px}.sz-l .tile.bl .tn{font-size:18px}.tile.bl .ts{margin:3px 0 0}
+.tile.bl:active{border-color:#2e7d5b}.tile.bl.lpd{outline:3px solid var(--accent);outline-offset:1px;transform:scale(.97)}.tile.bl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lobs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}.lob{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;border-radius:14px;border:2px solid;font:inherit;cursor:pointer;padding:8px}.lob b{font-size:17px}.lob span{font-size:12px;opacity:.85}.lob.one{grid-column:1/-1}
+.lob.g{background:#e8f5ee;border-color:#2e7d5b;color:#1d5c41}.lob.o{background:var(--wait-soft);border-color:var(--wait);color:#7a4d00}.lob.r{background:var(--bad-soft);border-color:var(--bad);color:#8e2a1f}.lob.p{background:#efe8fa;border-color:#7b4bb7;color:#5b3a8e}.lob.s{background:#eceff1;border-color:#455a64;color:#37474f}
+.tiles .tile.apy .tbb.a.on{background:#7b4bb7;border-color:#7b4bb7}.tiles .tile.apy .ts{color:#5b3a8e}.tiles .tile.apy .tx.y{border-color:#7b4bb7;color:#5b3a8e}
 #asBar.dm{background:#fff3d6;border-top:2px solid #e08a00;color:#4a2f00}body.dmmode .top{box-shadow:inset 0 4px 0 #e08a00}.asd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 10px;border:1px solid #e08a00;border-radius:10px;background:#fffaf0;font:inherit;color:inherit;cursor:pointer}
 .dtag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:0;background:var(--wait-soft);color:var(--wait);font:inherit;font-size:12px;font-weight:600}.dtag.t{background:var(--surface2);color:var(--fg);cursor:pointer}
 .dbk{margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}.dpr{display:flex;gap:6px;align-items:center;margin-top:6px}
@@ -1335,7 +1351,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 14.12 08:27</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 14.12 14:00</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3695,10 +3711,16 @@ ACT.apOk=el=>{const e=ATT(el.dataset.id),sid=el.dataset.sid;if(!e||!attCanOk(e)|
 function tile(l,s,v,w,tp){v=v||{};const k=v.k||'',pl=pullFor(l,s.id),xs=exState(l,s.id),xa=!!(xs&&xs.away),away=(pl&&pl.b==null)||xa,fl=V.flash&&V.flash.key===l.key&&(V.flash.sid===s.id||V.flash.sid==='*')?Date.now()-V.flash.ts:-1,on=fl>=0&&fl<1500;
   const ex=v.x?(v.ap==='y'?'✓ באישור'+(v.why?' · '+v.why:''):v.ap==='n'?'✗ האישור נדחה':'⏳ באישור · ממתין'):'',kk=esc(l.key);
   const plb=(pl?`<button class="tpl ${pl.b==null?'':'rel'}" data-act="plBub" data-id="${esc(pl.id)}">🙋 ${pl.b==null?'אצל ':'חזר מ'}${esc(pl.by)}</button>`:'')+(xs?`<button class="tex ${xa?'':'rel'}" data-act="exBub" data-id="${esc(xs.x.id)}">🏠 ${xa?'באישור · '+esc(EXK[xs.x.k]||xs.x.k||'יציאה'):[xs.back!=null?'חוזר באישור עד '+tStr(xs.back):'',xs.out!=null?'יוצא באישור ב־'+tStr(xs.out):''].filter(Boolean).join(' · ')}</button>`:'');
-  const wb=w&&!away,inn=lIn(l,s.id)&&!!exRaw(l,s.id);
-  return `<div class="tile ${k?'k-'+k:''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${on?'fl':''}" ${on?`style="animation-delay:-${fl}ms"`:''}>
+  const wb=w&&!away,inn=lIn(l,s.id)&&!!exRaw(l,s.id),e0=ATT(l.key),seen=!k&&!away&&!!(e0&&e0.v&&e0.v[s.id]),apy=k==='a'&&v.x&&v.ap==='y';
+  /* "one by one": the square has no buttons. a touch on an unmarked one says "he is here"; on a marked one, and by a long press on any, the choices open */
+  if(tp&&w){const act=tp==='todo'&&wb?'lSeen':'lOpt';
+    return `<div class="tile bl ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${on?'fl':''}" data-act="${act}" data-lp="1" data-k="${kk}" data-sid="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}${tp==='todo'?': נגיעה מסמנת נמצא, לחיצה ארוכה פותחת אפשרויות':': אפשרויות'}" ${on?`style="animation-delay:-${fl}ms"`:''}>
+     <div class="tn tnv" data-sid="${s.id}">${esc(s.name)}</div>${k||plb||inn||v.p||ex?`<div class="ts">${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?'<span class="tex rel">🏠 באישור, אבל נמצא</span>':''}${v.p?' <span class="tdis">הפריע</span>':''}${ex?`<div class="small">${esc(ex)}</div>`:''}</div>`:''}<span class="tok">✓</span></div>`}
+  const tap=false;
+  /* the colours: green = seen here, orange = late, red = absent, purple = away with approval (a permit, or an absence that was approved), white = not marked */
+  return `<div class="tile ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${tap?'tpv':''} ${on?'fl':''}" ${tap?`data-act="lSeen" data-k="${kk}" data-sid="${s.id}"`:''} ${on?`style="animation-delay:-${fl}ms"`:''}>
    ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?(w?`<button class="tex rel" data-act="lHere" data-k="${kk}" data-sid="${s.id}" title="לחיצה: ביטול">🏠 באישור, אבל נמצא ✕</button>`:'<span class="tex rel">🏠 באישור, אבל נמצא</span>'):''}${v.p?' <span class="tdis">הפריע</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p&&!inn?'&nbsp;':''}</div>
-   ${wb?`<div class="tb"><button class="tbb l ${k==='l'?'on':''}" data-act="lLate" data-k="${kk}" data-sid="${s.id}">איחור</button><button class="tbb a ${k==='a'?'on':''}" data-act="lAbs" data-k="${kk}" data-sid="${s.id}">חיסור</button><button class="tbb p ${v.p?'on':''}" data-act="lDis" data-k="${kk}" data-sid="${s.id}">הפרעה</button></div>
+   ${wb?`<div class="tb" data-stop><button class="tbb l ${k==='l'?'on':''}" data-act="lLate" data-k="${kk}" data-sid="${s.id}">איחור</button><button class="tbb a ${k==='a'?'on':''}" data-act="lAbs" data-k="${kk}" data-sid="${s.id}">חיסור</button><button class="tbb p ${v.p?'on':''}" data-act="lDis" data-k="${kk}" data-sid="${s.id}">הפרעה</button></div>
    ${k?`<button class="tx ${v.x?'on':''} ${v.ap||''}" data-act="lExc" data-k="${kk}" data-sid="${s.id}">${esc(ex)||'סמן כבאישור'}</button>`:''}${tp==='back'?`<button class="tx" data-act="lUnseen" data-k="${kk}" data-sid="${s.id}">↩ להחזיר לרשימה</button>`:''}`:(w&&xa?`<div class="tb"><button class="tbb h" data-act="lHere" data-k="${kk}" data-sid="${s.id}">✓ נמצא</button></div>`:'')+(ex?`<div class="small">${esc(ex)}</div>`:'')}<span class="tok">✓</span></div>`}
 /* ---------- a seder is the whole yeshiva together: the list can show some of the classes only, in the order of the names or class by class.
    and each mashgiach picks how he marks: only the exceptions (everyone counts as present), or one by one: a tap on a name says "he is here"
@@ -3714,6 +3736,37 @@ ACT.sdV=el=>{V.sdV={key:el.dataset.k,v:el.dataset.v||''};render()};
 ACT.lSeen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
   if(!e){const d=lEntry(l,lIds(l));d.s={};d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
   return W(upd('attend',l.key,{['v.'+sid]:1}),false)};
+/* the choices for one student, big and in the colours of the squares. every choice is one of the marks that already exist */
+function lOptOpen(l,sid){if(!l||!lCanEdit(l))return;const e=ATT(l.key),v=((e&&e.s)||{})[sid]||{},seen=!!(e&&e.v&&e.v[sid]),xa=!!((exState(l,sid)||{}).away),pl=pullFor(l,sid),aw=!!(pl&&pl.b==null),inn=lIn(l,sid)&&!!exRaw(l,sid),apy=v.k==='a'&&v.x&&v.ap==='y';
+  const B=(id,cls,t,sub)=>`<button class="lob ${cls}" id="${id}"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</button>`;
+  const m=modal(`<h3>${esc(stuName(sid))}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(l.subj)} · ${esc(l.a)}–${esc(l.b)}${v.k?' · '+esc(markTxt(v)):seen?' · סומן נמצא':''}</p>
+   ${xa?`<div class="lobs">${B('oH','g one','✓ נמצא','למרות האישור')}</div><p class="small muted">הוא רשום ביציאה באישור. אם הוא כאן, מסמנים "נמצא", ומאותו רגע הוא כמו כל בחור.</p>`
+    :aw?'<p class="small muted">הוא רשום אצל רב אחר כרגע.</p>'
+    :`<div class="lobs">${!seen||v.k?B('oV','g one','✓ נמצא',v.k?'מבטל את הסימון':''):''}${B('oL','o',v.k==='l'?'איחור ✓':'איחור',v.k==='l'?'שינוי שעה או ביטול':'')}${B('oA','r',v.k==='a'&&!apy?'חיסור ✓':'חיסור',v.k==='a'&&!apy?'לחיצה מבטלת':'')}${B('oX','p',apy?'חיסור באישור ✓':'חיסור באישור',apy?esc(v.why||''):'עם סיבה')}${B('oP','s',v.p?'הפרעה ✓':'הפרעה',v.p?'לחיצה מבטלת':'')}</div>`}
+   <div class="btnrow">${seen&&!v.k&&!xa?'<button class="btn" id="oU">↩ להחזיר לרשימה</button>':''}${inn?'<button class="btn" id="oI">ביטול "נמצא למרות האישור"</button>':''}<button class="btn" id="oM">פרטים ועוד</button><button class="btn" data-close>סגור</button></div>`,'sm');
+  const el={dataset:{k:l.key,sid}},on=(id,f)=>{const b=$('#'+id,m);if(b)b.onclick=()=>{closeEl(m);f()}};
+  on('oV',async()=>{if(v.k)await lSet(l,sid,x=>{delete x.k;delete x.m;delete x.at;delete x.f;delete x.x;delete x.ap;delete x.why;return x});ACT.lSeen(el)});
+  on('oL',()=>{const t=document.querySelector('#lsn .tile[data-sid="'+sid+'"]');ACT.lLate(t||el)});
+  on('oA',()=>{if(apy)lSet(l,sid,x=>{delete x.x;delete x.ap;delete x.apBy;delete x.apAt;delete x.why;return x});else ACT.lAbs(el)});
+  on('oX',()=>mashModal(l,sid));on('oP',()=>ACT.lDis(el));on('oU',()=>ACT.lUnseen(el));on('oH',()=>ACT.lHere(el));on('oI',()=>ACT.lHere(el));on('oM',()=>ACT.lStu(el))}
+ACT.lOpt=el=>lOptOpen(lByKey(el.dataset.k),el.dataset.sid);
+/* a long press on a square opens its choices. it opens when the finger is lifted, and the click that follows the lifting is swallowed, so nothing under
+   the finger is pressed by it. moving the finger (scrolling the list, or sliding away to back out) cancels, before or after the hold. a right click of a mouse does the same; so does the menu key */
+(()=>{let T=null,el=null,x0=0,y0=0,fired=false,upAt=-1e9;const HOLD=450,clr=()=>{if(T){clearTimeout(T);T=null}if(el)el.classList.remove('lpd');el=null;fired=false};
+  document.addEventListener('pointerdown',e=>{if(e.button)return;const t=e.target&&e.target.closest&&e.target.closest('.tile[data-lp]');clr();if(!t)return;el=t;x0=e.clientX;y0=e.clientY;
+    T=setTimeout(()=>{T=null;if(!el)return;fired=true;el.classList.add('lpd');try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},HOLD)},true);
+  document.addEventListener('pointermove',e=>{if(el&&(Math.abs(e.clientX-x0)>9||Math.abs(e.clientY-y0)>9))clr()},true);
+  document.addEventListener('pointercancel',clr,true);
+  document.addEventListener('pointerup',()=>{if(el&&fired){const k=el.dataset.k,sid=el.dataset.sid;upAt=performance.now();clr();setTimeout(()=>lOptOpen(lByKey(k),sid),30)}else clr()},true);
+  ['click','mousedown','mouseup'].forEach(n=>document.addEventListener(n,e=>{if(performance.now()-upAt<250){e.stopPropagation();e.preventDefault()}},true));
+  document.addEventListener('contextmenu',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tile[data-lp]');if(!t)return;e.preventDefault();if(fired||performance.now()-upAt<600)return;clr();lOptOpen(lByKey(t.dataset.k),t.dataset.sid)});
+  document.addEventListener('keydown',e=>{const t=e.target&&e.target.matches&&e.target.matches('.tile[data-lp]')?e.target:null;if(!t)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();t.click()}else if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();lOptOpen(lByKey(t.dataset.k),t.dataset.sid)}})})();
+ACT.lRest=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;const e=ATT(l.key);if(!e)return;const st=e.s||{},sv=e.v||{};
+  /* only who is still unmarked at this very moment, and is not away with approval */
+  const ids=String(el.dataset.ids||'').split(',').filter(id=>id&&!st[id]&&!sv[id]&&lIds(l).includes(id)&&!((exState(l,id)||{}).away)&&!((pullFor(l,id)||{b:1}).b==null));if(!ids.length)return;
+  const nm=ids.map(stuName).sort((a,b)=>a.localeCompare(b,'he'));
+  const a=await ask('חיסור לכל מי שנשאר',`${ids.length===1?'בחור אחד נשאר':ids.length+' בחורים נשארו'} ברשימה בלי סימון, ו${ids.length===1?'הוא יסומן כחסר':'הם יסומנו כחסרים'}:<div class="small" style="margin:8px 0;max-height:180px;overflow:auto">${nm.map(esc).join(' · ')}</div><span class="small muted">אפשר לבטל אחר כך לכל בחור בנפרד, ברשימת "חסרים".</span>`,[{t:'ביטול',v:0},{t:ids.length===1?'לסמן חיסור':'לסמן חיסור ל־'+ids.length,v:1,c:'pri'}]);if(a.v!==1)return;
+  const now=Date.now(),d={L:lIds(l)},u=myName()||'';ids.forEach(id=>{d['s.'+id]={k:'a',u};d['c.'+id]=now});LASTCOL='attend';NEXTLOG='סומן חיסור לכל מי שנשאר ברשימה ('+ids.length+'): '+l.subj+' '+l.a+'–'+l.b;W(upd('attend',l.key,d),ids.length===1?'סומן חיסור אחד':'סומנו '+ids.length+' חיסורים')};
 ACT.lHere=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
   if(!e){const d=lEntry(l,lIds(l));d.s={};d.in={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
   return W(upd('attend',l.key,{['in.'+sid]:e.in&&e.in[sid]?null:1}),false)};
@@ -3761,15 +3814,15 @@ function lPanel(l){const e=ATT(l.key),soonC=lJcSoon(l),SS=soonC.length?lStu(l).f
   const TB=(k,t,col,sub)=>`<button class="dsb ${vw===k?'on':''}" data-act="sdV" data-k="${kk}" data-v="${k}"${col&&vw!==k?` style="color:${col}"`:''}>${t} <b>${G[k].length}</b>${sub||''}</button>`,nl=G.v.filter(s=>(st[s.id]||{}).k==='l').length;
   const VT={v:'נוכחים',x:'חסרים',ex:'ביציאה באישור או אצל רב אחר'};
   const body=!tap?sdTiles(A,byC,s=>tile(l,s,st[s.id],w))
-    :`</div><div class="dsum">${TB('','נשארו')}${TB('v','נוכחים','var(--done)',nl?` <small>(${nl} באיחור)</small>`:'')}${TB('x','חסרים','var(--bad)')}${G.ex.length?TB('ex','ביציאה'):''}<span class="muted small">מתוך ${A.length}</span></div>
+    :`</div><div class="dsum">${TB('','נשארו')}${TB('v','נוכחים','var(--done)',nl?` <small>(${nl} באיחור)</small>`:'')}${TB('x','חסרים','var(--bad)')}${G.ex.length?TB('ex','ביציאה','#7b4bb7'):''}<span class="muted small">מתוך ${A.length}</span></div>
      ${vw?`<div class="dsub">${VT[vw]} (${G[vw].length}) <button class="btn sm" data-act="sdV" data-k="${kk}" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div>`:''}
-     ${G[vw].length?`<div class="tiles ${zc}">${sdTiles(G[vw],byC,s=>tile(l,s,st[s.id],w,vw===''?'todo':vw==='v'&&sv[s.id]?'back':''))}`:`<div>${vw?'<div class="muted small">אין.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>'}`}`;
+     ${G[vw].length?`<div class="tiles bl ${zc}">${sdTiles(G[vw],byC,s=>tile(l,s,st[s.id],w,vw===''?'todo':'opt'))}`:`<div>${vw?'<div class="muted small">אין.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>'}`}${!vw&&G[''].length&&(G.v.length||G.x.length)?`</div><div class="sdend"><button class="btn" data-act="lRest" data-k="${kk}" data-ids="${G[''].map(s=>s.id).join(',')}">סיום: חיסור לכל מי שנשאר (${G[''].length})</button></div><div>`:''}`;
   const fl=V.flash&&V.flash.key===l.key&&V.flash.sid==='*'&&Date.now()-V.flash.ts<1500,sentN=l.d<today()&&inPerD(l.d,shCfg())?SS.filter(s=>shSentAt(s.id)).length:0;
   return `<div class="card lsn" id="lsn"><div class="lh"><div style="flex:1;min-width:0"><div class="lt">${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div><div class="small muted">${esc(lGrp(l))}${l.act?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}<button class="btn sm" data-act="lClose" aria-label="סגור">✕</button></div>
-   <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${xw?`<span class="q">${xw===1?'אחד יצא':xw+' יצאו'} באישור</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')?`<span class="b">${c('a')===1?'חיסור אחד':c('a')+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}
+   <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${xw?`<span class="xq">${xw===1?'אחד יצא':xw+' יצאו'} באישור</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')?`<span class="b">${c('a')===1?'חיסור אחד':c('a')+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}
     ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>${w&&lBare(e)?`<button class="lnk" data-act="lAllX" data-k="${kk}">ביטול</button>`:''}`:(w&&!tap?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
    ${lJcBar(l,w)}${sdBar(l,SS,w,P,CL,cf,tap,A.length)}
-   ${w?`<div class="small muted" style="margin:-2px 0 8px">${tap?'לחיצה על שם הבחור = נמצא, והוא עובר ל"נוכחים". איחור, חיסור והפרעה מסמנים כרגיל. מי שנשאר בלי סימון נחשב נוכח.':e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
+   ${w?`<div class="small muted" style="margin:-2px 0 8px">${tap?'נגיעה בריבוע = נמצא. לחיצה ארוכה = איחור, חיסור ועוד. בסוף לוחצים "חיסור לכל מי שנשאר"; בלי זה, מי שנשאר נחשב נוכח.':e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
    ${lJoinBar(l,w)}
    ${sentN?`<div class="small" style="color:var(--wait);margin:-2px 0 8px">⚠ הגיליון של ${sentN===1?'בחור אחד':sentN+' בחורים'} כאן כבר נשלח או הודפס. מה שתשנה עכשיו יסומן במשרד כשינוי שעוד לא נשלח להורים.</div>`:''}
    ${SS.length?`<div class="tiles ${zc}">${body}</div>`:'<div class="empty">אין בחורים בקבוצה הזו. אפשר לשבץ בלשונית "קבוצות לימוד".</div>'}
