@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="13.12 21:08">
+<head><meta name="app-build" content="14.12 08:27">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1335,7 +1335,7 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 13.12 21:08</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 14.12 08:27</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3551,7 +3551,7 @@ const evAll=()=>S.evAll||[];
 function evIdx(a){const m=new Map();a.forEach(x=>m.set(x.id,x));S.evMap=m}
 
 /* ---------- which lessons happen on a day ---------- */
-function lFromE(e){return{key:e.id,d:e.d,rid:e.r||'',a:e.a,b:e.b,g:e.g||'',act:e.act||'',subj:e.subj||'',cls:e.cls||[],xc:e.xc||[],t:e.t||'',m:e.m||''}}
+function lFromE(e){const l={key:e.id,d:e.d,rid:e.r||'',a:e.a,b:e.b,g:e.g||'',act:e.act||'',subj:e.subj||'',cls:e.cls||[],xc:e.xc||[],t:e.t||'',m:e.m||''};if(e.jc)l.jc=e.jc;if(e.mk)l.mk=e.mk;return l}
 function dayLessons(d){if(typeof attOn==='function'&&!attOn(d))return [];const out=new Map(),wd=pd(d).getDay(),off=typeof lOff==='function'?lOff:()=>false;
   /* rows of the dormitory staff are marked in their own shared list, not as lessons */
   (typeof dlyRows==='function'?dlyRows(d,ttRowsOn(d)):ttRowsOn(d)).filter(r=>!r.dorm).forEach(r=>{const by={};Object.entries(r.c||{}).forEach(([c,v])=>{if(v)(by[v]=by[v]||[]).push(c)});
@@ -3560,8 +3560,22 @@ function dayLessons(d){if(typeof attOn==='function'&&!attOn(d))return [];const o
       /* a subject: each study group of the kind "lesson" is a list of its rabbi. a class that has no such group in the subject (it is learned in a seder,
          with the rabbi only giving the exams) is not left without attendance: it gets one list, of the mashgiach of the row, under the name of the subject */
       if(k==='l'){const GL=G.filter(g=>(g.kind||'l')==='l'),cov=new Set();GL.forEach(g=>{one(g,'',g.t);(g.cls||[]).forEach(c=>cov.add(c))});const rest=cl.filter(c=>!cov.has(c)&&S.students.some(st=>st.active!==false&&st.cls===c));if(rest.length)one(null,v,r.m,rest)}
-      else if(k==='a'){const GS=G.filter(g=>g.kind==='s');if(GS.length)GS.forEach(g=>one(g,v,g.t||r.m));else one(null,v,r.m)}})});
+      /* an activity with attendance: one list of the mashgiach of the row. where it has seder groups, a list for each group, and the classes of the row
+         that are in none of them get the list of the mashgiach (so a class that is set to the seder is never left without a list) */
+      else if(k==='a'){const GS=G.filter(g=>g.kind==='s');if(GS.length){const cov=new Set();GS.forEach(g=>{one(g,v,g.t||r.m);(g.cls||[]).forEach(c=>cov.add(c))});const rest=cl.filter(c=>!cov.has(c)&&S.students.some(st=>st.active!==false&&st.cls===c));if(rest.length)one(null,v,r.m,rest)}else one(null,v,r.m)}})});
+  /* a seder that goes on from one row of the timetable to the next (same name, same mashgiach, the next starts when this one ends) is one list,
+     from the start of the first row to the end of the last: the same seder group, or the same classes. a class that comes in at a later row joins
+     that list from its hour (jc), and its lateness is counted from then; when several lists of the seder run side by side it keeps a list of its own.
+     a class that leaves in the middle keeps the rows apart. only lists that nobody recorded yet are joined: a recorded one stays as it was
+     recorded, and it says by itself which rows it took in (mk) */
+  {const cO=CFG().classes,srt=C=>C.slice().sort((x,y)=>(cO.indexOf(x)<0?99:cO.indexOf(x))-(cO.indexOf(y)<0?99:cO.indexOf(y))),A=[...out.values()].filter(l=>l.act&&!ATT(l.key)).sort((x,y)=>tMin(x.a)-tMin(y.a));
+   const same=(x,y)=>x.subj===y.subj&&(x.m||'')===(y.m||'')&&(x.t||'')===(y.t||''),on=x=>out.has(x.key);
+   A.forEach(cur=>{if(!on(cur))return;for(;;){const N=A.filter(x=>x!==cur&&on(x)&&x.a===cur.b&&same(x,cur)),nx=N.find(x=>cur.g?x.g===cur.g:(!x.g&&cur.cls.every(c=>x.cls.includes(c))));if(!nx)break;
+     const alone=!A.some(x=>x!==cur&&on(x)&&x.b===cur.b&&same(x,cur)),O=alone?N.filter(x=>x!==nx&&!x.g):[],jn=(c,t)=>{if(!cur.cls.includes(c)){cur.cls=[...cur.cls,c];cur.jc=Object.assign({},cur.jc,{[c]:t})}};
+     if(!cur.g)nx.cls.forEach(c=>jn(c,nx.a));O.forEach(o=>o.cls.forEach(c=>jn(c,o.a)));if(nx.jc)cur.jc=Object.assign({},nx.jc,cur.jc);
+     cur.cls=srt(cur.cls);cur.b=nx.b;cur.mk=[...(cur.mk||[]),nx.key,...(nx.mk||[]),...O.map(o=>o.key)];out.delete(nx.key);O.forEach(o=>out.delete(o.key))}})}
   ((S.attByD&&S.attByD.get(d))||[]).forEach(e=>{if(!off(d,e.a))out.set(e.id,lFromE(e))});
+  ((S.attByD&&S.attByD.get(d))||[]).forEach(e=>{(e.mk||[]).forEach(k=>{if(!ATT(k))out.delete(k)})});
   /* a class that joined another lesson for this day (a seder in place of its own lesson, xc of that lesson): its own lessons of that time are not held,
      unless attendance was already recorded in them */
   const J=[...out.values()].filter(l=>(l.xc||[]).length);
@@ -3570,13 +3584,13 @@ function dayLessons(d){if(typeof attOn==='function'&&!attOn(d))return [];const o
   return [...out.values()].sort((x,y)=>tMin(x.a)-tMin(y.a)||String(x.subj).localeCompare(String(y.subj),'he'))}
 const lByKey=k=>{const d=String(k).slice(0,10);return dayLessons(d).find(l=>l.key===k)||null};
 /* who belongs to a lesson: for a study group, its members on that date (so a retro move changes the past too); otherwise the classes */
-function lIds(l){const g=l.g&&grpById(l.g),xc=l.xc||[],ex=xc.length?S.students.filter(s=>s.active!==false&&xc.includes(s.cls)).map(s=>s.id):[];
+function lIds(l){const g=l.g&&grpById(l.g),xc=l.jc?[...(l.xc||[]),...Object.keys(l.jc)]:(l.xc||[]),ex=xc.length?S.students.filter(s=>s.active!==false&&xc.includes(s.cls)).map(s=>s.id):[];
   if(g){let ids=gMem(g,l.d);if(l.rid&&(l.cls||[]).length)ids=ids.filter(id=>{const s=stuById(id);return s&&l.cls.includes(s.cls)});return ex.length?[...new Set([...ids,...ex])]:ids}
   const e=ATT(l.key),live=S.students.filter(s=>s.active!==false&&(l.cls||[]).includes(s.cls)).map(s=>s.id);return e&&e.L?[...new Set([...e.L,...live,...ex])]:[...new Set([...live,...ex])]}
 function lStu(l){return lIds(l).map(stuById).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'))}
 function nowLesson(L){const n=nowMin();return L.find(l=>n>=tMin(l.a)-10&&n<=tMin(l.b)+10)||null}
 const lWho=l=>teaName(l.t)||(l.act?'משגיח לא נקבע':'בלי רב');
-const lGrp=l=>{const g=l.g&&grpById(l.g);return g?gLbl(g):(l.act?l.act+' · ':'')+'שיעורים '+(l.cls||[]).join(', ')};
+const lGrp=l=>{const g=l.g&&grpById(l.g),j=l.jc?Object.keys(l.jc):[];return g?gLbl(g)+(j.length?' · ועוד שיעור '+j.join(', '):''):(l.act?l.act+' · ':'')+'שיעורים '+(l.cls||[]).join(', ')};
 /* teachers: their own lessons, back to the start of the school year; mashgiach / office and up: every lesson */
 /* attendance is for what took place: a lesson of a day to come is closed, and a lesson of today opens a little before it starts */
 /* in a demo every lesson is open, whatever its hour: nothing is saved there */
@@ -3591,14 +3605,16 @@ const inPerD=(d,P)=>(!P.from||d>=P.from)&&(!P.to||d<=P.to);
 function lAfterSent(l,sid){const e=ATT(l.key),c=e&&e.c&&e.c[sid];if(!c)return false;const at=shSentAt(sid);return !!at&&inPerD(l.d,shCfg())&&c>Date.parse(at)}
 
 /* ---------- saving one mark: every tap is saved at once ---------- */
-function lEntry(l,ids){return{d:l.d,r:l.rid||'',a:l.a,b:l.b,g:l.g||'',act:l.act||'',subj:l.subj,cls:l.cls||[],t:l.t||'',m:l.m||'',L:ids,by:myName()||'',at:Date.now(),ok:Date.now()}}
+function lEntry(l,ids){const d={d:l.d,r:l.rid||'',a:l.a,b:l.b,g:l.g||'',act:l.act||'',subj:l.subj,cls:l.cls||[],t:l.t||'',m:l.m||'',L:ids,by:myName()||'',at:Date.now(),ok:Date.now()};if(l.jc)d.jc=l.jc;if(l.mk)d.mk=l.mk;return d}
 async function lSet(l,sid,fn){if(!lCanEdit(l))return false;const e=ATT(l.key),cur=JSON.parse(JSON.stringify((e&&e.s&&e.s[sid])||{})),nx=fn(cur)||{};
   Object.keys(nx).forEach(k=>{if(nx[k]==null||nx[k]==='')delete nx[k]});const keep=!!(nx.k||nx.p);if(keep)nx.u=myName()||'';else{delete nx.x;delete nx.ap;delete nx.why;delete nx.f}
   const ids=lIds(l),now=Date.now();V.flash={key:l.key,sid,ts:now};LASTCOL='attend';
   if(!e){const d=lEntry(l,ids);d.s=keep?{[sid]:nx}:{};d.c={[sid]:now};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
   return W(upd('attend',l.key,{['s.'+sid]:keep?nx:null,['c.'+sid]:now,L:ids}),false)}
 ACT.lAll=async()=>{const l=lByKey(V.myL);if(!l||!lCanEdit(l)||ATT(l.key))return;V.flash={key:l.key,sid:'*',ts:Date.now()};LASTCOL='attend';
-  if(V.myX&&V.myX.key===l.key)V.myX=null;W(put('attend',l.key,Object.assign(lEntry(l,lStu(l).map(s=>s.id)),{s:{}})),'✓ נרשם: כולם בשיעור')};
+  /* a class that already came in is in what he sees, so "everyone is here" says it was looked at too */
+  const d=Object.assign(lEntry(l,lStu(l).map(s=>s.id)),{s:{}});if(l.jc){const soon=lJcSoon(l),jk={};Object.keys(l.jc).forEach(c=>{if(!soon.includes(c)&&(l.d<today()||(l.d===today()&&nowMin()>=tMin(l.jc[c])-L_LEAD)))jk[c]=Date.now()});if(Object.keys(jk).length)d.jok=jk}
+  if(V.myX&&V.myX.key===l.key)V.myX=null;W(put('attend',l.key,d),'✓ נרשם: כולם בשיעור')};
 /* an entry with nothing in it (only "everyone is here"): can be taken back, and the lesson waits for attendance again */
 const lBare=e=>!Object.values(e.s||{}).some(Boolean)&&!Object.values(e.v||{}).some(Boolean)&&!Object.values(e.in||{}).some(Boolean)&&!(e.xc||[]).length&&!e.ex;
 ACT.lAllX=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;const e=ATT(l.key);if(!e||!lBare(e))return;LASTCOL='attend';NEXTLOG='בוטל "כולם כאן": '+l.subj+' '+l.a+'–'+l.b+' ב'+hS(l.d);W(del('attend',l.key),'הרישום בוטל')};
@@ -3614,7 +3630,18 @@ ACT.bdS=el=>{V.bdS=el.dataset.v;render()};
 
 /* ---------- late: a strip opens where the button was; the middle is "now", to the right earlier, to the left later ---------- */
 /* lateness counts from the start of the lesson, or 5 minutes after another rabbi released him */
-function lBase(l,sid){const st=tMin(l.a),pl=pullFor(l,sid),ex=exState(l,sid);let b=st;if(pl&&pl.b!=null&&pl.b+5>b)b=pl.b+5;if(ex&&ex.back!=null&&ex.back+5>b)b=ex.back+5;return b}
+/* a class that joins a running seder at a later hour (jc): its hour, the classes that did not come in yet, and the ones that came in and nobody looked at yet */
+const lJcOf=(l,sid)=>{if(!l.jc)return null;const s=stuById(sid);return s&&l.jc[s.cls]?tMin(l.jc[s.cls]):null};
+const lJcSoon=l=>l.jc&&l.d===today()?Object.keys(l.jc).filter(c=>nowMin()<tMin(l.jc[c])-L_LEAD):[];
+function lJcPend(l){if(!l.jc)return [];const e=ATT(l.key);if(!e)return [];const t=today(),now=nowMin();
+  return Object.keys(l.jc).filter(c=>{if(l.d>t||(l.d===t&&now<tMin(l.jc[c])))return false;if(e.jok&&e.jok[c])return false;
+    const ids=lIds(l).filter(id=>{const s=stuById(id);return s&&s.cls===c});return ids.length>0&&!ids.every(id=>(e.v||{})[id]||(e.s||{})[id]||exState(l,id))})}
+ACT.lJok=el=>{const l=lByKey(el.dataset.k),c=el.dataset.c;if(!l||!c||!lCanEdit(l)||!ATT(l.key))return;LASTCOL='attend';W(upd('attend',l.key,{['jok.'+c]:Date.now()}),false)};
+function lJcBar(l,w){if(!l.jc)return '';const e=ATT(l.key),soon=lJcSoon(l),pend=lJcPend(l),kk=esc(l.key),n=c=>lIds(l).filter(id=>{const s=stuById(id);return s&&s.cls===c}).length;
+  return `<div class="small" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:-2px 0 8px">${Object.keys(l.jc).map(c=>soon.includes(c)?`<span class="chip" style="margin:0">⏳ שיעור ${esc(c)} מצטרף ב־${esc(l.jc[c])} · ${n(c)} בחורים</span>`
+    :pend.includes(c)?`<span class="chip" style="margin:0;border-color:var(--wait);color:var(--wait)">שיעור ${esc(c)} הצטרף ב־${esc(l.jc[c])}</span>${w?`<button class="btn sm pri" data-act="lJok" data-k="${kk}" data-c="${esc(c)}">✓ בדקתי את שיעור ${esc(c)}</button>`:''}`
+    :`<span class="chip" style="margin:0">שיעור ${esc(c)} · מ־${esc(l.jc[c])}${e&&e.jok&&e.jok[c]?' ✓':''}</span>`).join('')}</div>`}
+function lBase(l,sid){const st=tMin(l.a),pl=pullFor(l,sid),ex=exState(l,sid),jc=lJcOf(l,sid);let b=jc!=null&&jc>st?jc:st;if(pl&&pl.b!=null&&pl.b+5>b)b=pl.b+5;if(ex&&ex.back!=null&&ex.back+5>b)b=ex.back+5;return b}
 ACT.lLate=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!lCanEdit(l))return;const pl=pullFor(l,sid);
   if(pl&&pl.b==null){toast('הבחור אצל '+pl.by+'. כשישחרר אותו יהיו לו 5 דקות להגיע','err');return}
   if(pl&&l.d===today()&&nowMin()<pl.b+5){toast('הוא שוחרר ב־'+tStr(pl.b)+' ויש לו עד '+tStr(pl.b+5)+' להגיע. עד אז אי אפשר לסמן איחור','err');return}
@@ -3725,7 +3752,7 @@ ACT.lUnjoin=async el=>{const l=lByKey(el.dataset.k),c=el.dataset.c;if(!l||!lCanE
 function joinBan(d){const J=dayLessons(d).filter(l=>(l.xc||[]).length);return J.map(l=>`<div class="small" style="margin:0 0 8px">🔀 שיעור ${esc(l.xc.join(', '))} הצטרף היום ל${esc(l.subj)} (${esc(l.a)}–${esc(l.b)}), והשיעור שלו באותה שעה לא מתקיים.</div>`).join('')}
 /* a lesson that waits for its hour opens by itself when the hour comes */
 let _lnY=null;setInterval(()=>{try{const l=V.myL&&lByKey(V.myL);if(!l){_lnY=null;return}const y=lNotYet(l);if(_lnY!==null&&y!==_lnY&&!document.querySelector('.mb.on')&&typeof render==='function')render();_lnY=y}catch(e){}},20000);
-function lPanel(l){const e=ATT(l.key),SS=lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c=k=>SS.filter(s=>st[s.id]&&st[s.id].k===k).length,dis=SS.filter(s=>st[s.id]&&st[s.id].p).length,aw=SS.filter(s=>{const p=pullFor(l,s.id);return p&&p.b==null}).length,xw=SS.filter(s=>{const x=exState(l,s.id);return x&&x.away}).length;
+function lPanel(l){const e=ATT(l.key),soonC=lJcSoon(l),SS=soonC.length?lStu(l).filter(s=>!soonC.includes(s.cls)):lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c=k=>SS.filter(s=>st[s.id]&&st[s.id].k===k).length,dis=SS.filter(s=>st[s.id]&&st[s.id].p).length,aw=SS.filter(s=>{const p=pullFor(l,s.id);return p&&p.b==null}).length,xw=SS.filter(s=>{const x=exState(l,s.id);return x&&x.away}).length;
   const P0=sdP(),zc=P0.z==='s'?'sz-s':P0.z==='l'?'sz-l':'';
   const sd=!!l.act,P=sd?P0:{},CL=sd?sdCls(SS):[],cf=sd?sdSel(l,CL):[],tap=sd&&w&&P.m==='tap',byC=sd&&P.o==='cls'&&CL.length>1&&cf.length!==1,ci=x=>{const i=CL.indexOf(x.cls);return i<0?99:i};
   let A=cf.length?SS.filter(s=>cf.includes(s.cls)):SS;if(byC)A=A.slice().sort((a,b)=>ci(a)-ci(b));
@@ -3741,7 +3768,7 @@ function lPanel(l){const e=ATT(l.key),SS=lStu(l),w=lCanEdit(l),st=(e&&e.s)||{},c
   return `<div class="card lsn" id="lsn"><div class="lh"><div style="flex:1;min-width:0"><div class="lt">${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div><div class="small muted">${esc(lGrp(l))}${l.act?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}<button class="btn sm" data-act="lClose" aria-label="סגור">✕</button></div>
    <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${xw?`<span class="q">${xw===1?'אחד יצא':xw+' יצאו'} באישור</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')?`<span class="b">${c('a')===1?'חיסור אחד':c('a')+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}
     ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>${w&&lBare(e)?`<button class="lnk" data-act="lAllX" data-k="${kk}">ביטול</button>`:''}`:(w&&!tap?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
-   ${sdBar(l,SS,w,P,CL,cf,tap,A.length)}
+   ${lJcBar(l,w)}${sdBar(l,SS,w,P,CL,cf,tap,A.length)}
    ${w?`<div class="small muted" style="margin:-2px 0 8px">${tap?'לחיצה על שם הבחור = נמצא, והוא עובר ל"נוכחים". איחור, חיסור והפרעה מסמנים כרגיל. מי שנשאר בלי סימון נחשב נוכח.':e?'כל לחיצה נשמרת מיד. לחיצה על שם הבחור פותחת אפשרויות נוספות.':'כולם מסומנים כנוכחים. מסמנים רק מי שאיחר, חסר או הפריע, וכל לחיצה נשמרת מיד. אם כולם כאן, לוחצים "כולם כאן".'}</div>`:(shabLock()?'':lNotYet(l)?'<div class="small muted">'+(l.d===today()?'השיעור עוד לא התחיל. אפשר לסמן נוכחות מהשעה '+tStr(tMin(l.a)-L_LEAD)+'.':'השיעור עוד לא התקיים.')+'</div>':canTeach()?'<div class="small muted">אפשר לצפות בשיעור הזה, אבל לא לשנות בו.</div>':'')}
    ${lJoinBar(l,w)}
    ${sentN?`<div class="small" style="color:var(--wait);margin:-2px 0 8px">⚠ הגיליון של ${sentN===1?'בחור אחד':sentN+' בחורים'} כאן כבר נשלח או הודפס. מה שתשנה עכשיו יסומן במשרד כשינוי שעוד לא נשלח להורים.</div>`:''}
@@ -3753,13 +3780,13 @@ function lChip(l,cur){const e=ATT(l.key),n=e?Object.values(e.s||{}).filter(v=>v&
 function bdScope(){const tid=myTid();return studyAll()&&!studyAdm()&&tid?(V.bdS||'me'):'all'}
 function boardCard(all0,cur,d){const t=ilNow(),n=t.h*60+t.mi,isT=d===today(),f=V.bdF||(isT?'now':'all'),tid=myTid(),sc=bdScope(),sw=studyAll()&&!studyAdm()&&tid;
   let all=sc==='me'?all0.filter(l=>l.t===tid||l.m===tid):all0;const tf=sc==='all'&&typeof mvF==='function'?mvF('bdT'):null;if(tf)all=all.filter(l=>tf.has(l.t||l.m||''));
-  const L=all.filter(l=>f==='all'?true:f==='now'?(isT&&n>=tMin(l.a)-10&&n<=tMin(l.b)+10):(!ATT(l.key)&&(d<today()||(isT&&tMin(l.b)<n))));
+  const L=all.filter(l=>f==='all'?true:f==='now'?(isT&&n>=tMin(l.a)-10&&n<=tMin(l.b)+10):((!ATT(l.key)||lJcPend(l).length)&&(d<today()||(isT&&tMin(l.b)<n))));
   const done=all.filter(l=>ATT(l.key)).length;
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">${sc==='me'?'השיעורים שבאחריותי':'כל השיעורים'} ${isT?'היום':esc(hW(d))}</h3><span class="small muted">${done} מתוך ${all.length} נרשמו</span></div>
    ${sw?`<div class="bar" style="margin:6px 0">${[['me','שבאחריותי'],['all','כל הישיבה']].map(([k,tx])=>`<button class="btn sm ${sc===k?'pri':''}" data-act="bdS" data-v="${k}">${tx}</button>`).join('')}</div>`:''}
    <div class="bar" style="margin:6px 0">${(isT?[['now','עכשיו']]:[]).concat([['all','כל היום'],['miss','שהסתיימו בלי נוכחות']]).map(([k,tx])=>`<button class="btn sm ${f===k?'pri':''}" data-act="bdF" data-v="${k}">${tx}</button>`).join('')}${sc==='all'&&typeof mselBtn==='function'?mselBtn('bdT'):''}</div>
    ${L.length?`<div class="tw"><table><thead><tr><th>שעה</th><th>מקצוע</th><th>מי</th><th>שיעור</th><th>נוכחות</th></tr></thead><tbody>${L.map(l=>{const e=ATT(l.key),s=e?Object.values(e.s||{}).filter(Boolean):[],lt=s.filter(v=>v.k==='l').length,ab=s.filter(v=>v.k==='a').length;
-     return `<tr class="clk ${cur&&cur.key===l.key?'sel':''}" data-act="lOpen" data-k="${esc(l.key)}"><td class="n">${esc(l.a)}–${esc(l.b)}</td><td>${esc(l.subj)}</td><td>${esc(lWho(l))}</td><td>${esc((l.cls||[]).join(', '))}</td><td>${e?'<span style="color:var(--done)">✓ נרשם</span>'+(lt?' · '+lt+' איח׳':'')+(ab?' · '+ab+' חיס׳':''):(isT&&tMin(l.a)>n)||d>today()?'<span class="muted">עוד לא התחיל</span>':'<span style="color:var(--wait)">לא נרשם</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="muted small">${f==='now'?'אין שיעורים ברגע זה.':f==='miss'?'אין שיעורים שהסתיימו בלי נוכחות.':'אין שיעורים ביום הזה לפי מערכת השעות.'}${sc==='me'&&!all.length&&all0.length?' השיעורים שבאחריותך הם אלה שאתה מלמד, ואלה שאתה רשום בהם בעמודה "משגיח" במערכת השעות.':''}</div>`}</div>`}
+     return `<tr class="clk ${cur&&cur.key===l.key?'sel':''}" data-act="lOpen" data-k="${esc(l.key)}"><td class="n">${esc(l.a)}–${esc(l.b)}</td><td>${esc(l.subj)}</td><td>${esc(lWho(l))}</td><td>${esc((l.cls||[]).join(', '))}</td><td>${e?'<span style="color:var(--done)">✓ נרשם</span>'+(lt?' · '+lt+' איח׳':'')+(ab?' · '+ab+' חיס׳':'')+(lJcPend(l).length?' · <span style="color:var(--wait)">שיעור '+esc(lJcPend(l).join(', '))+' לא נבדק</span>':''):(isT&&tMin(l.a)>n)||d>today()?'<span class="muted">עוד לא התחיל</span>':'<span style="color:var(--wait)">לא נרשם</span>'}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="muted small">${f==='now'?'אין שיעורים ברגע זה.':f==='miss'?'אין שיעורים שהסתיימו בלי נוכחות.':'אין שיעורים ביום הזה לפי מערכת השעות.'}${sc==='me'&&!all.length&&all0.length?' השיעורים שבאחריותך הם אלה שאתה מלמד, ואלה שאתה רשום בהם בעמודה "משגיח" במערכת השעות.':''}</div>`}</div>`}
 function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons(d),mine=tid?all.filter(l=>l.t===tid||(l.act&&l.m===tid)):[];
   let cur=V.myL?all.find(l=>l.key===V.myL):null;if(!cur&&!V.myPick&&d===today()){cur=nearLesson(mine);if(cur)V.myL=cur.key}
   const P=attPend();
@@ -4090,6 +4117,7 @@ function hlCalc(d){const r=hlRet(d);if(!r)return null;const X=exCalc();
   L.forEach(l=>{const e=ATT(l.key);if(!e)return;lIds(l).forEach(sid=>{let o=st.get(sid);if(!o){o={};st.set(sid,o)}if(o.done)return;
     const v=(e.s||{})[sid]||{},xs=exState(l,sid);
     if(xs&&xs.away)return;
+    if(l.jc&&!v.k){const sc=(stuById(sid)||{}).cls;if(l.jc[sc]&&!(e.jok&&e.jok[sc])&&!(e.v&&e.v[sid]))return}
     if(v.k==='a'){if(v.x&&v.ap==='y')return;if(v.nh){o.done=1;o.no=1;return}if(!o.abs){o.abs=1;o.key=l.key;o.by=v.u||e.by||''}return}
     if(v.k==='l'){o.done=1;if(v.nh){o.no=1;return}o.t=v.at||null;o.key=l.key;o.by=v.u||e.by||'';return}
     o.done=1;if(o.abs){o.t=l.a;o.est=1}})});
