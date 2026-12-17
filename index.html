@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="17.12 15:44">
+<head><meta name="app-build" content="17.12 23:18">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1411,7 +1411,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 15:44</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 23:18</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3639,8 +3639,11 @@ ACT.gEd=el=>{if(!canStudyA())return;const g=el.dataset.id?grpById(el.dataset.id)
   $('#eSv',m).onclick=async()=>{const subj=$('#eS',m).value.trim(),k=$('#eK',m).value,c=[...m.querySelectorAll('[data-ec]')].filter(x=>x.checked).map(x=>x.dataset.ec),md=(m.querySelector('[name=eM]:checked')||{}).value,ln=$('#eL',m).value;
     if(!subj){toast('חסר מקצוע או פעילות','err');return}if(!c.length){toast('צריך לסמן לפחות שיעור אחד','err');return}if(md==='link'&&!ln){toast('צריך לבחור את הקבוצה שאחריה הולכים','err');return}
     const d={subj,kind:k,t:$('#eT',m).value,ti:$('#eTi',m).value,cls:c,all:md==='all'?1:0,link:md==='link'?ln:'',ex:$('#eX',m).checked?1:0,note:$('#eN',m).value.trim()};
-    NEXTLOG=(g?'עודכנה קבוצה: ':'נוספה קבוצה: ')+gLbl(Object.assign({},g||{},d));
-    if(g){if(await W(upd('groups',g.id,d),'נשמר ✓'))closeEl(m)}else{if(await W(put('groups',uid(),Object.assign({y:V.year,m:{}},d)),'נוספה ✓'))closeEl(m)}};
+    /* "the whole class" turns into a list: everyone who was in the group stays in it, from the start of the year, and then the ones who move are dragged out.
+       before this the group was left empty, with nowhere to drag the boys back from */
+    let kept=0;if(g&&g.all&&!g.link&&md==='list'){const M=Object.assign({},g.m||{}),d0=today();S.students.filter(s=>s.active!==false&&c.includes(s.cls)&&(g.cls||[]).includes(s.cls)).forEach(s=>{if(!(M[s.id]||[]).some(p=>gOpen(p,d0))){M[s.id]=(M[s.id]||[]).concat([{f:'',t:''}]);kept++}});d.m=M}
+    NEXTLOG=(g?'עודכנה קבוצה: ':'נוספה קבוצה: ')+gLbl(Object.assign({},g||{},d))+(kept?' · '+kept+' בחורים נשארו בה כרשימה':'');
+    if(g){if(await W(upd('groups',g.id,d),kept?'נשמר ✓ כל '+kept+' הבחורים נשארו בקבוצה. עכשיו גוררים לקבוצה החדשה את מי שעובר':'נשמר ✓'))closeEl(m)}else{if(await W(put('groups',uid(),Object.assign({y:V.year,m:{}},d)),'נוספה ✓'))closeEl(m)}};
   if(g)$('#eDl',m).onclick=async()=>{const dep=grpList().filter(x=>x.link===g.id);if(dep.length){toast('יש קבוצות שהולכות אחרי הקבוצה הזו: '+dep.map(gLbl).join(', '),'err');return}
     const a=await ask('מחיקת קבוצה','למחוק את הקבוצה '+esc(gLbl(g))+'?<br><span class="small muted">ההיסטוריה של הבחורים בקבוצה הזו תימחק איתה. אם הקבוצה פשוט הסתיימה, עדיף להעביר את הבחורים לקבוצה אחרת.</span>',[{t:'לא',v:0},{t:'מחק',v:1,c:'bad'}]);
     if(a.v===1){NEXTLOG='נמחקה קבוצה: '+gLbl(g);if(await W(del('groups',g.id),'נמחק'))closeEl(m)}}};
