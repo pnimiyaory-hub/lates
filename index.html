@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="17.12 08:07">
+<head><meta name="app-build" content="17.12 15:44">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -387,6 +387,14 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .tile.snkm{position:relative;z-index:3;will-change:transform;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tiles.snkb{margin-top:14px}.tiles.snkb .tgh{margin-top:0;padding-top:10px;border-top:1px dashed var(--line)}
 .mi.shd small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.mi.shd{align-items:flex-start;text-align:start}
 #shdBar{position:fixed;inset-inline:12px;bottom:14px;z-index:9000;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1c2430;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:15px}
+.gxe .lh{display:flex;gap:12px;align-items:center}.gxe .lt{font-size:21px;font-weight:800;flex:1;min-width:0}.gxe .lsub{margin-top:4px}
+.gxe .gxl{display:flex;flex-direction:column;gap:6px;margin-top:4px}.gxr{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.gxr.nt{background:var(--bg)}.gxn{flex:1;font-size:18px;font-weight:600;min-width:0}.gi.gxi{width:84px;height:48px;font-size:22px;text-align:center;flex:0 0 auto}.gxnt{flex:0 0 auto;white-space:nowrap}.gxnt.on{background:#eef0f4;color:#5d6b7e}.gxv{font-size:20px;font-weight:700}
+.gxf{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:12px 4px 4px;background:var(--surface);border-top:1px solid var(--line);font-size:15.5px}
+.gtd{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:4px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:inherit;text-align:start;cursor:pointer}.gtd:hover{border-color:var(--accent)}
+.gtd small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.gtn{font-weight:700;color:var(--wait);white-space:nowrap}.gnt{color:var(--muted);font-size:12px}.gi.gntx::placeholder{color:#8a94a3;font-size:12px}
+.lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
+@media(max-width:480px){.gxn{font-size:16.5px}.gi.gxi{width:72px;height:46px}}
 .lrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.lrow>.lchips{flex:1;min-width:230px}
 .atbox{flex:0 0 auto;margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;min-width:190px;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}.atbox:hover{border-color:var(--accent)}
 .atb-t{font-size:12.5px;color:var(--muted);font-weight:600}.atb-n{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:14px}.atb-s{font-size:12.5px;color:var(--muted)}.atb-l{font-size:12.5px;max-width:260px;line-height:1.35}.atb-b{margin-top:4px;pointer-events:none}
@@ -1403,7 +1411,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 08:07</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 15:44</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1753,7 +1761,13 @@ const exMyGrps=()=>{const t=typeof myTid==='function'?myTid():'';return t&&typeo
 const exMine=x=>!x||(typeof gAll==='function'&&gAll())||(x.gid?exMyGrps().some(g=>g.id===x.gid):(typeof gMyUnits==='function'?gMyUnits():[]).some(u=>u.subj===x.subj&&exFor(x,u.c)));
 const exSee=e=>!e.gid||(typeof studyAll==='function'&&studyAll())||exMyGrps().some(g=>g.id===e.gid);
 const exGSubj=g=>{const k=typeof gxSn==='function'?gxSn(g.subj):g.subj,s=subjList().find(z=>(typeof gxSn==='function'?gxSn(z.n):z.n)===k);return s?s.n:g.subj};
-const exOf=(c,subj,L)=>(L||S.exams).filter(x=>x.subj===subj&&exFor(x,c)&&exSee(x)).sort(exOrd(c));
+/* an exam with no grade of anyone and no "not examined" mark is not shown as a column: the owner counts it a mistake. the one exception is an exam
+   that was opened in the grades screen for typing (gx), for 7 days. the exams of the board stay on the board, and become a column once they have grades */
+const EX_WAIT=7*864e5,exAny=e=>Object.values(e.g||{}).some(v=>v!=null&&v!=='')||Object.values(e.nt||{}).some(Boolean),exLive=e=>exAny(e)||!!(e.gx&&e.at&&Date.now()-e.at<EX_WAIT&&e.by===(typeof myName==='function'?myName():''));   /* the empty one is seen only by whoever opened it */
+let _exGone=0;function exStale(){if(_exGone||!canStudyW()||(typeof yearRO==='function'&&yearRO()))return;_exGone=1;
+  setTimeout(()=>{const L=S.exams.filter(e=>e.gx&&!exAny(e)&&e.at&&Date.now()-e.at>=EX_WAIT&&typeof exCanDel==='function'&&exCanDel(e));if(!L.length)return;
+    LASTCOL='exams';NEXTLOG='נמחקו '+L.length+' מבחנים שנפתחו ולא הוקלד בהם אף ציון במשך שבוע';Promise.all(L.map(e=>del('exams',e.id))).catch(()=>{})},4000)}
+const exOf=(c,subj,L)=>(L||S.exams).filter(x=>x.subj===subj&&exFor(x,c)&&exSee(x)&&exLive(x)).sort(exOrd(c));
 function exNum(e,c){return exOf(c,e.subj).findIndex(x=>x.id===e.id)+1}
 function exNumLabel(e){const c1=mvF('exc')?mvOne('exc'):null;if(c1)return 'מבחן '+exNum(e,c1);const cs=e.cls&&e.cls.length?e.cls:CFG().classes;if(!cs.length)return '';
   const ns=cs.map(c=>exNum(e,c));return ns.every(n=>n===ns[0])?'מבחן '+ns[0]:'מבחן '+cs.map((c,i)=>c+'׳ '+ns[i]).join(' · ')}
@@ -1761,7 +1775,9 @@ const exClsTags=e=>e.cls&&e.cls.length?e.cls.map(c=>`<span class="tag">שיעו�
 const exClsTxt=e=>{const g=e.gid&&typeof grpById==='function'&&grpById(e.gid);if(g)return 'הקבוצה של '+gTea(g)+' ('+(g.cls||[]).map(c=>c+'׳').join(', ')+')';return e.cls&&e.cls.length?e.cls.map(c=>c+'׳').join(', '):'כל השיעורים'};
 const exSubjTxt=e=>e.subj+(e.book?' · '+e.book:'');
 const exMon=d=>{const o=hp(d);return o?o.month+' '+o.year:''};
-function exFilter(){let L=S.exams.filter(e=>e.date);{const fc=mvF('exc'),fs=mvF('exs');if(fc)L=L.filter(e=>[...fc].some(c=>exFor(e,c)));if(fs)L=L.filter(e=>fs.has(e.subj))}return L.sort(exSort)}
+/* the board and the exams of the grades are kept apart for now (the owner, 17.12): the board shows only what was set on the board, and a board exam is never a column of grades */
+const exBoard=e=>!e.src&&!e.gx&&!exAny(e);
+function exFilter(){let L=S.exams.filter(e=>e.date&&exBoard(e));{const fc=mvF('exc'),fs=mvF('exs');if(fc)L=L.filter(e=>[...fc].some(c=>exFor(e,c)));if(fs)L=L.filter(e=>fs.has(e.subj))}return L.sort(exSort)}
 function exIn(e){const t=today();if(e.date<t)return '';const n=Math.round((pd(e.date)-pd(t))/864e5);return n===0?'<span class="tag hot">היום</span>':n===1?'<span class="tag hot">מחר</span>':`<span class="small muted">בעוד ${n} ימים</span>`}
 function exItem(e,w){
   w=w&&exMine(e);return `<div class="it ex ${w?'clk':''}" ${w?`data-act="exEdit" data-id="${e.id}"`:''}><div class="exd"><b>${esc(hW(e.date))}</b><span class="small muted">${esc(gFmt(e.date))}${e.time?' · '+esc(e.time):''}</span>${exIn(e)}</div>
@@ -1790,16 +1806,17 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
   if(!x&&byG&&!MG.length){toast('אין לך קבוצות לימוד, ולכן אי אפשר ליצור מבחן. פנה למשרד','err');return}
   const g0=byG&&!lockC?((x&&x.gid)||((MG.find(g=>(!fromG||(g.cls||[]).includes(el.dataset.c))&&exGSubj(g)===(el.dataset.s||(mvF('exs')&&mvOne('exs'))||''))||MG.find(g=>!fromG||(g.cls||[]).includes(el.dataset.c))||MG[0]||{}).id)):'';
   const cls=x?(x.cls||[]):fromG?[el.dataset.c]:(mvF('exc')?[...mvF('exc')]:[]),cur=(x&&x.subj)||el.dataset.s||(mvF('exs')&&mvOne('exs'))||'',opts=SB.map(s=>s.n);if(cur&&!opts.includes(cur))opts.push(cur);
+  const need=!x||!!x.at||!!x.date;   /* a new exam, or one that was made in the app: a name and a date are a must. an old exam of a file that has neither may still be edited */
   const m=modal(`<h3>${x?'עריכת מבחן':'מבחן חדש'}</h3><div class="frm">
   ${byG&&!lockC?`<label class="fld full"><span>הקבוצה</span><select id="eG">${MG.map(g=>`<option value="${g.id}" ${g.id===g0?'selected':''}>${esc(exGSubj(g)+' · '+gCls(g)+' · '+gMem(g).length+' בחורים')}</option>`).join('')}</select></label>`
    :`<label class="fld"><span>מקצוע</span><select id="eS" ${lockC?'disabled':''}>${opts.map(n=>`<option ${cur===n?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`}
+  <label class="fld full"><span>שם המבחן${need?' (חובה)':''}</span><input id="eL" value="${esc(x?x.lbl||'':'')}" placeholder="למשל: פרק ד׳, או דף ה עם תוספות" autocomplete="off"></label>
+  <label class="fld"><span>תאריך עברי${need?' (חובה)':' (לא חובה)'}</span>${dIn('eD',x?x.date||'':today(),'data-opt="1"')}</label>
   <label class="fld"><span>ספר או מסכת (לא חובה)</span><input id="eB" value="${esc(x?x.book||'':'')}" placeholder="למשל: פסחים"></label>
-  <label class="fld"><span>תאריך${fromG||(x&&!x.date)?' (לא חובה)':''}</span>${dIn('eD',x?x.date||'':(fromG?today():''),'data-opt="1"')}</label>
-  <label class="fld"><span>שעה</span><input id="eT" type="time" value="${esc(x?x.time||'':'')}"></label>
+  ${byG?'':`<label class="fld"><span>שעה</span><input id="eT" type="time" value="${esc(x?x.time||'':'')}"></label>`}
   ${byG?(lockC?`<div class="fld full"><span>שיעור</span><div class="small">${esc(exClsTxt(x))}. את המבחנים של לוח הישיבה קובע המשרד.</div></div>`:''):`<div class="fld full"><span>שיעור</span><div class="chips" id="eC"><label class="chip"><input type="checkbox" value="" ${cls.length?'':'checked'}> כל השיעורים</label>${cfg.classes.map(c=>`<label class="chip"><input type="checkbox" value="${esc(c)}" ${cls.includes(c)?'checked':''}> שיעור ${esc(c)}</label>`).join('')}</div>${x&&x.gid&&grpById(x.gid)?`<div class="small muted" style="margin-top:4px">מבחן של ${esc(exClsTxt(x))}: רק הבחורים של הקבוצה מקבלים אותו.</div>`:''}</div>`}
-  <label class="fld full"><span>הספק (החומר למבחן)</span><textarea id="eP" rows="3">${esc(x?x.scope||'':'')}</textarea></label>
-  <label class="fld full"><span>הערה</span><input id="eN" value="${esc(x?x.note||'':'')}"></label>
-  <label class="fld full"><span>פירוט קצר לגיליון ההערכה (למשל: פרק ד' · י"ז חשון)</span><input id="eL" value="${esc(x?x.lbl||'':'')}"></label></div>
+  <label class="fld full"><span>הספק (החומר למבחן, לא חובה)</span><textarea id="eP" rows="2">${esc(x?x.scope||'':'')}</textarea></label>
+  ${byG?'':`<label class="fld full"><span>הערה</span><input id="eN" value="${esc(x?x.note||'':'')}"></label>`}</div>
   ${x&&x.moved&&x.moved.length?`<div class="small muted" style="margin-top:6px">↻ הוזז בעבר מ${x.moved.map(z=>esc(hS(z.from))).join(', ומ')}. אם תשנה את התאריך, גם המועד הנוכחי יירשם כאן.</div>`:x?'<div class="small muted" style="margin-top:6px">אם תשנה את התאריך, המועד הקודם יירשם אוטומטית כ"הוזז מ...".</div>':''}
   <div class="btnrow"><button class="btn pri" id="eSv">שמור</button>${x&&fromG&&!hasG(x,el.dataset.c)?`<button class="btn" id="eNo">לא התקיים בשיעור ${esc(el.dataset.c)}</button>`:''}${x&&exCanDel(x)?'<button class="btn bad" id="eDl">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   if($('#eNo',m))$('#eNo',m).onclick=async()=>{const c=el.dataset.c,rest=(x.cls&&x.cls.length?x.cls:cfg.classes).filter(k=>k!==c);
@@ -1811,10 +1828,12 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     if(b.value===''&&b.checked)m.querySelectorAll('#eC input:not([value=""])').forEach(i=>i.checked=false);else if(b.value&&b.checked)all.checked=false;
     if(![...m.querySelectorAll('#eC input')].some(i=>i.checked))all.checked=true});
   $('#eSv',m).onclick=async()=>{if(m._sv)return;const G=$('#eG',m)&&grpById($('#eG',m).value);if(byG&&!lockC&&!G){toast('בחר קבוצה','err');return}
-    const d={subj:G?exGSubj(G):lockC?x.subj:$('#eS',m).value,book:$('#eB',m).value.trim(),date:$('#eD',m).value,time:$('#eT',m).value,scope:$('#eP',m).value.trim(),note:$('#eN',m).value.trim(),
+    const d={subj:G?exGSubj(G):lockC?x.subj:$('#eS',m).value,book:$('#eB',m).value.trim(),date:$('#eD',m).value,time:$('#eT',m)?$('#eT',m).value:(x&&x.time)||'',scope:$('#eP',m).value.trim(),note:$('#eN',m)?$('#eN',m).value.trim():(x&&x.note)||'',
       cls:G?(G.cls||[]).slice():lockC?(x.cls||[]).slice():[...m.querySelectorAll('#eC input:checked')].map(i=>i.value).filter(Boolean),lbl:$('#eL',m).value.trim()};if(G)d.gid=G.id;
-    if(!d.date&&!fromG&&!(x&&(x.g||x.o))){toast('חסר תאריך','err');return}d.y=d.date?schoolYear(d.date):(x&&x.y)||V.year;
-    if(!x&&fromG){d.pr=shCfg().months;d.o={[el.dataset.c]:exOf(el.dataset.c,d.subj).length+1}}
+    if(need&&!d.lbl){toast('צריך לכתוב שם למבחן','err');$('#eL',m).focus();return}
+    if(!d.date&&(need||!(x&&(x.g||x.o)))){toast('צריך לבחור תאריך עברי','err');return}d.y=d.date?schoolYear(d.date):(x&&x.y)||V.year;
+    /* a new exam takes its place by its date: after the exams of the files, which keep the order of their columns */
+    if(!x&&fromG){d.pr=shCfg().months;d.gx=1}
     if(!x){d.at=Date.now();d.by=myName()||''}
     if(d.date&&pd(d.date).getDay()===6){const a=await ask('מבחן בשבת?','התאריך שבחרת הוא <b>'+esc(hWF(d.date))+'</b>. לשמור בכל זאת?',[{t:'חזרה לתיקון',v:0,c:'pri'},{t:'שמור',v:1}]);if(a.v!==1)return}
     const clash=d.date&&S.exams.find(z=>z.id!==(x&&x.id)&&z.subj===d.subj&&z.date===d.date&&(!d.gid||!z.gid||z.gid===d.gid)&&(!(z.cls||[]).length||!d.cls.length||z.cls.some(c=>d.cls.includes(c))));
@@ -1823,7 +1842,8 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     const F={subj:'מקצוע',book:'ספר',date:'תאריך',time:'שעה',scope:'הספק',note:'הערה',cls:'שיעור',lbl:'פירוט לגיליון'},ch=x?Object.keys(F).filter(k=>JSON.stringify(x[k]||'')!==JSON.stringify(d[k]||'')):[];
     if(x&&!ch.length){closeEl(m);return}
     NEXTLOG=x?'עודכן מבחן '+d.subj+' ('+(x.date?hS(x.date):x.lbl||'בלי תאריך')+'): '+ch.map(k=>k==='date'?(d.date?'הוזז ל'+hS(d.date):'תאריך'):F[k]).join(', '):'נוסף מבחן: '+d.subj+', '+(d.date?hS(d.date):'בלי תאריך')+', '+exClsTxt(d);
-    m._sv=1;const ok=await W(put('exams',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓');m._sv=0;if(ok)closeEl(m)};
+    m._sv=1;const nid=x?x.id:uid(),ok=await W(put('exams',nid,Object.assign({},x||{},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓');m._sv=0;
+    if(ok){closeEl(m);if(!x&&fromG&&!gAll()){V.gEx={id:nid,c:el.dataset.c};render()}}};   /* a teacher who made an exam goes straight to typing its grades */
   if(x&&$('#eDl',m))$('#eDl',m).onclick=async()=>{if(!exCanDel(x))return;const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יש בו '+ng+' ציונים.</b> המבחן והציונים יעברו ל"מבחנים שנמחקו", ואפשר יהיה לשחזר אותם במשך '+EX_KEEP+' יום. אחר כך הם נמחקים לצמיתות.':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
     if(r.v===1){NEXTLOG='נמחק מבחן: '+x.subj+', '+(x.date?hS(x.date):x.lbl||'בלי תאריך')+', '+exClsTxt(x)+(ng?' ('+ng+' ציונים, אפשר לשחזר '+EX_KEEP+' יום)':'');
       /* an exam with grades is not gone at once: it is hidden, and can be brought back with its grades */
@@ -2425,7 +2445,8 @@ function gCanW(e,sid,c){if(!canStudyW())return false;if(gAll())return true;if(!m
   if(e.gid){const g=grpById(e.gid);return !!g&&g.t===myTid()&&in1(g)}
   return gMyG(e.subj,c).some(in1)}
 function gCell(e,s,c,w0,HG){const w=w0&&gCanW(e,s.id,c);const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),na=v==null&&HG.has(e.id)&&!exFor1(e,s.id,c),cl=(GST[k]||GSV[k]||(v==null&&HG.has(e.id)?(na?'gna':'gm'):''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
-  return `<td class="gc">${w?`<input class="gi ${cl}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric" value="${GPV[k]!=null?esc(GPV[k]):v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)&&!na?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
+  const nt=v==null&&(e.nt||{})[s.id];if(nt&&!w)return `<td class="gc"><span class="gnt" title="לא נבחן">ל״נ</span></td>`;
+  return `<td class="gc">${w?`<input class="gi ${cl}${nt?' gntx':''}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric"${nt?' placeholder="ל״נ" title="לא נבחן"':''} value="${GPV[k]!=null?esc(GPV[k]):v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)&&!na?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
 function gSum(D){const{L,G,HG,stu}=D,tot=G.reduce((a,g)=>a+g.E.length,0),ent=G.reduce((a,g)=>a+g.E.reduce((b,e)=>b+L.filter(s=>gv(e,s.id)!=null).length,0),0),miss=stu.reduce((a,x)=>a+x.miss,0),
     av=gAvg(stu.map(x=>x.all).filter(x=>x!=null)),low=stu.filter(x=>x.all!=null&&x.all<60).length;
   /* said here too, where the grades are looked at: an exam nobody has a grade in stays out of the sheet, and a subject that was taken out of the sheets of these students */
@@ -2466,9 +2487,11 @@ function gMyEx(u){const LC=clsStu(u.c),has=e=>LC.some(s=>gv(e,s.id)!=null),k=e=>
   return exOf(u.c,u.subj).filter(e=>!(e.src&&!has(e))).map((e,i)=>({e,k:k(e),i})).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.i-a.i).map(x=>x.e)}
 ACT.gOld=()=>{V.gOld=V.gOld===V.gU?'':V.gU;render()};
 function vGradesMine(w){if(typeof _prevTab!=='undefined'&&_prevTab!=='study/grades'){for(const k in GSV)delete GSV[k];for(const k in GPV)delete GPV[k];for(const k in GST)delete GST[k]}
+  if(typeof exStale==='function')exStale();
+  if(V.gEx){const x=gExView(w);if(x)return x}
   const U=gMyUnits();if(!U.length)return `<div class="card"><h3>הציונים שלי</h3><div class="empty">אין שיעורים או סדרים שמשויכים אליך להקלדת ציונים. אם זה לא נכון, צריך לפנות למשרד.</div></div>`;
   const u=U.find(x=>x.id===V.gU)||U[0],has=S.exams.some(e=>e.g);V.gU=u.id;
-  const A=gMyEx(u),all=V.gOld===u.id||A.length<=GREC,E=all?A:A.slice(0,GREC),LC=clsStu(u.c),miss=E.reduce((a,e)=>a+(LC.some(s=>gv(e,s.id)!=null)?u.L.filter(s=>gv(e,s.id)==null&&exFor1(e,s.id,u.c)).length:0),0);
+  const A=gMyEx(u),all=V.gOld===u.id||A.length<=GREC,E=all?A:A.slice(0,GREC),LC=clsStu(u.c),miss=E.reduce((a,e)=>a+(LC.some(s=>gv(e,s.id)!=null)?u.L.filter(s=>gv(e,s.id)==null&&!gNt(e,s.id)&&exFor1(e,s.id,u.c)).length:0),0);
   return `<div class="card"><h3>הציונים שלי</h3>${U.length>1?`<div class="small muted" style="margin:-2px 0 8px">בוחרים שיעור או סדר, ורואים את המבחנים והציונים שלו.</div>`:''}
    ${U.length>1?`<div class="lchips gmy">${U.map(x=>`<button class="lchip ${x.id===u.id?'on':''}" data-act="gUnit" data-id="${esc(x.id)}" aria-pressed="${x.id===u.id}"><b>${esc(x.subj)}</b><span>שיעור ${esc(x.c)}</span><small>${x.L.length} בחורים</small></button>`).join('')}</div>`:''}
    <div class="bar" style="margin-top:${U.length>1?10:2}px">${w&&u.ex?`<button class="btn pri" data-act="exEdit" data-c="${esc(u.c)}" data-s="${esc(u.subj)}">＋ מבחן חדש</button>`:''}${A.length>GREC?`<button class="btn" data-act="gOld" aria-expanded="${all}">${all?'→ רק המבחנים האחרונים':'מבחנים קודמים ('+(A.length-GREC)+')'}</button>`:''}</div>
@@ -2477,7 +2500,7 @@ function vGradesMine(w){if(typeof _prevTab!=='undefined'&&_prevTab!=='study/grad
      :`<h3 class="gbt">${esc(u.subj)} · שיעור ${esc(u.c)}</h3><div class="empty">אין עדיין מבחנים כאן.${w&&u.ex?' לוחצים "＋ מבחן חדש", ומקלידים את הציונים.':''}</div>`)
    +(has&&(dl||w)?`<div class="bar gmx">${dl?'<button class="btn sm" data-act="gPlain">📄 הציונים שלי באקסל</button>':''}${w?'<label class="btn sm" style="cursor:pointer" title="קובץ אקסל פשוט שתוקנו בו ציונים">⬆ העלאת קובץ מתוקן<input type="file" accept=".xlsx,.xls" data-ch="gpImp" hidden></label>':''}</div>`:'')}
 ACT.gUnit=el=>{V.gU=el.dataset.id;render()};
-function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!gAll())return vGradesMine(w);if(!V.gc||(typeof V.gc==='string'&&V.gc!=='*'&&!cl.includes(V.gc)))V.gc=cl[0]||'';const C=mvL('gc');
+function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!gAll())return vGradesMine(w);if(typeof exStale==='function')exStale();if(!V.gc||(typeof V.gc==='string'&&V.gc!=='*'&&!cl.includes(V.gc)))V.gc=cl[0]||'';const C=mvL('gc');
   if(!V.gs||(typeof V.gs==='string'&&V.gs!=='*'&&!SB.some(s=>s.n===V.gs))){const has=SB.filter(s=>exOf(C[0],s.n).length);V.gs=(has[0]||SB[0]||{}).n||''}
   if(typeof _prevTab!=='undefined'&&_prevTab!=='study/grades'){for(const k in GSV)delete GSV[k];for(const k in GPV)delete GPV[k];for(const k in GST)delete GST[k]}
   const GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg')||(mvF('gtea')?new Set(mvL('gg')):null),SF=mvF('gst'),one=!GF&&!SF&&C.length===1&&SBs.length===1,c=C[0],gs1=one?SBs[0].n:'';
@@ -2503,7 +2526,7 @@ CHG.gIn=async v=>{if(!canStudyW())return;const e=S.exams.find(x=>x.id===v.datase
   if(old!=null)NEXTLOG='תיקון ציון: '+(s?s.name:'')+', '+e.subj+' מבחן '+exNum(e,String(v.dataset.col||'').split('_')[0])+': '+old+' ← '+(n==null?'ריק':n);
   /* blue while it is on its way, green once it is kept (and it stays green as long as this screen is open), red if it was not kept. a short line at the bottom says it too */
   const k=e.id+'|'+sid,col=String(v.dataset.col||'').split('_')[0];gMark(k,'gp');GFL.add(k);
-  W(upd('exams',e.id,{['g.'+sid]:n,['gt.'+sid]:Date.now()}),false).then(ok=>{GFL.delete(k);GSV[k]=ok?'gk':'gf';if(ok)delete GPV[k];else GPV[k]=n==null?'':String(n);gMark(k,'');if(ok)toast('✓ נשמר · '+(s?s.name:'')+' · '+e.subj+' מבחן '+exNum(e,col)+': '+(n==null?'נמחק':n))})};
+  W(upd('exams',e.id,Object.assign({['g.'+sid]:n,['gt.'+sid]:Date.now()},n!=null&&(e.nt||{})[sid]?{['nt.'+sid]:null}:{})),false).then(ok=>{GFL.delete(k);GSV[k]=ok?'gk':'gf';if(ok)delete GPV[k];else GPV[k]=n==null?'':String(n);gMark(k,'');if(ok)toast('✓ נשמר · '+(s?s.name:'')+' · '+e.subj+' מבחן '+exNum(e,col)+': '+(n==null?'נמחק':n))})};
 /* GST: on its way (typed and not kept yet, or being kept). GSV: what happened to the grades that were typed since this screen was opened.
    GPV: a grade that was typed and could not be kept: it stays in its box, in red, until it is kept. GFL: the boxes whose save is on its way */
 const GST={},GSV={},GPV={},GFL=new Set();
@@ -2637,7 +2660,7 @@ CHG.gImp=async v=>{if(!gAllW()){v.value='';toast('ייבוא ציונים לכל
     const subs=Object.keys(by).sort((a,b)=>subjOrder(a)-subjOrder(b)).map(sj=>{const occ={},used=new Set();return{subj:sj,ex:by[sj].map((k,i)=>{const col=C.cols[k],mg=C.merges.find(x=>x.on!==false&&x.ia===k),nm=mg&&gN(C.cols[mg.ib].name).length>gN(col.name).length?C.cols[mg.ib].name:col.name;
       const nk=gN(col.name);occ[nk]=(occ[nk]||0)+1;const src=nk+'#'+occ[nk],dt=nameDate(nm,sy);
       let ex=(S.examAll||[]).find(e=>!e.del&&e.y===sy&&e.subj===sj&&(e.src||{})[C.c]===src&&!used.has(e.id));
-      if(!ex&&dt)ex=(S.examAll||[]).find(e=>!e.del&&e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!used.has(e.id));
+      if(!ex&&dt)ex=(S.examAll||[]).find(e=>!e.del&&e.y===sy&&e.subj===sj&&e.date===dt&&exFor(e,C.c)&&!(e.src||{})[C.c]&&!exBoard(e)&&!used.has(e.id));   /* never into an exam of the board */
       if(!ex){const R=C.rows.filter(r=>r.m.s&&isN(r.vals[k]));if(R.length>=2)ex=(S.examAll||[]).find(e=>!e.del&&e.subj===sj&&exFor(e,C.c)&&!used.has(e.id)&&R.every(r=>gv(e,r.m.s.id)===r.vals[k]));}
       if(ex)used.add(ex.id);
       const sd=((LBL_SEED[C.c]||{})[sj]||[]),chk=((LBL_N[C.c]||{})[sj]),seedOk=sd.length===by[sj].length&&(!chk||gN(C.cols[by[sj][0]].name).startsWith(gN(chk)));
@@ -2658,7 +2681,7 @@ CHG.gImp=async v=>{if(!gAllW()){v.value='';toast('ייבוא ציונים לכל
      return `<details class="card" style="margin:8px 0" ${need.length?'open':''}><summary><b>שיעור ${esc(p.C.c)}</b> · ${need.length?need.length+' בחורים לבדיקה · ':''}המבחנים והפירוט לגיליון</summary>
      ${need.length?`<div class="tl" style="margin-top:8px">${need.map(r=>{const L=STN[r.m.st];return `<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px">${esc(r.nm)}</b><span class="st ${L[1]}">${L[0]}</span><select data-gm="${p.ci}_${p.C.rows.indexOf(r)}" style="min-width:190px">${stuOpts(r,p.C.c)}</select></div>`}).join('')}</div>`:''}
      ${p.subs.map(sb=>`<div class="gh">${esc(sb.subj)}</div><div class="tl">${sb.ex.map((x,i)=>`<div class="it" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="min-width:62px">מבחן ${i+1}</b><span class="small muted" style="flex:1;min-width:150px">${esc(x.name)}${x.mk!=null?' (אוחד)':''}</span>
-       <span class="tg">${x.ex?(x.ex.date&&!(x.ex.src||{})[p.C.c]?'מקושר ללוח · '+esc(shDay(x.ex.date)):'קיים · יעודכן'):'חדש'}${x.dt&&!x.ex?' · '+esc(shDay(x.dt)):''}</span>
+       <span class="tg">${x.ex?(x.ex.date&&!(x.ex.src||{})[p.C.c]?'מקושר למבחן מ'+esc(shDay(x.ex.date)):'קיים · יעודכן'):'חדש'}${x.dt&&!x.ex?' · '+esc(shDay(x.dt)):''}</span>
        <input data-lb="${p.ci}|${esc(sb.subj)}|${i}" value="${esc(x.lbl)}" placeholder="בלי פירוט" style="min-width:170px;flex:1"></div>`).join('')}</div>`).join('')}
      ${canCoreW()?`<p class="small" style="margin-top:8px"><label><input type="checkbox" data-nmup="${p.ci}" checked> כשהשם ברשימת הבחורים כתוב אחרת מהקובץ, השם בגיליון יהיה כמו בקובץ</label>${nm.length?` <span class="muted">(למשל: ${esc(nm.slice(0,3).map(r=>r.m.s.name+' ← '+r.nm).join(' · '))})</span>`:''}</p>`:''}</details>`}).join('')}
    <p class="small muted">ציון חסר ("-") נשמר כריק ומודפס בגיליון כ־0. ייבוא חוזר של אותו קובץ מעדכן את אותם מבחנים ולא יוצר כפולים.</p>
@@ -3193,6 +3216,31 @@ CHG.gpImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())r
     let okH=0;if(HID.length&&canStudyA()){NEXTLOG='גיליונות הערכה: המקצוע הוסר לתקופה '+shCfg().months+' מ: '+HID.map(x=>x.sec).join(', ');if(await shHidPut([...shHidL(),...HID.map(x=>({g:x.g.id,pr:shCfg().months}))]))okH=HID.length;else fail++}
     const T=[];if(okO)T.push(okO===1?'בחור אחד הוצא מהקבוצה':okO+' בחורים הוצאו מהקבוצה');if(okH)T.push(okH===1?'המקצוע הוסר מהגיליונות של הקבוצה':'הוסרו '+okH+' מקצועות מהגיליונות');if(ok)T.push(ok===1?'עודכן ציון אחד':'עודכנו '+ok+' ציונים');if(okN)T.push(okN===1?'נוסף מבחן אחד':'נוספו '+okN+' מבחנים');if(okX)T.push(okX===1?'הוסר מבחן אחד':'הוסרו '+okX+' מבחנים');
     closeEl(m);toast((T.join(' · ')||'לא נשמר')+(fail?' · '+fail+' לא נשמרו':' ✓'),fail?'err':undefined);render()}};
+
+/* ---------- typing the grades of one exam: one big list, a box beside every name, and "not examined" ---------- */
+const gNt=(e,sid)=>!!(e.nt||{})[sid];
+const gOpenL=(e,u)=>u.L.filter(s=>gv(e,s.id)==null&&!gNt(e,s.id)&&exFor1(e,s.id,u.c));
+function gExView(w){const e=S.exams.find(x=>x.id===(V.gEx||{}).id),U=gMyUnits(),u=e&&(U.find(x=>x.c===V.gEx.c&&x.subj===e.subj)||U.find(x=>x.subj===e.subj&&exFor(e,x.c)));
+  if(!e||!u){V.gEx=null;return ''}const H=exHead(e),L=u.L.filter(s=>gv(e,s.id)!=null||gNt(e,s.id)||exFor1(e,s.id,u.c)),done=L.filter(s=>gv(e,s.id)!=null).length,nt=L.filter(s=>gNt(e,s.id)).length,left=L.length-done-nt;
+  return `<div class="card gxe"><div class="lh"><button class="btn sm lbk" data-act="gExClose" aria-label="חזרה לציונים">→ חזרה</button><div class="lt">${esc(H.t)}</div></div>
+   <div class="small muted lsub">${esc(e.subj)} · שיעור ${esc(u.c)} · ${esc(H.d)}${w&&exMine(e)?` · <button class="lnk" data-act="exEdit" data-id="${e.id}" data-c="${esc(u.c)}">פרטי המבחן</button>`:''}</div>
+   ${w?'<div class="small muted" style="margin:6px 0 10px">מקלידים ציון ולוחצים אנטר, וזה עובר לבחור הבא. ירוק = נשמר. מי שלא היה במבחן: "לא נבחן".</div>':''}
+   <div class="gxl">${L.map(s=>{const k=e.id+'|'+s.id,v=gv(e,s.id),n=gNt(e,s.id),can=w&&gCanW(e,s.id,u.c),cl=GST[k]||GSV[k]||'';
+     return `<div class="gxr${n?' nt':''}"><span class="gxn">${esc(s.name)}</span>${can?`<input class="gi gxi ${cl}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(u.c)}_${e.id}" inputmode="numeric" enterkeyhint="next" autocomplete="off" aria-label="ציון של ${esc(s.name)}" value="${GPV[k]!=null?esc(GPV[k]):v==null?'':v}"${n?' placeholder="—"':''}>
+       <button type="button" class="btn sm gxnt ${n?'on':''}" data-act="gNtTog" data-e="${e.id}" data-s="${s.id}" aria-pressed="${n}">${n?'✓ לא נבחן':'לא נבחן'}</button>`:`<span class="gxv">${v!=null?v:n?'לא נבחן':'—'}</span>`}</div>`}).join('')}</div>
+   <div class="gxf"><span><b>${done}</b> ציונים מתוך ${L.length}${nt?' · '+nt+' לא נבחנו':''}${left?` · <span style="color:var(--wait)">חסרים ${left}</span>`:' · ✓ הכל הוזן'}</span><button class="btn pri" data-act="gExClose">סיימתי</button></div></div>`}
+ACT.gExClose=()=>{V.gEx=null;render();window.scrollTo(0,0)};
+ACT.gExOpen=el=>{V.mod='study';V.tab='grades';V.gU=el.dataset.u;V.gEx={id:el.dataset.id,c:el.dataset.c};render();window.scrollTo(0,0)};
+ACT.gNtTog=el=>{const e=S.exams.find(x=>x.id===el.dataset.e),sid=el.dataset.s;if(!e)return;const s=stuById(sid),on=gNt(e,sid);
+  if(!on&&gv(e,sid)!=null){toast('יש לו כבר ציון. כדי לסמן "לא נבחן" קודם מוחקים את הציון','err');return}
+  LASTCOL='exams';NEXTLOG=(on?'בוטל "לא נבחן": ':'סומן "לא נבחן": ')+(s?s.name:'')+' · '+e.subj+' · '+exHead(e).t;W(upd('exams',e.id,{['nt.'+sid]:on?null:1}),false)};
+/* the reminder: exams the teacher opened in the app, or began to type, that still miss grades. a shortcut only: the grades tab stays as it is */
+function gTodo(){if(!canStudyW()||gAll()||!myTid())return [];const me=myName()||'',out=[],seen=new Set();
+  gMyUnits().forEach(u=>S.exams.filter(e=>e.subj===u.subj&&exFor(e,u.c)&&exSee(e)&&exLive(e)&&e.at&&Date.now()-e.at<45*864e5).forEach(e=>{const k=e.id+'|'+u.c;if(seen.has(k))return;
+    const mine=e.gx&&e.by===me,began=u.L.some(s=>gv(e,s.id)!=null||gNt(e,s.id));if(!mine&&!began)return;const n=gOpenL(e,u).length;if(!n)return;seen.add(k);out.push({e,u,n})}));
+  return out.sort((a,b)=>(b.e.at||0)-(a.e.at||0))}
+function gTodoCard(){const T=gTodo();if(!T.length)return '';
+  return `<div class="card gtodo"><div class="small muted" style="margin-bottom:6px">לחיצה פותחת את המבחן להקלדה</div>${T.map(x=>`<button type="button" class="gtd" data-act="gExOpen" data-id="${x.e.id}" data-c="${esc(x.u.c)}" data-u="${esc(x.u.id)}"><span><b>${esc(exHead(x.e).t)}</b><small>${esc(x.e.subj)} · שיעור ${esc(x.u.c)} · ${esc(exHead(x.e).d)}</small></span><span class="gtn">חסרים ${x.n}</span></button>`).join('')}</div>`}
 
 /* ================= timetable (מערכת שעות) and the Shabbat lock ================= */
 /* Shabbat: from Friday 13:00 until Shabbat is over (45 minutes after sunset, Israel time) nothing is entered in the study area. Yom Tov: the same, see below */
@@ -4034,7 +4082,7 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
     V.lFoc=cur?1:0;lfHist(!!cur);if(cur)return lPanel(cur)}
   const P=attPend();
   const nAb=absNow().length,nPl=myPulls().length,nTk=taskAll().filter(t=>t.k==='grp'&&t.st==='o').length;
-  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}
+  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}${(()=>{const T=typeof gTodo==='function'?gTodo():[];return T.length?foldable('grd','📝 חסרים ציונים ב'+(T.length===1?'מבחן אחד':T.length+' מבחנים'),gTodoCard()):''})()}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar dnav"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof poolBan==='function'?poolBan(d):''}${joinBan(d)}
