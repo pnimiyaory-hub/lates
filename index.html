@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="17.12 03:29">
+<head><meta name="app-build" content="17.12 08:07">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,7 +84,12 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   try{fs=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})})}
   catch(e){fs=Fs.getFirestore(app)}
 
-  async function signIn(){
+  /* a shared device (a tablet of the yeshiva that several rabbis use): marked on the device itself. after half an hour without use the account signs out by itself,
+     and the next rabbi signs in with his own name. the last use is kept on the device, so a tablet that slept for hours signs out the moment it wakes */
+  const SHD=()=>{try{return localStorage.getItem('yShared')==='1'}catch(e){return false}};
+  const shdFresh=()=>{try{localStorage.setItem('yLastUse',String(Date.now()));localStorage.removeItem('yIdleOut')}catch(e){}};
+  const shdStale=()=>{if(!SHD())return false;let l=0;try{l=+localStorage.getItem('yLastUse')||0}catch(e){}return !!l&&Date.now()-l>=30*60000};
+  async function signIn(){shdFresh();
     const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await A.signInWithPopup(auth,p)}
     catch(e){const c=(e&&e.code)||'';
@@ -94,16 +99,17 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   const BAD='שם המשתמש או הסיסמה לא נכונים.';
   async function pwSignIn(u0,p){
     const un=unNorm(u0);if(!un||!p){showLogin('צריך למלא שם משתמש וסיסמה.',u0);return}
-    gate('<p style="color:#5d6b7e">נכנס…</p>');
+    gate('<p style="color:#5d6b7e">נכנס…</p>');shdFresh();
     let e=null;
     try{for(const k of [un,unNorm(kbSwap(un))]){const s=await Fs.getDoc(Fs.doc(fs,'logins',k));if(s.exists()){e=(s.data()||{}).e;break}}}
     catch(x){showLogin('לא ניתן להתחבר לשרת. בדוק את החיבור לאינטרנט.',u0);return}
     if(!e){showLogin(BAD+' שים לב לשפת המקלדת.',u0);return}
-    try{localStorage.setItem('fbLastU',u0)}catch(_){}
+    try{if(SHD())localStorage.removeItem('fbLastU');else localStorage.setItem('fbLastU',u0)}catch(_){}   /* on a shared tablet the name of the last rabbi is not kept */
     try{await A.signInWithEmailAndPassword(auth,e,p)}
     catch(x){const c=(x&&x.code)||'';showLogin(/too-many/.test(c)?'היו יותר מדי ניסיונות. נסה שוב בעוד כמה דקות.':/network/.test(c)?'אין חיבור לאינטרנט.':/user-disabled/.test(c)?'המשתמש הזה חסום. פנה למשרד.':BAD+' שים לב לשפת המקלדת ולאותיות גדולות וקטנות.',u0)}}
   function showLogin(err,u0){
-    let lu='';try{lu=u0!=null?u0:(localStorage.getItem('fbLastU')||'')}catch(_){}
+    let lu='';try{lu=u0!=null?u0:(SHD()?'':(localStorage.getItem('fbLastU')||''))}catch(_){}
+    let io=false;try{io=localStorage.getItem('yIdleOut')==='1'}catch(_){}if(io&&!err)err='<span style="color:#5d6b7e">יצאת מהחשבון כי לא היה שימוש בטאבלט חצי שעה. נכנסים שוב עם השם שלך.</span>';
     const IN='width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1.5px solid #c7d0dc;border-radius:12px;font-size:18px;font-family:inherit;margin-bottom:10px;background:#fff;color:#1c2430';
     gate('<p style="color:#5d6b7e;margin:0 0 18px">כניסה לצוות הישיבה</p>'
       +'<form id="fbPw" autocomplete="on" style="margin:0">'
@@ -115,6 +121,10 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
       +'<div style="display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:#8a96a6;font-size:14px"><span style="flex:1;height:1px;background:#d9e0ea"></span>או<span style="flex:1;height:1px;background:#d9e0ea"></span></div>'
       +'<button id="fbIn" style="'+BTN+'background:#fff;border:1.5px solid #c7d0dc;color:#1c2430"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>כניסה עם Google</button>');
     document.getElementById('fbIn').onclick=signIn;
+    {const g=document.getElementById('fbPw').parentNode,w=document.createElement('label');w.id='fbShd';
+     w.style.cssText='display:flex;gap:10px;align-items:flex-start;text-align:right;margin:22px 0 0;padding-top:14px;border-top:1px solid #e3e8ef;font-size:14px;color:#5d6b7e;cursor:pointer;line-height:1.4';
+     w.innerHTML='<input type="checkbox" id="fbShdC" style="width:20px;height:20px;margin:1px 0 0;flex:0 0 auto"'+(SHD()?' checked':'')+'><span><b style="color:#1c2430">טאבלט משותף</b><br>יציאה מהחשבון אחרי חצי שעה בלי שימוש. נשמר במכשיר הזה.</span>';
+     g.appendChild(w);document.getElementById('fbShdC').onchange=ev=>{try{if(ev.target.checked){localStorage.setItem('yShared','1');localStorage.removeItem('fbLastU')}else localStorage.removeItem('yShared')}catch(_){}}}
     const P=document.getElementById('fbP'),U=document.getElementById('fbU');
     document.getElementById('fbEye').onclick=()=>{P.type=P.type==='password'?'text':'password';P.focus()};
     document.getElementById('fbPw').onsubmit=ev=>{ev.preventDefault();pwSignIn(U.value,P.value)};
@@ -139,6 +149,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     if(!u){if(started){location.reload();return}showLogin();return}
     const email=String(u.email||'').toLowerCase();
     if(started){if(email!==curEmail)location.reload();return}
+    if(shdStale()){try{localStorage.setItem('yIdleOut','1')}catch(e){}try{await A.signOut(auth)}catch(e){}showLogin();return}   /* nothing is read before that */
     gate('<p style="color:#5d6b7e">בודק הרשאות…</p>');
     let role=null,name='',td={};const pw=isInt(email);
     if(OWNERS.includes(email)&&u.emailVerified!==false&&!pw)role='owner';
@@ -374,6 +385,8 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .fcard{position:relative}.fcard>.fcx{position:absolute;top:10px;left:10px;z-index:1}.fcard>.fcx+*{padding-left:34px}
 .fstub{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px 8px;padding:7px 14px;border:1px solid var(--wait);border-radius:999px;background:var(--wait-soft);color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.fstub .fso{font-weight:400;color:var(--muted);font-size:12.5px}
 .tile.snkm{position:relative;z-index:3;will-change:transform;box-shadow:0 6px 18px rgba(0,0,0,.14)}.tiles.snkb{margin-top:14px}.tiles.snkb .tgh{margin-top:0;padding-top:10px;border-top:1px dashed var(--line)}
+.mi.shd small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}.mi.shd{align-items:flex-start;text-align:start}
+#shdBar{position:fixed;inset-inline:12px;bottom:14px;z-index:9000;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:560px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#1c2430;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.25);font-size:15px}
 .lrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.lrow>.lchips{flex:1;min-width:230px}
 .atbox{flex:0 0 auto;margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;min-width:190px;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}.atbox:hover{border-color:var(--accent)}
 .atb-t{font-size:12.5px;color:var(--muted);font-weight:600}.atb-n{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:14px}.atb-s{font-size:12.5px;color:var(--muted)}.atb-l{font-size:12.5px;max-width:260px;line-height:1.35}.atb-b{margin-top:4px;pointer-events:none}
@@ -812,6 +825,7 @@ const del=(c,id)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assi
 function logIt(msg,col){try{if(!db||msg===false)return;let t=String(msg||'נשמר').replace(/[✓✗✉⋯]/g,'').replace(/\s+/g,' ').trim();if(!t||t==='נשמר'||t==='נשמרה'||t==='ההגדרה נשמרה')t='שינוי'+(COLN[col]?' ב'+COLN[col]:'');else if(COLN[col]&&col!=='lates')t+=' ('+COLN[col]+')';
   db.collection('log').doc(uid()).set(clean({ts:Date.now(),by:MYID||'',who:myName()||'',text:t,col:col||''})).catch(()=>{})}catch(e){}}
 function modal(html,cls=''){
+  if(typeof V!=='undefined'&&V.drawer){V.drawer=false;try{render()}catch(e){}}   /* a window opened from the side menu: the menu closes, or it would stay above the window and hide it */
   const b=document.createElement('div');b.className='mb';
   b.innerHTML=`<div class="md ${cls}" role="dialog"><button class="mx" data-close aria-label="סגור">✕</button><div class="mc">${html}</div></div>`;
   document.body.appendChild(b);
@@ -1388,7 +1402,8 @@ function vDrawer(okm){
   return `<div class="drw"><div class="bg" data-act="drawer"></div><nav class="pn"><div class="dh">מערכת הישיבה</div>
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 03:29</div></div></nav></div>`}
+  ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 08:07</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -6944,6 +6959,24 @@ async function verCheck(force){const me=myBuild();if(!me||!navigator.onLine||(!f
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
 window.addEventListener('focus',()=>verCheck());setInterval(()=>verCheck(),5*60000);setTimeout(()=>verCheck(true),2500);
 try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+
+/* ---------- a shared tablet: half an hour without use signs the account out (the mark and the check at the login are in the connection layer) ---------- */
+const SHD_MS=30*60000,shdOn=()=>{try{return localStorage.getItem('yShared')==='1'}catch(e){return false}};
+let _shdW=0;
+function shdUse(){const n=Date.now();if(n-_shdW<10000)return;_shdW=n;try{localStorage.setItem('yLastUse',String(n))}catch(e){}const b=document.getElementById('shdBar');if(b)b.remove()}
+const shdLast=()=>{try{return +localStorage.getItem('yLastUse')||0}catch(e){return 0}};
+function shdCheck(){if(!shdOn()||!window.__FB||!window.__FB.signOut)return;const l=shdLast();if(!l){shdUse();return}const idle=Date.now()-l;
+  if(idle>=SHD_MS){try{localStorage.setItem('yIdleOut','1')}catch(e){}window.__FB.signOut();return}
+  if(idle>=SHD_MS-90000&&document.visibilityState==='visible'&&!document.getElementById('shdBar')){const b=document.createElement('div');b.id='shdBar';b.setAttribute('role','alert');
+    b.innerHTML='<span>אין שימוש בטאבלט כבר כמעט חצי שעה. בעוד דקה תהיה יציאה מהחשבון.</span><button class="btn sm pri" type="button">להישאר מחובר</button>';document.body.appendChild(b);
+    b.querySelector('button').onclick=()=>{_shdW=0;shdUse()}}}
+['pointerdown','keydown','touchstart','wheel'].forEach(n=>document.addEventListener(n,shdUse,{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')shdCheck()});window.addEventListener('focus',shdCheck);window.addEventListener('pageshow',shdCheck);setInterval(shdCheck,20000);
+/* in the menu: the mark of this device, to turn on or off */
+function shdRow(){const on=shdOn();return `<button class="mi shd ${on?'on':''}" data-act="shdTog" aria-pressed="${on}"><span class="ic">${on?'🔒':'📱'}</span><span>טאבלט משותף<small>${on?'יציאה מהחשבון אחרי חצי שעה בלי שימוש':'לא מסומן. במכשיר אישי אין צורך'}</small></span></button>`}
+ACT.shdTog=async()=>{const on=shdOn();if(!on){const a=await ask('טאבלט משותף','לסמן את המכשיר הזה כטאבלט משותף? אחרי חצי שעה בלי שימוש תהיה יציאה מהחשבון, והרב הבא ייכנס עם השם שלו.',[{t:'ביטול',v:0},{t:'כן, לסמן',v:1,c:'pri'}]);if(a.v!==1)return}
+  try{if(on)localStorage.removeItem('yShared');else{localStorage.setItem('yShared','1');localStorage.setItem('yLastUse',String(Date.now()));localStorage.removeItem('fbLastU')}}catch(e){}
+  toast(on?'המכשיר כבר לא מסומן כטאבלט משותף':'המכשיר סומן כטאבלט משותף ✓');render()};
 
 /* ---- פטור / הקלה ---- */
 ACT.waive=async el=>{const x=rowById(el.dataset.id);if(!x||!x.counted||!canW())return;
