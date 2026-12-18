@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="17.12 23:18">
+<head><meta name="app-build" content="18.12 11:25">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -395,6 +395,10 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .gtd small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.gtn{font-weight:700;color:var(--wait);white-space:nowrap}.gnt{color:var(--muted);font-size:12px}.gi.gntx::placeholder{color:#8a94a3;font-size:12px}
 .lnk{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;cursor:pointer}
 @media(max-width:480px){.gxn{font-size:16.5px}.gi.gxi{width:72px;height:46px}}
+.hlp{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;padding:0;margin:0 6px;border:1.5px solid #9aa6b5;border-radius:50%;background:transparent;color:#6b7686;font:700 12px/1 Arial,sans-serif;cursor:pointer;vertical-align:middle;position:relative}
+.hlp::after{content:"";position:absolute;inset:-10px}.hlp:hover{border-color:var(--accent);color:var(--accent)}
+.hlps{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg)}.hlps b{display:block;margin-bottom:4px}.hlps ol,.hlps ul{margin:0;padding-inline-start:20px}.hlps li{margin:4px 0;line-height:1.5}.hlps p{margin:0}.hlpx{background:#fff7e8}
+.mb:has(.md.hlpm){z-index:60}.md.hlpm{max-width:560px}.md.hlpm .mc>p{font-size:15.5px;line-height:1.6}.md.hlpm .hlps li{font-size:15px}
 .lrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.lrow>.lchips{flex:1;min-width:230px}
 .atbox{flex:0 0 auto;margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;min-width:190px;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}.atbox:hover{border-color:var(--accent)}
 .atb-t{font-size:12.5px;color:var(--muted);font-weight:600}.atb-n{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:14px}.atb-s{font-size:12.5px;color:var(--muted)}.atb-l{font-size:12.5px;max-width:260px;line-height:1.35}.atb-b{margin-top:4px;pointer-events:none}
@@ -1411,7 +1415,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 17.12 23:18</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 18.12 11:25</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1593,7 +1597,7 @@ const stuState=s=>s.grad?'בוגר '+yLabel(s.grad):s.left?'עזב ב'+yLabel(s.
 /* --- moving to the next school year (owner) --- */
 function vRollCard(){
   if(!IS_OWNER||yearRO())return '';const Y=activeY(),N=Y+1,lr=S.cfg&&S.cfg.lastRoll;
-  return `<div class="card"><h3>מעבר לשנת הלימודים הבאה</h3><p class="small muted">כל בחור עולה שיעור, בוגרי השיעור האחרון מסומנים כבוגרים, ונפתחת שנת ${yLabel(N)}. לפני השמירה אפשר לשנות כל בחור, ונשמר גיבוי מלא. הנתונים של ${yLabel(Y)} נשארים וניתן לצפות בהם מהתפריט. בוגרים ועוזבים נשמרים עם ההיסטוריה שלהם, ופרטי הקשר שלהם (טלפונים ומיילים) נמחקים אוטומטית שנה אחרי המעבר.</p>
+  return `<div class="card"><h3>מעבר לשנת הלימודים הבאה ${hlp('roll')}</h3><p class="small muted">כל בחור עולה שיעור, בוגרי השיעור האחרון מסומנים כבוגרים, ונפתחת שנת ${yLabel(N)}. לפני השמירה אפשר לשנות כל בחור, ונשמר גיבוי מלא. הנתונים של ${yLabel(Y)} נשארים וניתן לצפות בהם מהתפריט. בוגרים ועוזבים נשמרים עם ההיסטוריה שלהם, ופרטי הקשר שלהם (טלפונים ומיילים) נמחקים אוטומטית שנה אחרי המעבר.</p>
   <div class="btnrow"><button class="btn pri" data-act="rollOpen">מעבר לשנת ${yLabel(N)}…</button>${lr&&lr.to===Y?`<button class="btn" data-act="rollUndo">ביטול המעבר ל${yLabel(Y)}</button>`:''}</div></div>`}
 ACT.rollOpen=()=>{
   const Y=activeY(),N=Y+1,C=CFG().classes,ci=c=>{const i=C.indexOf(c);return i<0?99:i};
@@ -1972,7 +1976,7 @@ function vSubj(){const w=canStudySet(),SB=subjList(),cfg=CFG(),cnt=n=>S.exams.fi
   const who=(s,i,c)=>{const G=sjGrpT(s,c),cur=s.t&&s.t[c]&&teaName(s.t[c])?s.t[c]:'';
     if(!w)return `שיעור ${esc(c)}: ${sjWho(s,c)}`;
     return `<label class="sjw"><span>שיעור ${esc(c)}</span><select data-ch="sjT" data-i="${i}" data-c="${esc(c)}" class="${cur||G.length?'':'sjno'}"><option value="">${G.length?'לפי הקבוצות: '+esc(G.join(', ')):'— לא נקבע —'}</option>${T.map(t=>`<option value="${t.id}" ${cur===t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>`};
-  return `<div class="card"><h3>מקצועות</h3><p class="small muted" style="margin-bottom:6px">הסדר כאן הוא גם הסדר בגיליון ההערכה. "שמות בקבצים" הם השמות שבהם המקצוע מופיע בקבצי האקסל, כדי שהייבוא יזהה אותו לבד.</p>
+  return `<div class="card"><h3>מקצועות ${hlp('subj')}</h3><p class="small muted" style="margin-bottom:6px">הסדר כאן הוא גם הסדר בגיליון ההערכה. "שמות בקבצים" הם השמות שבהם המקצוע מופיע בקבצי האקסל, כדי שהייבוא יזהה אותו לבד.</p>
   <div class="small" style="margin-bottom:10px;line-height:1.7"><b>מי מזין את הציונים.</b> בכל מקצוע ושיעור אפשר לבחור איש צוות אחד. הוא מקליד ציונים לכל השיעור במקצוע הזה, מקבל את התזכורות על ציונים חסרים, ויש לו קובץ אקסל פשוט משלו. מתאים למקצועות שאין בהם שיעור בכיתה, כמו סדר בחברותות. כשלא נבחר אף אחד, מקלידים המורים של קבוצות הלימוד, כל אחד לבחורים שלו.${w?' הבחירה נשמרת מיד, ואפשר להחליף אותה בכל רגע.':''}</div>
   <div class="tl">${SB.map((s,i)=>`<div class="it"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:120px">${i+1}. ${esc(s.n)}</b><span class="small muted">${cnt(s.n)} מבחנים השנה</span>
     ${w?`<button class="btn sm" data-act="sjUp" data-i="${i}" ${i?'':'disabled'} title="הזז למעלה" aria-label="הזז למעלה">▲</button><button class="btn sm" data-act="sjUp" data-i="${i+1}" ${i<SB.length-1?'':'disabled'} title="הזז למטה" aria-label="הזז למטה">▼</button><button class="btn sm" data-act="sjEd" data-i="${i}">עריכה</button>`:''}</div>
@@ -2668,7 +2672,7 @@ CHG.gImp=async v=>{if(!gAllW()){v.value='';toast('ייבוא ציונים לכל
   let PL=plan();const okN=x=>x.rows.filter(r=>r.m.st==='ok').length,STN={ok:['זוהה','done'],part:['זוהה חלקית · בדוק','wait'],multi:['כמה אפשרויות · בחר','wait'],none:['לא נמצא · בחר או דלג','back']};
   const stuOpts=(r,c)=>{const L=S.students.filter(s=>!s.deleted&&s.active!==false).sort((a,b)=>(a.cls===c?0:1)-(b.cls===c?0:1)||String(a.name).localeCompare(String(b.name),'he'));
     return `<option value="">— דלג —</option>${(r.m.c||[]).map(s=>`<option value="${s.id}">★ ${esc(s.name)} (${esc(s.cls||'')})</option>`).join('')}${L.map(s=>`<option value="${s.id}" ${r.m.s&&r.m.s.id===s.id?'selected':''}>${esc(s.name)} (${esc(s.cls||'')})</option>`).join('')}`};
-  const draw=()=>`<h3>ייבוא ציונים · שנת ${esc(yLabel(sy))}</h3>
+  const draw=()=>`<h3>ייבוא ציונים · שנת ${esc(yLabel(sy))} ${hlp('imp')}</h3>
    <p class="small">${PL.map(p=>`<b>שיעור ${esc(p.C.c)}</b>: ${p.C.rows.length} בחורים (${okN(p.C)} זוהו לבד), ${p.subs.reduce((a,s)=>a+s.ex.length,0)} מבחנים`).join(' · ')}</p>
    ${errs.map(x=>`<p class="small" style="color:var(--bad)">${esc(x)}</p>`).join('')}
    <label class="fld full"><span>התקופה של המבחנים האלה (בגיליון ההערכה)</span><input id="gPr" value="${esc(P.months)}"></label>
@@ -2828,7 +2832,7 @@ function vSheets(){const w=canStudyA(),P=shCfg(),cl=CFG().classes,SB=subjList();
   const ML=mailCfg(),sM=L.filter(s=>shSent(s.id).m).length,sW=L.filter(s=>{const x=shSent(s.id);return x.wf||x.wm}).length,noC=L.filter(s=>!shMails(s).length&&!shTels(s).length),
     left=L.filter(s=>!shSent(s.id).m&&shMails(s).length);
   const sum=`<p class="small" style="margin:0">חודשים ${esc(P.months)} · תאריך המכתב ${esc(shDate(P.date||today()))}${P.date?'':' (של היום, כי לא נקבע תאריך קבוע)'}${P.due?' · הזנת ציונים והערכות עד '+esc(shDate(P.due)):''}${P.s1n||P.s2n?' · חותמים: '+esc([P.s1n,P.s2n].filter(Boolean).join(', ')):''}</p>`;
-  return `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">הגיליון של התקופה</h3>${w&&!V.shEd?'<button class="btn sm" data-act="shEdT">✎ עריכה</button>':''}</div>${w&&V.shEd?`<div class="frm" style="margin-top:10px"><label class="fld"><span>חודשים (בגיליון ובמכתב)</span><input data-sh="months" value="${esc(P.months)}"></label>
+  return `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">הגיליון של התקופה ${hlp('sheet')}</h3>${w&&!V.shEd?'<button class="btn sm" data-act="shEdT">✎ עריכה</button>':''}</div>${w&&V.shEd?`<div class="frm" style="margin-top:10px"><label class="fld"><span>חודשים (בגיליון ובמכתב)</span><input data-sh="months" value="${esc(P.months)}"></label>
    <label class="fld"><span>תאריך המכתב <b class="small">${esc(shDate(P.date||today()))}</b> <span class="small muted">${P.date?'קבוע':'ריק = התאריך של יום ההפקה'}</span></span>${dIn('shDt',P.date,'data-sh="date"')}</label>
    <label class="fld"><span>תאריך אחרון להזנת ציונים והערכות <b class="small">${P.due?esc(shDate(P.due)):''}</b></span>${dIn('shDue',P.due||'','data-sh="due" data-opt="1"')}</label>
    ${f('p3','ברכה וסיום (משתנה לפי עונה)',1)}<label class="fld"><span>חותם ימין</span><input data-sh="s1n" value="${esc(P.s1n)}"></label><label class="fld"><span>תפקיד</span><input data-sh="s1r" value="${esc(P.s1r)}"></label>
@@ -3336,7 +3340,7 @@ function vTT(){const w=canStudySet(),cl=CFG().classes,sel=ttSel(),base=sel[0],R=
      <td>${w?`<select data-ch="ttM" data-id="${r.id}">${mopt(r.m||'')}</select>${r.dorm?`<span class="small ttg">🛏 רשימה של הפנימיה, לא שיעור · <button class="lnk" data-act="ttDormOff" data-id="${r.id}">להחזיר לשיעור</button></span>`:''}`:esc(teaName(r.m)||'—')+(r.dorm?' · רשימה של הפנימיה':'')}</td>
      ${w?`<td class="tta"><button class="btn sm" data-act="ttAdd" data-id="${r.id}" title="שורה חדשה אחרי השורה הזו">＋</button><button class="btn sm" data-act="ttDel" data-id="${r.id}" title="מחיקת השורה">🗑</button></td>`:''}</tr>
      ${gap>0?`<tr class="ttgap"><td colspan="${cl.length+3+(w?1:0)}">הפסקה של ${gap} דק'</td></tr>`:gap<0?`<tr class="ttgap bad"><td colspan="${cl.length+3+(w?1:0)}">⚠ השורה הבאה מתחילה לפני שהשורה הזו נגמרת</td></tr>`:''}`}).join('');
-  return `<div class="card"><h3>מערכת שעות</h3>
+  return `<div class="card"><h3>${hlp('tt')}מערכת שעות</h3>
    <div class="bar" style="margin-bottom:6px">${DAYN.map((d,k)=>`<button class="btn sm ${sel.includes(k)?'pri':''}" data-act="ttDay" data-k="${k}" title="יום ${DAYL[k]}">${d}</button>`).join('')}
     <button class="btn sm" data-act="ttDays" data-v="0,1,2,3,4">א–ה</button>${w?`<button class="btn sm" data-act="ttCopy">העתקת יום…</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מאקסל<input type="file" accept=".xlsx,.xls" data-ch="ttImp" hidden></label>`:''}${dl?'<button class="btn sm" data-act="ttXlsx">⬇ הורדה לאקסל</button>':''}${w?`<label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-ch="ttPush" ${V.ttNoPush?'':'checked'}> שינוי שעה מזיז את כל השורות שאחריה</label>`:''}</div>
    ${w&&ttPastOn()?(md=>`<div class="card ttmd" style="padding:8px 12px;margin:0 0 8px;${md==='retro'?'border-color:var(--wait);background:var(--wait-soft)':''}"><span class="small">${md==='retro'?'⚠ השינויים שתעשה עכשיו חלים <b>גם על ימים שעברו</b>. מתאים רק לתיקון טעות במערכת.':md==='now'?'השינויים שתעשה עכשיו חלים <b>מהיום והלאה</b>. הימים שעברו נשארים כמו שהיו.':'שינוי במערכת השעות חל מהיום והלאה, והימים שעברו נשארים כמו שהיו. בשינוי הראשון תישאל אם להחיל אותו גם על ימים שעברו.'}</span>${md?' <button class="btn sm" data-act="ttModeSet">החלפת הבחירה</button>':''}</div>`)(ttModeCur()):''}
@@ -3541,7 +3545,7 @@ function vGroups(){const w=canStudyA(),G=grpList(),cl=CFG().classes,fS=gfArr('gf
   const subs=[...new Set(G.map(g=>g.subj))].sort((a,b)=>gSubjOrder(a)-gSubjOrder(b)||a.localeCompare(b,'he')),teas=[...new Set(G.map(g=>g.t).filter(Boolean))].sort((a,b)=>teaName(a).localeCompare(teaName(b),'he'));
   const chip=(k,v,t,on)=>`<button class="btn sm gfc ${on?'pri':''}" data-act="gF" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
   const allBtn=(k,arr)=>`<button class="btn sm gfc ${arr.length?'':'pri'}" data-act="gF" data-k="${k}" data-v="">הכל</button>`;
-  const top=`<div class="card gfl"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">קבוצות לימוד</h3><div class="bar">${w?'<button class="btn pri" data-act="gEd">＋ קבוצה</button><button class="btn" data-act="gBulk">⇄ העברה לרב אחר</button><label class="btn" style="cursor:pointer">⬆ ייבוא קבוצות מאקסל<input type="file" accept=".xlsx,.xls" data-ch="grpImp" hidden></label>':''}<button class="btn" data-act="gWide">${document.body.classList.contains('gwide')?'⤡ רוחב רגיל':'⤢ מסך רחב'}</button>${w?`<label class="small grt ${V.gRetro?'on':''}" title="בגרירה תתבקש לבחור מאיזה תאריך השיבוץ חל"><input type="checkbox" data-ch="gRetro" ${V.gRetro?'checked':''}> שיבוץ רטרו</label>`:''}</div></div>
+  const top=`<div class="card gfl"><div class="bar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">קבוצות לימוד ${hlp('grp')}</h3><div class="bar">${w?'<button class="btn pri" data-act="gEd">＋ קבוצה</button><button class="btn" data-act="gBulk">⇄ העברה לרב אחר</button><label class="btn" style="cursor:pointer">⬆ ייבוא קבוצות מאקסל<input type="file" accept=".xlsx,.xls" data-ch="grpImp" hidden></label>':''}<button class="btn" data-act="gWide">${document.body.classList.contains('gwide')?'⤡ רוחב רגיל':'⤢ מסך רחב'}</button>${w?`<label class="small grt ${V.gRetro?'on':''}" title="בגרירה תתבקש לבחור מאיזה תאריך השיבוץ חל"><input type="checkbox" data-ch="gRetro" ${V.gRetro?'checked':''}> שיבוץ רטרו</label>`:''}</div></div>
    ${G.length?`<div class="gfr"><span class="small muted">מקצוע:</span>${allBtn('gfS',fS)}${subs.map(s=>chip('gfS',s,s,fS.includes(s))).join('')}</div>
    <div class="gfr"><span class="small muted">סוג:</span>${allBtn('gfK',fK)}${Object.entries(GKN).map(([k,t])=>chip('gfK',k,t,fK.includes(k))).join('')}<span class="small muted" style="margin-inline-start:10px">שיעור:</span>${allBtn('gfC',fC)}${cl.map(c=>chip('gfC',c,c,fC.includes(c))).join('')}</div>
    <div class="gfr"><span class="small muted">רב:</span>${allBtn('gfT',fT)}${teas.map(t=>chip('gfT',t,teaName(t),fT.includes(t))).join('')}</div>
@@ -3629,7 +3633,7 @@ ACT.gEd=el=>{if(!canStudyA())return;const g=el.dataset.id?grpById(el.dataset.id)
    <label class="fld"><span>הרב</span><select id="eT"><option value="">—</option>${ST.map(x=>`<option value="${x.id}" ${g&&g.t===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
    <label class="fld"><span>תפקיד בקבוצה</span><select id="eTi">${Object.entries(GTL).map(([k,t])=>`<option value="${k}" ${(g?g.ti:'')===k?'selected':''}>${t}</option>`).join('')}</select></label>
    <div class="fld full"><span>שיעורים</span><div class="chips">${cl.map(c=>`<label class="chip"><input type="checkbox" data-ec="${esc(c)}" ${cls.includes(c)?'checked':''}> ${esc(c)}</label>`).join('')}</div></div>
-   <div class="fld full"><span>הבחורים</span><div class="chips"><label class="chip"><input type="radio" name="eM" value="list" ${mode==='list'?'checked':''}> רשימה (גוררים בלוח)</label><label class="chip"><input type="radio" name="eM" value="all" ${mode==='all'?'checked':''}> כל השיעורים שסומנו</label><label class="chip"><input type="radio" name="eM" value="link" ${mode==='link'?'checked':''}> כמו קבוצה אחרת</label></div>
+   <div class="fld full"><span>הבחורים ${hlp('grpm')}</span><div class="chips"><label class="chip"><input type="radio" name="eM" value="list" ${mode==='list'?'checked':''}> רשימה (גוררים בלוח)</label><label class="chip"><input type="radio" name="eM" value="all" ${mode==='all'?'checked':''}> כל השיעורים שסומנו</label><label class="chip"><input type="radio" name="eM" value="link" ${mode==='link'?'checked':''}> כמו קבוצה אחרת</label></div>
     <select id="eL" style="margin-top:6px"><option value="">— בוחרים קבוצה —</option>${grpList().filter(x=>!g||x.id!==g.id).map(x=>`<option value="${x.id}" ${g&&g.link===x.id?'selected':''}>${esc(gLbl(x))}</option>`).join('')}</select></div>
    <label class="fld full"><span><input type="checkbox" id="eX" ${g&&g.ex?'checked':''}> קבוצה נבחרת, כמו קבוצת מצטיינים: מי שלא בה לא נחשב "לא משובץ"</span></label>
    <label class="fld full"><span>הערה</span><input id="eN" value="${esc(g?g.note||'':'')}"></label></div>
@@ -4397,7 +4401,7 @@ const stdLive=()=>exCalc().stdAll.filter(x=>(x.b?x.b.slice(0,10):'9999-12-31')>=
 const STDWHY=['תפקיד בישיבה','סיבה רפואית','באישור ההנהלה'];
 function stdModal(o){if(!studyAll()||!canTeach())return;const x=o.x||null,sid=x?x.sid:o.sid,sj=x?x.sj:o.sj,s=stuById(sid);if(!s||!sj)return;
   const DY=[...new Set(stdDays(sj).concat(x&&x.wd||[]))].sort(),cur=new Set(x&&x.wd&&x.wd.length?x.wd:[]);
-  const m=modal(`<h3>📌 אישור קבוע</h3><p><b>${esc(s.name)}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(sj)}</p>
+  const m=modal(`<h3>📌 אישור קבוע ${hlp('std')}</h3><p><b>${esc(s.name)}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(sj)}</p>
    <div class="small muted" style="margin-bottom:8px">בכל יום שיש בו ${esc(sj)}, או רק בימים שתבחר, הבחור יופיע מראש כמי שלא נמצא באישור, ולא ייספר לו חיסור. אם הוא מגיע ביום מסוים, מסמנים לו "נמצא" באותו יום.</div>
    <div class="chips" id="sdW">${STDWHY.map(t=>`<button class="chip ${x&&x.why===t?'on':''}" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
    <div class="frm" style="margin-top:6px"><label class="fld full"><span>הסיבה</span><input id="sdWx" value="${esc(x?x.why||'':'')}" placeholder="כמה מילים" autocomplete="off"></label>
@@ -4626,7 +4630,7 @@ ACT.atXlsx=()=>{const t=today(),f1=V.atR1||addDays(t,-13),f2=V.atR2||t,CF=mvF('a
 
 /* settings: the list of the handlings the mashgichim pick from */
 function atSetCard(){if(!canStudyA())return '';const L=atTreats(),def=!(S.scfg&&Array.isArray(S.scfg.atr)&&S.scfg.atr.length);
-  return `<div class="card"><h3>טיפול באיחורים ובחיסורים</h3><p class="small muted">הרשימה שהמשגיח בוחר ממנה כשהוא רושם טיפול באיחור, בחיסור או בהפרעה. הוא תמיד יכול גם לכתוב במילים שלו.${def?' זו רשימת פתיחה, ואפשר לשנות אותה.':''}</p>
+  return `<div class="card"><h3>טיפול באיחורים ובחיסורים ${hlp('atr')}</h3><p class="small muted">הרשימה שהמשגיח בוחר ממנה כשהוא רושם טיפול באיחור, בחיסור או בהפרעה. הוא תמיד יכול גם לכתוב במילים שלו.${def?' זו רשימת פתיחה, ואפשר לשנות אותה.':''}</p>
    <div class="chips">${L.map((t,i)=>`<span class="chip on" style="cursor:default">${esc(t)} <button type="button" class="x" data-act="atrDel" data-i="${i}" aria-label="הסרה של ${esc(t)}" style="margin-inline-start:6px">✕</button></span>`).join('')}</div>
    <div class="bar" style="margin-top:8px"><input id="atrN" placeholder="טיפול חדש" style="flex:1;min-width:160px" autocomplete="off"><button class="btn" data-act="atrAdd">הוסף</button></div></div>`}
 const atrPut=L=>W(S.scfg?upd('studycfg','main',{atr:L}):put('studycfg','main',{subjects:subjList(),atr:L}),'נשמר ✓');
@@ -5061,7 +5065,7 @@ ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
 function auVisible(){return studyAdm()&&S.exams.some(e=>e.g&&Object.values(e.g).some(v=>v!=null))}
 function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.filter(x=>x.k===k).length,0),tot=R.reduce((a,r)=>a+r.X.length,0),dn=cnt('dup');
   const badge=k=>`<span class="aub au-${k}">${AUK[k][0]}</span>`,P=shCfg();
-  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד</h3><span class="bar" style="gap:6px"><button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
+  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד ${hlp('aud')}</h3><span class="bar" style="gap:6px"><button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
    <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם, למשל את הקבוצות של מורה אחד.</p>
    <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span></div>
    <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
@@ -5490,13 +5494,13 @@ setTimeout(()=>{const g=k=>{const f=ACT[k];ACT[k]=el=>{const x=rowById(el.datase
 ACT.setSec=el=>{V.setSec=V.setSec===el.dataset.v?'':el.dataset.v;render()};
 function vSettings(){const cfg=CFG(),w=canSet()&&platW(),dis=w?'':'disabled',sec=V.setSec==null?'tr':V.setSec;
   const H=(k,t,sub)=>`<button class="ssec ${sec===k?'on':''}" data-act="setSec" data-v="${k}"><b>${t}</b><span class="small muted">${sub}</span><i>${sec===k?'▾':'◂'}</i></button>`;
-  return H('tr','טיפולים','מה נדרש בכל איחור, והמשפט שלו במכתב')+(sec==='tr'?trCard(w)+`<div class="card"><h3>ספירה</h3><div class="frm"><label class="fld"><span>תאריך תחילת ספירה לטיפול</span>${dIn('cfgCut',cfg.cutoff,'data-ch="cfgCut" '+dis)}</label>
+  return H('tr','טיפולים','מה נדרש בכל איחור, והמשפט שלו במכתב')+(sec==='tr'?trCard(w)+`<div class="card"><h3>ספירה ${hlp('cnt')}</h3><div class="frm"><label class="fld"><span>תאריך תחילת ספירה לטיפול</span>${dIn('cfgCut',cfg.cutoff,'data-ch="cfgCut" '+dis)}</label>
     <label class="fld"><span>תזכורת: מכתב שלא נשלח מעל כמה ימים</span><input type="number" min="1" value="${cfg.remind}" data-ch="cfgRem" ${dis}></label></div>
     <div class="small muted" style="margin-top:6px">חזרה בתאריך הזה ואילך נספרת לטיפול. חזרות קודמות נשמרות כהיסטוריה.</div></div>`:'')
    +H('lt','המכתב','הנוסח, איחורים קודמים, הגופן')+(sec==='lt'?vLetterSettings0(w)+ltMoreCard(w):'')
    +H('ms','שליחה להורים','ההודעות שנשלחות עם המכתב')+(sec==='ms'?ltMsgCard(w):'')}
 function trCard(w){const c=CFG(),lad=c.ladder||[],dis=w?'':'disabled',TM=S.team.filter(t=>!t.bot&&!t.blk&&t.role!=='owner'&&tMods(t).late>=2&&tMods(t).late<3);
-  return `<div class="card"><h3>רשימת הטיפולים</h3><p class="small muted">באיחור חדש הטיפול נבחר לבד לפי מספר האיחור, והמשפט שלו נכנס למכתב אחרי "הנדרש, טרם חזרתו לישיבה:", מודגש על רקע צהוב. אפשר כמה שורות, וסימנים כמו {{תאריך_חזרה_הבאה}}. משפט ריק: בלי שורה כזו במכתב.</p>
+  return `<div class="card"><h3>רשימת הטיפולים ${hlp('esc')}</h3><p class="small muted">באיחור חדש הטיפול נבחר לבד לפי מספר האיחור, והמשפט שלו נכנס למכתב אחרי "הנדרש, טרם חזרתו לישיבה:", מודגש על רקע צהוב. אפשר כמה שורות, וסימנים כמו {{תאריך_חזרה_הבאה}}. משפט ריק: בלי שורה כזו במכתב.</p>
    ${c.tasks.map((t,i)=>{const v=ltTaskText(t),m=tkMeta(t);return `<div class="tkr"><div class="bar" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(t)}</b><span class="bar" style="flex-wrap:nowrap"><button type="button" class="btn sm" data-act="ltPvT" data-i="${i}">👁 מכתב לדוגמה</button>${w?`<button class="x" data-act="renTask" data-i="${i}" title="שינוי השם">✎</button><button class="x" data-act="rmTask" data-i="${i}" title="הסרה">✕</button>`:''}</span></div>
      <textarea id="tkt${i}" data-tk="${i}" data-in="tkTxt" rows="2" ${dis} placeholder="${v==null?'מה נדרש מההורים או מהבחור בטיפול הזה':''}">${esc(v==null?'':v)}</textarea>${v==null?`<div class="small" style="color:var(--wait)">⚠ עדיין בלי משפט. במכתב ובהודעה להורים לא יופיע החלק "הנדרש, טרם חזרתו לישיבה"${m.let?', למרות שנשלח עליו מכתב':''}.</div>`:''}
      <div class="bar" style="margin-top:6px;gap:6px"><span class="small muted">נבחר לבד באיחור:</span>${[0,1,2,3].map(k=>`<button type="button" class="btn sm ${lad[k]&&lad[k].task===t?'pri':''}" ${dis} data-act="trLv" data-i="${i}" data-l="${k}">${['ראשון','שני','שלישי','רביעי ומעלה'][k]}</button>`).join('')}</div>
@@ -6581,7 +6585,7 @@ function vTeam(){
   const L=A.filter(t=>!q||nmKey((t.name||'')+' '+(t.un||'')+' '+t.id).includes(q)).sort((a,b)=>(a.role==='owner'?0:a.adm?1:2)-(b.role==='owner'?0:b.adm?1:2)||String(a.name||'').localeCompare(String(b.name||''),'he'));
   const nPw=A.filter(t=>isIntId(t.id)).length,nG=A.length-nPw,nB=A.filter(t=>t.blk).length;
   const noAcc=(S.teachers||[]).filter(x=>!A.some(t=>t.tid===x.id||(x.email&&t.id===x.email))).length;
-  return `<div class="card"><h3>משתמשים והרשאות</h3>
+  return `<div class="card"><h3>${typeof hlp==='function'?hlp('perm'):''}משתמשים והרשאות</h3>
   <p class="small muted">${fb?'נכנסים למערכת בשתי דרכים: עם שם משתמש וסיסמה, או עם חשבון גוגל. הסיסמאות גלויות רק לבעלים ולמי שמסומן כמנהל משתמשים. מי שלא ברשימה לא רואה כלום, וחסימה או הסרה עוצרות אותו מיד. ההרשאות נאכפות בשרת.':'כל אדם מקבל שם שיוצג באפליקציה ורמת גישה בכל אזור.'}</p>
   <div class="small muted" style="margin:4px 0 10px">${A.length} משתמשים · ${nPw} עם שם משתמש · ${nG} עם גוגל${nB?' · '+nB+' חסומים':''}${noAcc?' · <b>'+noAcc+' אנשי צוות עדיין בלי כניסה</b>':''}</div>
   ${canE&&fb?`<div class="bar"><button class="btn pri" data-act="tmNew">＋ משתמש עם שם וסיסמה</button><label class="btn" style="cursor:pointer">⬆ ייבוא שמות משתמשים וסיסמאות<input type="file" accept=".xlsx,.xls,.csv" data-ch="tmImp" hidden></label>${adm&&nPw?`<button class="btn" data-act="pwAll">${V.pwAll?'🙈 הסתר סיסמאות':'👁 הצג סיסמאות'}</button>`:''}</div>`:''}
@@ -6799,7 +6803,7 @@ function pgRecent(){if(typeof pgLatest!=='function')return '';const R=pgLatest()
     const res=!ok?`<span style="color:var(--bad)">לא נקלט: הסטטוס במייל הוא "${esc(x.st||'ריק')}"</span>`:skip?'<span class="muted">סומן שאינו בחור שלנו</span>':!sid?'<span style="color:var(--wait)">השם לא זוהה. בוחרים את הבחור במסך הנוכחות</span>':'✓ '+esc(stuName(sid))+(past?' <span class="muted">(כבר חזר)</span>':'');
     return `<div class="it small"><b>${esc(x.name||'')}</b> · ${f(x.a)}${x.b?' עד '+f(x.b):''}<div>${res}<span class="muted"> · הגיע ${esc(agoTxt(x.at||Date.now()))}</span></div></div>`}).join('')}</div>`}
 function pgCard(){if(!(IS_OWNER||isAdmU())||!FBX())return '';pgSyncSub();const b=S.team.find(t=>t.bot==='pg'),st=S.pgSync;
-  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(pgNorm({name:st.last}).name||st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>${pgRecent()}
+  return `<div class="card"><h3>🔗 אישורי יציאה מפגישונים ${hlp('pg')}</h3>${b?`<div class="small">${st&&st.at?`הסנכרון האחרון: <b>${esc(agoTxt(st.at))}</b>${st.n?' · נקלטו '+st.n+' אישורים':''}${st.last?' · האחרון: '+esc(pgNorm({name:st.last}).name||st.last):''}${st.err?`<div style="color:var(--bad)">תקלה: ${esc(st.err)}</div>`:''}`:'הסקריפט עוד לא רץ. אחרי ההתקנה יופיע כאן מתי הוא רץ לאחרונה.'}</div>${pgRecent()}
    <div class="bar" style="margin-top:8px"><button class="btn" data-act="pgScript">📋 הסקריפט והוראות ההתקנה</button><button class="btn sm" style="margin-inline-start:auto" data-act="tmDel" data-id="${esc(b.id)}">נתק</button></div>`
    :`<p class="small muted">כל אישור יציאה שמגיע במייל מפגישונים לחשבון הייעודי ייכנס לכאן לבד, ובכל שיעור שבטווח הבחור יופיע מראש כחיסור באישור. בשביל זה נוצר משתמש מערכת שיכול רק לכתוב אישורים, ולא לקרוא שום דבר אחר.</p><button class="btn pri" data-act="pgMake">צור את החיבור</button>`}</div>`}
 ACT.pgMake=async()=>{if(!(IS_OWNER||isAdmU()))return;const a=new Uint8Array(15);crypto.getRandomValues(a);const pw='pg'+[...a].map(x=>x.toString(36)).join('').slice(0,18);
@@ -7028,6 +7032,71 @@ function shdRow(){const on=shdOn();return `<button class="mi shd ${on?'on':''}" 
 ACT.shdTog=async()=>{const on=shdOn();if(!on){const a=await ask('טאבלט משותף','לסמן את המכשיר הזה כטאבלט משותף? אחרי חצי שעה בלי שימוש תהיה יציאה מהחשבון, והרב הבא ייכנס עם השם שלו.',[{t:'ביטול',v:0},{t:'כן, לסמן',v:1,c:'pri'}]);if(a.v!==1)return}
   try{if(on)localStorage.removeItem('yShared');else{localStorage.setItem('yShared','1');localStorage.setItem('yLastUse',String(Date.now()));localStorage.removeItem('fbLastU')}}catch(e){}
   toast(on?'המכשיר כבר לא מסומן כטאבלט משותף':'המכשיר סומן כטאבלט משותף ✓');render()};
+
+/* ---------- a small "!" beside a complex setting: a press opens a full explanation (what it is, how, the next step, what to watch) ---------- */
+const HELP={
+ perm:{t:'משתמשים והרשאות',w:'כל אדם שנכנס לאפליקציה הוא משתמש. לכל משתמש קובעים רמת גישה בכל אזור בנפרד: מעקב איחורים, לימודים והערכה, יציאה לבריכה ונתוני בסיס. מי שאין לו גישה לאזור לא רואה אותו בכלל בתפריט.',
+  h:['לוחצים "＋ משתמש עם שם וסיסמה", או מוסיפים מייל של גוגל בתיבת החיפוש ולוחצים "הוסף".','ממלאים שם שיוצג, ובוחרים לכל אזור רמת גישה.','בשדה "איש צוות ברשימת המורים" מקשרים את המשתמש לרב שלו. בלי הקישור הוא לא יראה את השיעורים שלו ולא יוכל להזין להם נוכחות.','שומרים. את שם המשתמש והסיסמה מוסרים לו.'],
+  n:'כדי לבדוק שההרשאות נכונות: "צפייה כמשתמש אחר" מראה את האפליקציה בדיוק כמו שהוא רואה אותה.',
+  x:['בלימודים: "מורה" מזין רק לבחורים שלו. "משגיח" רואה ומזין לכל הישיבה. "עריכה מלאה" משנה גם קבוצות, מערכת שעות, מקצועות וגיליונות.','"מנהל משתמשים" יכול להוסיף משתמשים ולראות סיסמאות. כדאי לתת את זה רק למי שצריך.','משתמשים לא מקבלים הרשאת עריכה לשיתוף, ולכן לא יכולים לשתף את האפליקציה עם אחרים.']},
+ grp:{t:'קבוצות לימוד',w:'קבוצת לימוד היא רב עם הבחורים שלומדים אצלו מקצוע מסוים. ממנה האפליקציה יודעת מי צריך להיות בכל שיעור, למי כל מורה מזין נוכחות וציונים, ומה נכנס לגיליון של כל בחור.',
+  h:['קבוצה חדשה: "＋ קבוצה", בוחרים מקצוע, רב, שיעורים, ואיך נקבעים הבחורים (ראו את ה־! בחלון הקבוצה).','העברת בחור: גוררים את השם שלו לקבוצה אחרת באותו מקצוע. בטלפון ובטאבלט: לוחצים חצי שנייה על השם ואז גוררים. ההעברה נשמרת מהיום, וההיסטוריה נשמרת.','העברה מתאריך שעבר: מסמנים "שיבוץ רטרו" לפני הגרירה, ואז בוחרים מאיזה תאריך.','רב שמוסר כמה בחורים לרב אחר בבת אחת: "⇄ העברה לרב אחר".'],
+  n:'אחרי שינוי בקבוצות כדאי לפתוח את "מערכת שעות" ולוודא שהמקצוע משובץ, כי ממנה נקבע מתי השיעור מתקיים.',
+  x:['התיבה "לא משובצים" מראה בחורים שאין להם קבוצה במקצוע. היא מוסתרת כשמסננים לפי רב.','גרירה עובדת רק בין קבוצות באותו מקצוע, בשם זהה בדיוק.','ציונים לא נמחקים בהעברה. הם נשארים של הבחור.']},
+ grpm:{t:'איך נקבעים הבחורים בקבוצה',w:'יש שלוש דרכים לקבוע מי בקבוצה.',
+  h:['"כל השיעורים שסומנו": כל הבחורים של השיעורים המסומנים נמצאים בקבוצה, גם בחור חדש שנוסף לשיעור. מתאים כשרב אחד מלמד את כל השיעור.','"רשימה (גוררים בלוח)": רק מי שנגרר לקבוצה. מתאים כשיש כמה רבנים באותו שיעור.','"כמו קבוצה אחרת": הקבוצה הולכת אחרי קבוצה קיימת, למשל סדר שבו יושבים אותם בחורים של השיעור.'],
+  n:'מעבר מ"כל השיעורים" ל"רשימה" משאיר את כל הבחורים בקבוצה. אחר כך גוררים בלוח לקבוצה החדשה את מי שעובר.',
+  x:['"קבוצה נבחרת" (כמו מצטיינים): מי שלא בה לא נחשב "לא משובץ".','שינוי השיעורים המסומנים משפיע מיד על מי שבקבוצה במצב "כל השיעורים".']},
+ subj:{t:'מקצועות',w:'רשימת המקצועות של הישיבה. הסדר כאן הוא גם הסדר בגיליון ההערכה.',
+  h:['החיצים ▲ ▼ ליד כל מקצוע משנים את הסדר.','"שמות בקבצים": איך המקצוע כתוב בקבצי האקסל של התוכנה הפדגוגית, כדי שהייבוא יזהה אותו לבד.','"מזין ציונים": בכל מקצוע ושיעור אפשר לבחור איש צוות אחד שמקליד ציונים לכל השיעור. מתאים למקצוע בלי שיעור בכיתה, כמו סדר בחברותות.'],
+  n:'כשלא נבחר מזין ציונים, כל מורה מקליד לבחורים שבקבוצה שלו. את הקבוצות מסדרים בלשונית "קבוצות לימוד".',
+  x:['שינוי שם של מקצוע משנה אותו בכל מקום, כולל בגיליונות.']},
+ tt:{t:'מערכת שעות',w:'מתי כל מקצוע וכל פעילות מתקיימים, בכל יום. ממנה נבנים השיעורים שהמורים רואים ב"השיעורים שלי", ובהם מזינים נוכחות.',
+  h:['בוחרים יום, או כמה ימים יחד. שינוי שנעשה בכמה ימים חל על כולם.','בכל שורה בוחרים שעות, ובכל שיעור (א, ב, ג) מקצוע או פעילות.','מקצוע: כל מורה מקבל את השיעור לפי קבוצת הלימוד שלו. פעילות, כמו סדר או תפילה: בוחרים משגיח שמזין בה נוכחות.','"העתקת יום" מעתיקה יום שלם ליום אחר.'],
+  n:'אחרי שינוי, כדאי לבדוק ב"צפייה כמשתמש אחר" שהמורה רואה את השיעור שלו בשעה הנכונה.',
+  x:['שינוי במערכת חל מהיום והלאה. נוכחות שכבר הוזנה לא משתנה.','סדר ששייך למקצוע (למשל סדר גרסא): מגדירים אותו בפעילויות עם המקצוע, והנוכחות שלו נספרת במקצוע.']},
+ imp:{t:'ייבוא ציונים',w:'טעינת קובץ ציונים מהתוכנה הפדגוגית. כל עמודה בקובץ הופכת למבחן, וכל שורה לבחור.',
+  h:['בודקים שכל הבחורים זוהו. בחור שלא זוהה: בוחרים אותו מהרשימה, או "דלג".','בודקים את המבחנים: "חדש" ייווצר, "קיים · יעודכן" יעדכן מבחן שכבר יובא מאותה עמודה.','בוחרים לאיזו תקופה של גיליון ההערכה שייכים המבחנים.','לוחצים "שמור את הציונים" פעם אחת, ומחכים עד שהחלון נסגר.'],
+  n:'אחרי הייבוא כדאי לפתוח את "בקרת מבחנים" ולוודא שאין מבחנים כפולים.',
+  x:['מבחן מלוח המבחנים לא מתחבר לייבוא, גם אם התאריך שלהם זהה.','אותו קובץ פעמיים לא יוצר מבחנים כפולים. הוא רק מעדכן.','שם העמודה בקובץ הוא שם המבחן בגיליון. אפשר לתקן אותו בחלון לפני השמירה.']},
+ aud:{t:'בקרת מבחנים',w:'בדיקה של כל המבחנים, בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים בדיוק.',
+  h:['בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם.','"כפולים זהים": מבחן שהוא העתק מדויק של מבחן אחר. אפשר למחוק את ההעתק בלחיצה.','מבחן שרק חלק מהבחורים קיבלו בו ציון מסומן לבדיקה. ייתכן שחסרים ציונים, או שהמבחן שייך לקבוצה אחרת.'],
+  n:'אחרי התיקון חוזרים ל"ציונים" ובודקים את הטבלה של השיעור.',
+  x:['העתק של מבחן מקובץ נמחק כולו. מבחן מלוח המבחנים נשאר.','לפני כל מחיקה יש שאלה לאישור.']},
+ sheet:{t:'גיליון ההערכה של התקופה',w:'ההגדרות של הגיליון שנשלח להורים בתקופה הזו: החודשים, תאריך המכתב, החותמים ונוסח ההודעה.',
+  h:['לוחצים "✎ עריכה" וממלאים חודשים, תאריך מכתב ותאריך אחרון להזנת ציונים והערכות.','ממלאים חותמים ונוסח הודעה. {שם}, {חודשים} ו־{שנה} מתמלאים לבד.','שומרים, ואז "👁 תצוגה" על כמה בחורים כדי לבדוק את הגיליון.','שליחה להורים: "📤 שליחה" ליד כל בחור, או "✉ שליחה במייל" לכולם יחד. אפשר גם להדפיס או להוריד PDF.'],
+  n:'לפני שליחה כדאי לעבור על הרשימה "מבחנים בתקופה בלי אף ציון" ועל בחורים בלי פרטי קשר.',
+  x:['נכנסים לגיליון רק מבחנים שיש בהם ציונים.','שינוי ציון אחרי שליחה מסומן ליד הבחור, כדי לדעת למי לשלוח שוב.']},
+ roll:{t:'מעבר לשנת הלימודים הבאה',w:'פעולה של פעם בשנה: כל בחור עולה שיעור, בוגרי השיעור האחרון מסומנים כבוגרים, ונפתחת שנה חדשה.',
+  h:['לוחצים "מעבר לשנת…". מופיעה הצעה לכל בחור.','משנים את מי שצריך: נשאר בשיעור, עזב, או בוגר.','מאשרים. לפני השמירה נשמר גיבוי מלא.'],
+  n:'אחרי המעבר: לבנות קבוצות לימוד ומערכת שעות לשנה החדשה, או לייבא אותן.',
+  x:['הנתונים של השנה שעברה נשארים, ואפשר לצפות בהם מהתפריט.','פרטי קשר של בוגרים ועוזבים נמחקים אוטומטית שנה אחרי המעבר.','זו פעולה גדולה. כדאי לעשות אותה רק בסוף השנה, ולא באמצע.']},
+ esc:{t:'רשימת הטיפולים באיחור',w:'כאן קובעים מה נדרש מבחור שאיחר בחזרה מהבית. בכל איחור חדש האפליקציה בוחרת לבד טיפול לפי מספר האיחור שלו (ראשון, שני, שלישי, רביעי ומעלה), והמשפט של הטיפול נכנס למכתב להורים.',
+  h:['כותבים טיפול חדש למטה ולוחצים "הוסף".','בכל טיפול: ✎ לכתיבת המשפט שייכנס למכתב. 👁 מראה מכתב לדוגמה.','מסמנים באיזה איחור הטיפול נבחר לבד, ואם נשלח עליו מכתב להורים.'],
+  n:'אחרי שינוי כדאי ללחוץ 👁 ולראות איך המכתב נראה. את נוסח המכתב עצמו עורכים בחלק "המכתב".',
+  x:['טיפול בלי משפט לא יופיע במכתב, ומסומן ב־⚠.','השינויים נשמרים לבד, ומשפיעים רק על איחורים חדשים.','רק מנהל או משגיח ראשי מסמן שטיפול בוצע.']},
+ cnt:{t:'ספירה',w:'מאיזה תאריך איחורים נספרים לטיפול, ומתי מגיעה תזכורת על מכתב שלא נשלח.',
+  h:['"תאריך תחילת ספירה": רק חזרות מהתאריך הזה נספרות למספר האיחור. חזרות קודמות נשמרות כהיסטוריה.','"מכתב שלא נשלח מעל כמה ימים": אחרי כמה ימים מכתב שלא נשלח מופיע כתזכורת.'],
+  n:'בתחילת שנה או זמן חדש אפשר להזיז את התאריך, וכל בחור מתחיל לספור מאפס.',
+  x:['שינוי התאריך משפיע מיד על מספר האיחור של כולם, וכך גם על הטיפול שייבחר באיחור הבא.']},
+ std:{t:'אישור קבוע לסדר',w:'בחור שקבוע לא נמצא בסדר מסוים, למשל מי שמסדר את ארוחת הערב. האפליקציה מסמנת אותו לבד "באישור" בכל פעם, והוא לא נחשב חיסור.',
+  h:['בוחרים בחור, סדר, מתאריך ועד תאריך (לא חובה), וסיבה.','בוחרים ימים בשבוע. בלי בחירה האישור חל בכל הימים.','שומרים.'],
+  n:'הרשימה "אישורים קבועים לסדר" במסך היציאות מראה את כל האישורים, ושם אפשר לבטל.',
+  x:['ביטול באותו יום מוחק את האישור. ביטול אחר כך שומר את ההיסטוריה עד אתמול.','שינוי ימים באישור ישן יוצר אישור חדש מהיום.']},
+ atr:{t:'רשימת הטיפולים למשגיחים',w:'הרשימה שהמשגיח בוחר ממנה כשהוא רושם טיפול באיחור, בחיסור או בהפרעה.',
+  h:['כותבים טיפול חדש ולוחצים "הוסף".','✕ מוריד טיפול מהרשימה.'],
+  n:'המשגיח יכול תמיד גם לכתוב טיפול במילים שלו.',
+  x:['הורדה מהרשימה לא מוחקת טיפולים שכבר נרשמו.']},
+ pg:{t:'אישורי יציאה מפגישונים',w:'חיבור שבו כל אישור יציאה שמגיע במייל מפגישונים נכנס לאפליקציה לבד. הבחור מופיע מראש "באישור" בכל שיעור שבטווח.',
+  h:['"צור את החיבור": נוצר משתמש מערכת שיכול רק לכתוב אישורים, ולא לקרוא שום דבר אחר.','"הסקריפט והוראות ההתקנה": מתקינים פעם אחת את הסקריפט בחשבון הגוגל שמקבל את המיילים.','למטה מופיע מתי הסקריפט רץ לאחרונה, והאישורים האחרונים שהגיעו.'],
+  n:'אישור שהשם בו לא זוהה: בוחרים את הבחור במסך הנוכחות.',
+  x:['אם פגישונים לא שלחו מייל, האישור לא יגיע. במקרה כזה מזינים אותו ידנית.','אישור קבוע לסדר עדיף להזין ב"אישור קבוע" באפליקציה.']}
+};
+const hlp=k=>HELP[k]?`<button type="button" class="hlp" data-k="${k}" aria-label="הסבר: ${HELP[k].t}" title="הסבר">!</button>`:'';
+ACT.hlp=el=>{const H=HELP[el.dataset.k];if(!H)return;
+  modal(`<h3>${esc(H.t)}</h3><p>${esc(H.w)}</p>${H.h&&H.h.length?`<div class="hlps"><b>איך עושים</b><ol>${H.h.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}${H.n?`<div class="hlps"><b>הצעד הבא</b><p>${esc(H.n)}</p></div>`:''}${H.x&&H.x.length?`<div class="hlps hlpx"><b>שימו לב</b><ul>${H.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div class="btnrow"><button class="btn pri" data-close>הבנתי</button></div>`,'hlpm')};
+/* one listener for every "!", also inside open windows: the explanation opens above, and the window under it stays as it was */
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.hlp');if(!h)return;e.preventDefault();e.stopPropagation();ACT.hlp(h)},true);
 
 /* ---- פטור / הקלה ---- */
 ACT.waive=async el=>{const x=rowById(el.dataset.id);if(!x||!x.counted||!canW())return;
