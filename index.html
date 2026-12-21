@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="21.12 14:15">
+<head><meta name="app-build" content="21.12 14:38">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1417,7 +1417,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 21.12 14:15</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 21.12 14:38</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -5004,6 +5004,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
    <div class="card dc"><h3>ציונים: מי הזין לאחרונה</h3>${GR.length?GR.slice(0,6).map(o=>row(`<b>${esc(o.tn)}</b><div class="small muted">${esc([...o.sub].slice(0,2).join(' · '))}${o.sub.size>2?' ועוד':''}</div>`,`${o.n} ציונים<br>${esc(dAgo(o.last))}`)).join('')+more(GR,6):'<div class="muted small">לא הוזנו ציונים בשבוע האחרון.</div>'}
      ${NG.length?`<div class="dsub">מבחנים שעברו ועדיין אין בהם ציונים (${NG.length})</div>${NG.slice(0,4).map(x=>row(esc(x.e.subj)+' · שיעור '+esc(x.c),esc(hW(x.e.date)),`data-act="dGr" data-c="${esc(x.c)}" data-s="${esc(x.e.subj)}"`)).join('')}${more(NG,4)}`:''}</div>
    <div class="card dc"><h3>חיסורים ואיחורים בשבוע האחרון</h3>${ST.length?ST.slice(0,7).map(x=>row(`${esc(stN(x.sid))} <span class="muted small">${esc(stC(x.sid))}</span>`,[x.ab?x.ab+' חיס׳':'',x.lt?x.lt+' איח׳':''].filter(Boolean).join(' · '))).join('')+more(ST,7)+`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dStu">לדוח הנוכחות המלא</button></div>`:'<div class="dok">✓ לא נרשמו חיסורים או איחורים השבוע</div>'}</div>
+   ${dExcCard(R)}
    ${typeof dormSumCard==='function'?dormSumCard():''}
    <div class="card dc"><h3>בשבוע הקרוב</h3>${EX.length||CA.length?`${CA.slice(0,3).map(e=>row('📅 '+esc(e.n),esc(hW(e.d)))).join('')}${EX.slice(0,6).map(e=>row(`📝 ${esc(e.subj)} <span class="muted small">${esc((e.cls||[]).join(', ')||'כל השיעורים')}</span>`,esc(hW(e.date)))).join('')}${more(EX,6)}`:'<div class="muted small">אין מבחנים או אירועים בשבוע הקרוב.</div>'}</div>
    ${LG.length?`<div class="card dc"><h3>שינויים אחרונים</h3>${LG.map(x=>row(`${esc(x.text||'')}<div class="small muted">${esc(x.who||'')}</div>`,esc(dAgo(x.ts)))).join('')}</div>`:''}
@@ -5018,6 +5019,13 @@ function myWeekCard(){const tid=myTid();if(!tid||!canTeach())return '';const t=t
    <div class="small muted" style="margin:4px 0 8px">לחיצה על שיעור פותחת אותו, ואפשר להזין או לתקן נוכחות גם בדיעבד.</div>
    <div class="wk">${D.map(x=>`<div class="wkd"><span class="wkl">${esc(hW(x.d).replace(/^יום /,''))}</span><div class="wkc">${x.L.map(l=>{const s=st(l,x.d),e=ATT(l.key),c=e?Object.values(e.s||{}).filter(Boolean):[],ab=c.filter(absPlain).length,lt=c.filter(v=>v.k==='l').length;
      return `<button class="wkb ${s}" data-act="wkGo" data-d="${x.d}" data-k="${esc(l.key)}"><b>${esc(l.a)}</b> ${esc(l.subj)}<small>${s==='ok'?'✓ נרשם'+(ab?' · '+ab+' חיס׳':'')+(lt?' · '+lt+' איח׳':''):s==='no'||s==='off'?'לא נרשם':'עוד לא'}</small></button>`}).join('')}</div></div>`).join('')}</div></div>`}
+/* the students who were marked "excelled" in lessons during the last week, the one with the most first; R = the attendance figures of that week */
+function dExcList(R){return Object.entries(R||{}).map(([sid,o])=>{let n=0;const sj=[];Object.entries(o).forEach(([k,z])=>{if(z.exc){n+=z.exc;sj.push([k,z.exc])}});return{sid,n,sj:sj.sort((a,b)=>b[1]-a[1])}}).filter(x=>x.n&&stuById(x.sid)).sort((a,b)=>b.n-a.n||String(stuById(a.sid).name).localeCompare(stuById(b.sid).name,'he'))}
+const dExcRow=x=>{const s=stuById(x.sid)||{};return `<div class="drow"><span>${esc(s.name||'')} <span class="muted small">${esc(s.cls||'')}</span><div class="small muted">${esc(x.sj.map(([k,c])=>k+(c>1?' ×'+c:'')).join(' · '))}</div></span><span class="dm" style="color:#8a6500;font-weight:700">⭐ ${x.n===1?'פעם אחת':x.n+' פעמים'}</span></div>`};
+function dExcCard(R){const L=dExcList(R);_dExc=L;
+  return `<div class="card dc"><h3>⭐ מצטיינים בשבוע האחרון</h3>${L.length?L.slice(0,7).map(dExcRow).join('')+(L.length>7?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dExc">לכל ${L.length} המצטיינים</button></div>`:''):'<div class="muted small">עוד לא סומנו מצטיינים השבוע. המורים מסמנים ⭐ ליד הבחור בשיעור.</div>'}</div>`}
+let _dExc=[];
+ACT.dExc=()=>{modal(`<h3>⭐ מצטיינים בשבוע האחרון</h3><div style="max-height:62vh;overflow:auto">${_dExc.map(dExcRow).join('')}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`)};
 
 /* ================= exam audit by study group: which exams each teacher really entered, duplicates, half-entered exams ================= */
 /* the grades came from a class-wide report of another program, where teachers sometimes opened the same exam twice or left an exam
