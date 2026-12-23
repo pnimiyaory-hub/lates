@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="23.12 10:13">
+<head><meta name="app-build" content="23.12 15:31">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -401,6 +401,7 @@ label.fld>*:not(span){color:var(--fg);font-weight:400}
 .mb:has(.md.hlpm){z-index:60}.md.hlpm{max-width:560px}.md.hlpm .mc>p{font-size:15.5px;line-height:1.6}.md.hlpm .hlps li{font-size:15px}
 .mvban{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#eef6ff;border:1px solid #cfe3fb;display:grid;gap:6px}.mvban .btn{margin-inline-start:6px}
 .tile .tb{gap:3px}.tb .tbb{min-width:0;padding:0;letter-spacing:-.3px}.tb .tbb.e{flex:0 0 24px;min-width:24px;padding:0;font-size:12px;letter-spacing:0}.tb .tbb.e.on{background:#f6c343;border-color:#d9a400}.texc{display:inline-block;padding:1px 6px;border-radius:8px;background:#fff3cd;color:#7a5a00;font-size:11px;font-weight:700}.tile.exc{box-shadow:inset 0 0 0 2px #f1c232}.lsum span.e{color:#8a6500;font-weight:700}.lob.y{background:#fff8e1;border-color:#d9a400;color:#7a5a00}
+.psec{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg)}.ptw{overflow-x:auto;margin-top:4px}.ptb{width:100%;border-collapse:collapse;font-size:14px}.ptb th,.ptb td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}.ptb th{font-size:12px;color:#6b7686;font-weight:600}
 .lrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.lrow>.lchips{flex:1;min-width:230px}
 .atbox{flex:0 0 auto;margin-inline-start:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:start;min-width:190px;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:inherit;font:inherit;cursor:pointer}.atbox:hover{border-color:var(--accent)}
 .atb-t{font-size:12.5px;color:var(--muted);font-weight:600}.atb-n{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:14px}.atb-s{font-size:12.5px;color:var(--muted)}.atb-l{font-size:12.5px;max-width:260px;line-height:1.35}.atb-b{margin-top:4px;pointer-events:none}
@@ -1400,7 +1401,7 @@ function doRender(){
   const tabs=modTabs(V.mod);if(V.tab!=='entry'&&!tabs.some(t=>t[0]===V.tab||(t[2]||[]).includes(V.tab)))V.tab=tabs[0][0];
   const L=V.mod==='late',w=canW(),cfg=CFG(),sg=L&&isSg();
   const wait=L?dv().rows.filter(x=>x.counted&&x.status==='wait').length:0;
-  const VIEWS={ccal:vCoreCal,dash:vDash,my:vMy,home:vHome,care:vCare,stu:vStudents,rep:vReports,set:vSettings,entry:vEntry,exams:vExams,grades:vGrades,sheets:vSheets,subj:vSubj,tt:vTT,grp:vGroups,pdir:vParDir,tsum:vTripSum,tatt:vTripAtt,tapr:vTripApr,tfld:vTripFld,dnow:vDorm,dset:vDormSet,cstu:vCoreStu,ctea:vCoreTea,ccls:vCoreCls,cret:vCoreRet,users:vTeam,bak:vBackup,sset:vStudySet,alog:vAdminLog,conn:vConn};
+  const VIEWS={ccal:vCoreCal,dash:vDash,my:vMy,home:vHome,care:vCare,stu:vStudents,rep:vReports,set:vSettings,entry:vEntry,exams:vExams,grades:vGrades,sheets:vSheets,prt:vPrt,subj:vSubj,tt:vTT,grp:vGroups,pdir:vParDir,tsum:vTripSum,tatt:vTripAtt,tapr:vTripApr,tfld:vTripFld,dnow:vDorm,dset:vDormSet,cstu:vCoreStu,ctea:vCoreTea,ccls:vCoreCls,cret:vCoreRet,users:vTeam,bak:vBackup,sset:vStudySet,alog:vAdminLog,conn:vConn};
   if(!(V.mod==='study'&&V.tab==='my'))V.myT=0;   /* the lates-and-absences screen lives only inside the attendance tab */
   const view=sg?(V.tab==='entry'?vEntry():vSigner()):(V.mod==='study'?shabBanner()+(typeof setNav==='function'?setNav():''):'')+VIEWS[V.tab](),AL=sg?[]:alerts();
   /* an open lesson is the whole screen: no header, no tabs, no alerts */
@@ -1417,7 +1418,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 23.12 10:13</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 23.12 15:31</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3646,13 +3647,14 @@ ACT.gEd=el=>{if(!canStudyA())return;const g=el.dataset.id?grpById(el.dataset.id)
    <div class="fld full"><span>הבחורים ${hlp('grpm')}</span><div class="chips"><label class="chip"><input type="radio" name="eM" value="list" ${mode==='list'?'checked':''}> רשימה (גוררים בלוח)</label><label class="chip"><input type="radio" name="eM" value="all" ${mode==='all'?'checked':''}> כל השיעורים שסומנו</label><label class="chip"><input type="radio" name="eM" value="link" ${mode==='link'?'checked':''}> כמו קבוצה אחרת</label></div>
     <select id="eL" style="margin-top:6px"><option value="">— בוחרים קבוצה —</option>${grpList().filter(x=>!g||x.id!==g.id).map(x=>`<option value="${x.id}" ${g&&g.link===x.id?'selected':''}>${esc(gLbl(x))}</option>`).join('')}</select></div>
    <label class="fld full"><span><input type="checkbox" id="eX" ${g&&g.ex?'checked':''}> קבוצה נבחרת, כמו קבוצת מצטיינים: מי שלא בה לא נחשב "לא משובץ"</span></label>
+   <label class="fld full"><span><input type="checkbox" id="ePr" ${g&&isPrt(g)?'checked':''}> קבוצה פרטנית: רב עם מעט בחורים. הקבוצה תופיע במסך "פרטני", עם התקן והמעקב</span></label>
    <label class="fld full"><span>הערה</span><input id="eN" value="${esc(g?g.note||'':'')}"></label></div>
    <div class="btnrow"><button class="btn pri" id="eSv">שמור</button>${g?'<button class="btn bad" id="eDl">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   const sync=()=>{const md=(m.querySelector('[name=eM]:checked')||{}).value;$('#eL',m).style.display=md==='link'?'':'none'};m.querySelectorAll('[name=eM]').forEach(r=>r.onchange=sync);sync();
   $('#eT',m).onchange=()=>{const t=ST.find(x=>x.id===$('#eT',m).value);if(t&&!g){const k=$('#eK',m).value,sj=SB.find(s=>s.n===$('#eS',m).value.trim());$('#eTi',m).value=k!=='l'?(k==='s'?'mash':'t'):sj&&sj.k==='h'?'mashpia':sj&&sj.k==='g'?'ram':((t.roles||[]).find(r=>GTL[r])||'t')}};
   $('#eSv',m).onclick=async()=>{const subj=$('#eS',m).value.trim(),k=$('#eK',m).value,c=[...m.querySelectorAll('[data-ec]')].filter(x=>x.checked).map(x=>x.dataset.ec),md=(m.querySelector('[name=eM]:checked')||{}).value,ln=$('#eL',m).value;
     if(!subj){toast('חסר מקצוע או פעילות','err');return}if(!c.length){toast('צריך לסמן לפחות שיעור אחד','err');return}if(md==='link'&&!ln){toast('צריך לבחור את הקבוצה שאחריה הולכים','err');return}
-    const d={subj,kind:k,t:$('#eT',m).value,ti:$('#eTi',m).value,cls:c,all:md==='all'?1:0,link:md==='link'?ln:'',ex:$('#eX',m).checked?1:0,note:$('#eN',m).value.trim()};
+    const d={subj,kind:k,t:$('#eT',m).value,ti:$('#eTi',m).value,cls:c,all:md==='all'?1:0,link:md==='link'?ln:'',ex:$('#eX',m).checked?1:0,pr:$('#ePr',m).checked?1:0,note:$('#eN',m).value.trim()};
     /* "the whole class" turns into a list: everyone who was in the group stays in it, from the start of the year, and then the ones who move are dragged out.
        before this the group was left empty, with nowhere to drag the boys back from */
     let kept=0;if(g&&g.all&&!g.link&&md==='list'){const M=Object.assign({},g.m||{}),d0=today();S.students.filter(s=>s.active!==false&&c.includes(s.cls)&&(g.cls||[]).includes(s.cls)).forEach(s=>{if(!(M[s.id]||[]).some(p=>gOpen(p,d0))){M[s.id]=(M[s.id]||[]).concat([{f:'',t:''}]);kept++}});d.m=M}
@@ -3735,7 +3737,7 @@ const myRolesT=()=>{const t=(S.teachers||[]).find(x=>x.id===myTid());return (t&&
 function studyTabs(){const L=stLv(),my=[['my',L===2&&myTid()?'השיעורים שלי':'נוכחות']];
   if(L===2)return[...my,['exams','לוח מבחנים'],['grades','ציונים'],['tt','מערכת שעות'],['pdir','אלפון הורים']];
   if(L===3)return[...my,['exams','לוח מבחנים'],['grades','ציונים'],['sheets','גיליונות הערכה'],['tt','מערכת שעות'],['pdir','אלפון הורים']];
-  return[['dash','סקירה'],...my,['exams','לוח מבחנים'],['grades','ציונים'],['sheets','גיליונות הערכה'],['tt','הגדרות',SET_TABS.map(t=>t[0])],['pdir','אלפון הורים']]}
+  return[['dash','סקירה'],...my,['exams','לוח מבחנים'],['grades','ציונים'],['sheets','גיליונות הערכה'],['prt','פרטני'],['tt','הגדרות',SET_TABS.map(t=>t[0])],['pdir','אלפון הורים']]}
 const hashS=s=>{let h=7;for(const ch of String(s))h=(Math.imul(h,31)+ch.codePointAt(0))>>>0;return h.toString(36)};
 /* attendance that counts: from the day the system started, and not in a cancelled part of a day */
 let _attV=null;const attAll=()=>{const a=S.attAll||[],f=typeof attFrom==='function'?attFrom():'',o=(S.scfg&&S.scfg.off)||null,x=S.exitAll||null;if(_attV&&_attV.a===a&&_attV.f===f&&_attV.o===o&&_attV.x===x)return _attV.r;
@@ -4105,7 +4107,7 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
     V.lFoc=cur?1:0;lfHist(!!cur);if(cur)return lPanel(cur)}
   const P=attPend();
   const nAb=absNow().length,nPl=myPulls().length,nTk=taskAll().filter(t=>t.k==='grp'&&t.st==='o').length;
-  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}${(()=>{const T=typeof gTodo==='function'?gTodo():[];return T.length?foldable('grd','📝 חסרים ציונים ב'+(T.length===1?'מבחן אחד':T.length+' מבחנים'),gTodoCard()):''})()}
+  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}${prtCan()?foldable('prq','↗ בקשות להעביר לפרטני: '+prtReqs().filter(x=>x.st==='o').length,prtReqCard()):foldable('prm','↗ הבקשות שלך לפרטני',prtMineCard())}${(()=>{const T=typeof gTodo==='function'?gTodo():[];return T.length?foldable('grd','📝 חסרים ציונים ב'+(T.length===1?'מבחן אחד':T.length+' מבחנים'),gTodoCard()):''})()}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar dnav"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof smvBan==='function'?smvBan(d):''}${typeof poolBan==='function'?poolBan(d):''}${joinBan(d)}
@@ -4351,6 +4353,187 @@ function grpAsk(l,sid){const g=grpById(l.g);if(!g)return;const ex=taskAll().find
    <div class="btnrow"><button class="btn pri" id="qGo">שלח לבירור</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   $('#qGo',m).onclick=async()=>{const x=$('#qX',m).value.trim().split(/\s+/).slice(0,30).join(' '),ms=Date.now();LASTCOL='tasks';NEXTLOG='בקשת בירור שיבוץ: '+stuName(sid)+' ('+g.subj+', '+gTea(g)+')';
     if(await W(put('tasks','g_'+sid+'_'+ms.toString(36),{y:activeY(),k:'grp',sid,g:g.id,t:myTid(),by:myName()||'',at:ms,x,st:'o'}),'נשלח לבירור ✓ המשרד יראה את זה מיד'))closeEl(m)}}
+/* ================= the "pratani" area: small study groups, a rabbi with a few students =================
+   A study group is pratani when it is marked so in its window (pr:1). Where nothing was marked yet, a group whose rabbi has the role 'ramp' counts as one.
+   Everything is kept in 'tasks' (teachers may write there):
+   prq - a teacher asks to move a student to a pratani group:
+         {y,k:'prq',sid,g: the group he is in now,subj,t: the teacher,by,at,x: why,st:'o' open | 'y' approved | 'n' not now,dBy,dAt,dX: the answer,g2: the group he moved to}
+   prs - what the director of studies keeps about a student in pratani (id 'prs_'+sid):
+         {y,k:'prs',sid,pay:'p' the parents | 'y' the yeshiva | 's' shared,amt: per month,pp: the part of the parents when shared,note,
+          td:{id:{tp:'par' talk to the parents | 'stu' talk to the student | 'oth',x,due,at,by,dn: when it was done,dnBy}}}
+   prk - one more post was asked for a rabbi whose students passed the post (id 'prk_'+rabbi): {y,k:'prk',t,at,by,st:'o' asked | 'y' approved | 'x' taken back}
+   The screen is for the director of studies and the owners only. */
+const isPrt=g=>!!g&&(g.kind||'l')==='l'&&!g.link&&(g.pr!=null?!!g.pr:g.ti==='ramp');
+const prtGrps=()=>grpList().filter(isPrt);
+const prtCfg=()=>Object.assign({up:85,dn:60,n:3,days:30,dis:2,max:6},(S.scfg&&S.scfg.prt)||{});
+const prtCan=()=>studyAdm();
+const prtY=t=>(t.y||activeY())===(V.year||activeY());
+const prtReqs=()=>taskAll().filter(t=>t.k==='prq'&&prtY(t));
+const prtRec=sid=>taskAll().find(t=>t.id==='prs_'+sid)||null;
+const prtQ=tid=>{const q=taskAll().find(t=>t.id==='prk_'+tid);return q&&q.st!=='x'?q:null};
+const nis=n=>'₪'+Number(n||0).toLocaleString('he-IL');
+const PAYN={p:'ההורים',y:'הישיבה',s:'חלק וחלק'},PTDN={par:'לדבר עם ההורים',stu:'לדבר עם הבחור',oth:'משימה אחרת'},PWHYQ=['צריך יותר עזרה','פער בחומר','קצב לימוד איטי','קושי בריכוז'];
+const prtLive=sid=>{const s=stuById(sid);return s&&s.active!==false?s:null};
+/* since when he is in the group */
+function prtSince(g,sid){const P=((g.m||{})[sid]||[]).filter(p=>gOpen(p,today()));const f=P.length?P[P.length-1].f:'';return f?'מ־'+hW(f):'מתחילת השנה'}
+/* the exams of a group that count for one student, in their order, and his average in the last n of them */
+function prtEx(g,sid){const c=(stuById(sid)||{}).cls;return S.exams.filter(x=>x.subj===g.subj&&exFor(x,c)&&exAny(x)&&(!x.gid||x.gid===g.id)).sort(exOrd(c))}
+function prtAvg(g,sid,n){const L0=prtEx(g,sid).map(x=>gv(x,sid)).filter(v=>v!=null),L=n?L0.slice(-n):L0;return L.length?{n:L.length,avg:Math.round(L.reduce((a,b)=>a+b,0)/L.length)}:{n:0,avg:null}}
+/* disturbances and "excelled" marks in the lessons of a subject during the last days, for every student at once */
+let _prtM=null;function prtMarkIdx(){const a=S.attAll||[],C=prtCfg(),t=today();if(_prtM&&_prtM.a===a&&_prtM.d===C.days&&_prtM.t===t)return _prtM.m;const f=addDays(t,-C.days),m=new Map();
+  attAll().forEach(e=>{if(e.d<f||e.act||!e.s)return;Object.entries(e.s).forEach(([sid,v])=>{if(!v||(!v.p&&!isExc(v)))return;const k=e.subj+'|'+sid;let o=m.get(k);if(!o){o={dis:0,exc:0};m.set(k,o)}if(v.p)o.dis++;if(isExc(v))o.exc++})});_prtM={a,d:C.days,t,m};return m}
+const prtMarks=(g,sid)=>prtMarkIdx().get(g.subj+'|'+sid)||{dis:0,exc:0};
+const prtMkTxt=m=>(m.dis===1?'הפרעה אחת':m.dis+' הפרעות')+' · '+(m.exc===1?'הצטיינות אחת':m.exc+' הצטיינויות');
+/* who may fit the big class, and who may fit pratani: by the grades of the last exams, and by disturbances and "excelled" marks in the lessons */
+function prtFind(){const C=prtCfg(),P=prtGrps(),d=today(),up=[],dn=[],open=new Set(prtReqs().filter(t=>t.st==='o').map(t=>t.sid+'|'+t.subj));
+  P.forEach(g=>gMem(g,d).forEach(sid=>{const s=prtLive(sid);if(!s)return;const a=prtAvg(g,sid,C.n),m=prtMarks(g,sid);if(a.n<2)return;if(a.avg>=C.up-(m.exc>=3?5:0)&&m.dis<=C.dis)up.push({s,g,a,m})}));
+  const has=new Set(),inP=new Set();P.forEach(g=>{(g.cls||[]).forEach(c=>has.add(g.subj+'|'+c));gMem(g,d).forEach(sid=>inP.add(g.subj+'|'+sid))});
+  grpList().filter(g=>(g.kind||'l')==='l'&&!isPrt(g)&&!g.ex&&!g.link&&g.t).forEach(g=>gMem(g,d).forEach(sid=>{const s=prtLive(sid);if(!s||!has.has(g.subj+'|'+s.cls)||inP.has(g.subj+'|'+sid))return;
+    const a=prtAvg(g,sid,C.n),m=prtMarks(g,sid);if(a.n<2)return;if(a.avg<C.dn+(m.dis>=3?5:0))dn.push({s,g,a,m,req:open.has(sid+'|'+g.subj)})}));
+  up.sort((x,y)=>y.a.avg-x.a.avg);dn.sort((x,y)=>x.a.avg-y.a.avg);return{up,dn}}
+/* every pratani rabbi with his groups and his students, against the post (6 students; one more post that was approved doubles it) */
+function prtTeachers(){const d=today(),m=new Map();prtGrps().forEach(g=>{const k=g.t||'';if(!m.has(k))m.set(k,{t:k,G:[],S:new Set()});const o=m.get(k);o.G.push(g);gMem(g,d).forEach(sid=>{if(prtLive(sid))o.S.add(sid)})});
+  const max=prtCfg().max;return [...m.values()].map(o=>{const q=prtQ(o.t),lim=max*(q&&q.st==='y'?2:1);return Object.assign(o,{n:o.S.size,q,lim,over:o.S.size>lim})}).sort((a,b)=>String(teaName(a.t)).localeCompare(String(teaName(b.t)),'he'))}
+function prtMoney(){let p=0,y=0,un=0;const d=today(),ids=new Set();prtGrps().forEach(g=>gMem(g,d).forEach(i=>{if(prtLive(i))ids.add(i)}));
+  ids.forEach(sid=>{const r=prtRec(sid)||{},a=+r.amt||0;if(!r.pay){un++;return}if(r.pay==='p')p+=a;else if(r.pay==='y')y+=a;else{const pp=Math.min(+r.pp||0,a);p+=pp;y+=a-pp}});return{p,y,un,n:ids.size}}
+const prtPayTxt=r=>!r||!r.pay?'לא הוגדר מי משלם':'משלם: '+PAYN[r.pay]+(r.amt?' · '+nis(r.amt)+' לחודש'+(r.pay==='s'&&r.pp?' (ההורים '+nis(r.pp)+')':''):'');
+function prtTodos(){const out=[];taskAll().filter(t=>t.k==='prs').forEach(r=>Object.entries(r.td||{}).forEach(([id,x])=>{if(x&&!x.dn&&prtLive(r.sid))out.push(Object.assign({id,sid:r.sid},x))}));
+  return out.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999'))||(a.at||0)-(b.at||0))}
+async function prtSave(sid,d,msg){const go=async()=>{if(!prtRec(sid))await put('tasks','prs_'+sid,{y:activeY(),k:'prs',sid,at:Date.now()});await upd('tasks','prs_'+sid,d)};LASTCOL='tasks';return W(go(),msg)}
+
+/* ---------- the teacher: a request to the director of studies ---------- */
+const prtAskOk=(l,sid)=>{const g=l&&l.g&&grpById(l.g);return !!g&&(g.kind||'l')==='l'&&!isPrt(g)&&(g.t===myTid()||studyAll())};
+const prtStTxt=t=>t.st==='o'?'ממתינה לתשובה':t.st==='y'?'אושרה'+(t.g2&&grpById(t.g2)?' · עבר לקבוצה של '+gTea(grpById(t.g2)):''):'לא עכשיו'+(t.dX?' · '+t.dX:'');
+function prtReqLine(sid){const L=prtReqs().filter(t=>t.sid===sid).sort((a,b)=>b.at-a.at);if(!L.length)return '';const t=L[0];
+  return `<div class="small" style="margin-bottom:10px">↗ בקשה לפרטני (${esc(t.subj||'')}) · ${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))} · <b>${esc(prtStTxt(t))}</b></div>`}
+function prtAsk(l,sid){const g=grpById(l.g);if(!g)return;const ex=prtReqs().find(t=>t.st==='o'&&t.sid===sid&&t.subj===g.subj);if(ex){toast('כבר נשלחה בקשה על ידי '+(ex.by||'')+', והיא ממתינה לתשובה','err');return}
+  const m=modal(`<h3>↗ בקשה להעביר לפרטני</h3><p class="small muted">${esc(stuName(sid))} · ${esc(gLbl(g))}</p><p class="small">הבקשה נשלחת למנהל הלימודים. הוא יראה אותה יחד עם הציונים של הבחור אצלך מתחילת השנה.</p>
+   <div class="small" style="margin:8px 0 4px"><b>למה</b></div><div class="chips" id="rqW">${PWHYQ.map(t=>`<button type="button" class="chip" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <textarea id="rqX" rows="2" placeholder="כמה מילים למנהל הלימודים" style="margin-top:6px"></textarea>
+   <div class="btnrow"><button class="btn pri" id="rqGo">שלח בקשה</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  chipsOne($('#rqW',m),$('#rqX',m));
+  $('#rqGo',m).onclick=async()=>{const go=$('#rqGo',m);if(go._b)return;const x=$('#rqX',m).value.trim().split(/\s+/).slice(0,40).join(' '),ms=Date.now();if(!x){toast('כותבים או בוחרים למה','err');return}
+    go._b=1;try{LASTCOL='tasks';NEXTLOG='בקשה להעביר לפרטני: '+stuName(sid)+' ('+g.subj+', '+gTea(g)+')';
+      if(await W(put('tasks','p_'+sid+'_'+ms.toString(36),{y:activeY(),k:'prq',sid,g:g.id,subj:g.subj,t:myTid()||g.t||'',by:myName()||'',at:ms,x,st:'o'}),'הבקשה נשלחה למנהל הלימודים ✓'))closeEl(m)}finally{go._b=0}}}
+/* what the teacher sees of his own requests: the open ones, and the answers of the last two weeks */
+function prtMineCard(){const me=myTid();if(!me)return '';const L=prtReqs().filter(t=>t.t===me&&(t.st==='o'||(t.dAt||0)>Date.now()-14*864e5)).sort((a,b)=>b.at-a.at);if(!L.length)return '';
+  return `<div class="card"><h3>↗ הבקשות שלך לפרטני</h3><div class="tl">${L.map(t=>`<div class="it apr"><div style="flex:1;min-width:170px"><b>${esc(stuName(t.sid))}</b> <span class="small muted">${esc(t.subj||'')}</span><div class="small muted">${esc(hW(iso(new Date(t.at))))}${t.x?' · "'+esc(t.x)+'"':''}</div></div><span class="small" style="font-weight:700;color:${t.st==='y'?'#1a7f37':t.st==='n'?'#8a6500':'var(--wait)'}">${esc(prtStTxt(t))}</span></div>`).join('')}</div></div>`}
+
+/* ---------- the director of studies ---------- */
+function prtReqCard(){if(!prtCan())return '';const L=prtReqs().filter(t=>t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';const w=canStudyA();
+  return `<div class="card" style="border-color:var(--wait)"><h3>↗ בקשות להעביר לפרטני (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};
+    return `<div class="it apr"><div style="flex:1;min-width:190px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${esc((t.subj||(g&&g.subj)||'')+' · '+(teaName(t.t)||t.by||''))}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${t.by&&t.by!==teaName(t.t)?esc(t.by)+' · ':''}${esc(hW(iso(new Date(t.at))))}</div></div>
+     <button class="btn sm" data-act="prtGr" data-sid="${esc(t.sid)}" data-t="${esc(t.t||'')}" title="כל הציונים שלו אצל הרב מתחילת השנה">📊 ציונים</button>${w?`<button class="btn sm pri" data-act="prtOk" data-id="${esc(t.id)}">✓ לאשר ולהעביר</button><button class="btn sm" data-act="prtNo" data-id="${esc(t.id)}">לא עכשיו</button>`:''}</div>`}).join('')}</div></div>`}
+/* all the grades of a student since the start of the year in one group, against the average of the group */
+function prtGrTable(g,sid){const E=prtEx(g,sid),d=today(),M=gMem(g,d);if(!E.length)return '<div class="small muted">עוד אין מבחנים עם ציונים בקבוצה הזו.</div>';
+  const rows=E.map(x=>{const v=gv(x,sid),A=M.map(i=>gv(x,i)).filter(z=>z!=null),av=A.length?Math.round(A.reduce((a,b)=>a+b,0)/A.length):null,h=exHead(x);
+    return `<tr><td>${esc(h.d||'')}</td><td>${esc(h.t||'')}</td><td style="text-align:center;font-weight:700;${v!=null&&v<60?'color:#b42318':''}">${v!=null?v:((x.nt||{})[sid]?'לא נבחן':'—')}</td><td style="text-align:center" class="muted">${av!=null?av:'—'}</td></tr>`}).join('');
+  const a=prtAvg(g,sid,0);return `<div class="ptw"><table class="ptb"><thead><tr><th>תאריך</th><th>מבחן</th><th>ציון</th><th>ממוצע הקבוצה</th></tr></thead><tbody>${rows}</tbody></table></div>${a.n?`<div class="small" style="margin-top:4px">ממוצע של הבחור: <b>${a.avg}</b> ב־${a.n===1?'מבחן אחד':a.n+' מבחנים'}</div>`:''}`}
+/* the groups in which this rabbi teaches (or taught this year) this student */
+const prtGrpsOf=(sid,tid)=>grpList().filter(g=>(g.kind||'l')==='l'&&!g.link&&(!tid||g.t===tid)&&(g.all?(g.cls||[]).includes((stuById(sid)||{}).cls):((g.m||{})[sid]||[]).length>0)).sort((a,b)=>gSubjOrder(a.subj)-gSubjOrder(b.subj));
+function prtGrHtml(sid,tid){const G=prtGrpsOf(sid,tid);if(!G.length)return '<div class="small muted">הבחור לא משובץ אצל הרב הזה בקבוצת לימוד.</div>';
+  return G.map(g=>{const m=prtMarks(g,sid);return `<div style="margin-top:10px"><b>${esc(g.subj)}</b> <span class="small muted">${esc(gTea(g))} · ${esc(prtSince(g,sid))}${isPrt(g)?' · פרטני':''}</span>${prtGrTable(g,sid)}<div class="small muted">ב־${prtCfg().days} הימים האחרונים בשיעורים: ${esc(prtMkTxt(m))}</div></div>`}).join('')}
+ACT.prtGr=el=>{const sid=el.dataset.sid,s=stuById(sid)||{},tid=el.dataset.t||'';
+  modal(`<h3>📊 ${esc(s.name||'')}</h3><p class="small muted">שיעור ${esc(s.cls||'')}${tid?' · הציונים אצל '+esc(teaName(tid))+' מתחילת השנה':' · כל הציונים מתחילת השנה'}</p><div style="max-height:62vh;overflow:auto">${prtGrHtml(sid,tid)}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`)};
+/* the pratani groups a student can move to: of the same subject and his shiur first */
+function prtTargets(sid,subj){const c=(stuById(sid)||{}).cls,P=prtGrps(),A=P.filter(g=>g.subj===subj&&(g.cls||[]).includes(c));return A.length?A:P.filter(g=>g.subj===subj)}
+const prtGOpt=g=>{const o=prtTeachers().find(x=>x.t===(g.t||''));return `<option value="${esc(g.id)}">${esc(gTea(g)+' · '+g.subj+' · '+gCls(g))}${o?' ('+o.n+' מתוך '+o.lim+')':''}</option>`};
+/* he moves from the group of that subject he is in now to the chosen one, from today */
+async function prtMove(sid,subj,toId){const d=today(),from=grpList().find(g=>g.id!==toId&&g.subj===subj&&(g.kind||'l')==='l'&&!g.link&&!g.all&&((g.m||{})[sid]||[]).some(p=>gOpen(p,d)));
+  const fa=!from&&grpList().find(g=>g.id!==toId&&g.subj===subj&&(g.kind||'l')==='l'&&g.all&&(g.cls||[]).includes((stuById(sid)||{}).cls));
+  if(fa){toast('הקבוצה של '+gTea(fa)+' מוגדרת "כל השיעור". משנים אותה ל"רשימה" במסך קבוצות לימוד, ואז מעבירים','err');return false}
+  return gMove(sid,from?from.id:'',toId)}
+function prtMoveModal(sid,subj,req){if(!canStudyA())return;const T=prtTargets(sid,subj);if(!T.length){toast('אין קבוצה פרטנית ב'+subj+'. מסמנים "קבוצה פרטנית" בחלון של הקבוצה, במסך קבוצות לימוד','err');return}
+  const m=modal(`<h3>↗ העברה לפרטני</h3><p class="small muted">${esc(stuName(sid))} · ${esc(subj)}${req?' · לבקשת '+esc(req.by||''):''}</p>
+   <label class="fld full"><span>לאיזו קבוצה פרטנית</span><select id="mvG">${T.map(prtGOpt).join('')}</select></label><div class="small" id="mvN" style="margin-top:4px;color:#b42318"></div>
+   ${req?'<label class="fld full" style="margin-top:8px"><span>כמה מילים למורה (לא חובה)</span><input id="mvX"></label>':''}
+   <p class="small muted">ההעברה היא מהיום. הציונים שכבר יש לו נשארים שלו.</p>
+   <div class="btnrow"><button class="btn pri" id="mvGo">העבר</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  const note=()=>{const g=grpById($('#mvG',m).value),o=g&&prtTeachers().find(x=>x.t===(g.t||''));$('#mvN',m).textContent=o&&!o.S.has(sid)&&o.n+1>o.lim?'אחרי ההעברה יהיו אצל '+gTea(g)+' '+(o.n+1)+' בחורים, מעל התקן של '+o.lim+'. צריך יהיה להגיש בקשה לתקן נוסף.':''};
+  $('#mvG',m).onchange=note;note();
+  $('#mvGo',m).onclick=async()=>{const go=$('#mvGo',m);if(go._b)return;go._b=1;try{const to=$('#mvG',m).value;if(!await prtMove(sid,subj,to))return;
+    if(req){LASTCOL='tasks';await W(upd('tasks',req.id,{st:'y',g2:to,dBy:myName()||'',dAt:Date.now(),dX:($('#mvX',m)?$('#mvX',m).value.trim():'')}),false)}closeEl(m)}finally{go._b=0}}}
+ACT.prtOk=el=>{const t=prtReqs().find(x=>x.id===el.dataset.id);if(t)prtMoveModal(t.sid,t.subj||(grpById(t.g)||{}).subj||'',t)};
+ACT.prtMv=el=>prtMoveModal(el.dataset.sid,el.dataset.subj,null);
+ACT.prtNo=el=>{const t=prtReqs().find(x=>x.id===el.dataset.id);if(!t||!canStudyA())return;
+  const m=modal(`<h3>לא עכשיו</h3><p class="small muted">${esc(stuName(t.sid))} · ${esc(t.subj||'')} · לבקשת ${esc(t.by||'')}</p><label class="fld full"><span>כמה מילים למורה (לא חובה)</span><input id="noX" placeholder="למשל: נבדוק שוב אחרי המבחן הבא"></label>
+   <div class="btnrow"><button class="btn pri" id="noGo">שמור</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  $('#noGo',m).onclick=async()=>{LASTCOL='tasks';NEXTLOG='בקשה לפרטני לא אושרה כרגע: '+stuName(t.sid)+' ('+(t.subj||'')+')';if(await W(upd('tasks',t.id,{st:'n',dBy:myName()||'',dAt:Date.now(),dX:$('#noX',m).value.trim()}),'נשמר ✓ המורה יראה את התשובה'))closeEl(m)}};
+/* back to the big class: the regular groups of that subject for his shiur */
+function prtBackModal(sid,g){if(!canStudyA())return;const c=(stuById(sid)||{}).cls,T=grpList().filter(x=>x.subj===g.subj&&(x.kind||'l')==='l'&&!isPrt(x)&&!x.ex&&!x.link&&!x.all&&(x.cls||[]).includes(c));
+  if(!T.length){toast('לא נמצאה קבוצה רגילה ב'+g.subj+' לשיעור '+c+' שאפשר להעביר אליה (קבוצה של "כל השיעור" צריך לשנות קודם ל"רשימה")','err');return}
+  const m=modal(`<h3>↩ חזרה לכיתה הגדולה</h3><p class="small muted">${esc(stuName(sid))} · ${esc(g.subj)} · עכשיו אצל ${esc(gTea(g))}</p><label class="fld full"><span>לאיזו קבוצה</span><select id="bkG">${T.map(x=>`<option value="${esc(x.id)}">${esc(gTea(x)+' · '+gCls(x))}</option>`).join('')}</select></label>
+   <p class="small muted">ההעברה היא מהיום. מה שנרשם עליו בפרטני (מי משלם, משימות) נשמר.</p><div class="btnrow"><button class="btn pri" id="bkGo">העבר</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  $('#bkGo',m).onclick=async()=>{const go=$('#bkGo',m);if(go._b)return;go._b=1;try{if(await gMove(sid,g.id,$('#bkG',m).value))closeEl(m)}finally{go._b=0}}}
+/* one more post for a rabbi who passed the post */
+ACT.prtQ=async el=>{if(!canStudyA())return;const t=el.dataset.t,v=el.dataset.v;LASTCOL='tasks';
+  if(v==='o'){NEXTLOG='הוגשה בקשה לתקן נוסף: '+teaName(t);return W(put('tasks','prk_'+t,{y:activeY(),k:'prk',t,at:Date.now(),by:myName()||'',st:'o'}),'נרשם שהוגשה בקשה ✓')}
+  if(v==='y'){NEXTLOG='אושר תקן נוסף: '+teaName(t);return W(upd('tasks','prk_'+t,{st:'y',yAt:Date.now(),yBy:myName()||''}),'נרשם שהתקן אושר ✓')}
+  NEXTLOG='בוטל רישום הבקשה לתקן נוסף: '+teaName(t);return W(upd('tasks','prk_'+t,{st:'x'}),'בוטל ✓')};
+ACT.prtTdDone=el=>{LASTCOL='tasks';NEXTLOG='משימת פרטני בוצעה: '+stuName(el.dataset.sid);W(upd('tasks','prs_'+el.dataset.sid,{['td.'+el.dataset.id+'.dn']:Date.now(),['td.'+el.dataset.id+'.dnBy']:myName()||''}),'סומן כבוצע ✓')};
+/* the window of one student in pratani: who pays, tasks, grades */
+ACT.prtStu=el=>{if(!prtCan())return;const sid=el.dataset.sid,s=stuById(sid);if(!s)return;const d=today(),w=canStudyA(),G=prtGrps().filter(g=>gMem(g,d).includes(sid)),g0=G.find(g=>g.id===el.dataset.g)||G[0],r=prtRec(sid)||{};
+  const TD=Object.entries(r.td||{}).map(([id,x])=>Object.assign({id},x)).sort((a,b)=>(a.dn?1:0)-(b.dn?1:0)||String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  const m=modal(`<h3>${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}${G.length?' · '+G.map(g=>esc(g.subj+' אצל '+gTea(g)+' ('+prtSince(g,sid)+')')).join(' · '):' · לא משובץ כרגע בקבוצה פרטנית'}</p>
+   <div class="psec"><b>מי משלם על הפרטני</b><div class="frm" style="margin-top:6px"><label class="fld"><span>משלם</span><select id="prP" ${w?'':'disabled'}><option value="">לא הוגדר</option>${Object.entries(PAYN).map(([k,t])=>`<option value="${k}" ${r.pay===k?'selected':''}>${t}</option>`).join('')}</select></label>
+     <label class="fld"><span>סכום לחודש (₪)</span><input type="number" id="prA" min="0" step="10" inputmode="numeric" value="${r.amt!=null?esc(r.amt):''}" ${w?'':'disabled'}></label>
+     <label class="fld" id="prPPw"><span>מתוכו ההורים (₪)</span><input type="number" id="prPP" min="0" step="10" inputmode="numeric" value="${r.pp!=null?esc(r.pp):''}" ${w?'':'disabled'}></label>
+     <label class="fld full"><span>הערה</span><input id="prN" value="${esc(r.note||'')}" ${w?'':'disabled'}></label></div>${w?'<div class="btnrow" style="justify-content:flex-start"><button class="btn sm pri" id="prSv">שמור</button></div>':''}</div>
+   <div class="psec"><b>משימות</b>${TD.length?`<div class="tl" style="margin-top:6px">${TD.map(x=>`<div class="it apr" style="${x.dn?'opacity:.55':''}"><div style="flex:1;min-width:150px"><b>${esc(PTDN[x.tp]||PTDN.oth)}</b>${x.x?' · '+esc(x.x):''}<div class="small muted">${x.dn?'בוצע · '+esc(x.dnBy||'')+' · '+esc(hW(iso(new Date(x.dn)))):(x.due?'עד '+esc(hW(x.due)):'בלי תאריך')+' · '+esc(x.by||'')}</div></div>${!x.dn&&w?`<button class="btn sm" data-td="${esc(x.id)}">✓ בוצע</button>`:''}</div>`).join('')}</div>`:'<div class="small muted" style="margin-top:4px">אין משימות.</div>'}
+     ${w?`<div class="chips" id="prTp" style="margin-top:8px">${Object.entries(PTDN).map(([k,t],i)=>`<button type="button" class="chip ${i?'':'on'}" data-tp="${k}">${t}</button>`).join('')}</div><input id="prTx" placeholder="פרטים (לא חובה)" style="margin-top:6px"><div class="bar" style="margin-top:6px;gap:8px;align-items:center"><span class="small">עד תאריך:</span>${dIn('prTd','')}<button class="btn sm pri" id="prTa">＋ הוסף משימה</button></div>`:''}</div>
+   <div class="psec"><b>ציונים</b>${G.length?G.map(g=>`<div style="margin-top:6px"><span class="small muted">${esc(g.subj)} · ${esc(gTea(g))} · ${esc(prtMkTxt(prtMarks(g,sid)))} ב־${prtCfg().days} הימים האחרונים</span>${prtGrTable(g,sid)}</div>`).join(''):'<div class="small muted">—</div>'}
+     <div class="btnrow" style="justify-content:flex-start"><button class="btn sm" id="prAll">📊 כל הציונים שלו בכל הקבוצות</button></div></div>
+   <div class="btnrow">${w&&g0?'<button class="btn" id="prBk">↩ להחזיר לכיתה הגדולה</button>':''}<button class="btn" data-close>סגור</button></div>`);
+  const sy=()=>{const x=$('#prPPw',m);if(x)x.style.display=$('#prP',m).value==='s'?'':'none'};$('#prP',m).onchange=sy;sy();
+  const again=()=>{closeEl(m);setTimeout(()=>ACT.prtStu({dataset:{sid,g:g0?g0.id:''}}),350)};
+  if($('#prSv',m))$('#prSv',m).onclick=async()=>{const pay=$('#prP',m).value,a=$('#prA',m).value,pp=$('#prPP',m).value;if(pay==='s'&&+pp>+a){toast('החלק של ההורים גדול מהסכום כולו','err');return}
+    NEXTLOG='פרטני, עודכן מי משלם: '+s.name;await prtSave(sid,{pay,amt:a===''?null:+a,pp:pay==='s'&&pp!==''?+pp:null,note:$('#prN',m).value.trim()},'נשמר ✓')};
+  let tp='par';m.querySelectorAll('#prTp [data-tp]').forEach(b=>b.onclick=()=>{tp=b.dataset.tp;m.querySelectorAll('#prTp [data-tp]').forEach(z=>z.classList.toggle('on',z===b))});
+  if($('#prTa',m))$('#prTa',m).onclick=async()=>{const b=$('#prTa',m);if(b._b)return;b._b=1;try{const id=uid();NEXTLOG='פרטני, משימה חדשה: '+s.name+' · '+PTDN[tp];
+    if(await prtSave(sid,{['td.'+id]:{tp,x:$('#prTx',m).value.trim(),due:$('#prTd',m).value||'',at:Date.now(),by:myName()||''}},'המשימה נוספה ✓'))again()}finally{b._b=0}};
+  m.querySelectorAll('[data-td]').forEach(b=>b.onclick=async()=>{LASTCOL='tasks';NEXTLOG='משימת פרטני בוצעה: '+s.name;if(await W(upd('tasks','prs_'+sid,{['td.'+b.dataset.td+'.dn']:Date.now(),['td.'+b.dataset.td+'.dnBy']:myName()||''}),'סומן כבוצע ✓'))again()});
+  $('#prAll',m).onclick=()=>ACT.prtGr({dataset:{sid,t:''}});
+  if($('#prBk',m))$('#prBk',m).onclick=()=>{closeEl(m);prtBackModal(sid,g0)}};
+/* the rules of the search */
+ACT.prtSet=()=>{if(!canStudyA())return;const C=prtCfg(),n=(id,v,w)=>`<input type="number" id="${id}" value="${v}" min="0" inputmode="numeric" style="width:${w||64}px;display:inline-block;text-align:center">`;
+  const m=modal(`<h3>⚙ כללי האיתור והתקן</h3>
+   <p style="line-height:2.3"><b>מתאים לכיתה הגדולה:</b> ממוצע ${n('cU',C.up)} ומעלה ב־${n('cN',C.n,52)} המבחנים האחרונים, ולא יותר מ־${n('cD',C.dis,52)} הפרעות ב־${n('cY',C.days,60)} הימים האחרונים.</p>
+   <p style="line-height:2.3"><b>כדאי פרטני:</b> ממוצע מתחת ל־${n('cL',C.dn)} באותם מבחנים.</p>
+   <p style="line-height:2.3"><b>תקן:</b> עד ${n('cM',C.max,52)} בחורים לכל רב פרטני.</p>
+   <p class="small muted">3 הצטיינויות ומעלה באותם ימים מורידות את הסף לכיתה הגדולה ב־5 נקודות. 3 הפרעות ומעלה מעלות את הסף לפרטני ב־5 נקודות. נבדק רק מי שיש לו לפחות שני ציונים.</p>
+   <div class="btnrow"><button class="btn pri" id="cSv">שמור</button><button class="btn" data-close>ביטול</button></div>`,'sm');
+  $('#cSv',m).onclick=async()=>{const g=id=>Math.max(0,Math.round(+$('#'+id,m).value||0)),d={up:Math.min(100,g('cU')),dn:Math.min(100,g('cL')),n:Math.max(2,g('cN')),dis:g('cD'),days:Math.max(1,g('cY')),max:Math.max(1,g('cM'))};
+    if(d.dn>=d.up){toast('הסף לפרטני צריך להיות נמוך מהסף לכיתה הגדולה','err');return}
+    NEXTLOG='עודכנו כללי האיתור של הפרטני';if(await W(S.scfg?upd('studycfg','main',{prt:d}):put('studycfg','main',{subjects:subjList().map(z=>({n:z.n,a:z.a||[],t:z.t||{}})),prt:d}),'נשמר ✓'))closeEl(m)}};
+ACT.prtX=()=>{const d=today(),C=prtCfg(),A=[['רב','מקצוע','שיעור','בחור','מאז','משלם','סכום לחודש','מתוכו ההורים','הערה','ממוצע '+C.n+' מבחנים אחרונים','הפרעות ב־'+C.days+' ימים','הצטיינויות ב־'+C.days+' ימים','משימות פתוחות']];
+  prtTeachers().forEach(o=>o.G.forEach(g=>gMem(g,d).forEach(sid=>{const s=prtLive(sid);if(!s)return;const r=prtRec(sid)||{},a=prtAvg(g,sid,C.n),k=prtMarks(g,sid);
+    A.push([teaName(o.t)||'',g.subj,s.cls||'',s.name,prtSince(g,sid),r.pay?PAYN[r.pay]:'',r.amt!=null?r.amt:'',r.pay==='s'&&r.pp!=null?r.pp:'',r.note||'',a.avg!=null?a.avg:'',k.dis,k.exc,Object.values(r.td||{}).filter(x=>x&&!x.dn).length])})));
+  const B=[['בחור','שיעור','משימה','פרטים','עד תאריך','נפתחה על ידי','בוצע','בוצע על ידי']];taskAll().filter(t=>t.k==='prs').forEach(r=>{const s=stuById(r.sid)||{};Object.values(r.td||{}).forEach(x=>{if(x)B.push([s.name||stuName(r.sid),s.cls||'',PTDN[x.tp]||PTDN.oth,x.x||'',x.due?hW(x.due):'',x.by||'',x.dn?hW(iso(new Date(x.dn))):'',x.dnBy||''])})});
+  const R=[['תאריך','בחור','שיעור','מקצוע','המורה שביקש','למה','מצב','תשובה','ענה']];prtReqs().sort((a,b)=>a.at-b.at).forEach(t=>{const s=stuById(t.sid)||{};R.push([hW(iso(new Date(t.at))),s.name||stuName(t.sid),s.cls||'',t.subj||'',t.by||'',t.x||'',t.st==='o'?'ממתינה':t.st==='y'?'אושרה':'לא עכשיו',t.dX||'',t.dBy||''])});
+  xlsxSave([{name:'בחורים בפרטני',rows:A},{name:'משימות',rows:B},{name:'בקשות מורים',rows:R}],'פרטני-'+d+'.xlsx')};
+function vPrt(){if(!prtCan())return '<div class="empty">המסך הזה מיועד למנהל הלימודים.</div>';
+  const T=prtTeachers(),C=prtCfg(),w=canStudyA(),d=today(),req=prtReqCard();
+  const head=`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">פרטני ${typeof hlp==='function'?hlp('prt'):''}</h3>${T.length?'<button class="btn sm" data-act="prtX">⬇ אקסל</button>':''}</div>`;
+  if(!T.length)return head+`<p class="small" style="margin:8px 0 0">עוד לא סומנה אף קבוצה פרטנית. במסך <b>הגדרות ← קבוצות לימוד</b> פותחים את הקבוצה הקטנה ומסמנים "קבוצה פרטנית". אחרי זה היא תופיע כאן עם הבחורים שלה.</p></div>`+req;
+  const M=prtMoney(),F=prtFind(),TD=prtTodos(),upS=new Set(F.up.map(x=>x.g.id+'|'+x.s.id));
+  const sum=`<div class="small" style="margin-top:6px">${T.length===1?'רב אחד':T.length+' רבנים'} · ${M.n===1?'בחור אחד':M.n+' בחורים'} · עלות לחודש: ההורים <b>${nis(M.p)}</b>, הישיבה <b>${nis(M.y)}</b>${M.un?` · <span style="color:var(--wait)">ל־${M.un===1?'בחור אחד':M.un+' בחורים'} לא הוגדר מי משלם</span>`:''}</div></div>`;
+  const tch=T.map(o=>{const R=o.G.flatMap(g=>gMem(g,d).map(sid=>({g,s:prtLive(sid)}))).filter(x=>x.s).sort((a,b)=>String(a.s.name).localeCompare(String(b.s.name),'he'));
+    const q=o.q,qs=q&&q.st==='y'?`<div class="small" style="color:#1a7f37">תקן נוסף אושר${q.yAt?' · '+esc(hW(iso(new Date(q.yAt)))):''}</div>`
+      :q?`<div class="small" style="color:var(--wait)">בקשה לתקן נוסף הוגשה · ${esc(hW(iso(new Date(q.at))))} · ${esc(q.by||'')} ${w?`<button class="btn sm" data-act="prtQ" data-t="${esc(o.t)}" data-v="y">התקן אושר</button><button class="btn sm" data-act="prtQ" data-t="${esc(o.t)}" data-v="x">ביטול</button>`:''}</div>`
+      :o.over?`<div class="small" style="color:#b42318"><b>מעל התקן.</b> צריך להגיש בקשה לתקן נוסף. ${w?`<button class="btn sm" data-act="prtQ" data-t="${esc(o.t)}" data-v="o">סמן שהוגשה בקשה</button>`:''}</div>`:'';
+    return `<div class="card"><div class="bar" style="justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">${esc(teaName(o.t)||'בלי רב')}</h3><span class="chip" style="margin:0;font-weight:700;${o.over?'border-color:#b42318;color:#b42318':''}">${o.n} מתוך ${o.lim}</span></div>
+     <div class="small muted">${esc([...new Set(o.G.map(g=>g.subj+' · '+gCls(g)))].join(' | '))}</div>${qs}
+     <div class="tl" style="margin-top:6px">${R.length?R.map(({g,s})=>{const r=prtRec(s.id),a=prtAvg(g,s.id,C.n),nt=Object.values((r&&r.td)||{}).filter(x=>x&&!x.dn).length;
+       return `<div class="it apr clk" data-act="prtStu" data-sid="${esc(s.id)}" data-g="${esc(g.id)}" style="cursor:pointer"><div style="flex:1;min-width:170px"><b>${esc(s.name)}</b> <span class="small muted">שיעור ${esc(s.cls||'')}${o.G.length>1?' · '+esc(g.subj):''} · ${esc(prtSince(g,s.id))}</span><div class="small muted">${esc(prtPayTxt(r))}${a.avg!=null?' · ממוצע '+a.avg:''}</div></div>
+        <span class="small" style="text-align:left">${nt?`<span style="color:var(--wait);font-weight:700">📌 ${nt===1?'משימה':nt+' משימות'}</span><br>`:''}${upS.has(g.id+'|'+s.id)?'<span style="color:#1a7f37;font-weight:700">↩ אולי לכיתה הגדולה</span>':''}</span></div>`}).join(''):'<div class="small muted">אין בחורים בקבוצה.</div>'}</div></div>`}).join('');
+  const tdc=TD.length?`<div class="card"><h3>📌 משימות פתוחות (${TD.length})</h3><div class="tl">${TD.map(x=>{const s=stuById(x.sid)||{},late=x.due&&x.due<d;return `<div class="it apr"><div style="flex:1;min-width:170px;cursor:pointer" data-act="prtStu" data-sid="${esc(x.sid)}"><b>${esc(PTDN[x.tp]||PTDN.oth)}</b> · ${esc(s.name||'')}${x.x?' · '+esc(x.x):''}<div class="small" style="${late?'color:#b42318;font-weight:700':'color:#6b7686'}">${x.due?(late?'עבר הזמן: ':'עד ')+esc(hW(x.due)):'בלי תאריך'}</div></div>${w?`<button class="btn sm" data-act="prtTdDone" data-sid="${esc(x.sid)}" data-id="${esc(x.id)}">✓ בוצע</button>`:''}</div>`}).join('')}</div></div>`:'';
+  const fr=(x,dn)=>`<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(x.s.name)}</b> <span class="small muted">שיעור ${esc(x.s.cls||'')} · ${esc(x.g.subj)} · ${esc(gTea(x.g))}</span><div class="small muted">ממוצע <b>${x.a.avg}</b> ב־${x.a.n===1?'מבחן אחד':x.a.n+' מבחנים'} · ${esc(prtMkTxt(x.m))}${dn&&x.req?' · <b>המורה כבר שלח בקשה</b>':''}</div></div>
+    ${dn?`<button class="btn sm" data-act="prtGr" data-sid="${esc(x.s.id)}" data-t="${esc(x.g.t||'')}">📊 ציונים</button>${w?`<button class="btn sm" data-act="prtMv" data-sid="${esc(x.s.id)}" data-subj="${esc(x.g.subj)}">↗ לפרטני</button>`:''}`:`<button class="btn sm" data-act="prtStu" data-sid="${esc(x.s.id)}" data-g="${esc(x.g.id)}">פרטים</button>`}</div>`;
+  const find=`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔎 איתור לפי הנתונים</h3>${w?'<button class="btn sm" data-act="prtSet">⚙ כללי האיתור</button>':''}</div>
+    <div class="small muted" style="margin-top:4px">לפי הציונים ב־${C.n} המבחנים האחרונים, וההפרעות וההצטיינויות בשיעורים ב־${C.days} הימים האחרונים. זו הצעה לבדיקה, ושום דבר לא עובר לבד.</div>
+    <div class="dsub">↩ אולי מתאימים לחזור לכיתה הגדולה (${F.up.length})</div>${F.up.length?`<div class="tl">${F.up.map(x=>fr(x,0)).join('')}</div>`:`<div class="small muted">אין כרגע. הכלל: ממוצע ${C.up} ומעלה, ולא יותר מ־${C.dis} הפרעות.</div>`}
+    <div class="dsub">↗ אולי כדאי פרטני (${F.dn.length})</div>${F.dn.length?`<div class="tl">${F.dn.map(x=>fr(x,1)).join('')}</div>`:`<div class="small muted">אין כרגע. הכלל: ממוצע מתחת ל־${C.dn}, במקצוע שיש בו קבוצה פרטנית לשיעור של הבחור.</div>`}</div>`;
+  return head+sum+req+tch+tdc+find}
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
@@ -4361,12 +4544,12 @@ ACT.tkDone=el=>{LASTCOL='tasks';W(upd('tasks',el.dataset.id,{st:'d',dBy:myName()
 /* clicking a student's name in a lesson */
 ACT.lStu=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid,s=stuById(sid);if(!l||!s)return;const v=((ATT(l.key)||{}).s||{})[sid]||{},me=myTid();
   const G=grpList().filter(g=>gMem(g).includes(sid)).sort((a,b)=>gSubjOrder(a.subj)-gSubjOrder(b.subj)),mash=lCanEdit(l)&&(studyAll()||l.m===me);
-  const m=modal(`<h3>${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}</p>${G.length?`<div class="small" style="margin-bottom:10px">${G.map(g=>`<div>${esc(g.subj)}: ${esc(gTea(g))}</div>`).join('')}</div>`:''}
-   <div class="stm">${l.g&&canTeach()?'<button class="btn" id="sQ">🔁 לא אמור להיות בקבוצה הזו · שלח לבירור</button>':''}${canTeach()&&l.d===today()?'<button class="btn" id="sP">🙋 לקחתי אותו אליי</button>':''}
+  const m=modal(`<h3>${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}</p>${G.length?`<div class="small" style="margin-bottom:10px">${G.map(g=>`<div>${esc(g.subj)}: ${esc(gTea(g))}</div>`).join('')}</div>`:''}${prtReqLine(sid)}
+   <div class="stm">${l.g&&canTeach()?'<button class="btn" id="sQ">🔁 לא אמור להיות בקבוצה הזו · שלח לבירור</button>':''}${canTeach()&&prtAskOk(l,sid)?'<button class="btn" id="sR">↗ כדאי פרטני · בקשה למנהל הלימודים</button>':''}${canTeach()&&l.d===today()?'<button class="btn" id="sP">🙋 לקחתי אותו אליי</button>':''}
     ${mash&&v.k==='a'?'<button class="btn" id="sM">טיפול משגיח: באישור או נמצא</button>':''}${studyAll()&&canTeach()?'<button class="btn" id="sX">🏠 יציאה באישור</button>':''}${l.act&&studyAll()&&canTeach()?`<button class="btn" id="sS">📌 אישור קבוע ל${esc(l.subj)}${stdAny(l.subj,sid)?': עריכה או ביטול':''}</button>`:''}${canTeach()?'<button class="btn" id="sE">📝 פתיחת אירוע</button>':''}${typeof modOk==='function'&&modOk('late')&&typeof ACT.openStu==='function'?'<button class="btn" id="sC">👤 הכרטיס של הבחור</button>':''}</div>
    <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
   const on=(id,f)=>{const b=$('#'+id,m);if(b)b.onclick=()=>{closeEl(m);f()}};
-  on('sQ',()=>grpAsk(l,sid));on('sP',()=>ACT.plNew({dataset:{sid}}));on('sM',()=>mashModal(l,sid));on('sE',()=>evtModal(sid,l));on('sX',()=>exitModal({sid}));on('sS',()=>{const x=stdAny(l.subj,sid);stdModal(x?{x}:{sid,sj:l.subj})});on('sC',()=>ACT.openStu({dataset:{id:sid}}))};
+  on('sQ',()=>grpAsk(l,sid));on('sR',()=>prtAsk(l,sid));on('sP',()=>ACT.plNew({dataset:{sid}}));on('sM',()=>mashModal(l,sid));on('sE',()=>evtModal(sid,l));on('sX',()=>exitModal({sid}));on('sS',()=>{const x=stdAny(l.subj,sid);stdModal(x?{x}:{sid,sj:l.subj})});on('sC',()=>ACT.openStu({dataset:{id:sid}}))};
 
 /* the evaluation sheet: what changed after it was sent or printed */
 function shChg(s){const at=shSentAt(s.id);if(!at)return '';const ms=Date.parse(at),P=shCfg(),parts=[];
@@ -5031,6 +5214,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
    <div class="card dc"><h3>ציונים: מי הזין לאחרונה</h3>${GR.length?GR.slice(0,6).map(o=>row(`<b>${esc(o.tn)}</b><div class="small muted">${esc([...o.sub].slice(0,2).join(' · '))}${o.sub.size>2?' ועוד':''}</div>`,`${o.n} ציונים<br>${esc(dAgo(o.last))}`)).join('')+more(GR,6):'<div class="muted small">לא הוזנו ציונים בשבוע האחרון.</div>'}
      ${NG.length?`<div class="dsub">מבחנים שעברו ועדיין אין בהם ציונים (${NG.length})</div>${NG.slice(0,4).map(x=>row(esc(x.e.subj)+' · שיעור '+esc(x.c),esc(hW(x.e.date)),`data-act="dGr" data-c="${esc(x.c)}" data-s="${esc(x.e.subj)}"`)).join('')}${more(NG,4)}`:''}</div>
    <div class="card dc"><h3>חיסורים ואיחורים בשבוע האחרון</h3>${ST.length?ST.slice(0,7).map(x=>row(`${esc(stN(x.sid))} <span class="muted small">${esc(stC(x.sid))}</span>`,[x.ab?x.ab+' חיס׳':'',x.lt?x.lt+' איח׳':''].filter(Boolean).join(' · '))).join('')+more(ST,7)+`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dStu">לדוח הנוכחות המלא</button></div>`:'<div class="dok">✓ לא נרשמו חיסורים או איחורים השבוע</div>'}</div>
+   ${prtReqCard()}
    ${dExcCard(R)}
    ${typeof dormSumCard==='function'?dormSumCard():''}
    <div class="card dc"><h3>בשבוע הקרוב</h3>${EX.length||CA.length?`${CA.slice(0,3).map(e=>row('📅 '+esc(e.n),esc(hW(e.d)))).join('')}${EX.slice(0,6).map(e=>row(`📝 ${esc(e.subj)} <span class="muted small">${esc((e.cls||[]).join(', ')||'כל השיעורים')}</span>`,esc(hW(e.date)))).join('')}${more(EX,6)}`:'<div class="muted small">אין מבחנים או אירועים בשבוע הקרוב.</div>'}</div>
@@ -5935,6 +6119,7 @@ function alerts(){
   if(modLv('study')>=1){const fut=S.exams.filter(e=>e.date>=t),sw=canStudyA(),tw=canStudyW()&&!sw&&!studyAll(),me=myTid(),mineEC=(e,c)=>grpList().some(g=>g.t===me&&g.subj===e.subj&&(g.cls||[]).includes(c));
     if(typeof attPend==='function'){const an=absNow().length;if(an)add('warn','study',(an===1?'בחור אחד חסר':an+' בחורים חסרים')+' עכשיו בשיעורים שבאחריותך','my');
       if(studyAdm()){const tk=taskAll().filter(x=>x.k==='grp'&&x.st==='o').length;if(tk)add('warn','study',tk+(tk===1?' בקשה':' בקשות')+' לבירור שיבוץ מהמורים','my','tk')}
+      if(prtCan()){const pq=prtReqs().filter(x=>x.st==='o').length;if(pq)add('warn','study',pq+(pq===1?' בקשה של מורה':' בקשות של מורים')+' להעביר בחור לפרטני','prt','pq');const ov=prtTeachers().filter(o=>o.over&&!o.q);if(ov.length)add('warn','study','מעל התקן בפרטני: '+ov.map(o=>teaName(o.t)+' ('+o.n+' מתוך '+o.lim+')').join(', ')+'. צריך להגיש בקשה לתקן נוסף','prt');const lt=prtTodos().filter(x=>x.due&&x.due<t).length;if(lt)add('info','study',lt+(lt===1?' משימת פרטני':' משימות פרטני')+' שעבר זמנן','prt')}
       if(studyAdm()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my','pg')}
       if(typeof exPartial==='function'){const tid=typeof myTid==='function'?myTid():'',PX=exPartial().filter(x=>studyAdm()||(tid&&x.g&&x.g.t===tid));
         PX.forEach(x=>add(x.low?'warn':'info','study',(x.low?'רק ':'')+x.n+' מתוך '+x.size+' בחורים'+(x.g?' בקבוצה של '+(typeof gTea==='function'?gTea(x.g):''):'')+' קיבלו ציון במבחן '+x.e.subj+' לשיעור '+x.c+(x.e.date?' ('+hW(x.e.date)+')':'')+'. מי שאין לו ציון יקבל 0 בגיליון','grades:'+x.c+'|'+x.e.subj+(x.g?'|'+x.g.id:'')))}
@@ -7205,6 +7390,10 @@ const HELP={
   h:['בוחרים איזה סדר להקדים.','שעת ההתחלה היא השעה עכשיו, ואפשר לשנות אותה. שעת הסיום מחושבת לפי אורך הסדר, ואפשר לשנות גם אותה.','בוחרים או כותבים סיבה.','בוחרים מה קורה עם שאר הסדרים: נשארים כרגיל, כל מה שאחריו מתבטל, או רק סדרים מסוימים.','לוחצים "שמור ופתח נוכחות".'],
   n:'הנוכחות של הסדר נפתחת מיד. בסדר שיש בו כמה קבוצות, כל מורה רואה את השיעור שלו בשעה החדשה.',
   x:['איחורים וחיסורים נרשמים לפי השעה החדשה, וכך הם מופיעים בדוחות ובטיפול מול המנהל.','בסדר שבוטל לא נדרשת נוכחות, הוא לא נספר בדוחות, ואין עליו תזכורת.','סדרי הפנימיה לא משתנים.','"ביטול השינוי" בראש מסך הנוכחות מחזיר הכול לזמן הרגיל.']},
+ prt:{t:'פרטני',w:'מעקב אחרי הקבוצות הפרטניות: רב עם מעט בחורים שצריכים יותר עזרה. קבוצה מופיעה כאן אחרי שמסמנים בה "קבוצה פרטנית" בחלון של הקבוצה, במסך קבוצות לימוד.',
+  h:['בקשות: מורה שולח בקשה מהחלון של הבחור בשיעור. "📊 ציונים" מראה את כל הציונים של הבחור אצל אותו רב מתחילת השנה. "לאשר ולהעביר" מעביר אותו מהיום לקבוצה הפרטנית שבוחרים.','לכל רב מופיע כמה בחורים יש לו מתוך התקן. מעל התקן מסמנים שהוגשה בקשה לתקן נוסף, ואחר כך שהתקן אושר.','לחיצה על בחור פותחת את החלון שלו: מי משלם וכמה, משימות (לדבר עם ההורים, לדבר עם הבחור), והציונים.','"איתור לפי הנתונים" מציע בחורים שאולי מתאימים לחזור לכיתה הגדולה, או לעבור לפרטני. את הכללים משנים ב־"כללי האיתור".'],
+  n:'אחרי העברה כדאי לפתוח את הבחור ולמלא מי משלם, ולהוסיף משימה לדבר עם ההורים.',
+  x:['המסך מוצג רק למנהל הלימודים ולבעלים.','האיתור הוא הצעה לבדיקה. שום בחור לא עובר לבד.','"⬇ אקסל" מוריד את הבחורים, המשימות והבקשות.']},
  pg:{t:'אישורי יציאה מפגישונים',w:'חיבור שבו כל אישור יציאה שמגיע במייל מפגישונים נכנס לאפליקציה לבד. הבחור מופיע מראש "באישור" בכל שיעור שבטווח.',
   h:['"צור את החיבור": נוצר משתמש מערכת שיכול רק לכתוב אישורים, ולא לקרוא שום דבר אחר.','"הסקריפט והוראות ההתקנה": מתקינים פעם אחת את הסקריפט בחשבון הגוגל שמקבל את המיילים.','למטה מופיע מתי הסקריפט רץ לאחרונה, והאישורים האחרונים שהגיעו.'],
   n:'אישור שהשם בו לא זוהה: בוחרים את הבחור במסך הנוכחות.',
