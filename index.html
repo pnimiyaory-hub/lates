@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="21.12 14:38">
+<head><meta name="app-build" content="23.12 09:49">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1417,7 +1417,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 21.12 14:38</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 23.12 09:49</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4253,14 +4253,19 @@ function chipsOne(box,inp){box.querySelectorAll('[data-w]').forEach(b=>b.onclick
 ACT.plNew=el=>{if(!canTeach())return;const pre=el&&el.dataset&&el.dataset.sid,A=S.students.filter(s=>s.active!==false).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'he')||String(a.name).localeCompare(String(b.name),'he')),cl=CFG().classes,mine=new Set(myPulls().map(p=>p.sid));
   const m=modal(`<h3>🙋 לקחת בחורים אליי</h3><p class="small muted">בשיעור, בסדר או בתפילה שהם אמורים להיות בהם יופיע שהם אצלך, באישור. כשתשחרר אותם, יהיו להם 5 דקות לחזור לפני שנספר איחור.</p>
    <input id="pQ" placeholder="חיפוש בחור" autocomplete="off" style="margin-bottom:6px"><div class="bar" style="margin-bottom:6px">${['',...cl].map(c=>`<button class="btn sm ${c?'':'pri'}" data-pc="${esc(c)}">${c?'שיעור '+esc(c):'כולם'}</button>`).join('')}</div>
+   <div class="bar" style="margin-bottom:6px"><button class="btn sm" id="pAll" type="button"></button></div>
    <div id="pL" class="pll">${A.map(s=>`<label class="pli" data-k="${esc(nmKey(s.name))}" data-c="${esc(s.cls||'')}"><input type="checkbox" value="${s.id}" ${s.id===pre?'checked':''} ${mine.has(s.id)?'disabled':''}> <span>${esc(s.name)}</span> <span class="small muted">${esc(s.cls||'')}${mine.has(s.id)?' · כבר אצלך':''}</span></label>`).join('')}</div>
    <div class="small" style="margin:10px 0 4px"><b>למה</b> (לא חובה)</div><div class="chips" id="pW">${PWHY.map(t=>`<button class="chip" data-w="${esc(t)}">${esc(t)}</button>`).join('')}</div>
    <input id="pX" placeholder="או כמה מילים משלך" style="margin-top:6px" autocomplete="off">
    <div class="btnrow"><button class="btn pri" id="pGo"></button><button class="btn" data-close>ביטול</button></div>`,'sm');
-  const L=$('#pL',m),q=$('#pQ',m),go=$('#pGo',m);let fc='';
-  const flt=()=>{const k=nmKey(q.value);L.querySelectorAll('.pli').forEach(x=>x.hidden=(!!k&&!x.dataset.k.includes(k))||(!!fc&&x.dataset.c!==fc))};
-  const cnt=()=>{const n=L.querySelectorAll('input:checked').length;go.disabled=!n;go.textContent=n?'לקחתי '+(n===1?'בחור אחד':n+' בחורים'):'בחר בחורים'};
-  q.oninput=flt;m.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{fc=b.dataset.pc;m.querySelectorAll('[data-pc]').forEach(z=>z.classList.toggle('pri',z===b));flt()});L.addEventListener('change',cnt);cnt();chipsOne($('#pW',m),$('#pX',m));
+  const L=$('#pL',m),q=$('#pQ',m),go=$('#pGo',m),allB=$('#pAll',m),fc=new Set();
+  /* one press marks everyone that is shown now (after the search and the chosen shiurim), and a second press takes the marks off; a few shiurim can be chosen together */
+  const vis=()=>[...L.querySelectorAll('.pli')].filter(x=>!x.hidden).map(x=>x.querySelector('input')).filter(i=>!i.disabled);
+  const upAll=()=>{const B=vis(),on=B.length>0&&B.every(i=>i.checked);allB.hidden=!B.length;allB.dataset.on=on?'1':'';allB.textContent=on?'לבטל את הסימון של כולם':'✓ לסמן את כל '+(nmKey(q.value)?'המוצגים':fc.size?'שיעור '+[...fc].sort((a,b)=>a.localeCompare(b,'he')).join(', '):'הבחורים')+' ('+B.length+')'};
+  const cnt=()=>{const n=L.querySelectorAll('input:checked').length;go.disabled=!n;go.textContent=n?'לקחתי '+(n===1?'בחור אחד':n+' בחורים'):'בחר בחורים';upAll()};
+  const flt=()=>{const k=nmKey(q.value);L.querySelectorAll('.pli').forEach(x=>x.hidden=(!!k&&!x.dataset.k.includes(k))||(fc.size>0&&!fc.has(x.dataset.c)));upAll()};
+  allB.onclick=()=>{const on=!!allB.dataset.on;vis().forEach(i=>i.checked=!on);cnt()};
+  q.oninput=flt;m.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{const c=b.dataset.pc;if(!c)fc.clear();else if(fc.has(c))fc.delete(c);else fc.add(c);m.querySelectorAll('[data-pc]').forEach(z=>z.classList.toggle('pri',z.dataset.pc?fc.has(z.dataset.pc):!fc.size));flt()});L.addEventListener('change',cnt);cnt();chipsOne($('#pW',m),$('#pX',m));
   go.onclick=async()=>{const ids=[...L.querySelectorAll('input:checked')].map(x=>x.value),n=nowMin(),why=$('#pX',m).value.trim().split(/\s+/).slice(0,20).join(' ');if(!ids.length)return;
     NEXTLOG=(myName()||'')+' לקח אליו: '+ids.map(stuName).join(', ')+(why?' ('+why+')':'');
     if(await W(bulkPut('pulls',ids.map(sid=>({id:today()+'_'+sid+'_'+n+'_'+hashS(MYID),d:{d:today(),sid,w:MYID,t:myTid(),by:myName()||'',why,a:n,b:null}}))),ids.length===1?'נרשם שהוא אצלך ✓':'נרשם ש־'+ids.length+' בחורים אצלך ✓'))closeEl(m)}};
