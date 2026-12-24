@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="23.12 15:31">
+<head><meta name="app-build" content="24.12 13:29">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1418,7 +1418,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 23.12 15:31</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 13:29</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1767,7 +1767,7 @@ const exOrd=c=>(a,b)=>{const x=(a.o||{})[c],y=(b.o||{})[c];return (x!=null&&y!=n
 /* an exam of a study group (gid): its teacher creates it, and only the students of the group get it in grades and sheets */
 const exMyGrps=()=>{const t=typeof myTid==='function'?myTid():'';return t&&typeof grpList==='function'?grpList().filter(g=>g.t===t&&(g.kind||'l')!=='s'):[]};
 /* a teacher changes only an exam of his own: of his group, or of a subject he teaches to one of the classes of the exam */
-const exMine=x=>!x||(typeof gAll==='function'&&gAll())||(x.gid?exMyGrps().some(g=>g.id===x.gid):(typeof gMyUnits==='function'?gMyUnits():[]).some(u=>u.subj===x.subj&&exFor(x,u.c)));
+const exMine=x=>!x||(typeof gAll==='function'&&gAll())||(x.gid?exMyGrps().some(g=>g.id===x.gid):((typeof gMyUnits==='function'?gMyUnits():[]).some(u=>u.subj===x.subj&&exFor(x,u.c)&&exForL(x,u.L,u.c,u.gr))&&!exOthers(x)));
 const exSee=e=>!e.gid||(typeof studyAll==='function'&&studyAll())||(typeof grAll==='function'&&grAll())||exMyGrps().some(g=>g.id===e.gid);
 const exGSubj=g=>{const k=typeof gxSn==='function'?gxSn(g.subj):g.subj,s=subjList().find(z=>(typeof gxSn==='function'?gxSn(z.n):z.n)===k);return s?s.n:g.subj};
 /* an exam with no grade of anyone and no "not examined" mark is not shown as a column: the owner counts it a mistake. the one exception is an exam
@@ -1809,7 +1809,7 @@ CHG.exc=v=>{V.exc=v.value;render()};CHG.exs=v=>{V.exs=v.value;render()};
 /* an exam is deleted by whoever has every grade, by the teacher of its own group, or by anyone while it has no grades */
 const exCanDel=x=>canStudyW()&&((typeof gAll==='function'&&gAll())||(x.gid&&exMyGrps().some(g=>g.id===x.gid))||!Object.values(x.g||{}).some(v=>v!=null));
 ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.id===el.dataset.id):null,cfg=CFG(),SB=subjList(),fromG=el.dataset.c!=null;
-  if(x&&!exMine(x)){toast('המבחן הזה שייך לשיעור או למקצוע של מורה אחר, ולכן אי אפשר לשנות אותו כאן','err');return}
+  if(x&&!exMine(x)){toast('המבחן הזה שייך לקבוצה של מורה אחר, או משותף איתה, ולכן אי אפשר לשנות אותו כאן. פונים למשרד','err');return}
   /* the office picks classes; a teacher picks one of his study groups, and nothing else */
   const MG=exMyGrps(),byG=!studyAdm()&&!(studyAll()&&!MG.length),mine=x&&x.gid&&MG.some(g=>g.id===x.gid),lockC=byG&&x&&!mine;
   if(!x&&byG&&!MG.length){toast('אין לך קבוצות לימוד, ולכן אי אפשר ליצור מבחן. פנה למשרד','err');return}
@@ -1845,7 +1845,7 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     if(!x&&fromG){d.pr=shCfg().months;d.gx=1}
     if(!x){d.at=Date.now();d.by=myName()||''}
     if(d.date&&pd(d.date).getDay()===6){const a=await ask('מבחן בשבת?','התאריך שבחרת הוא <b>'+esc(hWF(d.date))+'</b>. לשמור בכל זאת?',[{t:'חזרה לתיקון',v:0,c:'pri'},{t:'שמור',v:1}]);if(a.v!==1)return}
-    const clash=d.date&&S.exams.find(z=>z.id!==(x&&x.id)&&z.subj===d.subj&&z.date===d.date&&(!d.gid||!z.gid||z.gid===d.gid)&&(!(z.cls||[]).length||!d.cls.length||z.cls.some(c=>d.cls.includes(c))));
+    const clash=d.date&&S.exams.find(z=>z.id!==(x&&x.id)&&z.subj===d.subj&&z.date===d.date&&(!d.gid||!z.gid||z.gid===d.gid)&&(!(z.cls||[]).length||!d.cls.length||z.cls.some(c=>d.cls.includes(c)))&&(!G||z.gid===G.id||(exAny(z)&&d.cls.some(c=>exForL(z,clsStu(c).filter(s=>gMemC(G,today(),c).has(s.id)),c,G)))));
     if(clash){const a=await ask('כבר קיים מבחן','באותו יום כבר יש מבחן ב'+esc(d.subj)+' ל'+esc(exClsTxt(clash))+'. לשמור בכל זאת?',[{t:'לא',v:0,c:'pri'},{t:'שמור',v:1}]);if(a.v!==1)return}
     if(x&&x.date&&d.date&&x.date!==d.date)d.moved=(x.moved||[]).concat({from:x.date,at:Date.now()});
     const F={subj:'מקצוע',book:'ספר',date:'תאריך',time:'שעה',scope:'הספק',note:'הערה',cls:'שיעור',lbl:'פירוט לגיליון'},ch=x?Object.keys(F).filter(k=>JSON.stringify(x[k]||'')!==JSON.stringify(d[k]||'')):[];
@@ -1853,7 +1853,7 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     NEXTLOG=x?'עודכן מבחן '+d.subj+' ('+(x.date?hS(x.date):x.lbl||'בלי תאריך')+'): '+ch.map(k=>k==='date'?(d.date?'הוזז ל'+hS(d.date):'תאריך'):F[k]).join(', '):'נוסף מבחן: '+d.subj+', '+(d.date?hS(d.date):'בלי תאריך')+', '+exClsTxt(d);
     m._sv=1;const nid=x?x.id:uid(),ok=await W(put('exams',nid,Object.assign({},x||{},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓');m._sv=0;
     if(ok){closeEl(m);if(!x&&fromG&&!gAll()){V.gEx={id:nid,c:el.dataset.c};render()}}};   /* a teacher who made an exam goes straight to typing its grades */
-  if(x&&$('#eDl',m))$('#eDl',m).onclick=async()=>{if(!exCanDel(x))return;const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יש בו '+ng+' ציונים.</b> המבחן והציונים יעברו ל"מבחנים שנמחקו", ואפשר יהיה לשחזר אותם במשך '+EX_KEEP+' יום. אחר כך הם נמחקים לצמיתות.':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
+  if(x&&$('#eDl',m))$('#eDl',m).onclick=async()=>{if(!exCanDel(x))return;const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יש בו '+ng+' ציונים'+esc(exWhose(x))+'.</b> המבחן והציונים יעברו ל"מבחנים שנמחקו", ואפשר יהיה לשחזר אותם במשך '+EX_KEEP+' יום. אחר כך הם נמחקים לצמיתות.':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
     if(r.v===1){NEXTLOG='נמחק מבחן: '+x.subj+', '+(x.date?hS(x.date):x.lbl||'בלי תאריך')+', '+exClsTxt(x)+(ng?' ('+ng+' ציונים, אפשר לשחזר '+EX_KEEP+' יום)':'');
       /* an exam with grades is not gone at once: it is hidden, and can be brought back with its grades */
       if(await W(ng?upd('exams',x.id,{del:Date.now(),delBy:myName()||''}):del('exams',x.id),ng?'נמחק. אפשר לשחזר ב"מבחנים שנמחקו"':'נמחק'))closeEl(m)}}};
@@ -2433,7 +2433,7 @@ function guessSubj(name){const n=gN(name);const by=k=>subjList().find(s=>s.n===k
 /* --- grades tab --- */
 /* --- grades: one class and subject (editable, with order arrows), or any mix of all classes / all subjects --- */
 const gAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null,gR=v=>v==null?'—':Math.round(v),g1=v=>v==null?'':Math.round(v*10)/10;
-function gData(c,SBs,L0,E0){const LC=clsStu(c),L=L0||LC,G=(E0?[{s:SBs[0],E:E0}]:SBs.map(s=>({s,E:exOf(c,s.n)}))).filter(g=>g.E.length),HG=new Set();G.forEach(g=>g.E.forEach(e=>{if(LC.some(s=>gv(e,s.id)!=null))HG.add(e.id)}));
+function gData(c,SBs,L0,E0,g0){const LC=clsStu(c),L=L0||LC,G=(E0?[{s:SBs[0],E:E0}]:SBs.map(s=>({s,E:L0?exOf(c,s.n).filter(e=>exForL(e,L0,c,g0)):exOf(c,s.n)}))).filter(g=>g.E.length),HG=new Set();G.forEach(g=>g.E.forEach(e=>{if(LC.some(s=>gv(e,s.id)!=null))HG.add(e.id)}));
   const stu=L.map(st=>{const sub=G.map(g=>gAvg(g.E.map(e=>gv(e,st.id)).filter(x=>x!=null))),ok=sub.filter(x=>x!=null);
     return{st,sub,all:gAvg(ok),miss:G.reduce((a,g)=>a+g.E.filter(e=>HG.has(e.id)&&gv(e,st.id)==null&&exFor1(e,st.id,c)).length,0)}});
   const R=stu.filter(x=>x.all!=null).map(x=>x.all).sort((a,b)=>b-a);stu.forEach(x=>x.rank=x.all==null?null:R.indexOf(x.all)+1);
@@ -2458,7 +2458,7 @@ function gCanW(e,sid,c){if(!canStudyW())return false;if(gAll())return true;if(!m
   /* his student: in the group today, or when the exam took place (an exam without a date: whoever was ever in the group) */
   const in1=g=>gMemC(g,t,c).has(sid)||(e.date?gMemC(g,d,c).has(sid):gpEver(g).includes(sid));
   if(e.gid){const g=grpById(e.gid);return !!g&&g.t===myTid()&&in1(g)}
-  return gMyG(e.subj,c).some(in1)}
+  return gMyG(e.subj,c).some(in1)&&exTypeOk(e,c)}
 function gCell(e,s,c,w0,HG){const w=w0&&gCanW(e,s.id,c);const v=gv(e,s.id),k=e.id+'|'+s.id,af=typeof grAfter==='function'&&grAfter(e,s.id),na=v==null&&HG.has(e.id)&&!exFor1(e,s.id,c),cl=(GST[k]||GSV[k]||(v==null&&HG.has(e.id)?(na?'gna':'gm'):''))+(v!=null&&v<60?' glo':'')+(af?' gaft':'');
   const nt=v==null&&(e.nt||{})[s.id];if(nt&&!w)return `<td class="gc"><span class="gnt" title="לא נבחן">ל״נ</span></td>`;
   return `<td class="gc">${w?`<input class="gi ${cl}${nt?' gntx':''}" id="g_${e.id}_${s.id}" data-ch="gIn" data-e="${e.id}" data-s="${s.id}" data-col="${esc(c)}_${e.id}" inputmode="numeric"${nt?' placeholder="ל״נ" title="לא נבחן"':''} value="${GPV[k]!=null?esc(GPV[k]):v==null?'':v}" autocomplete="off"${af?' title="השתנה אחרי שהגיליון נשלח או הודפס"':''}>`:(v==null?`<span class="${HG.has(e.id)&&!na?'gmt':'muted'}">—</span>`:`<span class="${v<60?'glo':''}">${v}</span>`)}</td>`}
@@ -2469,7 +2469,7 @@ function gSum(D){const{L,G,HG,stu}=D,tot=G.reduce((a,g)=>a+g.E.length,0),ent=G.r
   return `<p class="small" style="margin:0 0 8px">${L.length} בחורים · ${tot} מבחנים · ממוצע <b>${gR(av)}</b> · הוזנו ${ent} ציונים${miss?` · <span style="color:var(--wait)">חסרים ${miss}, מסומנים בצהוב</span>`:''}${low?` · <span style="color:var(--bad)">${low} עם ממוצע מתחת ל־60</span>`:''}${emp?` · <span class="muted">${emp===1?'מבחן אחד בלי אף ציון לא ייכנס':emp+' מבחנים בלי אף ציון לא ייכנסו'} לגיליון</span>`:''}</p>${off.length?`<p class="small" style="margin:-4px 0 8px;color:var(--wait)">🚫 ${off.map(esc).join(', ')}: לא ${off.length>1?'מופיעים':'מופיע'} בגיליונות ההערכה של ${esc(shCfg().months)} אצל הבחורים שכאן. מחזירים בלשונית "גיליונות הערכה".</p>`:''}`}
 function gFoot(D,cols){const{L}=D,av=e=>gR(gAvg(L.map(s=>gv(e,s.id)).filter(x=>x!=null)));
   return `<tfoot><tr><td class="gn">ממוצע</td>${cols.map(x=>x.e?`<td class="gc"><b>${av(x.e)}</b></td>`:`<td class="gav">${gR(x.avg)}</td>`).join('')}</tr><tr><td class="gn">הוזנו</td>${cols.map(x=>x.e?`<td class="gc small">${L.filter(s=>gv(x.e,s.id)!=null).length}/${L.length}</td>`:'<td class="gav"></td>').join('')}</tr></tfoot>`}
-function gBlock(c,SBs,w,title,o){const my=!!(o&&o.my),D=gData(c,SBs,o&&o.L,o&&o.E),{G,stu,HG}=D,ttl=o&&o.t?`<h3 class="gbt">${esc(o.t)}</h3>`:title?`<h3 class="gbt">שיעור ${esc(c)}</h3>`:'';
+function gBlock(c,SBs,w,title,o){const my=!!(o&&o.my),D=gData(c,SBs,o&&o.L,o&&o.E,o&&o.g),{G,stu,HG}=D,ttl=o&&o.t?`<h3 class="gbt">${esc(o.t)}</h3>`:title?`<h3 class="gbt">שיעור ${esc(c)}</h3>`:'';
   if(!G.length)return `${ttl}<div class="empty">אין עדיין מבחנים${SBs.length===1?' ב'+esc(SBs[0].n):''} לשיעור ${esc(c)}.</div>`;
   if(my){const E=G[0].E,av=!o.rec,cols=E.map(e=>({e}));if(av)cols.push({avg:gAvg(stu.map(x=>x.all).filter(x=>x!=null))});   /* an average of the last few exams alone would mislead, so it is shown only with all of them */
     const hd=E.map(e=>{const H=exHead(e),ed=w&&(typeof exMine!=='function'||exMine(e));return `<th class="gh2 ghm"><button class="gth gtt" ${ed?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:'disabled'} title="${esc(H.t+' · '+H.d+(ed?' · לחיצה פותחת את פרטי המבחן':''))}"><b>${esc(H.t)}</b><small>${esc(H.d)}</small></button></th>`}).join('');
@@ -2487,7 +2487,7 @@ const GHELP='ציון שהקלדת נצבע בכחול עד שהוא נשמר, �
    the mashgichim, the office, and a teacher who got "grades for the whole yeshiva" see the full screen ---- */
 function gMyUnits(){const me=myTid();if(!me)return [];const SB=subjList(),U=[];
   (typeof grpList==='function'?grpList():[]).filter(g=>g.t===me).forEach(g=>{const sj=SB.find(s=>gxSn(s.n)===gxSn(g.subj));if(!sj)return;const mem=new Set(gMem(g));
-    (g.cls||[]).forEach(c=>{if(!gMyG(sj.n,c).some(x=>x.id===g.id))return;const L=clsStu(c).filter(s=>mem.has(s.id));if(!L.length)return;U.push({id:'g|'+g.id+'|'+c,subj:sj.n,c,L,sj,ex:(g.kind||'l')!=='s'})})});
+    (g.cls||[]).forEach(c=>{if(!gMyG(sj.n,c).some(x=>x.id===g.id))return;const L=clsStu(c).filter(s=>mem.has(s.id));if(!L.length)return;U.push({id:'g|'+g.id+'|'+c,subj:sj.n,c,L,sj,gr:g,ex:(g.kind||'l')!=='s'})})});
   SB.forEach(sj=>CFG().classes.forEach(c=>{if(gSubjMine(sj.n,c)&&!U.some(u=>u.subj===sj.n&&u.c===c)){const L=clsStu(c);if(L.length)U.push({id:'s|'+sj.n+'|'+c,subj:sj.n,c,L,sj,ex:false})}}));
   return U}
 /* what a column of an exam says: the name the exam was given (its short description, or the book and the material), and its date. an exam with no date: the day it was made */
@@ -2498,8 +2498,33 @@ function exHead(e){const d=e.date?shDay(e.date):'';let t=String(e.lbl||'').trim(
   const mk=d?'':exMade(e);return{t:t||'מבחן',d:d||(mk?'נוצר ב'+shDay(mk):'בלי תאריך')}}
 /* the exams a teacher is shown in one of his lessons, the newest first. a leftover of a grades file that holds no grade of anyone in the class is not an exam to type into, and is left out */
 const GREC=3;
+/* ================= an exam belongs to the study group that took it =================
+   a view of one study group (a teacher's own grades, a group or a teacher picked in the office, the exam audit) shows an exam only when it is the group's:
+   one of its students has a grade or a "not examined" mark in it, or it counts for the group (an exam of the group itself, or the office decided so in the audit).
+   an exam of the class that nobody has a grade in yet is open to whoever types first. the exam of another group is not shown, not typed into and not changed */
+function exForL(e,L,c,g){const has=id=>gv(e,id)!=null||gNt(e,id);
+  if(g&&g.id&&!g.virt){if(e.gid)return e.gid===g.id;if((e.own||{})[g.id]==='all')return true;
+    /* a grade belongs to the group its student was in when the exam took place: whoever joined since brings no exam of his former group with him.
+       a student who was in no group of the subject at that time counts where he is now */
+    const d=e.date||e.sd||exMade(e)||today(),M=gMemC(g,d,c);for(const id of M)if(has(id))return true;
+    if(L.some(s=>has(s.id)&&!M.has(s.id)&&!stuGrp(e.subj,c,s.id,d)))return true}
+  else if(L.some(s=>has(s.id)||exFor1(e,s.id,c)))return true;
+  return !e.gid&&!clsStu(c).some(s=>gv(e,s.id)!=null)}
+/* a teacher types into an exam of the class only when it is an exam of a group of his (or nobody has a grade in it yet) */
+let _exTy=null;function exTypeOk(e,c){const me=myTid();if(!_exTy||_exTy.x!==S.exams||_exTy.g!==S.grps||_exTy.me!==me||_exTy.n!==(S.examAll||[]).length)_exTy={x:S.exams,g:S.grps,me,n:(S.examAll||[]).length,m:new Map()};
+  const k=e.id+'|'+c+'|'+Object.keys(e.g||{}).length;let r=_exTy.m.get(k);if(r==null){r=gMyUnits().some(u=>u.c===c&&gxSn(u.subj)===gxSn(e.subj)&&exForL(e,u.L,c,u.gr));_exTy.m.set(k,r)}return r}
+/* a grade in the exam of a student who is not, and never was, a student of this teacher in the subject: the exam is shared with another group, and only the office changes its details */
+function exOthers(x){const me=myTid(),mine=new Set();gMyUnits().filter(u=>gxSn(u.subj)===gxSn(x.subj)).forEach(u=>u.L.forEach(s=>mine.add(s.id)));
+  (typeof grpList==='function'?grpList():[]).filter(g=>g.t===me&&gxSn(g.subj)===gxSn(x.subj)).forEach(g=>gpEver(g).forEach(id=>mine.add(id)));
+  return Object.keys(x.g||{}).some(sid=>{if(x.g[sid]==null||mine.has(sid))return false;const s=S.students.find(z=>z.id===sid);return !!s&&s.active!==false&&!s.deleted})}
+/* whose grades an exam holds, by study groups: said before it is deleted */
+function exWhose(x){const m=new Map(),d=x.date||today();Object.keys(x.g||{}).forEach(sid=>{if(x.g[sid]==null)return;const s=S.students.find(z=>z.id===sid),g=x.gid?grpById(x.gid):(s?stuGrp(x.subj,s.cls,sid,d)||stuGrp(x.subj,s.cls,sid,today()):null),k=g?'בקבוצה של '+gTea(g):'בלי קבוצה';m.set(k,(m.get(k)||0)+1)});
+  return m.size?': '+[...m].map(([k,n])=>n+' '+k).join(', '):''}
+/* the exam audit: the whole yeshiva at once */
+const auWhole=()=>mvAll('gc')&&mvAll('gs')&&mvAll('gg')&&mvAll('gtea')&&mvAll('gst');
+ACT.auAllY=()=>{V.gc='*';V.gs='*';V.gg='';V.gtea='';V.gst='';V.gstB=null;render();window.scrollTo(0,0)};
 function gMyEx(u){const LC=clsStu(u.c),has=e=>LC.some(s=>gv(e,s.id)!=null),k=e=>e.date||e.sd||exMade(e)||'';
-  return exOf(u.c,u.subj).filter(e=>!(e.src&&!has(e))).map((e,i)=>({e,k:k(e),i})).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.i-a.i).map(x=>x.e)}
+  return exOf(u.c,u.subj).filter(e=>!(e.src&&!has(e))&&exForL(e,u.L,u.c,u.gr)).map((e,i)=>({e,k:k(e),i})).sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:b.i-a.i).map(x=>x.e)}
 ACT.gOld=()=>{V.gOld=V.gOld===V.gU?'':V.gU;render()};
 function vGradesMine(w){if(typeof _prevTab!=='undefined'&&_prevTab!=='study/grades'){for(const k in GSV)delete GSV[k];for(const k in GPV)delete GPV[k];for(const k in GST)delete GST[k]}
   if(typeof exStale==='function')exStale();
@@ -2522,7 +2547,7 @@ function vGrades(){const w=canStudyW(),cl=CFG().classes,SB=subjList();if(!gAll()
   const bar=`<div class="bar">${mtItems().length?mselBtn('gtea'):''}${mselBtn('gc')}${mselBtn('gs')}${ggItems().length?mselBtn('gg'):''}${mselBtn('gst')}
   ${w&&one?`<button class="btn" data-act="exEdit" data-c="${esc(c)}" data-s="${esc(gs1)}">＋ מבחן</button>`:''}${w&&gAll()?'<label class="btn" style="cursor:pointer">⬆ ייבוא ציונים מאקסל<input type="file" accept=".xlsx,.xls,.csv,.htm,.html" data-ch="gImp" hidden></label>':''}${dl&&S.exams.some(e=>e.g)?'<button class="btn" data-act="gXlsx">📊 ייצוא ציונים לאקסל</button><button class="btn" data-act="gPlain">📄 אקסל פשוט לפי מורה</button>':''}${w&&S.exams.some(e=>e.g)?'<label class="btn" style="cursor:pointer" title="קובץ אקסל פשוט שתוקנו בו ציונים">⬆ העלאת קובץ מתוקן<input type="file" accept=".xlsx,.xls" data-ch="gpImp" hidden></label>':''}${V.gAud||(typeof auVisible==='function'&&auVisible())?`<button class="btn ${V.gAud?'pri':''}" data-act="gAud">🔍 בקרת מבחנים</button>`:''}${typeof exDelBtn==='function'?exDelBtn():''}</div>`;
   if(V.gAud&&typeof vAudit==='function')return vAudit(bar);
-  if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?(gAll()?'אפשר להקליד ציונים גם כאן. ':'אפשר להקליד כאן ציונים לבחורים שלך, במקצועות שלך. שאר הציונים לצפייה בלבד. '):''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.${w?' '+GHELP:''}</div>`+(GF?ggBlocks().map(b=>SF?Object.assign({},b,{L:b.L.filter(s=>SF.has(s.id))}):b).filter(b=>b.L.length).map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>'
+  if(!one)return bar+`<div class="small muted" style="margin:-4px 0 10px">${w?(gAll()?'אפשר להקליד ציונים גם כאן. ':'אפשר להקליד כאן ציונים לבחורים שלך, במקצועות שלך. שאר הציונים לצפייה בלבד. '):''}משבצת צהובה היא ציון חסר במבחן שכבר הוזנו בו ציונים, ומודפסת בגיליון כ־0. ציון מתחת ל־60 באדום. לחיצה על שם מקצוע פותחת אותו לבד, עם סידור המבחנים והפרטים. האקסל יורד לפי מה שבחרת כאן.${w?' '+GHELP:''}</div>`+(GF?ggBlocks().map(b=>SF?Object.assign({},b,{L:b.L.filter(s=>SF.has(s.id))}):b).filter(b=>b.L.length).map(b=>gBlock(b.c,b.SBs,w,true,{L:b.L,t:b.t,g:b.g})).join('')||'<div class="empty">אין בקבוצות שנבחרו מבחנים במקצועות האלה.</div>'
     :SF?C.map(k=>{const L=clsStu(k).filter(s=>SF.has(s.id));return L.length?gBlock(k,SBs,w,true,{L}):''}).join('')||'<div class="empty">הבחורים שנבחרו אינם בשיעורים שמוצגים.</div>':C.map(k=>gBlock(k,SBs,w,C.length>1)).join(''));
   const E=exOf(c,gs1),P=shCfg(),D=gData(c,SB.filter(s=>s.n===gs1)),{stu,HG}=D;
   const head=E.map((e,i)=>`<th class="gh2"><button class="gth" ${w?`data-act="exEdit" data-id="${e.id}" data-c="${esc(c)}"`:''} title="${esc(e.src&&e.src[c]?String(e.src[c]).replace(/#\d+$/,''):'')}">מבחן ${i+1}<small>${esc(shLbl(e)||' ')}</small><small class="muted">${[e.date?(shDay(e.date)!==shLbl(e)?esc(shDay(e.date)):''):'בלי תאריך',inPer(e,P)?'':'לא בתקופה'].filter(Boolean).join(' · ')||' '}</small></button>${w&&gSubjW(gs1,c)?`<span class="gmv">${i?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="-1" title="הזז ימינה">›</button>`:''}${i<E.length-1?`<button class="x" data-act="gMv" data-id="${e.id}" data-d="1" title="הזז שמאלה">‹</button>`:''}</span>`:''}</th>`).join('');
@@ -2632,7 +2657,7 @@ function gxSheetPer(D){const P=shCfg(),sb=[];D.forEach(d=>d.G.forEach(g=>{if(shE
   rows.push([]);rows.push([{v:'הגיליון של התקופה "'+P.months+'". ציון חסר מודפס בגיליון כ־0, ולכן גם כאן הוא נספר כ־0 בממוצע.',s:'note'}]);
   return{name:fname('גיליון '+P.months).replace(/[\[\]:*?\/\\]/g,'').slice(0,31),rows,freeze:{r:1,c:2}}}
 ACT.gXlsx=()=>{const SB=subjList(),C=mvL('gc'),GS=mvL('gs'),SBs=SB.filter(s=>GS.includes(s.n)),GF=mvF('gg')||(mvF('gtea')?new Set(mvL('gg')):null);
-  const SF=mvF('gst'),D=(GF?ggBlocks().map(b=>Object.assign(gData(b.c,b.SBs,SF?b.L.filter(s=>SF.has(s.id)):b.L),{lab:b.t,nm:b.nm})):C.map(c=>gData(c,SBs,SF?clsStu(c).filter(s=>SF.has(s.id)):null))).filter(d=>d.G.length&&d.L.length);if(!D.length){toast('אין עדיין ציונים להורדה בבחירה הזו','err');return}
+  const SF=mvF('gst'),D=(GF?ggBlocks().map(b=>Object.assign(gData(b.c,b.SBs,SF?b.L.filter(s=>SF.has(s.id)):b.L,null,b.g),{lab:b.t,nm:b.nm})):C.map(c=>gData(c,SBs,SF?clsStu(c).filter(s=>SF.has(s.id)):null))).filter(d=>d.G.length&&d.L.length);if(!D.length){toast('אין עדיין ציונים להורדה בבחירה הזו','err');return}
   const yl=yLabel(V.year),scope=(GF?mvTxt('gg'):mvTxt('gc')+' · '+mvTxt('gs'))+(SF?' · '+mvTxt('gst'):'');
   xlsxSave([gxSummary(D,SBs,scope,yl),gxTeachers(D),gxSheetPer(D),...D.map(gxClass),gxExams(D),gxRaw(D)],fname('ציונים - '+scope.replace(' · ',' - ')+' - '+yl+' - '+today())+'.xlsx')};
 
@@ -4404,7 +4429,7 @@ async function prtSave(sid,d,msg){const go=async()=>{if(!prtRec(sid))await put('
 /* ---------- the teacher: a request to the director of studies ---------- */
 const prtAskOk=(l,sid)=>{const g=l&&l.g&&grpById(l.g);return !!g&&(g.kind||'l')==='l'&&!isPrt(g)&&(g.t===myTid()||studyAll())};
 const prtStTxt=t=>t.st==='o'?'ממתינה לתשובה':t.st==='y'?'אושרה'+(t.g2&&grpById(t.g2)?' · עבר לקבוצה של '+gTea(grpById(t.g2)):''):'לא עכשיו'+(t.dX?' · '+t.dX:'');
-function prtReqLine(sid){const L=prtReqs().filter(t=>t.sid===sid).sort((a,b)=>b.at-a.at);if(!L.length)return '';const t=L[0];
+function prtReqLine(sid){const me=myTid(),L=prtReqs().filter(t=>t.sid===sid&&(studyAll()||(me&&t.t===me))).sort((a,b)=>b.at-a.at);if(!L.length)return '';const t=L[0];
   return `<div class="small" style="margin-bottom:10px">↗ בקשה לפרטני (${esc(t.subj||'')}) · ${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))} · <b>${esc(prtStTxt(t))}</b></div>`}
 function prtAsk(l,sid){const g=grpById(l.g);if(!g)return;const ex=prtReqs().find(t=>t.st==='o'&&t.sid===sid&&t.subj===g.subj);if(ex){toast('כבר נשלחה בקשה על ידי '+(ex.by||'')+', והיא ממתינה לתשובה','err');return}
   const m=modal(`<h3>↗ בקשה להעביר לפרטני</h3><p class="small muted">${esc(stuName(sid))} · ${esc(gLbl(g))}</p><p class="small">הבקשה נשלחת למנהל הלימודים. הוא יראה אותה יחד עם הציונים של הבחור אצלך מתחילת השנה.</p>
@@ -5254,7 +5279,7 @@ function auGroups(c,sj){const L=clsStu(c),k=gxSn(sj.n),T=sj.t&&sj.t[c];
 /* the audit of one subject in one class: for each group, its exams and what is wrong with them */
 function auOne(c,sj){const E=exOf(c,sj.n),GR=auGroups(c,sj),all=clsStu(c);
   const anyG=e=>all.some(s=>gv(e,s.id)!=null),board=E.filter(e=>e.date&&!anyG(e));
-  return GR.map(gr=>{const n=gr.L.length,X=E.map((e,i)=>{const got=gr.L.filter(s=>gv(e,s.id)!=null);return{e,i:i+1,got,n:got.length,cov:n?got.length/n:0,avg:got.length?gAvg(got.map(s=>gv(e,s.id))):null}}).filter(x=>x.n);
+  return GR.map(gr=>{const n=gr.L.length,X=E.map((e,i)=>{const got=gr.L.filter(s=>gv(e,s.id)!=null);return{e,i:i+1,got,n:got.length,cov:n?got.length/n:0,avg:got.length?gAvg(got.map(s=>gv(e,s.id))):null}}).filter(x=>x.n&&(!gr.g||exForL(x.e,gr.L,c,gr.g)));
     /* other groups that also have grades in the same exam (the class report sometimes put two teachers' exams in one column) */
     X.forEach(x=>{x.also=GR.filter(o=>o!==gr&&o.L.filter(s=>gv(x.e,s.id)!=null).length>=2).map(o=>o.tea)});
     X.forEach((x,a)=>{x.k='ok';x.note='';
@@ -5273,8 +5298,8 @@ const auFileOnly=e=>!!e.src&&!e.book&&!e.scope&&!e.note&&!e.time&&!e.gid;   /* m
 async function auKill(e,c){const others=Object.entries(e.g||{}).some(([sid,v])=>v!=null&&(S.students.find(s=>s.id===sid)||{}).cls!==c);
   if((!e.date||auFileOnly(e))&&!others){await del('exams',e.id);return}const d={};clsStu(c).forEach(s=>{if(gv(e,s.id)!=null)d['g.'+s.id]=null});if(Object.keys(d).length)await upd('exams',e.id,d)}
 /* everything in the current selection: classes, subjects and (if chosen) groups */
-function auAll(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList().filter(s=>GS.includes(s.n)),GF=mvF('gg'),out=[];
-  C.forEach(c=>SB.forEach(sj=>auOne(c,sj).forEach(r=>{if(GF&&!(r.gr.g&&GF.has(r.gr.g.id)))return;if(r.X.length)out.push(r)})));
+function auAll(){const C=mvL('gc'),GS=mvL('gs'),SB=subjList().filter(s=>GS.includes(s.n)),GF=mvF('gg')||(mvF('gtea')?new Set(mvL('gg')):null),SF=mvF('gst'),out=[];
+  C.forEach(c=>SB.forEach(sj=>auOne(c,sj).forEach(r=>{if(GF&&!(r.gr.g&&GF.has(r.gr.g.id)))return;if(SF&&!r.gr.L.some(s=>SF.has(s.id)))return;if(r.X.length)out.push(r)})));
   return out.sort((a,b)=>String(a.gr.tea).localeCompare(String(b.gr.tea),'he')||a.sj.localeCompare(b.sj,'he')||a.c.localeCompare(b.c,'he'))}
 
 /* --- fixing: take an exam out of one group (the grades of that group only), or move the missing grades into the other copy first --- */
@@ -5295,14 +5320,15 @@ ACT.auDupAll=async()=>{if(!canStudyA())return;const L=[],seen=new Set();auAll().
   NEXTLOG='בקרת מבחנים: נמחקו '+L.length+' מבחנים כפולים זהים';busy(1);try{for(const{r,x}of L){if(x.cdup)await auKill(x.e,r.c);else await auStrip(x.e,r.gr,r.c)}toast('נמחקו '+L.length+' כפולים ✓')}catch(e){toast('המחיקה נכשלה: '+(e.message||''),'err')}finally{busy(-1)}};
 
 /* --- the audit screen, inside the grades tab --- */
-ACT.gAud=()=>{V.gAud=!V.gAud;render();window.scrollTo(0,0)};
+ACT.gAud=()=>{V.gAud=!V.gAud;const pick=!mvAll('gtea')||!mvAll('gg')||!mvAll('gst');if(V.gAud){V.gAudB=pick?null:[V.gc,V.gs];if(!pick){V.gc='*';V.gs='*'}}else{if(V.gAudB&&!pick&&mvAll('gc')&&mvAll('gs')){V.gc=V.gAudB[0];V.gs=V.gAudB[1]}V.gAudB=null}render();window.scrollTo(0,0)};
 /* the audit stays in the grades screen: the exams of every teacher by his study groups, for whoever has full access */
 function auVisible(){return studyAdm()&&S.exams.some(e=>e.g&&Object.values(e.g).some(v=>v!=null))}
 function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.filter(x=>x.k===k).length,0),tot=R.reduce((a,r)=>a+r.X.length,0),dn=cnt('dup');
   const badge=k=>`<span class="aub au-${k}">${AUK[k][0]}</span>`,P=shCfg();
-  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד ${hlp('aud')}</h3><span class="bar" style="gap:6px"><button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
-   <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה שיעור, מקצוע או קבוצה כדי לצמצם, למשל את הקבוצות של מורה אחד.</p>
-   <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span></div>
+  return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד ${hlp('aud')}</h3><span class="bar" style="gap:6px">${auWhole()?'':'<button class="btn sm pri" data-act="auAllY">כל הישיבה</button>'}<button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
+   <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה מורה, שיעור, מקצוע, קבוצה או בחורים כדי לצמצם. כשבוחרים מורה, רואים רק את קבוצות הלימוד שלו.</p>
+   <p class="small" style="margin:0 0 6px"><b>מוצג עכשיו:</b> ${auWhole()?'כל הישיבה':esc([mvF('gtea')?mvTxt('gtea'):'',mvF('gg')?mvTxt('gg'):'',mvTxt('gc'),mvTxt('gs'),mvF('gst')?mvTxt('gst'):''].filter(Boolean).join(' · '))} · ${R.length===1?'קבוצה אחת':R.length+' קבוצות'}</p>
+   <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span>${(n=>n?`<span style="color:var(--wait)">משותפים לכמה קבוצות <b>${n}</b></span>`:'')(new Set(R.flatMap(r=>r.X.filter(x=>x.also.length).map(x=>x.e.id+'|'+r.c))).size)}</div>
    <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
    ${R.length?R.map(r=>`<div class="card aug"><h3>${esc(r.gr.tea||'בלי מורה')} · ${esc(r.sj)} · שיעור ${esc(r.c)} <span class="small muted">· ${r.n} בחורים בקבוצה</span></h3>
      <div class="tw"><table class="aut"><thead><tr><th>#</th><th>שם המבחן</th><th>תאריך / פירוט</th><th>ציונים</th><th>ממוצע</th><th>מצב</th><th>בגיליון</th><th></th></tr></thead><tbody>${r.X.map(x=>`<tr class="au-r-${x.k}"><td class="n">${x.i}</td><td>${esc(auName(x.e,r.c)||'—')}</td><td class="small">${esc([x.e.date?hW(x.e.date):'',shLbl(x.e)&&shLbl(x.e)!==(x.e.date?shDay(x.e.date):'')?shLbl(x.e):''].filter(Boolean).join(' · ')||'—')}${inPer(x.e,P)?'':' <span class="muted">(לא בתקופת הגיליון)</span>'}</td>
@@ -5310,7 +5336,7 @@ function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.
        <td class="small">${x.n<r.n&&r.gr.g?(x.own==='all'?'<b>לכל הקבוצה</b><div class="muted">מי שאין לו ציון: 0</div>':'<b>רק למי שיש ציון</b><div class="muted">לשאר לא יופיע</div>')+(x.man?'<div class="muted">(נקבע ידנית)</div>':'')+(w?`<button class="btn sm" style="margin-top:4px" data-act="auOwn" data-id="${esc(x.e.id+'|'+r.gr.id)}">${x.own==='all'?'רק למי שיש ציון':'לכל הקבוצה'}</button>`:''):'<span class="muted">כולם</span>'}</td>
        <td class="aua">${w?`${x.k==='dup'&&x.cdup?`<button class="btn sm" data-act="auDel" data-id="${esc(x.e.id+'|'+r.gr.id)}" style="border-color:var(--bad);color:var(--bad)">מחיקת ההעתק</button>`:(x.k==='near'||x.k==='dup')&&x.of?`<button class="btn sm" data-act="auMg" data-id="${esc(x.e.id+'|'+r.gr.id)}">איחוד למבחן ${x.of.i}</button>`:''}<button class="btn sm" data-act="auRm" data-id="${esc(x.e.id+'|'+r.gr.id)}" title="מוחק את הציונים של הקבוצה הזו במבחן">הוצאה מהקבוצה</button>`:''}</td></tr>`).join('')}</tbody></table></div>
      ${r.board.length?`<div class="small muted" style="margin-top:6px">בלוח המבחנים יש עוד ${r.board.length} מבחנים בלי אף ציון בשיעור הזה (${r.board.map(e=>esc(hW(e.date))).join(', ')}). הם לא נספרים.</div>`:''}
-     <details style="margin-top:8px"><summary class="small">הציונים של הקבוצה</summary>${gBlock(r.c,subjList().filter(s=>s.n===r.sj),w&&canStudyW(),false,{L:r.gr.L})}</details></div>`).join('')
+     <details style="margin-top:8px"><summary class="small">הציונים של הקבוצה</summary>${gBlock(r.c,subjList().filter(s=>s.n===r.sj),w&&canStudyW(),false,{L:r.gr.L,g:r.gr.g})}</details></div>`).join('')
      :'<div class="empty">אין מבחנים עם ציונים בבחירה הזו.</div>'}`}
 
 /* --- the audit report for Excel: a summary, and a sheet per teacher with every exam and the grades grid --- */
