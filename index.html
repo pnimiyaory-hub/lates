@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="24.12 14:54">
+<head><meta name="app-build" content="24.12 21:04">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1427,7 +1427,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 14:54</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 21:04</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3091,7 +3091,7 @@ function exOwnAuto(e,g,d,c){let m=_exG.get(e);if(!m||m.r!==S.grps){m=new Map();m
     r=exLegacy(e,c)?(n>=Math.max(2,Math.ceil(M.length*0.2))?'all':'got'):(n>=1?'all':'got');m.set(k,r)}return r}
 const exLegacy=(e,c)=>!!(e.src&&e.src[c]);
 function exOwn(e,g,d,c){const o=(e.own||{})[g.id];return o==='all'||o==='got'?o:exOwnAuto(e,g,d,c)}
-function exFor1(e,sid,c){if(gv(e,sid)!=null)return true;const d=e.date||today();if(e.gid){const gg=grpById(e.gid);return gg?gMemC(gg,d,c).has(sid):true}const g=stuGrp(e.subj,c,sid,d);return g?exOwn(e,g,d,c)==='all':true}
+function exFor1(e,sid,c){if(gv(e,sid)!=null)return true;const d=e.date||today();if(e.gid){if(e.gotC&&e.gotC.includes(c))return false;const gg=grpById(e.gid);return gg?gMemC(gg,d,c).has(sid):true}const g=stuGrp(e.subj,c,sid,d);return g?exOwn(e,g,d,c)==='all':true}
 
 /* exams entered here in which only part of a group got a grade, a couple of days after the exam: for the alerts */
 function exPartial(){const t=today(),lim=addDays(t,-7),late=addDays(t,-2),now=Date.now(),out=[];
@@ -4649,7 +4649,7 @@ function dshLive(){const t=today(),n=nowMin(),cur=dayLessons(t).filter(l=>n>=tMi
   const rows=cur.map(l=>{const e=ATT(l.key),E=e?Object.entries(e.s||{}).filter(([sid,v])=>v&&stuById(sid)):[],ab=E.filter(([,v])=>v.k==='a'&&!(v.x&&v.ap==='y')).map(x=>x[0]),lt=E.filter(([,v])=>v.k==='l').map(x=>x[0]);
     return `<div class="drow"><span><b>${esc(l.subj)}</b> <span class="small muted">${esc(l.a)}–${esc(l.b)}${(l.cls||[]).length?' · שיעור '+esc(l.cls.join(', ')):''} · ${esc(dWho(l)||'בלי אחראי')}</span>${ab.length?`<div class="small">חסרים: ${esc(nmL(ab,8))}</div>`:''}${lt.length?`<div class="small muted">איחרו: ${esc(nmL(lt,8))}</div>`:''}</span>
       <span class="dm" style="${e?'':'color:var(--wait);font-weight:700'}">${e?(ab.length||lt.length?[ab.length?ab.length+' חסרים':'',lt.length?lt.length+' איחורים':''].filter(Boolean).join(' · '):'✓ כולם נמצאים'):'עוד לא נרשמה נוכחות'}</span></div>`}).join('');
-  return `<div class="card dc dlive"><h3>🔴 ברגעים אלו · ${tStr(n)}</h3>${cur.length?rows:'<div class="muted small">אין כרגע שיעור או סדר.</div>'}
+  return `<div class="card dc dlive"><h3>🔴 ברגעים אלו · ${tStr(n)}</h3>${cur.length?rows:(a=>a?`<div class="small"><b>🏠 הישיבה בבית</b> · ${esc(dAwayNm(a))}${dAwayBack(a)?' · '+esc(dAwayBack(a)):''}</div>`:'<div class="muted small">אין כרגע שיעור או סדר.</div>')(dAway(t,n))}
    ${by.size?`<div class="dsub">נמצאים עכשיו אצל רב (${P.length})</div>${[...by].map(([k,L])=>`<div class="drow"><span><b>${esc(k)}</b><div class="small">${esc(nmL(L.map(p=>p.sid),10))}</div></span><span class="dm">מ־${tStr(Math.min(...L.map(p=>p.a||0)))}</span></div>`).join('')}`:''}</div>`}
 function dshTop(hi,nm){const m=dshMode(),B=[['now','עכשיו'],['day','מבוקר זה'],['rng','טווח זמנים']];
   return `<div class="dhead dsh-h"><div><h2>${hi}${nm?', '+esc(nm):''} ${typeof hlp==='function'?hlp('dsh'):''}</h2><div class="small muted">${esc(hW(today()))} · ${m==='now'?'מה קורה עכשיו, ומה קרה בשעה האחרונה':m==='day'?'כל מה שקרה מהבוקר, ואחריו השבוע האחרון':'סקירה לפי תאריכים וסינון'}</div></div>
@@ -4726,21 +4726,36 @@ ACT.dStuF=el=>{const sid=el.dataset.sid,s=stuById(sid);if(!s)return;const t=toda
   $('#sfH',m).onclick=()=>{closeEl(m);ACT.atHist({dataset:{sid}})};$('#sfG',m).onclick=()=>ACT.prtGr({dataset:{sid,t:''}});if($('#sfC',m))$('#sfC',m).onclick=()=>{closeEl(m);ACT.openStu({dataset:{id:sid}})}};
 
 /* ================= who should be in the yeshiva: now, and on a day that is chosen ================= */
+/* the whole yeshiva is at home: a Shabbat at home or a vacation of the calendar, from its exit time until its return time (the same rule that cancels the lessons) */
+function calOffE(e,d,m){const s=e.d,en=e.d2||e.d;if(d<s||d>en)return false;const st=d===s?(tMin(e.tm)!=null?tMin(e.tm):(/שחרית/.test(e.tm||'')?600:0)):-1,rt=d===en?(tMin(e.tm2)!=null?tMin(e.tm2):24*60+1):24*60+1;return m>=st&&m<rt}
+/* an early exit: on the day the yeshiva leaves, the lessons until the exit time of the calendar were cancelled in "times and cancellations", and no lesson is left
+   between the cancellation and that exit time. then the yeshiva is at home from the cancellation on, as one stretch with the calendar */
+function dEarly(e,d){if(e.d!==d)return null;const st=tMin(e.tm);if(st==null||typeof offOf!=='function')return null;let best=null,DL=null;
+  offOf(d).forEach(x=>{const xa=x.a?tMin(x.a):0;if(xa==null||xa>=st)return;if(DL==null)DL=dayLessons(d);if(DL.some(l=>{const la=tMin(l.a);return la!=null&&la>=xa&&la<st}))return;if(best==null||xa<best)best=xa});return best}
+const dAway=(d,m)=>(typeof calAll==='function'?calAll():[]).find(e=>{if(e.k!=='home'&&e.k!=='vac')return false;if(calOffE(e,d,m))return true;const x=dEarly(e,d);return x!=null&&m>=x})||null;
+const dLeaveAt=(e,d)=>{const x=dEarly(e,d);return x!=null?tStr(x)+(e.tm?' (הוקדם מ־'+e.tm+')':''):(e.tm&&e.d===d?e.tm:'')};
+const dAwayNm=e=>e.n||(CALK[e.k]||[''])[0];
+const dAwayBack=e=>{const en=e.d2||e.d;if(e.d2||e.tm2)return 'חוזרים '+hW(en)+(e.tm2?' ב־'+e.tm2:'');const r=(S.returns||[]).filter(x=>x.date>=en).sort((a,b)=>a.date<b.date?-1:1)[0];return r?'חוזרים '+hW(r.date)+(r.time?' ב־'+r.time:''):''};
 function dPres(d,min){const A=S.students.filter(s=>s.active!==false),by=exCalc().by,out=[],part=[],at=min!=null?d+'T'+tStr(min):'',ds=d+'T00:00',de=d+'T23:59';
   A.forEach(s=>{let o=null,p=null;(by.get(s.id)||[]).forEach(x=>{if(!x.a||x.k==='std'||x.sj)return;const a=String(x.a),b=String(x.b||'9999-12-31T23:59');
       if(min!=null){if(a<=at&&at<b)o=x}else if(a<=ds&&b>=de)o=x;else if(a<=de&&b>=ds)p=x});
     if(o)out.push({s,x:o});else if(p)part.push({s,x:p})});
-  return{n:A.length,out,part,cal:(typeof calAll==='function'?calAll():[]).filter(e=>e.d===d&&(e.k==='home'||e.k==='vac'||e.k==='yesh'||e.k==='hol'))}}
+  const a0=min!=null?dAway(d,min):dAway(d,0),a1=min!=null?a0:dAway(d,1439),mid=min==null&&!a0&&!a1?(typeof calOn==='function'?calOn(d):[]).find(e=>e.k==='home'||e.k==='vac')||null:null;
+  return{n:A.length,out,part,away:a0&&a1?a0:null,leave:!a0&&(a1||mid)?(a1||mid):null,back:a0&&!a1?a0:null,cal:(typeof calOn==='function'?calOn(d):[]).filter(e=>e.k==='yesh'||e.k==='hol')}}
 const dPresWhen=x=>{const a=String(x.a||''),b=String(x.b||''),f=z=>hS(z.slice(0,10))+' '+z.slice(11);return 'יצא '+f(a)+(b?' · חוזר '+f(b):' · בלי מועד חזרה')};
 function dPresCard(){const t=today(),P=dPres(t,nowMin()),cl=CFG().classes,by=c=>{const n=S.students.filter(s=>s.active!==false&&s.cls===c).length,o=P.out.filter(z=>z.s.cls===c).length;return n?`שיעור ${esc(c)}: <b>${n-o}</b> מתוך ${n}`:''};
   const d=V.dPd||'',Q=d?dPres(d,null):null,sat=(()=>{let x=t;for(let i=0;i<7;i++){if(pd(x).getDay()===6)return x;x=addDays(x,1)}return t})();
-  return `<div class="card dc dpres"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏫 מצבת נוכחים</h3>${P.out.length?`<button class="btn sm" data-act="dPresL" data-d="${t}" data-now="1">מי בחוץ (${P.out.length})</button>`:''}</div>
-   <div style="margin-top:6px"><b style="font-size:24px">${P.n-P.out.length}</b> אמורים להיות בישיבה עכשיו, מתוך ${P.n}${P.out.length?` · <span style="color:var(--wait)">${P.out.length} ביציאה באישור</span>`:' · אין יציאות באישור כרגע'}</div>
-   <div class="small muted" style="margin-top:2px">${cl.map(by).filter(Boolean).join(' · ')}</div>
+  const now=P.away?`<div style="margin-top:6px"><b style="font-size:20px">🏠 הישיבה בבית עכשיו</b> · ${esc(dAwayNm(P.away))}</div><div class="small" style="margin-top:2px">${esc(dAwayBack(P.away))}${dAwayBack(P.away)?' · ':''}לפי לוח השנה אף בחור לא אמור להיות בישיבה כרגע (${P.n} בחורים).</div>`
+    :`<div style="margin-top:6px"><b style="font-size:24px">${P.n-P.out.length}</b> אמורים להיות בישיבה עכשיו, מתוך ${P.n}${P.out.length?` · <span style="color:var(--wait)">${P.out.length} ביציאה באישור</span>`:' · אין יציאות באישור כרגע'}</div>
+   <div class="small muted" style="margin-top:2px">${cl.map(by).filter(Boolean).join(' · ')}</div>`;
+  const day=!Q?'':Q.away?`<div style="margin-top:8px"><b>${esc(hW(d))}:</b> <b style="font-size:18px">🏠 כל הישיבה בבית</b> · ${esc(dAwayNm(Q.away))}${dAwayBack(Q.away)?' · '+esc(dAwayBack(Q.away)):''}</div>`
+    :`<div style="margin-top:8px"><b>${esc(hW(d))}:</b> <b style="font-size:20px">${Q.n-Q.out.length-Q.part.length}</b> יהיו כל היום${Q.part.length?` · <b>${Q.part.length}</b> חלק מהיום`:''} · <b>${Q.out.length}</b> בחוץ כל היום, מתוך ${Q.n}
+     ${Q.out.length||Q.part.length?` <button class="btn sm" data-act="dPresL" data-d="${d}">הרשימה</button>`:''}</div>${Q.leave?`<div class="small" style="color:var(--wait);margin-top:2px">🏠 ביום הזה כל הישיבה יוצאת הביתה${dLeaveAt(Q.leave,d)?' ב־'+esc(dLeaveAt(Q.leave,d)):''} · ${esc(dAwayNm(Q.leave))}. המספרים נכונים עד היציאה.</div>`:''}${Q.back?`<div class="small" style="color:var(--wait);margin-top:2px">🏠 ביום הזה הישיבה חוזרת מהבית${Q.back.tm2?' ב־'+esc(Q.back.tm2):''} · ${esc(dAwayNm(Q.back))}. המספרים נכונים מהחזרה.</div>`:''}${Q.cal.length?`<div class="small" style="color:var(--wait);margin-top:2px">📅 בלוח השנה ביום הזה: ${esc(Q.cal.map(e=>e.n||(CALK[e.k]||[''])[0]).join(', '))}</div>`:''}
+     <div class="small muted" style="margin-top:2px">לפי לוח השנה ואישורי היציאה שכבר נרשמו. אישור שיירשם בהמשך ישנה את המספר.</div>`;
+  return `<div class="card dc dpres"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏫 מצבת נוכחים</h3>${P.out.length&&!P.away?`<button class="btn sm" data-act="dPresL" data-d="${t}" data-now="1">מי בחוץ (${P.out.length})</button>`:''}</div>
+   ${now}
    <div class="bar" style="margin-top:10px;gap:8px;align-items:center"><span class="small"><b>ביום אחר:</b></span>${dIn('dPdd',d,'data-ch="dPd"')}<button class="btn sm" data-act="dPdQ" data-d="${sat}">שבת הקרובה</button>${d?'<button class="btn sm" data-act="dPdQ" data-d="">ניקוי</button>':''}</div>
-   ${Q?`<div style="margin-top:8px"><b>${esc(hW(d))}:</b> <b style="font-size:20px">${Q.n-Q.out.length-Q.part.length}</b> יהיו כל היום${Q.part.length?` · <b>${Q.part.length}</b> חלק מהיום`:''} · <b>${Q.out.length}</b> בחוץ כל היום, מתוך ${Q.n}
-     ${Q.out.length||Q.part.length?` <button class="btn sm" data-act="dPresL" data-d="${d}">הרשימה</button>`:''}</div>${Q.cal.length?`<div class="small" style="color:var(--wait);margin-top:2px">📅 בלוח השנה ביום הזה: ${esc(Q.cal.map(e=>e.n||(CALK[e.k]||[''])[0]).join(', '))}</div>`:''}
-     <div class="small muted" style="margin-top:2px">לפי אישורי היציאה שכבר נרשמו. אישור שיירשם בהמשך ישנה את המספר.</div>`:''}</div>`}
+   ${day}</div>`}
 CHG.dPd=v=>{V.dPd=v.value||'';render()};ACT.dPdQ=el=>{V.dPd=el.dataset.d||'';render()};
 ACT.dPresL=el=>{const d=el.dataset.d,now=!!el.dataset.now,P=dPres(d,now?nowMin():null),row=z=>`<div class="drow clk" data-act="dStuF" data-sid="${esc(z.s.id)}"><span><b>${esc(z.s.name)}</b> <span class="small muted">שיעור ${esc(z.s.cls||'')}</span><div class="small muted">${esc((EXK[z.x.k]||'יציאה')+(z.x.why?' · '+z.x.why:'')+' · '+dPresWhen(z.x))}</div></span><span class="dm">${esc(z.x.by||'')}</span></div>`;
   const srt=L=>L.slice().sort((a,b)=>String(a.s.cls).localeCompare(String(b.s.cls),'he')||String(a.s.name).localeCompare(String(b.s.name),'he'));
@@ -4748,6 +4763,44 @@ ACT.dPresL=el=>{const d=el.dataset.d,now=!!el.dataset.now,P=dPres(d,now?nowMin()
 /* the lines above that sit inside a window: the app listens to presses only inside the page itself, so these few actions are heard in windows too */
 const MB_ACT=new Set(['tkGo','tkDone','dLs','dStuF']);
 document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('.mb [data-act]');if(!el||!MB_ACT.has(el.dataset.act)||!ACT[el.dataset.act])return;if(el.dataset.act==='tkGo')document.querySelectorAll('.mb').forEach(x=>closeEl(x));ACT[el.dataset.act](el,e)});
+/* ================= every exam belongs to one study group: separating the exams of a whole class =================
+   an old exam is kept on "subject and class", and can hold the grades of two study groups. here each such exam becomes an exam of a group:
+   a grade goes with the group its student was in when the exam took place (who was in no group then: where he is now). when all the grades are of one group,
+   the exam itself becomes the group's. when they are of several, each group gets an exam of its own with its grades, and the old one is kept for 30 days among
+   the deleted exams. grades of students with no study group in the subject stay in the old exam */
+function exSplitPlan(e){if(!e||e.gid||e.del)return null;const d=e.date||e.sd||exMade(e)||today(),P=new Map(),rest=[];
+  const ids=new Set([...Object.keys(e.g||{}).filter(k=>e.g[k]!=null),...Object.keys(e.nt||{}).filter(k=>e.nt[k])]);if(!ids.size)return null;
+  ids.forEach(sid=>{const s=S.students.find(z=>z.id===sid);let g=null;if(s&&s.cls)g=stuGrp(e.subj,s.cls,sid,d)||stuGrp(e.subj,s.cls,sid,today());
+    if(g&&g.id&&grpById(g.id)){if(!P.has(g.id))P.set(g.id,{g,ids:[],C:new Set()});const o=P.get(g.id);o.ids.push(sid);o.C.add(s.cls)}else rest.push(sid)});
+  if(!P.size)return null;return{e,P:[...P.values()],rest}}
+const exSplitPlans=()=>S.exams.map(exSplitPlan).filter(Boolean);
+/* an exam that counted only for whoever has a grade in it (a handful of grades from the old program, or so the office decided) goes on counting the same way after it becomes a group's */
+const exSplitGot=(e,p)=>[...p.C].filter(c=>exOwn(e,p.g,e.date||today(),c)==='got');
+async function exSplitDo(pl){const e=pl.e,now=Date.now(),pick=(o,ids)=>{const r={};ids.forEach(id=>{if(o&&o[id]!=null&&o[id]!==false)r[id]=o[id]});return r},srt=C=>[...C].sort((a,b)=>String(a).localeCompare(String(b),'he'));
+  pl.P.forEach(p=>{p.got=exSplitGot(e,p)});
+  if(pl.P.length===1&&!pl.rest.length){const p=pl.P[0];await upd('exams',e.id,Object.assign({gid:p.g.id,cls:srt(p.C),spl:now},p.got.length?{gotC:p.got}:{}));return}
+  for(const p of pl.P){const id=e.id+'_'+p.g.id,ex=S.exams.find(x=>x.id===id)||{},d={};['y','subj','date','time','lbl','scope','book','note','pr','sd','at','by','o'].forEach(k=>{if(e[k]!==undefined&&e[k]!==null)d[k]=e[k]});
+    Object.assign(d,{gid:p.g.id,cls:srt(p.C),g:Object.assign({},ex.g||{},pick(e.g,p.ids)),nt:Object.assign({},ex.nt||{},pick(e.nt,p.ids)),gt:Object.assign({},ex.gt||{},pick(e.gt,p.ids)),from:e.id,spl:now});if(p.got.length)d.gotC=p.got;await put('exams',id,d)}
+  if(pl.rest.length){const U={spl:now};pl.P.forEach(p=>p.ids.forEach(id=>{if(e.g&&e.g[id]!=null)U['g.'+id]=null;if(e.nt&&e.nt[id])U['nt.'+id]=null;if(e.gt&&e.gt[id])U['gt.'+id]=null}));await upd('exams',e.id,U)}
+  else await upd('exams',e.id,{del:now,delBy:myName()||'',spl:now,splTo:pl.P.map(p=>e.id+'_'+p.g.id)})}
+function exSplitBar(){if(!studyAdm()||!canStudyA())return '';const n=exSplitPlans().length;if(!n)return '';
+  return `<div class="lwarn" style="margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>${n===1?'מבחן אחד רשום':n+' מבחנים רשומים'} על שיעור שלם, ולא על קבוצת לימוד.</b> כדאי להפריד, כדי שכל מבחן יהיה שייך לקבוצה אחת בלבד.</span><button class="btn sm pri" data-act="exSplit">✂ הפרדה לפי קבוצות</button></div>`}
+ACT.exSplit=()=>{if(!studyAdm()||!canStudyA())return;const PL=exSplitPlans();if(!PL.length){toast('אין מה להפריד ✓');return}
+  const nG=o=>Object.keys(o||{}).length,sh=PL.filter(p=>p.P.length>1).length,one=PL.filter(p=>p.P.length===1&&!p.rest.length).length,part=PL.filter(p=>p.rest.length).length;
+  const row=pl=>{const e=pl.e;return `<div class="it apr"><div style="flex:1;min-width:200px"><b>${esc(e.subj)}</b> · ${esc(exHead(e).t||'מבחן')} <span class="small muted">${esc(e.date?hS(e.date):'בלי תאריך')} · ${esc(exClsTxt(e))}</span>
+    <div class="small">${pl.P.map(p=>'← '+esc(gTea(p.g))+': '+p.ids.length).join(' &nbsp; ')}${pl.rest.length?' &nbsp; <span class="muted">נשארים במבחן הישן (בלי קבוצה): '+pl.rest.length+'</span>':''}</div></div>
+    <span class="small" style="font-weight:700;color:${pl.P.length>1?'var(--wait)':'#1a7f37'}">${pl.P.length>1?'יפוצל ל־'+pl.P.length:'יירשם על הקבוצה'}</span></div>`};
+  const m=modal(`<h3>✂ הפרדת מבחנים לפי קבוצות לימוד</h3>
+   <p class="small">${PL.length===1?'מבחן אחד':PL.length+' מבחנים'} בשנה הזו רשומים על שיעור שלם. אחרי ההפרדה כל מבחן יהיה שייך לקבוצת לימוד אחת, עם הציונים של הבחורים שלה בלבד.</p>
+   <ul class="small" style="margin:0 0 8px;padding-inline-start:18px"><li><b>${one}</b> מבחנים שכל הציונים בהם של קבוצה אחת: המבחן עצמו יירשם על הקבוצה.</li><li><b>${sh}</b> מבחנים עם ציונים של כמה קבוצות: כל קבוצה תקבל מבחן משלה. המבחן הישן יעבור ל"מבחנים שנמחקו", ואפשר לשחזר אותו 30 יום.</li>${part?`<li><b>${part}</b> מבחנים שיש בהם גם ציונים של בחורים בלי קבוצת לימוד במקצוע: הציונים האלה נשארים במבחן הישן.</li>`:''}</ul>
+   <p class="small muted">שום ציון לא משתנה ולא נמחק. ציון הולך עם הקבוצה שבה היה הבחור בזמן המבחן. לפני ההפרדה יורד למכשיר קובץ גיבוי של המבחנים כמו שהם עכשיו.</p>
+   <div class="tl" style="max-height:44vh;overflow:auto">${PL.map(row).join('')}</div>
+   <div class="btnrow"><button class="btn pri" id="spGo">הפרד ${PL.length===1?'מבחן אחד':PL.length+' מבחנים'}</button><button class="btn" data-close>ביטול</button></div>`,'wide');
+  $('#spGo',m).onclick=async()=>{const go=$('#spGo',m);if(go._b)return;go._b=1;go.disabled=true;go.textContent='מפריד…';
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({at:new Date().toISOString(),by:myName()||'',exams:PL.map(p=>p.e)})],{type:'application/json'}));a.download='גיבוי מבחנים לפני הפרדה - '+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},800)}catch(e){}
+    LASTCOL='exams';NEXTLOG='הפרדת מבחנים לפי קבוצות לימוד: '+PL.length+' מבחנים ('+sh+' פוצלו, '+one+' נרשמו על קבוצה)';let done=0;
+    const ok=await W((async()=>{for(const pl of PL){await exSplitDo(pl);done++;go.textContent='מפריד… '+done+' מתוך '+PL.length}})(),'ההפרדה הושלמה ✓ '+PL.length+' מבחנים');
+    go._b=0;if(ok)closeEl(m);else{go.disabled=false;go.textContent='נסה שוב ('+(PL.length-done)+' נשארו)'}}};
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
@@ -5519,6 +5572,7 @@ function vAudit(bar){const R=auAll(),w=canStudyA(),cnt=k=>R.reduce((a,r)=>a+r.X.
   return bar+`<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🔍 בקרת מבחנים לפי קבוצות לימוד ${hlp('aud')}</h3><span class="bar" style="gap:6px">${auWhole()?'':'<button class="btn sm pri" data-act="auAllY">כל הישיבה</button>'}<button class="btn sm" data-act="gAud">חזרה לציונים</button></span></div>
    <p class="small muted" style="margin:6px 0">כל מבחן נבדק בתוך הקבוצה של כל מורה: כמה מהבחורים שלו קיבלו ציון, ואם יש מבחן אחר עם אותם ציונים. בוחרים למעלה מורה, שיעור, מקצוע, קבוצה או בחורים כדי לצמצם. כשבוחרים מורה, רואים רק את קבוצות הלימוד שלו.</p>
    <p class="small" style="margin:0 0 6px"><b>מוצג עכשיו:</b> ${auWhole()?'כל הישיבה':esc([mvF('gtea')?mvTxt('gtea'):'',mvF('gg')?mvTxt('gg'):'',mvTxt('gc'),mvTxt('gs'),mvF('gst')?mvTxt('gst'):''].filter(Boolean).join(' · '))} · ${R.length===1?'קבוצה אחת':R.length+' קבוצות'}</p>
+   ${exSplitBar()}
    <div class="aus">${['ok','dup','near','part','thin'].map(k=>`<span>${badge(k)} <b>${cnt(k)}</b></span>`).join('')}<span class="muted small">מתוך ${tot} מבחנים עם ציונים</span>${(n=>n?`<span style="color:var(--wait)">משותפים לכמה קבוצות <b>${n}</b></span>`:'')(new Set(R.flatMap(r=>r.X.filter(x=>x.also.length).map(x=>x.e.id+'|'+r.c))).size)}</div>
    <div class="btnrow" style="justify-content:flex-start">${w&&dn?`<button class="btn" data-act="auDupAll" style="border-color:var(--bad);color:var(--bad)">מחיקת ${dn} כפולים זהים</button>`:''}${dl&&R.length?'<button class="btn pri" data-act="auXlsx">📊 דוח בקרה לאקסל</button>':''}</div></div>
    ${R.length?R.map(r=>`<div class="card aug"><h3>${esc(r.gr.tea||'בלי מורה')} · ${esc(r.sj)} · שיעור ${esc(r.c)} <span class="small muted">· ${r.n} בחורים בקבוצה</span></h3>
