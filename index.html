@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="24.12 14:09">
+<head><meta name="app-build" content="24.12 14:23">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -666,6 +666,13 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .msb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:14.5px;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msb.on{border-color:var(--accent);background:var(--accent-soft,rgba(31,111,235,.08));font-weight:600}.msb .msc{opacity:.6;font-size:11px}
 .msl{display:grid;max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.msi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}.msi:last-child{border-bottom:0}.msi input{width:18px;height:18px;flex:0 0 auto}.msi .mst{flex:1}.msi .msx{opacity:.75;min-height:0;padding:2px 8px}
 
+.dsh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dvm{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.dvm button{border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;border:2px solid;background:var(--surface);cursor:pointer;min-width:112px;line-height:1.2}
+.dvm-now{border-color:#d92d20;color:#b42318}.dvm-now.on{background:#d92d20;color:#fff}.dvm-day{border-color:#f79009;color:#b54708}.dvm-day.on{background:#f79009;color:#fff}.dvm-rng{border-color:#7a5af8;color:#5925dc}.dvm-rng.on{background:#7a5af8;color:#fff}
+.dtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 14px}.dtk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;color:inherit}.dtk b{font-size:24px;line-height:1.1}.dtk span{font-size:13px;font-weight:600}.dtk.on{border-color:var(--pri,#1f6feb);box-shadow:0 0 0 2px var(--pri,#1f6feb) inset}.dtk.w{border-color:var(--wait);background:var(--wait-soft)}.dtk:disabled{opacity:.5;cursor:default}
+.dflt{margin-bottom:14px}.dlive{margin-bottom:14px;border-color:#d92d20}.dwk{margin:22px 4px 10px;font-size:17px}
+.dfl{display:flex;flex-direction:column}.dfr{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14.5px}.dfr:last-child{border-bottom:0}.dfr.clk{cursor:pointer;border-radius:8px}.dfr.clk:hover{background:var(--surface2)}.dft{flex:0 0 44px;color:#6b7686;font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}.dfi{flex:0 0 22px;text-align:center}.dfb{flex:1;min-width:0}.dfx{font-weight:600}
+.dfs{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;max-width:42%;text-align:center}.dfs.s-o{background:var(--wait-soft);color:var(--wait)}.dfs.s-d{background:#e7f6ec;color:#1a7f37}.dfs.s-m{background:#eef2ff;color:#3730a3}
+@media (max-width:520px){.dvm button{min-width:98px;padding:6px 10px;font-size:13px}.dtl{grid-template-columns:repeat(3,minmax(0,1fr))}.dfs{max-width:36%}}
 .dhead{margin:4px 2px 14px}.dhead h2{margin:0 0 2px;font-size:22px}
 .dks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.dk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.dk b{font-size:28px;line-height:1.1}.dk span{font-weight:600;font-size:14px}.dk i{font-style:normal;font-size:12.5px;color:var(--muted)}.dk.w{border-color:var(--wait);background:var(--wait-soft)}
 .dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}.dgrid .card{margin:0}.dc h3{margin-bottom:8px}
@@ -1419,7 +1426,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 14:09</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 14:23</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4585,6 +4592,90 @@ ACT.exJrX=()=>{const J=exJournal('0000-00-00','9999-99-99').slice().reverse();if
   const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],days=new Map();J.forEach(x=>{if(!days.has(x.d))days.set(x.d,{x:0,g:0,r:0,W:new Set()});const o=days.get(x.d);o[x.k]++;if(x.who)o.W.add(x.who)});
   xlsxSave([{name:'ימי מבחנים',rows:[['תאריך','יום','שעה','סוג','מי ערך','מה','איפה','בחורים','מאיפה הרישום'],...J.map(x=>[pd(x.d),WD[pd(x.d).getDay()],x.t||'',x.k==='r'?'מבחן עם ציונים':EXMK[x.k],x.who||'',x.what,x.where,x.n===''?'':x.n,x.src])]},
     {name:'סיכום לפי ימים',rows:[['תאריך','יום','מבחן','מבחן כללי','מבחנים עם ציונים','מי ערך'],...[...days].map(([d,o])=>[pd(d),WD[pd(d).getDay()],o.x,o.g,o.r,[...o.W].join(', ')])]}],'ימי מבחנים - '+yLabel(V.year)+' - '+today()+'.xlsx')};
+/* ================= the overview of the study director: now, since this morning, a range of dates =================
+   three round buttons choose what the overview shows: "now" (this very moment and the last hour), "since this morning" (the whole day, and under it the week as before),
+   and "a range of dates" with filters: staff, kinds of events, study groups, shiurim and Hebrew dates. everything is one list of events, newest first, built from what
+   is already recorded: attendance marks and their handling, incidents, students a rabbi took, exits, sedarim that were moved, grades that were typed, the dormitory */
+const DSK={a:['חיסורים','🔴'],l:['איחורים','🟠'],p:['הפרעות','⚡'],tr:['טיפולים של משגיח','✅'],e:['הצטיינות','⭐'],ev:['אירועים','📝'],pl:['נלקחו לרב','🙋'],ex:['יציאות באישור','🏠'],mv:['שינויי סדר','⏩'],gr:['מבחנים וציונים','📊'],na:['שיעורים בלי נוכחות','❔'],dm:['פנימיה','🛏']};
+const DSROLE={ram:'ר"מ',ramp:'ר"מ פרטני',mash:'משגיח',mashgiach:'משגיח',menahel:'מנהל',mashpia:'משפיע',t:'מורה'};
+const dshMode=()=>['now','day','rng'].includes(V.dM)?V.dM:'day';
+const dshStaff=()=>(S.teachers||[]).filter(t=>t.active!==false&&t.name).map(t=>({v:t.id,t:t.name,c:(t.roles||[]).map(r=>DSROLE[r]).filter(Boolean).join(', ')})).sort((a,b)=>String(a.t).localeCompare(String(b.t),'he'));
+const dshGrps=()=>(typeof grpList==='function'?grpList():[]).filter(g=>g.t&&!g.link).sort((a,b)=>String(gTea(a)).localeCompare(String(gTea(b)),'he')||String(a.subj).localeCompare(String(b.subj),'he'));
+function dshMS(){if(MS.dty)return;MS.dcl=msCls('');
+  MS.dty={all:'',allT:'כל סוגי האירועים',unit:'סוגים',vals:()=>Object.keys(DSK),lab:k=>DSK[k][0],cu:'',items:()=>Object.keys(DSK).map(k=>({v:k,t:DSK[k][1]+' '+DSK[k][0]}))};
+  MS.dsf={all:'',allT:'כל אנשי הצוות',unit:'אנשי צוות',vals:()=>dshStaff().map(x=>x.v),lab:v=>teaName(v)||'',cu:'',items:dshStaff};
+  MS.dgg={all:'',allT:'כל קבוצות הלימוד',unit:'קבוצות',vals:()=>dshGrps().map(g=>g.id),lab:id=>{const g=grpById(id);return g?gTea(g)+' · '+g.subj:''},cu:'בחורים',items:()=>dshGrps().map(g=>({v:g.id,t:gTea(g)+' · '+g.subj+' · '+gCls(g),c:gMem(g).length}))}}
+ACT.dshM=el=>{V.dM=el.dataset.m;V.dK='';render();window.scrollTo(0,0)};
+ACT.dshK=el=>{V.dK=V.dK===el.dataset.k?'':el.dataset.k;render()};
+ACT.dshQ=el=>{const t=today();V.dT=t;V.dF=addDays(t,-(+el.dataset.n));render()};
+ACT.dshClr=()=>{V.dcl='';V.dty='';V.dsf='';V.dgg='';V.dK='';render()};
+CHG.dshF=v=>{if(v.value){V.dF=v.value;if(V.dT&&V.dT<V.dF)V.dT=V.dF;render()}};CHG.dshT=v=>{if(v.value){V.dT=v.value;if(V.dF&&V.dF>V.dT)V.dF=V.dT;render()}};
+const dshHM=ts=>tMin(atHM(ts))||0;
+/* every event between two dates */
+let _dshC=null;
+function dshFeed(f,t){const key=f+'|'+t+'|'+Math.floor(Date.now()/60000);if(_dshC&&_dshC.k===key&&_dshC.a===S.attAll&&_dshC.t===S.taskAll&&_dshC.p===S.pullAll&&_dshC.x===S.exitAll&&_dshC.e===S.exams&&_dshC.v===S.evtAll&&_dshC.d===S.dormAll)return _dshC.r;
+  const out=[],push=o=>out.push(o),td=today(),n=nowMin(),ok=sid=>!!stuById(sid);
+  atEvents(f,t).forEach(ev=>{const c=atCase(ev),st=atSt(ev),la=atLast(c);push({k:ev.tp,d:ev.d,m:tMin(ev.l.a)||0,m2:tMin(ev.l.b),ts:ev.ct||0,sid:ev.sid,g:ev.l.g||'',tids:[ev.l.t,ev.l.m].filter(Boolean),who:ev.u||'',
+    tx:atWhat(ev)+(ev.tp==='l'&&ev.at?' · הגיע ב־'+ev.at:'')+(ev.pend?' · סומן "באישור", עוד לא אושר':''),sub:ev.l.subj+' '+ev.l.a+'–'+ev.l.b+(ev.u?' · סימן: '+ev.u:''),st,stx:st==='d'&&la?'✓ '+(la.tr||'טופל')+(la.by?' · '+la.by:''):st==='m'?'➜ אצל המנהל':'בלי טיפול',ev})});
+  atMap().forEach(c=>(c.h||[]).forEach(h=>{if(!h.at||!ok(c.sid))return;const d=iso(new Date(h.at));if(d<f||d>t)return;push({k:'tr',d,m:dshHM(h.at),ts:h.at,sid:c.sid,g:'',tids:[h.tid].filter(Boolean),who:h.by||'',
+    tx:(h.a==='m'?'הועבר למנהל הלימודים':(h.tr||'טופל'))+' · על '+(AT_N[c.tp]||'')+(c.d?' מ'+hS(c.d):''),sub:[h.by,h.x].filter(Boolean).join(' · ')})}));
+  attAll().forEach(e=>{if(e.d<f||e.d>t||!e.s)return;Object.keys(e.s).forEach(sid=>{const v=e.s[sid];if(!v||!isExc(v)||!ok(sid))return;push({k:'e',d:e.d,m:tMin(e.a)||0,m2:tMin(e.b),ts:(e.c||{})[sid]||0,sid,g:e.g||'',tids:[e.t,e.m].filter(Boolean),who:v.u||e.by||'',tx:'הצטיין בשיעור',sub:e.subj+' '+e.a+'–'+e.b+(v.u?' · סימן: '+v.u:'')})})});
+  evtAll().forEach(x=>{if(!x.d||x.d<f||x.d>t||!ok(x.sid))return;push({k:'ev',d:x.d,m:tMin(x.t)||0,ts:x.ms||0,sid:x.sid,g:'',tids:[x.tid].filter(Boolean),who:x.by||'',tx:x.title||'אירוע',sub:[x.x,x.subj?'במהלך '+x.subj:'',x.by].filter(Boolean).join(' · ')})});
+  pullAll().forEach(p=>{if(!p.d||p.d<f||p.d>t||!ok(p.sid))return;push({k:'pl',d:p.d,m:p.a||0,m2:p.fx?p.b:(p.b==null?24*60:p.b),ts:0,sid:p.sid,g:'',tids:[p.t].filter(Boolean),who:p.by||'',tx:'אצל '+(p.by||'רב')+(p.ex?' · '+EXMK[p.ex]:''),
+    sub:[p.why&&p.why!==EXMK[p.ex]?p.why:'',p.fx?'על חשבון '+(p.sd||'סדר')+' '+tStr(p.a)+'–'+tStr(p.b):(p.b==null?'מ־'+tStr(p.a)+', עדיין אצלו':tStr(p.a)+'–'+tStr(p.b))].filter(Boolean).join(' · ')})});
+  exCalc().all.forEach(x=>{const d=String(x.a||'').slice(0,10);if(!d||d<f||d>t||!ok(x.sid))return;const b=String(x.b||'');push({k:'ex',d,m:tMin(String(x.a).slice(11))||0,ts:x.at||0,sid:x.sid,g:'',tids:[],who:x.by||'',tx:'יציאה באישור'+(EXK[x.k]?' · '+EXK[x.k]:''),
+    sub:[x.why,b?'עד '+(b.slice(0,10)===d?b.slice(11):hS(b.slice(0,10))+' '+b.slice(11)):'',x.by].filter(Boolean).join(' · ')})});
+  (S.exitAll||[]).forEach(x=>{if(x.k!=='mv'||!x.d||x.d<f||x.d>t)return;push({k:'mv',d:x.d,m:tMin(x.na)||0,ts:x.at||0,sid:'',g:'',tids:[],who:x.by||'',tx:smvTxt(x),sub:x.by||''})});
+  const G=new Map();S.exams.forEach(e=>Object.keys(e.gt||{}).forEach(sid=>{const ts=e.gt[sid];if(!ts||!e.g||e.g[sid]==null||!ok(sid))return;const d=iso(new Date(ts));if(d<f||d>t)return;const k=e.id+'|'+d;let o=G.get(k);if(!o){o={e,d,ts:0,L:[]};G.set(k,o)}o.L.push(sid);if(ts>o.ts)o.ts=ts}));
+  G.forEach(o=>{const g=o.e.gid?grpById(o.e.gid):null,T=new Set();if(g)T.add(g.t);else o.L.forEach(sid=>{const s=stuById(sid),gg=s&&stuGrp(o.e.subj,s.cls,sid,o.e.date||td);if(gg&&gg.t)T.add(gg.t)});
+    push({k:'gr',d:o.d,m:dshHM(o.ts),ts:o.ts,sid:'',sids:o.L,g:o.e.gid||'',tids:[...T],who:[...T].map(teaName).filter(Boolean).join(', '),tx:'הוזנו '+(o.L.length===1?'ציון אחד':o.L.length+' ציונים')+' · '+o.e.subj+' · '+(exHead(o.e).t||'מבחן'),sub:exClsTxt(o.e)})});
+  /* lessons that ended and nobody recorded (a day nobody recorded anything in is a day off) */
+  if(pd(t).getTime()-pd(f).getTime()<=46*864e5)for(let d=f;d<=t&&d<=td;d=addDays(d,1)){const DL=dayLessons(d);if(!dayUsed(d,DL))continue;DL.forEach(l=>{if((d<td||tMin(l.b)<n)&&!ATT(l.key))push({k:'na',d,m:tMin(l.a)||0,m2:tMin(l.b),ts:0,sid:'',cls:l.cls||[],g:l.g||'',tids:[l.t,l.m].filter(Boolean),who:dWho(l)||'בלי אחראי',tx:'לא נרשמה נוכחות · '+l.subj+' '+l.a+'–'+l.b,sub:(l.cls||[]).length?'שיעור '+l.cls.join(', '):''})})}
+  if(typeof dormStats==='function'){try{if(typeof dormSub==='function')dormSub();dormStats(f,t).R.forEach(r=>push({k:'dm',d:r.d,m:tMin(r.t||r.a)||0,ts:0,sid:r.sid,g:'',tids:[],who:r.by||'',tx:r.l+': '+(r.x?'חסר':r.m?'איחור '+r.m+' דק׳':'הערה')+(r.rm?' · '+r.rm:''),sub:[r.n,r.by,r.to].filter(Boolean).join(' · ')}))}catch(e){}}
+  out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:(b.m-a.m)||((b.ts||0)-(a.ts||0)));_dshC={k:key,a:S.attAll,t:S.taskAll,p:S.pullAll,x:S.exitAll,e:S.exams,v:S.evtAll,d:S.dormAll,r:out};return out}
+function dshFilter(L,o){const nm=o.SF?new Set([...o.SF].map(id=>teaName(id)).filter(Boolean)):null,cl=sid=>(stuById(sid)||{}).cls;let mem=null;
+  if(o.GF){mem=new Map();o.GF.forEach(id=>{const g=grpById(id);if(g)mem.set(id,g)})}
+  const inG=(sid,d)=>{for(const g of mem.values())if(gMem(g,d).includes(sid))return true;return false};
+  return L.filter(x=>{if(o.TY&&!o.TY.has(x.k))return false;
+    if(o.CF){if(x.sid){if(!o.CF.has(cl(x.sid)))return false}else if(x.sids){if(!x.sids.some(id=>o.CF.has(cl(id))))return false}else if(x.cls&&x.cls.length){if(!x.cls.some(c=>o.CF.has(c)))return false}}
+    if(o.SF&&!(x.tids.some(id=>o.SF.has(id))||nm.has(x.who)))return false;
+    if(o.GF){if(x.g){if(!o.GF.has(x.g))return false}else if(x.sid){if(!inG(x.sid,x.d))return false}else if(x.sids){if(!x.sids.some(id=>inG(id,x.d)))return false}else return false}
+    return true})}
+const dshOpen=x=>(x.k==='a'||x.k==='l'||x.k==='p')&&x.st==='o';
+/* this very moment: the lessons that take place now, and who is with a rabbi */
+function dshLive(){const t=today(),n=nowMin(),cur=dayLessons(t).filter(l=>n>=tMin(l.a)&&n<=tMin(l.b)),P=pullAll().filter(p=>p.d===t&&p.b==null&&!p.fx&&stuById(p.sid)),by=new Map();P.forEach(p=>{const k=p.by||'רב';if(!by.has(k))by.set(k,[]);by.get(k).push(p)});
+  const nmL=(L,k)=>L.slice(0,k).map(stuName).join(', ')+(L.length>k?' ועוד '+(L.length-k):'');
+  const rows=cur.map(l=>{const e=ATT(l.key),E=e?Object.entries(e.s||{}).filter(([sid,v])=>v&&stuById(sid)):[],ab=E.filter(([,v])=>v.k==='a'&&!(v.x&&v.ap==='y')).map(x=>x[0]),lt=E.filter(([,v])=>v.k==='l').map(x=>x[0]);
+    return `<div class="drow"><span><b>${esc(l.subj)}</b> <span class="small muted">${esc(l.a)}–${esc(l.b)}${(l.cls||[]).length?' · שיעור '+esc(l.cls.join(', ')):''} · ${esc(dWho(l)||'בלי אחראי')}</span>${ab.length?`<div class="small">חסרים: ${esc(nmL(ab,8))}</div>`:''}${lt.length?`<div class="small muted">איחרו: ${esc(nmL(lt,8))}</div>`:''}</span>
+      <span class="dm" style="${e?'':'color:var(--wait);font-weight:700'}">${e?(ab.length||lt.length?[ab.length?ab.length+' חסרים':'',lt.length?lt.length+' איחורים':''].filter(Boolean).join(' · '):'✓ כולם נמצאים'):'עוד לא נרשמה נוכחות'}</span></div>`}).join('');
+  return `<div class="card dc dlive"><h3>🔴 ברגעים אלו · ${tStr(n)}</h3>${cur.length?rows:'<div class="muted small">אין כרגע שיעור או סדר.</div>'}
+   ${by.size?`<div class="dsub">נמצאים עכשיו אצל רב (${P.length})</div>${[...by].map(([k,L])=>`<div class="drow"><span><b>${esc(k)}</b><div class="small">${esc(nmL(L.map(p=>p.sid),10))}</div></span><span class="dm">מ־${tStr(Math.min(...L.map(p=>p.a||0)))}</span></div>`).join('')}`:''}</div>`}
+function dshTop(hi,nm){const m=dshMode(),B=[['now','עכשיו'],['day','מבוקר זה'],['rng','טווח זמנים']];
+  return `<div class="dhead dsh-h"><div><h2>${hi}${nm?', '+esc(nm):''} ${typeof hlp==='function'?hlp('dsh'):''}</h2><div class="small muted">${esc(hW(today()))} · ${m==='now'?'מה קורה עכשיו, ומה קרה בשעה האחרונה':m==='day'?'כל מה שקרה מהבוקר, ואחריו השבוע האחרון':'סקירה לפי תאריכים וסינון'}</div></div>
+   <div class="dvm" role="group" aria-label="תצוגת הסקירה">${B.map(([k,t])=>`<button type="button" class="dvm-${k} ${m===k?'on':''}" data-act="dshM" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}</div></div>`}
+let _dshL=[];
+const dshRow=x=>{const s=x.sid?stuById(x.sid)||{}:null;
+  return `<div class="dfr ${x.ev?'clk':''}" ${x.ev?`data-act="atDo" data-id="${esc(x.ev.id)}" data-d="${x.d}" title="לחיצה פותחת את הטיפול"`:''}><span class="dft">${tStr(x.m)}</span><span class="dfi" title="${esc(DSK[x.k][0])}">${DSK[x.k][1]}</span>
+   <div class="dfb"><b>${esc(s?s.name||'':x.who||DSK[x.k][0])}</b>${s?` <span class="small muted">שיעור ${esc(s.cls||'')}</span>`:''} <span class="dfx">${esc(x.tx)}</span>${x.sub?`<div class="small muted">${esc(x.sub)}</div>`:''}</div>${x.st?`<span class="dfs s-${x.st}">${esc(x.stx)}</span>`:''}</div>`};
+function dshBody(){dshMS();const m=dshMode(),t=today(),n=nowMin();let f=t,to=t;
+  if(m==='rng'){if(!V.dT||V.dT>t)V.dT=t;if(!V.dF||V.dF>V.dT)V.dF=addDays(V.dT,-6);f=V.dF;to=V.dT}
+  let L=dshFeed(f,to);if(m==='now'){const lim=Date.now()-36e5;L=L.filter(x=>(x.m<=n&&(x.m2!=null?x.m2>=n-60:x.m>=n-60))||(x.ts&&x.ts>=lim))}
+  const rg=m==='rng',o={CF:rg?mvF('dcl'):null,TY:rg?mvF('dty'):null,SF:rg?mvF('dsf'):null,GF:rg?mvF('dgg'):null},B=dshFilter(L,o),c=k=>k==='op'?B.filter(dshOpen).length:B.filter(x=>x.k===k).length;
+  const K=V.dK||'',show=K?(K==='op'?B.filter(dshOpen):B.filter(x=>x.k===K)):B;_dshL=show;
+  const T=[['a','חיסורים'],['l','איחורים'],['p','הפרעות'],['op','בלי טיפול'],['tr','טיפולים'],['pl','נלקחו לרב'],['ev','אירועים'],['e','הצטיינויות'],['na','בלי נוכחות'],['ex','יציאות'],['gr','הזנות ציונים'],['mv','שינויי סדר'],['dm','פנימיה']].filter(([k],i)=>i<4||c(k)>0);
+  const tiles=`<div class="dtl">${T.map(([k,l])=>{const v=c(k);return `<button type="button" class="dtk ${K===k?'on':''} ${k==='op'&&v?'w':''}" data-act="dshK" data-k="${k}" aria-pressed="${K===k}" ${v?'':'disabled'}><b>${v}</b><span>${l}</span></button>`}).join('')}</div>`;
+  const any=o.CF||o.TY||o.SF||o.GF,bar=rg?`<div class="card dflt"><div class="bar" style="gap:8px;align-items:center"><span class="small"><b>מתאריך</b></span>${dIn('dshFd',f,'data-ch="dshF"')}<span class="small"><b>עד</b></span>${dIn('dshTd',to,'data-ch="dshT"')}
+     <button class="btn sm" data-act="dshQ" data-n="6">שבוע אחרון</button><button class="btn sm" data-act="dshQ" data-n="29">30 יום</button></div>
+    <div class="bar" style="margin-top:8px">${mselBtn('dsf')}${mselBtn('dty')}${mselBtn('dgg')}${mselBtn('dcl')}${any||K?'<button class="btn sm" data-act="dshClr">ניקוי הסינון</button>':''}</div></div>`:'';
+  const cap=600,S1=show.slice(0,cap),days=new Map();S1.forEach(x=>{if(!days.has(x.d))days.set(x.d,[]);days.get(x.d).push(x)});
+  const ttl=m==='now'?'בשעה האחרונה':m==='day'?'מהבוקר עד עכשיו':'בטווח שנבחר';
+  const list=`<div class="card dc"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${ttl}${K?' · '+esc((T.find(z=>z[0]===K)||['',''])[1]):''} (${show.length})</h3>${show.length&&typeof dl!=='undefined'&&dl?'<button class="btn sm" data-act="dshX">⬇ אקסל</button>':''}</div>
+    ${K?'<div class="small muted" style="margin-top:4px">מוצג סוג אחד. לחיצה נוספת על המשבצת מחזירה את הכול.</div>':''}
+    ${show.length?[...days].map(([d,R])=>`${f!==to?`<div class="dsub">${esc(hW(d))} (${R.length})</div>`:''}<div class="dfl">${R.map(dshRow).join('')}</div>`).join('')+(show.length>cap?`<div class="small" style="margin-top:8px;color:var(--wait)">מוצגים ${cap} הראשונים מתוך ${show.length}. האקסל מוריד את כולם, ואפשר גם לצמצם בסינון.</div>`:''):`<div class="dok" style="color:var(--muted);font-weight:400">${m==='now'?'לא נרשם דבר בשעה האחרונה.':m==='day'?'עוד לא נרשם דבר היום.':'אין אירועים בבחירה הזו.'}</div>`}</div>`;
+  return (m==='now'?dshLive():'')+bar+tiles+list}
+ACT.dshX=()=>{const L=_dshL;if(!L.length)return;const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+  xlsxSave([{name:'סקירה',rows:[['תאריך','יום','שעה','סוג','בחור','שיעור','מה קרה','פרטים','איש צוות','טיפול'],...L.map(x=>{const s=x.sid?stuById(x.sid)||{}:{};return[pd(x.d),WD[pd(x.d).getDay()],tStr(x.m),DSK[x.k][0],s.name||'',s.cls||(x.cls||[]).join(', '),x.tx,x.sub||'',x.who||'',x.stx||'']})]},
+    {name:'סיכום לפי סוג',rows:[['סוג','כמה'],...Object.keys(DSK).map(k=>[DSK[k][0],L.filter(x=>x.k===k).length]).filter(r=>r[1])]}],'סקירה - '+(L[L.length-1].d===L[0].d?L[0].d:L[L.length-1].d+' עד '+L[0].d)+'.xlsx')};
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
@@ -5255,7 +5346,8 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
   const kpi=(v,l,sub,cl)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</div>`;
   const more=(L,k)=>L.length>k?`<div class="small muted" style="margin-top:6px">ועוד ${L.length-k}</div>`:'';
   const row=(a,b,act)=>`<div class="drow ${act?'clk':''}" ${act||''}><span>${a}</span><span class="dm">${b}</span></div>`;
-  return `<div class="dhead"><h2>${hi}${nm?', '+esc(nm):''}</h2><div class="small muted">${esc(hW(t))} · סקירת הלימודים של השבוע האחרון</div></div>
+  const dTop=dshTop(hi,nm);if(dshMode()!=='day')return dTop+dshBody();
+  return `${dTop}${dshBody()}<h3 class="dwk">השבוע האחרון</h3>
   <div class="dks">${kpi(endT.length?recT+'/'+endT.length:'—','שיעורים נרשמו היום',endT.length?(recT===endT.length?'הכל נרשם':(endT.length-recT)+' עוד לא'):'עוד לא הסתיימו שיעורים',endT.length&&recT<endT.length?'w':'')}
    ${kpi(absNowN,'חסרים עכשיו',curL.length?curL.length+' שיעורים פעילים':'אין שיעור כרגע',absNowN?'w':'')}${kpi(abW,'חיסורים השבוע',ltW+' איחורים')}${kpi(grN,'ציונים הוזנו השבוע',GR.length?GR.length+' מורים':'')}</div>
   <div class="dgrid">
@@ -7444,6 +7536,10 @@ const HELP={
   h:['בוחרים איזה סדר להקדים.','שעת ההתחלה היא השעה עכשיו, ואפשר לשנות אותה. שעת הסיום מחושבת לפי אורך הסדר, ואפשר לשנות גם אותה.','בוחרים או כותבים סיבה.','בוחרים מה קורה עם שאר הסדרים: נשארים כרגיל, כל מה שאחריו מתבטל, או רק סדרים מסוימים.','לוחצים "שמור ופתח נוכחות".'],
   n:'הנוכחות של הסדר נפתחת מיד. בסדר שיש בו כמה קבוצות, כל מורה רואה את השיעור שלו בשעה החדשה.',
   x:['איחורים וחיסורים נרשמים לפי השעה החדשה, וכך הם מופיעים בדוחות ובטיפול מול המנהל.','בסדר שבוטל לא נדרשת נוכחות, הוא לא נספר בדוחות, ואין עליו תזכורת.','סדרי הפנימיה לא משתנים.','"ביטול השינוי" בראש מסך הנוכחות מחזיר הכול לזמן הרגיל.']},
+ dsh:{t:'סקירה',w:'מה קורה בישיבה: עכשיו, מהבוקר, או בכל טווח תאריכים שבוחרים.',
+  h:['"עכשיו" (אדום): השיעורים שמתקיימים ברגע זה, מי חסר בהם, מי אצל רב, ומה נרשם בשעה האחרונה.','"מבוקר זה" (כתום): כל מה שנרשם היום, ומתחתיו סקירת השבוע האחרון.','"טווח זמנים" (סגול): בוחרים תאריכים עבריים, ומסננים לפי אנשי צוות, סוגי אירועים, קבוצות לימוד ושיעורים.','לחיצה על משבצת עם מספר מציגה רק את הסוג הזה. לחיצה נוספת מחזירה את הכול.','לחיצה על איחור, חיסור או הפרעה פותחת את הטיפול בו.'],
+  n:'"⬇ אקסל" מוריד בדיוק את מה שמוצג, אחרי הסינון.',
+  x:['המסך מוצג למנהל הלימודים ולבעלים.','"בלי טיפול": איחורים, חיסורים והפרעות שמשגיח עוד לא טיפל בהם.','שיעור שהסתיים ואף אחד לא רשם בו נוכחות מופיע כ"בלי נוכחות".']},
  exj:{t:'ימי מבחנים',w:'מעקב אחרי הימים שבהם נערכו מבחנים: מי ערך, באיזה יום, ובכיתה או בזאל.',
   h:['"מבחן" ו"מבחן כללי" מסמנים בשני מקומות: בחלון "הקדמת סדר", ובחלון "לקחת בחורים אליי".','"מבחן עם ציונים" מופיע לבד, לכל מבחן שיש לו תאריך והוזנו בו ציונים.','"אקסל של כל השנה" מוריד את כל הרישומים, וסיכום לפי ימים.'],
   n:'מבחן: על נושא אחד. מבחן כללי: מסכם על כמה נושאים.',
