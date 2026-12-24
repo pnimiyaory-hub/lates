@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="24.12 14:23">
+<head><meta name="app-build" content="24.12 14:54">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -666,6 +666,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .msb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:14.5px;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msb.on{border-color:var(--accent);background:var(--accent-soft,rgba(31,111,235,.08));font-weight:600}.msb .msc{opacity:.6;font-size:11px}
 .msl{display:grid;max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.msi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}.msi:last-child{border-bottom:0}.msi input{width:18px;height:18px;flex:0 0 auto}.msi .mst{flex:1}.msi .msx{opacity:.75;min-height:0;padding:2px 8px}
 
+.dk.clk{cursor:pointer}.dk.clk:hover{border-color:var(--pri,#1f6feb)}.dpres{margin-bottom:14px}
 .dsh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dvm{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.dvm button{border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;border:2px solid;background:var(--surface);cursor:pointer;min-width:112px;line-height:1.2}
 .dvm-now{border-color:#d92d20;color:#b42318}.dvm-now.on{background:#d92d20;color:#fff}.dvm-day{border-color:#f79009;color:#b54708}.dvm-day.on{background:#f79009;color:#fff}.dvm-rng{border-color:#7a5af8;color:#5925dc}.dvm-rng.on{background:#7a5af8;color:#fff}
 .dtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 14px}.dtk{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;color:inherit}.dtk b{font-size:24px;line-height:1.1}.dtk span{font-size:13px;font-weight:600}.dtk.on{border-color:var(--pri,#1f6feb);box-shadow:0 0 0 2px var(--pri,#1f6feb) inset}.dtk.w{border-color:var(--wait);background:var(--wait-soft)}.dtk:disabled{opacity:.5;cursor:default}
@@ -1426,7 +1427,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 14:23</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 14:54</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -3530,7 +3531,7 @@ async function gMove(sid,fromId,toId,fd){const d=fd||today(),U=[];
   if(fromId){const g=grpById(fromId);U.push({id:fromId,d:{['m.'+sid]:gCutFrom((((g&&g.m)||{})[sid]||[]),d)}})}
   if(toId){const g=grpById(toId);U.push({id:toId,d:{['m.'+sid]:gAddFrom((((g&&g.m)||{})[sid]||[]),d)}})}
   /* when he moves to another group in the same subject, open requests about him at the other side are done */
-  if(fromId&&fromId!==toId&&grpById(fromId)){(S.taskAll||[]).filter(t=>t.k==='grp'&&t.st==='o'&&t.sid===sid&&t.g===fromId).forEach(t=>{upd('tasks',t.id,{st:'d',dBy:myName()||'',dAt:Date.now()}).catch(()=>{})})}
+  if(fromId&&fromId!==toId&&grpById(fromId)){(S.taskAll||[]).filter(t=>t.k==='grp'&&t.st==='o'&&t.sid===sid&&t.g===fromId).forEach(t=>{upd('tasks',t.id,{st:'d',res:'השיבוץ שונה'+(toId&&grpById(toId)?': עבר לקבוצה של '+gTea(grpById(toId)):''),dBy:myName()||'',dAt:Date.now()}).catch(()=>{})})}
   const a=fromId&&grpById(fromId),b=toId&&grpById(toId);
   NEXTLOG=stuName(sid)+': '+(a?gTea(a):'לא משובץ')+' ← '+(b?gTea(b):'לא משובץ')+' ('+((a||b).subj)+')'+(fd&&fd!==today()?' · רטרו מ־'+hW(fd):'');
   return W(bulkUpd('groups',U),fd&&fd!==today()?'הועבר ✓ מ־'+hW(fd):'הועבר ✓')}
@@ -4140,7 +4141,7 @@ function vMy(){const tid=myTid(),all_=studyAll(),d=V.myD||today(),all=dayLessons
     V.lFoc=cur?1:0;lfHist(!!cur);if(cur)return lPanel(cur)}
   const P=attPend();
   const nAb=absNow().length,nPl=myPulls().length,nTk=taskAll().filter(t=>t.k==='grp'&&t.st==='o').length;
-  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}${prtCan()?foldable('prq','↗ בקשות להעביר לפרטני: '+prtReqs().filter(x=>x.st==='o').length,prtReqCard()):foldable('prm','↗ הבקשות שלך לפרטני',prtMineCard())}${(()=>{const T=typeof gTodo==='function'?gTodo():[];return T.length?foldable('grd','📝 חסרים ציונים ב'+(T.length===1?'מבחן אחד':T.length+' מבחנים'),gTodoCard()):''})()}
+  return `${typeof dlyBan==='function'?dlyBan(d):''}${foldable('mash','באחריותך עכשיו: '+(nAb?(nAb===1?'חסר אחד':nAb+' חסרים'):'אין חסרים'),mashCard())}${foldable('pull','🙋 אצלך: '+nPl,myPullsCard())}${P.length?foldable('appr','ממתינים לאישור שלך: '+P.length,apprCard(P)):''}${studyAdm()?foldable('task','בקשות לבירור שיבוץ: '+nTk,taskCard()):''}${prtCan()?foldable('prq','↗ בקשות להעביר לפרטני: '+prtReqs().filter(x=>x.st==='o').length,prtReqCard()):foldable('prm','↗ הבקשות שלך לפרטני',prtMineCard())+foldable('grm','🔁 הבקשות שלך לבירור שיבוץ',grpMineCard())}${(()=>{const T=typeof gTodo==='function'?gTodo():[];return T.length?foldable('grd','📝 חסרים ציונים ב'+(T.length===1?'מבחן אחד':T.length+' מבחנים'),gTodoCard()):''})()}
   <div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${tid&&!all_?'השיעורים שלי':'השיעורים והנוכחות'}</h3>
    <div class="bar dnav"><button class="btn sm" data-act="myDay" data-n="-1" title="יום קודם">▶</button>${dIn('myDd',d,'data-ch="myD"')}<button class="btn sm" data-act="myDay" data-n="1" title="יום הבא">◀</button>${d!==today()?'<button class="btn sm" data-act="myDay" data-n="0">היום</button>':''}</div></div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${typeof offBan==='function'?offBan(d):''}${typeof smvBan==='function'?smvBan(d):''}${typeof poolBan==='function'?poolBan(d):''}${joinBan(d)}
@@ -4655,7 +4656,7 @@ function dshTop(hi,nm){const m=dshMode(),B=[['now','עכשיו'],['day','מבו�
    <div class="dvm" role="group" aria-label="תצוגת הסקירה">${B.map(([k,t])=>`<button type="button" class="dvm-${k} ${m===k?'on':''}" data-act="dshM" data-m="${k}" aria-pressed="${m===k}">${t}</button>`).join('')}</div></div>`}
 let _dshL=[];
 const dshRow=x=>{const s=x.sid?stuById(x.sid)||{}:null;
-  return `<div class="dfr ${x.ev?'clk':''}" ${x.ev?`data-act="atDo" data-id="${esc(x.ev.id)}" data-d="${x.d}" title="לחיצה פותחת את הטיפול"`:''}><span class="dft">${tStr(x.m)}</span><span class="dfi" title="${esc(DSK[x.k][0])}">${DSK[x.k][1]}</span>
+  return `<div class="dfr ${x.ev||x.sid?'clk':''}" ${x.ev?`data-act="atDo" data-id="${esc(x.ev.id)}" data-d="${x.d}" title="לחיצה פותחת את הטיפול"`:x.sid?`data-act="dStuF" data-sid="${esc(x.sid)}" title="לחיצה פותחת את תיק הבחור"`:''}><span class="dft">${tStr(x.m)}</span><span class="dfi" title="${esc(DSK[x.k][0])}">${DSK[x.k][1]}</span>
    <div class="dfb"><b>${esc(s?s.name||'':x.who||DSK[x.k][0])}</b>${s?` <span class="small muted">שיעור ${esc(s.cls||'')}</span>`:''} <span class="dfx">${esc(x.tx)}</span>${x.sub?`<div class="small muted">${esc(x.sub)}</div>`:''}</div>${x.st?`<span class="dfs s-${x.st}">${esc(x.stx)}</span>`:''}</div>`};
 function dshBody(){dshMS();const m=dshMode(),t=today(),n=nowMin();let f=t,to=t;
   if(m==='rng'){if(!V.dT||V.dT>t)V.dT=t;if(!V.dF||V.dF>V.dT)V.dF=addDays(V.dT,-6);f=V.dF;to=V.dT}
@@ -4672,16 +4673,87 @@ function dshBody(){dshMS();const m=dshMode(),t=today(),n=nowMin();let f=t,to=t;
   const list=`<div class="card dc"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${ttl}${K?' · '+esc((T.find(z=>z[0]===K)||['',''])[1]):''} (${show.length})</h3>${show.length&&typeof dl!=='undefined'&&dl?'<button class="btn sm" data-act="dshX">⬇ אקסל</button>':''}</div>
     ${K?'<div class="small muted" style="margin-top:4px">מוצג סוג אחד. לחיצה נוספת על המשבצת מחזירה את הכול.</div>':''}
     ${show.length?[...days].map(([d,R])=>`${f!==to?`<div class="dsub">${esc(hW(d))} (${R.length})</div>`:''}<div class="dfl">${R.map(dshRow).join('')}</div>`).join('')+(show.length>cap?`<div class="small" style="margin-top:8px;color:var(--wait)">מוצגים ${cap} הראשונים מתוך ${show.length}. האקסל מוריד את כולם, ואפשר גם לצמצם בסינון.</div>`:''):`<div class="dok" style="color:var(--muted);font-weight:400">${m==='now'?'לא נרשם דבר בשעה האחרונה.':m==='day'?'עוד לא נרשם דבר היום.':'אין אירועים בבחירה הזו.'}</div>`}</div>`;
-  return (m==='now'?dshLive():'')+bar+tiles+list}
+  return (m==='now'?dshLive():'')+(rg?'':dPresCard())+bar+tiles+list}
 ACT.dshX=()=>{const L=_dshL;if(!L.length)return;const WD=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
   xlsxSave([{name:'סקירה',rows:[['תאריך','יום','שעה','סוג','בחור','שיעור','מה קרה','פרטים','איש צוות','טיפול'],...L.map(x=>{const s=x.sid?stuById(x.sid)||{}:{};return[pd(x.d),WD[pd(x.d).getDay()],tStr(x.m),DSK[x.k][0],s.name||'',s.cls||(x.cls||[]).join(', '),x.tx,x.sub||'',x.who||'',x.stx||'']})]},
     {name:'סיכום לפי סוג',rows:[['סוג','כמה'],...Object.keys(DSK).map(k=>[DSK[k][0],L.filter(x=>x.k===k).length]).filter(r=>r[1])]}],'סקירה - '+(L[L.length-1].d===L[0].d?L[0].d:L[L.length-1].d+' עד '+L[0].d)+'.xlsx')};
+/* ================= the bell: "handled" takes a matter off the bell =================
+   a matter is known by its area and its words, so when the numbers in it change it is a new matter and comes back. what was marked is kept for the user
+   (in 'tasks' for whoever may write there, and on the device for everyone), for 60 days */
+const alKey=a=>'k'+hashS((a.area||'')+'|'+(a.text||''));
+const alDocId=()=>'bd_'+hashS(String(MYID||''));
+function alDoneMap(){let o={};try{o=JSON.parse(localStorage.getItem('alDone')||'{}')||{}}catch(e){o={}}const d=(S.taskAll||[]).find(t=>t.id===alDocId());if(d&&d.m)Object.keys(d.m).forEach(k=>{if(d.m[k])o[k]=d.m[k];else delete o[k]});return o}
+function alerts(){const A=alertsRaw();if(!A.length)return A;const D=alDoneMap();return A.filter(a=>!D[alKey(a)])}
+const alHidden=()=>{const D=alDoneMap();return alertsRaw().filter(a=>D[alKey(a)])};
+async function alMark(a,on){const k=alKey(a),now=Date.now(),lim=now-60*864e5;let o={};try{o=JSON.parse(localStorage.getItem('alDone')||'{}')||{}}catch(e){}
+  Object.keys(o).forEach(x=>{if(o[x]<lim)delete o[x]});if(on)o[k]=now;else delete o[k];try{localStorage.setItem('alDone',JSON.stringify(o))}catch(e){}
+  if(typeof stLv==='function'&&stLv()>=2&&!yearRO()){const id=alDocId(),d=(S.taskAll||[]).find(t=>t.id===id);try{if(d)await upd('tasks',id,{['m.'+k]:on?now:0});else if(on)await put('tasks',id,{y:activeY(),k:'bd',w:String(MYID||''),m:{[k]:now}})}catch(e){}}}
+function alHidHtml(){const H=alHidden();return H.length?`<details style="margin-top:12px"><summary class="small">סימנת כטופל (${H.length})</summary><div class="tl" style="margin-top:6px">${H.map(a=>`<div class="it al" style="opacity:.75"><span style="flex:1">${esc(a.text)}</span><button class="btn sm" data-alb="${esc(alKey(a))}">להחזיר לפעמון</button></div>`).join('')}</div></details>`:''}
+function alClick(e,m){const h=e.target.closest('[data-al]'),b=e.target.closest('[data-alb]');if(!h&&!b)return false;const k=(h||b).dataset.al||(h||b).dataset.alb,a=alertsRaw().find(z=>alKey(z)===k);
+  if(a)alMark(a,!!h).then(()=>render());(h||b).closest('.it').remove();if(h)toast('ירד מהפעמון ✓');render();return true}
+
+/* ---------- a request of a teacher about a group: the office answers, and the teacher sees what was decided ---------- */
+const TKRES=['השיבוץ שונה','הוחלט שלא לשנות את השיבוץ','הבחור נשאר בקבוצה בינתיים'];
+function tkDoneAsk(el){const t=taskAll().find(x=>x.id===el.dataset.id);if(!t)return;const g=grpById(t.g);
+  const m=modal(`<h3>✓ טופל</h3><p class="small muted">${esc(stuName(t.sid))}${g?' · '+esc(g.subj+' · '+gTea(g)):''} · ביקש ${esc(t.by||'')}</p><div class="small" style="margin:8px 0 4px"><b>מה הוחלט</b> (המורה יראה את זה)</div>
+   <div class="chips" id="tkW">${TKRES.map(x=>`<button type="button" class="chip" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</div><input id="tkX" placeholder="או כמה מילים משלך" style="margin-top:6px" autocomplete="off">
+   <div class="btnrow"><button class="btn pri" id="tkS">שמור</button><button class="btn" data-close>ביטול</button></div>`,'sm');chipsOne($('#tkW',m),$('#tkX',m));
+  $('#tkS',m).onclick=async()=>{const res=$('#tkX',m).value.trim().split(/\s+/).slice(0,25).join(' ');if(!res){toast('בוחרים או כותבים מה הוחלט','err');return}
+    LASTCOL='tasks';NEXTLOG='בקשת בירור שיבוץ טופלה: '+stuName(t.sid)+' · '+res;if(await W(upd('tasks',t.id,{st:'d',res,dBy:myName()||'',dAt:Date.now()}),'נשמר ✓ המורה יראה את התשובה')){closeEl(m);const r=el.closest&&el.closest('.it');if(r&&r.closest('.mb'))r.remove()}}}
+function grpMineCard(){const me=myTid();if(!me)return '';const L=taskAll().filter(t=>t.k==='grp'&&t.t===me&&(t.st==='o'||(t.dAt||0)>Date.now()-14*864e5)).sort((a,b)=>b.at-a.at);if(!L.length)return '';
+  return `<div class="card"><h3>🔁 הבקשות שלך לבירור שיבוץ</h3><div class="tl">${L.map(t=>{const g=grpById(t.g);return `<div class="it apr"><div style="flex:1;min-width:170px"><b>${esc(stuName(t.sid))}</b> <span class="small muted">${g?esc(g.subj):''}</span><div class="small muted">${esc(hW(iso(new Date(t.at))))}${t.x?' · "'+esc(t.x)+'"':''}</div></div>
+   <span class="small" style="font-weight:700;max-width:55%;color:${t.st==='o'?'var(--wait)':'#1a7f37'}">${t.st==='o'?'ממתינה לתשובה':'טופלה'+(t.res?' · '+esc(t.res):'')+(t.dBy?' · '+esc(t.dBy):'')}</span></div>`}).join('')}</div></div>`}
+
+/* ================= the overview: every line opens what is behind it ================= */
+let _dMiss=[];
+ACT.dLs=el=>{document.querySelectorAll('.mb').forEach(x=>closeEl(x));V.mod='study';V.tab='my';V.myD=el.dataset.d;V.myL=el.dataset.k||'';V.myPick=0;V.myStay=1;render();window.scrollTo(0,0)};
+ACT.dMissW=el=>{const w=el.dataset.w,L=_dMiss.filter(l=>(dWho(l)||'בלי אחראי')===w).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:tMin(a.a)-tMin(b.a));
+  modal(`<h3>${esc(w)}</h3><p class="small muted">שיעורים שהסתיימו השבוע בלי נוכחות (${L.length}). לחיצה על שיעור פותחת אותו, ואפשר להזין בו נוכחות.</p><div class="tl" style="max-height:60vh;overflow:auto">${L.map(l=>`<div class="it apr clk" data-act="dLs" data-d="${l.d}" data-k="${esc(l.key)}" style="cursor:pointer"><div style="flex:1"><b>${esc(l.subj)}</b> <span class="small muted">${esc(l.a)}–${esc(l.b)}${(l.cls||[]).length?' · שיעור '+esc(l.cls.join(', ')):''}</span><div class="small muted">${esc(hW(l.d))}</div></div><span class="small" style="color:var(--wait)">לא נרשם ›</span></div>`).join('')}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`)};
+ACT.dGrW=el=>{const tn=el.dataset.tn,t=today(),T=(S.teachers||[]).find(z=>z.name===tn),L=dshFeed(addDays(t,-6),t).filter(x=>x.k==='gr'&&String(x.who||'').split(', ').includes(tn));
+  const m=modal(`<h3>📊 ${esc(tn)}</h3><p class="small muted">הציונים שהוזנו בשבוע האחרון, לפי מבחן ויום.</p><div class="dfl" style="max-height:56vh;overflow:auto">${L.length?L.map(x=>`<div class="dfr"><span class="dft">${tStr(x.m)}</span><div class="dfb"><span class="dfx">${esc(x.tx)}</span><div class="small muted">${esc(hW(x.d))}${x.sub?' · '+esc(x.sub):''}</div></div></div>`).join(''):'<div class="small muted">אין פירוט להצגה.</div>'}</div>
+   <div class="btnrow">${T?'<button class="btn pri" id="dgT">לציונים של המורה</button>':''}<button class="btn" data-close>סגור</button></div>`);
+  if($('#dgT',m))$('#dgT',m).onclick=()=>{closeEl(m);V.mod='study';V.tab='grades';V.gAud=false;V.gtea=T.id;V.gc='*';V.gs='*';V.gg='';V.gst='';V.gstB=null;render();window.scrollTo(0,0)}};
+ACT.dshWk=el=>{const t=today();V.dM='rng';V.dT=t;V.dF=addDays(t,-6);V.dcl='';V.dty='';V.dsf='';V.dgg='';V.dK=el.dataset.k||'';render();window.scrollTo(0,0)};
+ACT.dEx=()=>{V.mod='study';V.tab='exams';render();window.scrollTo(0,0)};
+/* the file of a student, as the study director needs it: what happened with him in the last 30 days, and the ways into everything else */
+ACT.dStuF=el=>{const sid=el.dataset.sid,s=stuById(sid);if(!s)return;const t=today(),L=dshFeed(addDays(t,-29),t).filter(x=>x.sid===sid),c=k=>L.filter(x=>x.k===k).length,G=grpList().filter(g=>(g.kind||'l')==='l'&&!g.link&&gMem(g).includes(sid)).sort((a,b)=>gSubjOrder(a.subj)-gSubjOrder(b.subj));
+  const days=new Map();L.forEach(x=>{if(!days.has(x.d))days.set(x.d,[]);days.get(x.d).push(x)});
+  const m=modal(`<h3>👤 ${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}${G.length?' · '+G.map(g=>esc(g.subj+': '+gTea(g))).join(' · '):''}</p>
+   <div class="dtl" style="margin-bottom:10px">${[['a','חיסורים'],['l','איחורים'],['p','הפרעות'],['e','הצטיינויות'],['ev','אירועים']].map(([k,l])=>`<div class="dtk" style="cursor:default"><b>${c(k)}</b><span>${l}</span></div>`).join('')}</div>
+   <div class="btnrow" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" id="sfH">איחורים, חיסורים וטיפול</button><button class="btn sm" id="sfG">📊 כל הציונים</button>${typeof modOk==='function'&&modOk('late')&&ACT.openStu?'<button class="btn sm" id="sfC">הכרטיס במעקב האיחורים</button>':''}</div>
+   <div class="small muted">30 הימים האחרונים (${L.length}):</div><div style="max-height:44vh;overflow:auto">${L.length?[...days].map(([d,R])=>`<div class="dsub">${esc(hW(d))}</div><div class="dfl">${R.map(x=>`<div class="dfr"><span class="dft">${tStr(x.m)}</span><span class="dfi">${DSK[x.k][1]}</span><div class="dfb"><span class="dfx">${esc(x.tx)}</span>${x.sub?`<div class="small muted">${esc(x.sub)}</div>`:''}</div>${x.st?`<span class="dfs s-${x.st}">${esc(x.stx)}</span>`:''}</div>`).join('')}</div>`).join(''):'<div class="dok">✓ לא נרשם עליו דבר ב־30 הימים האחרונים</div>'}</div>
+   <div class="btnrow"><button class="btn" data-close>סגור</button></div>`);
+  $('#sfH',m).onclick=()=>{closeEl(m);ACT.atHist({dataset:{sid}})};$('#sfG',m).onclick=()=>ACT.prtGr({dataset:{sid,t:''}});if($('#sfC',m))$('#sfC',m).onclick=()=>{closeEl(m);ACT.openStu({dataset:{id:sid}})}};
+
+/* ================= who should be in the yeshiva: now, and on a day that is chosen ================= */
+function dPres(d,min){const A=S.students.filter(s=>s.active!==false),by=exCalc().by,out=[],part=[],at=min!=null?d+'T'+tStr(min):'',ds=d+'T00:00',de=d+'T23:59';
+  A.forEach(s=>{let o=null,p=null;(by.get(s.id)||[]).forEach(x=>{if(!x.a||x.k==='std'||x.sj)return;const a=String(x.a),b=String(x.b||'9999-12-31T23:59');
+      if(min!=null){if(a<=at&&at<b)o=x}else if(a<=ds&&b>=de)o=x;else if(a<=de&&b>=ds)p=x});
+    if(o)out.push({s,x:o});else if(p)part.push({s,x:p})});
+  return{n:A.length,out,part,cal:(typeof calAll==='function'?calAll():[]).filter(e=>e.d===d&&(e.k==='home'||e.k==='vac'||e.k==='yesh'||e.k==='hol'))}}
+const dPresWhen=x=>{const a=String(x.a||''),b=String(x.b||''),f=z=>hS(z.slice(0,10))+' '+z.slice(11);return 'יצא '+f(a)+(b?' · חוזר '+f(b):' · בלי מועד חזרה')};
+function dPresCard(){const t=today(),P=dPres(t,nowMin()),cl=CFG().classes,by=c=>{const n=S.students.filter(s=>s.active!==false&&s.cls===c).length,o=P.out.filter(z=>z.s.cls===c).length;return n?`שיעור ${esc(c)}: <b>${n-o}</b> מתוך ${n}`:''};
+  const d=V.dPd||'',Q=d?dPres(d,null):null,sat=(()=>{let x=t;for(let i=0;i<7;i++){if(pd(x).getDay()===6)return x;x=addDays(x,1)}return t})();
+  return `<div class="card dc dpres"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏫 מצבת נוכחים</h3>${P.out.length?`<button class="btn sm" data-act="dPresL" data-d="${t}" data-now="1">מי בחוץ (${P.out.length})</button>`:''}</div>
+   <div style="margin-top:6px"><b style="font-size:24px">${P.n-P.out.length}</b> אמורים להיות בישיבה עכשיו, מתוך ${P.n}${P.out.length?` · <span style="color:var(--wait)">${P.out.length} ביציאה באישור</span>`:' · אין יציאות באישור כרגע'}</div>
+   <div class="small muted" style="margin-top:2px">${cl.map(by).filter(Boolean).join(' · ')}</div>
+   <div class="bar" style="margin-top:10px;gap:8px;align-items:center"><span class="small"><b>ביום אחר:</b></span>${dIn('dPdd',d,'data-ch="dPd"')}<button class="btn sm" data-act="dPdQ" data-d="${sat}">שבת הקרובה</button>${d?'<button class="btn sm" data-act="dPdQ" data-d="">ניקוי</button>':''}</div>
+   ${Q?`<div style="margin-top:8px"><b>${esc(hW(d))}:</b> <b style="font-size:20px">${Q.n-Q.out.length-Q.part.length}</b> יהיו כל היום${Q.part.length?` · <b>${Q.part.length}</b> חלק מהיום`:''} · <b>${Q.out.length}</b> בחוץ כל היום, מתוך ${Q.n}
+     ${Q.out.length||Q.part.length?` <button class="btn sm" data-act="dPresL" data-d="${d}">הרשימה</button>`:''}</div>${Q.cal.length?`<div class="small" style="color:var(--wait);margin-top:2px">📅 בלוח השנה ביום הזה: ${esc(Q.cal.map(e=>e.n||(CALK[e.k]||[''])[0]).join(', '))}</div>`:''}
+     <div class="small muted" style="margin-top:2px">לפי אישורי היציאה שכבר נרשמו. אישור שיירשם בהמשך ישנה את המספר.</div>`:''}</div>`}
+CHG.dPd=v=>{V.dPd=v.value||'';render()};ACT.dPdQ=el=>{V.dPd=el.dataset.d||'';render()};
+ACT.dPresL=el=>{const d=el.dataset.d,now=!!el.dataset.now,P=dPres(d,now?nowMin():null),row=z=>`<div class="drow clk" data-act="dStuF" data-sid="${esc(z.s.id)}"><span><b>${esc(z.s.name)}</b> <span class="small muted">שיעור ${esc(z.s.cls||'')}</span><div class="small muted">${esc((EXK[z.x.k]||'יציאה')+(z.x.why?' · '+z.x.why:'')+' · '+dPresWhen(z.x))}</div></span><span class="dm">${esc(z.x.by||'')}</span></div>`;
+  const srt=L=>L.slice().sort((a,b)=>String(a.s.cls).localeCompare(String(b.s.cls),'he')||String(a.s.name).localeCompare(String(b.s.name),'he'));
+  modal(`<h3>🏫 ${now?'בחוץ עכשיו':esc(hW(d))}</h3><div style="max-height:62vh;overflow:auto">${P.out.length?`<div class="dsub">${now?'ביציאה באישור':'בחוץ כל היום'} (${P.out.length})</div>${srt(P.out).map(row).join('')}`:''}${P.part.length?`<div class="dsub">חלק מהיום (${P.part.length})</div>${srt(P.part).map(row).join('')}`:''}${P.out.length||P.part.length?'':'<div class="dok">✓ אין יציאות באישור</div>'}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`)};
+/* the lines above that sit inside a window: the app listens to presses only inside the page itself, so these few actions are heard in windows too */
+const MB_ACT=new Set(['tkGo','tkDone','dLs','dStuF']);
+document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('.mb [data-act]');if(!el||!MB_ACT.has(el.dataset.act)||!ACT[el.dataset.act])return;if(el.dataset.act==='tkGo')document.querySelectorAll('.mb').forEach(x=>closeEl(x));ACT[el.dataset.act](el,e)});
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
 ACT.tkGo=el=>{const t=taskAll().find(x=>x.id===el.dataset.id),g=t&&grpById(t.g);if(!g)return;V.mod='study';V.tab='grp';V.gfS=[g.subj];V.gfK=[];V.gfC=[];V.gfT=[];V.gHi=t.sid;render();
   setTimeout(()=>{const c=document.querySelector('.gch.ghi');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})},120)};
-ACT.tkDone=el=>{LASTCOL='tasks';W(upd('tasks',el.dataset.id,{st:'d',dBy:myName()||'',dAt:Date.now()}),'סומן כטופל ✓')};
+ACT.tkDone=el=>tkDoneAsk(el);
 
 /* clicking a student's name in a lesson */
 ACT.lStu=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid,s=stuById(sid);if(!l||!s)return;const v=((ATT(l.key)||{}).s||{})[sid]||{},me=myTid();
@@ -5333,7 +5405,7 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
   const TL=dayLessons(t),endT=TL.filter(l=>tMin(l.b)<n),recT=endT.filter(l=>ATT(l.key)).length,curL=TL.filter(l=>n>=tMin(l.a)&&n<=tMin(l.b));
   let absNowN=0;curL.forEach(l=>{const e=ATT(l.key);if(e)Object.values(e.s||{}).forEach(v=>{if(v&&v.k==='a'&&!(v.x&&v.ap==='y'))absNowN++})});
   const miss=past.filter(l=>!ATT(l.key)),mb=new Map();miss.forEach(l=>{const w=dWho(l)||'בלי אחראי',o=mb.get(w)||{w,n:0,d:''};o.n++;if(l.d>o.d)o.d=l.d;mb.set(w,o)});
-  const MB=[...mb.values()].sort((a,b)=>b.n-a.n);
+  const MB=[...mb.values()].sort((a,b)=>b.n-a.n);_dMiss=miss;
   const R=typeof attStatsC==='function'?attStatsC(w7,t):{},ST=Object.entries(R).map(([sid,o])=>{let ab=0,lt=0;Object.values(o).forEach(z=>{ab+=z.ab;lt+=z.lt});return{sid,ab,lt}}).filter(x=>x.ab||x.lt).sort((a,b)=>(b.ab*2+b.lt)-(a.ab*2+a.lt));
   const abW=ST.reduce((a,x)=>a+x.ab,0),ltW=ST.reduce((a,x)=>a+x.lt,0);
   /* grades, alerts, changes, the week ahead */
@@ -5343,25 +5415,25 @@ function vDash(){if(!studyAdm())return '<div class="empty">המסך הזה מי�
   const LG=(S.log||[]).filter(x=>SC.includes(x.col)).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,7);
   const t7=addDays(t,7),EX=S.exams.filter(e=>e.date&&e.date>=t&&e.date<=t7).sort(exSort),CA=typeof calAll==='function'?calAll().filter(e=>e.d>=t&&e.d<=t7&&e.k!=='home'):[];
   const stN=sid=>{const s=S.students.find(x=>x.id===sid);return s?s.name:''},stC=sid=>{const s=S.students.find(x=>x.id===sid);return s?s.cls||'':''};
-  const kpi=(v,l,sub,cl)=>`<div class="dk ${cl||''}"><b>${v}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</div>`;
+  const kpi=(v,l,sub,cl,act)=>`<div class="dk ${cl||''} ${act?'clk':''}" ${act||''}><b>${v}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</div>`;
   const more=(L,k)=>L.length>k?`<div class="small muted" style="margin-top:6px">ועוד ${L.length-k}</div>`:'';
   const row=(a,b,act)=>`<div class="drow ${act?'clk':''}" ${act||''}><span>${a}</span><span class="dm">${b}</span></div>`;
   const dTop=dshTop(hi,nm);if(dshMode()!=='day')return dTop+dshBody();
   return `${dTop}${dshBody()}<h3 class="dwk">השבוע האחרון</h3>
-  <div class="dks">${kpi(endT.length?recT+'/'+endT.length:'—','שיעורים נרשמו היום',endT.length?(recT===endT.length?'הכל נרשם':(endT.length-recT)+' עוד לא'):'עוד לא הסתיימו שיעורים',endT.length&&recT<endT.length?'w':'')}
-   ${kpi(absNowN,'חסרים עכשיו',curL.length?curL.length+' שיעורים פעילים':'אין שיעור כרגע',absNowN?'w':'')}${kpi(abW,'חיסורים השבוע',ltW+' איחורים')}${kpi(grN,'ציונים הוזנו השבוע',GR.length?GR.length+' מורים':'')}</div>
+  <div class="dks">${kpi(endT.length?recT+'/'+endT.length:'—','שיעורים נרשמו היום',endT.length?(recT===endT.length?'הכל נרשם':(endT.length-recT)+' עוד לא'):'עוד לא הסתיימו שיעורים',endT.length&&recT<endT.length?'w':'',`data-act="dMiss" data-d="${t}" title="לנוכחות של היום"`)}
+   ${kpi(absNowN,'חסרים עכשיו',curL.length?curL.length+' שיעורים פעילים':'אין שיעור כרגע',absNowN?'w':'','data-act="dshM" data-m="now" title="מצב הנוכחות בסדר הנוכחי"')}${kpi(abW,'חיסורים השבוע',ltW+' איחורים','','data-act="dshWk" data-k="a" title="כל החיסורים של השבוע"')}${kpi(grN,'ציונים הוזנו השבוע',GR.length?GR.length+' מורים':'','','data-act="dshWk" data-k="gr" title="מי הזין ומה"')}</div>
   <div class="dgrid">
    <div class="card dc"><h3>לתשומת לבך</h3>${A.length||MB.length?`${A.slice(0,5).map(a=>row(`<span class="${a.lv==='warn'?'dwarn':''}">${a.lv==='warn'?'⚠':'ℹ'}</span> ${esc(a.text)}`,'',`data-act="dGo" data-go="${esc(a.go)}"`)).join('')}${more(A,5)}
-     ${MB.length?`<div class="dsub">שיעורים שהסתיימו בלי נוכחות השבוע (${miss.length})</div>${MB.slice(0,5).map(o=>row(esc(o.w),o.n+' שיעורים',`data-act="dMiss" data-d="${o.d}"`)).join('')}${more(MB,5)}`:''}`
+     ${MB.length?`<div class="dsub">שיעורים שהסתיימו בלי נוכחות השבוע (${miss.length})</div>${MB.slice(0,5).map(o=>row(esc(o.w),o.n+' שיעורים ›',`data-act="dMissW" data-w="${esc(o.w)}"`)).join('')}${more(MB,5)}`:''}`
      :'<div class="dok">✓ אין כרגע משהו שדורש טיפול</div>'}</div>
-   <div class="card dc"><h3>ציונים: מי הזין לאחרונה</h3>${GR.length?GR.slice(0,6).map(o=>row(`<b>${esc(o.tn)}</b><div class="small muted">${esc([...o.sub].slice(0,2).join(' · '))}${o.sub.size>2?' ועוד':''}</div>`,`${o.n} ציונים<br>${esc(dAgo(o.last))}`)).join('')+more(GR,6):'<div class="muted small">לא הוזנו ציונים בשבוע האחרון.</div>'}
+   <div class="card dc"><h3>ציונים: מי הזין לאחרונה</h3>${GR.length?GR.slice(0,6).map(o=>row(`<b>${esc(o.tn)}</b><div class="small muted">${esc([...o.sub].slice(0,2).join(' · '))}${o.sub.size>2?' ועוד':''}</div>`,`${o.n} ציונים<br>${esc(dAgo(o.last))}`,`data-act="dGrW" data-tn="${esc(o.tn)}"`)).join('')+more(GR,6):'<div class="muted small">לא הוזנו ציונים בשבוע האחרון.</div>'}
      ${NG.length?`<div class="dsub">מבחנים שעברו ועדיין אין בהם ציונים (${NG.length})</div>${NG.slice(0,4).map(x=>row(esc(x.e.subj)+' · שיעור '+esc(x.c),esc(hW(x.e.date)),`data-act="dGr" data-c="${esc(x.c)}" data-s="${esc(x.e.subj)}"`)).join('')}${more(NG,4)}`:''}</div>
-   <div class="card dc"><h3>חיסורים ואיחורים בשבוע האחרון</h3>${ST.length?ST.slice(0,7).map(x=>row(`${esc(stN(x.sid))} <span class="muted small">${esc(stC(x.sid))}</span>`,[x.ab?x.ab+' חיס׳':'',x.lt?x.lt+' איח׳':''].filter(Boolean).join(' · '))).join('')+more(ST,7)+`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dStu">לדוח הנוכחות המלא</button></div>`:'<div class="dok">✓ לא נרשמו חיסורים או איחורים השבוע</div>'}</div>
+   <div class="card dc"><h3>חיסורים ואיחורים בשבוע האחרון</h3>${ST.length?ST.slice(0,7).map(x=>row(`${esc(stN(x.sid))} <span class="muted small">${esc(stC(x.sid))}</span>`,[x.ab?x.ab+' חיס׳':'',x.lt?x.lt+' איח׳':''].filter(Boolean).join(' · '),`data-act="dStuF" data-sid="${esc(x.sid)}"`)).join('')+more(ST,7)+`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dStu">לדוח הנוכחות המלא</button></div>`:'<div class="dok">✓ לא נרשמו חיסורים או איחורים השבוע</div>'}</div>
    ${prtReqCard()}
    ${dExcCard(R)}
    ${exJrCard()}
    ${typeof dormSumCard==='function'?dormSumCard():''}
-   <div class="card dc"><h3>בשבוע הקרוב</h3>${EX.length||CA.length?`${CA.slice(0,3).map(e=>row('📅 '+esc(e.n),esc(hW(e.d)))).join('')}${EX.slice(0,6).map(e=>row(`📝 ${esc(e.subj)} <span class="muted small">${esc((e.cls||[]).join(', ')||'כל השיעורים')}</span>`,esc(hW(e.date)))).join('')}${more(EX,6)}`:'<div class="muted small">אין מבחנים או אירועים בשבוע הקרוב.</div>'}</div>
+   <div class="card dc"><h3>בשבוע הקרוב</h3>${EX.length||CA.length?`${CA.slice(0,3).map(e=>row('📅 '+esc(e.n),esc(hW(e.d)))).join('')}${EX.slice(0,6).map(e=>row(`📝 ${esc(e.subj)} <span class="muted small">${esc((e.cls||[]).join(', ')||'כל השיעורים')}</span>`,esc(hW(e.date)),'data-act="dEx"')).join('')}${more(EX,6)}`:'<div class="muted small">אין מבחנים או אירועים בשבוע הקרוב.</div>'}</div>
    ${LG.length?`<div class="card dc"><h3>שינויים אחרונים</h3>${LG.map(x=>row(`${esc(x.text||'')}<div class="small muted">${esc(x.who||'')}</div>`,esc(dAgo(x.ts)))).join('')}</div>`:''}
   </div>`}
 
@@ -5376,7 +5448,7 @@ function myWeekCard(){const tid=myTid();if(!tid||!canTeach())return '';const t=t
      return `<button class="wkb ${s}" data-act="wkGo" data-d="${x.d}" data-k="${esc(l.key)}"><b>${esc(l.a)}</b> ${esc(l.subj)}<small>${s==='ok'?'✓ נרשם'+(ab?' · '+ab+' חיס׳':'')+(lt?' · '+lt+' איח׳':''):s==='no'||s==='off'?'לא נרשם':'עוד לא'}</small></button>`}).join('')}</div></div>`).join('')}</div></div>`}
 /* the students who were marked "excelled" in lessons during the last week, the one with the most first; R = the attendance figures of that week */
 function dExcList(R){return Object.entries(R||{}).map(([sid,o])=>{let n=0;const sj=[];Object.entries(o).forEach(([k,z])=>{if(z.exc){n+=z.exc;sj.push([k,z.exc])}});return{sid,n,sj:sj.sort((a,b)=>b[1]-a[1])}}).filter(x=>x.n&&stuById(x.sid)).sort((a,b)=>b.n-a.n||String(stuById(a.sid).name).localeCompare(stuById(b.sid).name,'he'))}
-const dExcRow=x=>{const s=stuById(x.sid)||{};return `<div class="drow"><span>${esc(s.name||'')} <span class="muted small">${esc(s.cls||'')}</span><div class="small muted">${esc(x.sj.map(([k,c])=>k+(c>1?' ×'+c:'')).join(' · '))}</div></span><span class="dm" style="color:#8a6500;font-weight:700">⭐ ${x.n===1?'פעם אחת':x.n+' פעמים'}</span></div>`};
+const dExcRow=x=>{const s=stuById(x.sid)||{};return `<div class="drow clk" data-act="dStuF" data-sid="${esc(x.sid)}"><span>${esc(s.name||'')} <span class="muted small">${esc(s.cls||'')}</span><div class="small muted">${esc(x.sj.map(([k,c])=>k+(c>1?' ×'+c:'')).join(' · '))}</div></span><span class="dm" style="color:#8a6500;font-weight:700">⭐ ${x.n===1?'פעם אחת':x.n+' פעמים'}</span></div>`};
 function dExcCard(R){const L=dExcList(R);_dExc=L;
   return `<div class="card dc"><h3>⭐ מצטיינים בשבוע האחרון</h3>${L.length?L.slice(0,7).map(dExcRow).join('')+(L.length>7?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dExc">לכל ${L.length} המצטיינים</button></div>`:''):'<div class="muted small">עוד לא סומנו מצטיינים השבוע. המורים מסמנים ⭐ ליד הבחור בשיעור.</div>'}</div>`}
 let _dExc=[];
@@ -6238,7 +6310,7 @@ let _dpe={k:'',n:0};setInterval(()=>{if(typeof V==='undefined'||V.mod!=='dorm'||
 try{if(location.hostname==='t.test')window.__DORM={dormSess,dormMigrate,dCF,dormSet,dRoomMap}}catch(e){}
 
 /* ================= system checks (alerts) ================= */
-function alerts(){
+function alertsRaw(){
   /* pk marks what waits for this user's approval or handling: a rise in its number pops up on the screen (pushScan) */
   const A=[],add=(lv,area,text,go,pk)=>A.push({lv,area,text,go,pk});if(!READY||yearRO())return A;
   const t=today(),cfg=CFG(),act=S.students.filter(s=>s.active!==false);
@@ -6265,6 +6337,7 @@ function alerts(){
   if(modLv('study')>=1){const fut=S.exams.filter(e=>e.date>=t),sw=canStudyA(),tw=canStudyW()&&!sw&&!studyAll(),me=myTid(),mineEC=(e,c)=>grpList().some(g=>g.t===me&&g.subj===e.subj&&(g.cls||[]).includes(c));
     if(typeof attPend==='function'){const an=absNow().length;if(an)add('warn','study',(an===1?'בחור אחד חסר':an+' בחורים חסרים')+' עכשיו בשיעורים שבאחריותך','my');
       if(studyAdm()){const tk=taskAll().filter(x=>x.k==='grp'&&x.st==='o').length;if(tk)add('warn','study',tk+(tk===1?' בקשה':' בקשות')+' לבירור שיבוץ מהמורים','my','tk')}
+      {const me=myTid(),lim=Date.now()-7*864e5;if(me&&!studyAdm()){taskAll().filter(x=>x.k==='grp'&&x.t===me&&x.st==='d'&&(x.dAt||0)>lim).forEach(x=>add('info','study','הבקשה שלך לבירור השיבוץ של '+stuName(x.sid)+' טופלה'+(x.res?': '+x.res:''),'my'));prtReqs().filter(x=>x.t===me&&x.st!=='o'&&(x.dAt||0)>lim).forEach(x=>add('info','study','הבקשה שלך לפרטני על '+stuName(x.sid)+': '+prtStTxt(x),'my'))}}
       if(prtCan()){const pq=prtReqs().filter(x=>x.st==='o').length;if(pq)add('warn','study',pq+(pq===1?' בקשה של מורה':' בקשות של מורים')+' להעביר בחור לפרטני','prt','pq');const ov=prtTeachers().filter(o=>o.over&&!o.q);if(ov.length)add('warn','study','מעל התקן בפרטני: '+ov.map(o=>teaName(o.t)+' ('+o.n+' מתוך '+o.lim+')').join(', ')+'. צריך להגיש בקשה לתקן נוסף','prt');const lt=prtTodos().filter(x=>x.due&&x.due<t).length;if(lt)add('info','study',lt+(lt===1?' משימת פרטני':' משימות פרטני')+' שעבר זמנן','prt')}
       if(studyAdm()&&typeof pgUn==='function'){const pu=pgUn().length;if(pu)add('warn','study',pu+(pu===1?' אישור יציאה מפגישונים':' אישורי יציאה מפגישונים')+' עם שם שלא זוהה','my','pg')}
       if(typeof exPartial==='function'){const tid=typeof myTid==='function'?myTid():'',PX=exPartial().filter(x=>studyAdm()||(tid&&x.g&&x.g.t===tid));
@@ -6316,9 +6389,9 @@ function alertBar(A){const w=A.filter(a=>a.lv==='warn').length;let seen='';try{s
 ACT.alDismiss=()=>{try{localStorage.setItem('alDay',today())}catch(e){}render()};
 ACT.alerts=()=>{const A=alerts();try{localStorage.setItem('alDay',today())}catch(e){}
   const by=['late','study','trip','core','admin'].map(k=>[k,A.filter(a=>a.area===k)]).filter(([,L])=>L.length);
-  const m=modal(`<h3>בקרה: מה דורש תשומת לב</h3>${by.length?by.map(([k,L])=>`<div class="sec" style="margin-top:10px"><h2 style="font-size:15px">${esc(AREA_N[k])}</h2></div><div class="tl">${L.map(a=>`<div class="it al ${a.lv}"><span class="ai">${a.lv==='warn'?'⚠':'ℹ'}</span><span style="flex:1">${esc(a.text)}</span>${a.wa?`<a class="btn sm" href="${esc(a.wa)}" target="_blank" rel="noopener" title="תזכורת למורה בוואטסאפ">💬</a>`:''}<button class="btn sm" data-go="${esc(a.go)}">לטיפול</button></div>`).join('')}</div>`).join(''):'<div class="empty">הכול תקין ✓</div>'}
-  <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
-  m.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;alGo(b.dataset.go);closeEl(m);render();window.scrollTo(0,0)})};
+  const m=modal(`<h3>בקרה: מה דורש תשומת לב</h3>${by.length?by.map(([k,L])=>`<div class="sec" style="margin-top:10px"><h2 style="font-size:15px">${esc(AREA_N[k])}</h2></div><div class="tl">${L.map(a=>a.pk==='tk'&&studyAdm()&&taskCard()?taskCard():`<div class="it al ${a.lv}"><span class="ai">${a.lv==='warn'?'⚠':'ℹ'}</span><span style="flex:1">${esc(a.text)}</span>${a.wa?`<a class="btn sm" href="${esc(a.wa)}" target="_blank" rel="noopener" title="תזכורת למורה בוואטסאפ">💬</a>`:''}<button class="btn sm" data-go="${esc(a.go)}">לטיפול</button>${a.pk==='pq'||a.go==='att:m'?'':`<button class="btn sm" data-al="${esc(alKey(a))}" title="להוריד מהפעמון">✓ טופל</button>`}</div>`).join('')}</div>`).join(''):'<div class="empty">הכול תקין ✓</div>'}
+  ${alHidHtml()}<div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
+  m.addEventListener('click',e=>{if(alClick(e,m))return;const b=e.target.closest('[data-go]');if(!b)return;alGo(b.dataset.go);closeEl(m);render();window.scrollTo(0,0)})};
 /* open the screen an alert points to */
 function alGo(go){go=String(go||'');
   /* a gap without attendance: the cancelling window, with the range already filled in */
