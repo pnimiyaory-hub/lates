@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="24.12 21:44">
+<head><meta name="app-build" content="25.12 14:53">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1427,7 +1427,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 24.12 21:44</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 25.12 14:53</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4047,8 +4047,9 @@ ACT.lRest=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;con
   const a=await ask('חיסור לכל מי שנשאר',`${ids.length===1?'בחור אחד נשאר':ids.length+' בחורים נשארו'} ברשימה בלי סימון, ו${ids.length===1?'הוא יסומן כחסר':'הם יסומנו כחסרים'}:<div class="small" style="margin:8px 0;max-height:180px;overflow:auto">${nm.map(esc).join(' · ')}</div><span class="small muted">אפשר לבטל אחר כך לכל בחור בנפרד, ברשימת "חסרים".</span>`,[{t:'ביטול',v:0},{t:ids.length===1?'לסמן חיסור':'לסמן חיסור ל־'+ids.length,v:1,c:'pri'}]);if(a.v!==1)return;
   const now=Date.now(),d={L:lIds(l)},u=myName()||'';ids.forEach(id=>{d['s.'+id]={k:'a',u};d['c.'+id]=now});LASTCOL='attend';NEXTLOG='סומן חיסור לכל מי שנשאר ברשימה ('+ids.length+'): '+l.subj+' '+l.a+'–'+l.b;SNK=null;W(upd('attend',l.key,d),ids.length===1?'סומן חיסור אחד':'סומנו '+ids.length+' חיסורים')};
 ACT.lHere=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
-  if(!e){const d=lEntry(l,lIds(l));d.s={};d.in={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
-  return W(upd('attend',l.key,{['in.'+sid]:e.in&&e.in[sid]?null:1}),false)};
+  const xr=exRaw(l,sid),perm=!!(xr&&!xr.std),on=!(e&&e.in&&e.in[sid]),say=()=>{if(perm)toast(on?'סומן נמצא ✓ היציאה באישור נסגרה. אם הוא עוד לא יצא, מחזירים את האישור ברשימת היציאות':'הסימון בוטל · הוא חזר לרשימת היציאות באישור')};
+  if(!e){const d=lEntry(l,lIds(l));d.s={};d.in={[sid]:1};d.ib={[sid]:myName()||''};d.it={[sid]:Date.now()};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false).then(r=>{say();return r})}
+  return W(upd('attend',l.key,{['in.'+sid]:on?1:null,['ib.'+sid]:on?(myName()||''):null,['it.'+sid]:on?Date.now():null,['ik.'+sid]:null}),false).then(r=>{say();return r})};
 ACT.lUnseen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l)||!ATT(l.key))return;LASTCOL='attend';return W(upd('attend',l.key,{['v.'+sid]:null}),false)};
 /* one quiet row over the list: the classes to show (used all the time), and one button for what is chosen once (how to mark, the order) */
 function sdBar(l,SS,w,P,CL,cf,tap,nShow){if(CL.length<2)return '';const kk=esc(l.key);
@@ -4624,7 +4625,7 @@ function dshFeed(f,t){const key=f+'|'+t+'|'+Math.floor(Date.now()/60000);if(_dsh
   evtAll().forEach(x=>{if(!x.d||x.d<f||x.d>t||!ok(x.sid))return;push({k:'ev',d:x.d,m:tMin(x.t)||0,ts:x.ms||0,sid:x.sid,g:'',tids:[x.tid].filter(Boolean),who:x.by||'',tx:x.title||'אירוע',sub:[x.x,x.subj?'במהלך '+x.subj:'',x.by].filter(Boolean).join(' · ')})});
   pullAll().forEach(p=>{if(!p.d||p.d<f||p.d>t||!ok(p.sid))return;push({k:'pl',d:p.d,m:p.a||0,m2:p.fx?p.b:(p.b==null?24*60:p.b),ts:0,sid:p.sid,g:'',tids:[p.t].filter(Boolean),who:p.by||'',tx:'אצל '+(p.by||'רב')+(p.ex?' · '+EXMK[p.ex]:''),
     sub:[p.why&&p.why!==EXMK[p.ex]?p.why:'',p.fx?'על חשבון '+(p.sd||'סדר')+' '+tStr(p.a)+'–'+tStr(p.b):(p.b==null?'מ־'+tStr(p.a)+', עדיין אצלו':tStr(p.a)+'–'+tStr(p.b))].filter(Boolean).join(' · ')})});
-  exCalc().all.forEach(x=>{const d=String(x.a||'').slice(0,10);if(!d||d<f||d>t||!ok(x.sid))return;const b=String(x.b||'');push({k:'ex',d,m:tMin(String(x.a).slice(11))||0,ts:x.at||0,sid:x.sid,g:'',tids:[],who:x.by||'',tx:'יציאה באישור'+(EXK[x.k]?' · '+EXK[x.k]:''),
+  exCalc().all.forEach(x=>{const d=String(x.a||'').slice(0,10);if(!d||d<f||d>t||!ok(x.sid))return;const b=String(x.b||'');push({k:'ex',d,m:tMin(String(x.a).slice(11))||0,ts:x.at||0,sid:x.sid,g:'',tids:[],who:x.by||'',tx:'יציאה באישור'+(EXK[x.k]?' · '+EXK[x.k]:'')+(x.ret?' · חזר, משגיח סימן נמצא':''),
     sub:[x.why,b?'עד '+(b.slice(0,10)===d?b.slice(11):hS(b.slice(0,10))+' '+b.slice(11)):'',x.by].filter(Boolean).join(' · ')})});
   (S.exitAll||[]).forEach(x=>{if(x.k!=='mv'||!x.d||x.d<f||x.d>t)return;push({k:'mv',d:x.d,m:tMin(x.na)||0,ts:x.at||0,sid:'',g:'',tids:[],who:x.by||'',tx:smvTxt(x),sub:x.by||''})});
   const G=new Map();S.exams.forEach(e=>Object.keys(e.gt||{}).forEach(sid=>{const ts=e.gt[sid];if(!ts||!e.g||e.g[sid]==null||!ok(sid))return;const d=iso(new Date(ts));if(d<f||d>t)return;const k=e.id+'|'+d;let o=G.get(k);if(!o){o={e,d,ts:0,L:[]};G.set(k,o)}o.L.push(sid);if(ts>o.ts)o.ts=ts}));
@@ -4834,6 +4835,30 @@ function auOneG(g,sj,Cs){const c0=Cs[0],all=[],seen=new Set(),E=[],GRm=new Map()
   return{c:c0,C:Cs,cT:Cs.join(', '),sj:sj.n,gr:{id:g.id,tea:gr.tea,L:gr.L,g},n,X,board:[]}}
 /* the grades screen of a teacher: his squares, one for every study group (and not one for every shiur of the group) */
 function gUnitsC(U){const out=[],by=new Map();U.forEach(u=>{if(!u.gr){out.push({u,M:[u]});return}let o=by.get(u.gr.id);if(!o){o={u,M:[]};by.set(u.gr.id,o);out.push(o)}o.M.push(u)});return out}
+/* ================= an exit with a permit ends when a mashgiach marks the student "here" =================
+   "here, in spite of the permit" is a mark on one lesson (attend: in.{sid}, with who marked it and when: ib, it). from the start of that lesson the exit is over:
+   the student is off the list of those who are out, counts as present, and is a regular student in the lessons that follow. nothing is written on the exit itself,
+   so taking the mark back puts the exit back exactly as it was. it is the same for an exit recorded here and for one that came from Pgishonim.
+   a standing permit for one seder is not ended by it: there the mark holds for that day alone */
+function exRetApply(all){const A=S.attAll||[];let ix=null;A.forEach(e=>{if(!e||!e.in||!e.d||!e.a)return;Object.keys(e.in).forEach(sid=>{if(!e.in[sid])return;ix=ix||new Map();if(!ix.has(sid))ix.set(sid,[]);ix.get(sid).push({ts:e.d+'T'+e.a,e})})});
+  if(!ix)return all;
+  return all.map(x=>{const L=ix.get(x.sid);if(!L||!x.a)return x;const b=x.b||'9999-12-31T23:59';let best=null,kept=null;L.forEach(o=>{if(o.ts<x.a||o.ts>=b)return;const k=(o.e.ik||{})[x.sid];if(k){if(!kept||o.ts>kept.ts)kept={ts:o.ts,d:o.e.d,t:o.e.a,subj:o.e.subj||'',by:k===1?'':String(k)};return}if(!best||o.ts<best.ts)best=o});
+    if(!best)return kept?Object.assign({},x,{kept}):x;
+    const e=best.e;return Object.assign({},x,{b:best.ts,b0:x.b||'',ret:{d:e.d,t:e.a,subj:e.subj||'',by:(e.ib||{})[x.sid]||'',at:(e.it||{})[x.sid]||0}})})}
+/* the permit is given back: the student was in that lesson, but has not left yet. the mark stays (he was there), and it no longer ends the exit.
+   kept on the lesson (attend: ik.{sid} = who gave it back), for every "here" mark inside the time of the permit */
+ACT.exKeep=async el=>{if(!canTeach()||!studyAll())return;const x=exitAll().find(z=>z.id===el.dataset.id&&z.ret);if(!x)return;const b=x.b0||'9999-12-31T23:59',E=(S.attAll||[]).filter(e=>e&&e.in&&e.in[x.sid]&&e.d&&e.a&&e.d+'T'+e.a>=x.a&&e.d+'T'+e.a<b&&!(e.ik||{})[x.sid]);if(!E.length)return;
+  LASTCOL='attend';NEXTLOG='הוחזר אישור היציאה של '+stuName(x.sid)+' (סומן נמצא ב'+(x.ret.subj||'שיעור')+' '+x.ret.t+')';const me=myName()||1;
+  W((async()=>{for(const e of E)await upd('attend',e.id,{['ik.'+x.sid]:me})})(),'האישור הוחזר ✓ הבחור שוב ברשימת היוצאים')};
+/* those who came back today, or whose permit would still be running now */
+const exRetList=now=>exitAll().filter(x=>x.ret&&(x.ret.d===now.slice(0,10)||(x.b0||'9999')>=now)).sort((a,b)=>(a.ret.d+a.ret.t<b.ret.d+b.ret.t?1:-1));
+function exRetHtml(RT){const f=t=>esc(hW(t.slice(0,10)))+' '+esc(t.slice(11));
+  return `<div class="small" style="margin:10px 0 4px;color:#1a7f37"><b>✓ חזרו: משגיח סימן "נמצא" (${RT.length})</b></div><div class="tl">${RT.map(x=>{const s=stuById(x.sid)||{};
+    return `<div class="it apr" style="border-inline-start:4px solid #1a7f37;background:#f1faf4"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(x.sid))}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(exTxt(x))}
+     <div class="small" style="color:#1a7f37;font-weight:700">✓ חזר, נמצא בישיבה · סומן ב${esc(x.ret.subj||'שיעור')} ${esc(x.ret.d===today()?'היום':hW(x.ret.d))} ${esc(x.ret.t)}${x.ret.by?' · '+esc(x.ret.by):''}</div>
+     <div class="small muted">האישור היה: ${f(x.a)} ← ${x.b0?f(x.b0):'בלי שעת חזרה'}${x.src==='pg'?' · מפגישונים':''}</div></div>${canTeach()&&studyAll()?`<button class="btn sm" data-act="exKeep" data-id="${esc(x.id)}" title="הבחור עוד לא יצא: האישור ממשיך כרגיל">↩ להחזיר את האישור</button>`:''}</div>`}).join('')}</div>
+   <div class="small muted">בחור שנשאר לעוד שיעור ורק אחר כך יוצא: לוחצים "להחזיר את האישור", והאישור ממשיך כרגיל. הסימון שהיה בשיעור נשאר.</div>`}
+const exKeptHtml=x=>x.kept?`<div class="small" style="color:#1a7f37">היה ב${esc(x.kept.subj||'שיעור')} ${esc(x.kept.d===today()?'היום':hS(x.kept.d))} ${esc(x.kept.t)}, והאישור הוחזר${x.kept.by?' · '+esc(x.kept.by):''}</div>`:'';
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
@@ -4901,13 +4926,13 @@ function pgSids(x,AL,A){const whole=pgSid(x,AL,A);if(whole)return {sids:[whole],
   const W=look(cut(/\s+ו(?=[א-ת])/));if(W&&W.every(c=>c.s&&c.s!=='-'))return {sids:[...new Set(W.map(c=>c.s))],un:[]};
   return {sids:[],un:[raw]}}
 let _exC=null;
-function exCalc(){const M0=S.exitAll||[],P=S.pgAll||[],St=S.students;if(_exC&&_exC.m===M0&&_exC.p===P&&_exC.s===St)return _exC;
+function exCalc(){const M0=S.exitAll||[],P=S.pgAll||[],St=S.students;if(_exC&&_exC.m===M0&&_exC.p===P&&_exC.s===St&&_exC.t===S.attAll)return _exC;
   const M=M0.filter(x=>!x.sj&&x.k!=='mv'),stdAll=M0.filter(x=>x.sj&&x.sid&&x.k!=='mv'),std=new Map();stdAll.forEach(x=>{if(!std.has(x.sid))std.set(x.sid,[]);std.get(x.sid).push(x)});
   const AL=pgAliases(),A=St.filter(s=>s.active!==false),pg=[],un=[];
   pgLatest().forEach(x=>{if(!pgOk(x)||!x.a)return;const nk=nmKey(x.name||'');if(AL.has(nk)&&!AL.get(nk))return;const R=pgSids(x,AL,A),c=x.code||x.id,many=R.sids.length+R.un.length>1;
     R.sids.forEach(sid=>pg.push({id:'pg:'+c+(many?':'+sid:''),sid,a:x.a,b:x.b||'',k:'pg',why:x.why||'',src:'pg',by:x.by||'',at:x.at||0,raw:x}));
     R.un.forEach(nm=>un.push(many?Object.assign({},x,{name:nm,full:x.name}):x))});
-  const all=[...M,...pg],by=new Map();all.forEach(x=>{if(!by.has(x.sid))by.set(x.sid,[]);by.get(x.sid).push(x)});_exC={m:M0,p:P,s:St,all,by,un,std,stdAll};return _exC}
+  const all=exRetApply([...M,...pg]),by=new Map();all.forEach(x=>{if(!by.has(x.sid))by.set(x.sid,[]);by.get(x.sid).push(x)});_exC={m:M0,p:P,s:St,t:S.attAll,all,by,un,std,stdAll};return _exC}
 const exitAll=()=>exCalc().all;
 function exitIdx(){_exC=null}
 const EXK={home:'בית',doc:'רופא',err:'סידורים',fam:'אירוע משפחתי',oth:'אחר',pg:'יציאה',std:'אישור קבוע'};
@@ -5017,18 +5042,19 @@ function hlSync(){if(_hlBusy||!READY||!db||!S.returns||!S.lates||!S.attMap||!S.s
     by.forEach((ex,sid)=>{if(ex.src==='att'&&ex.id===hlId(r,sid)&&!C.has(sid)&&hlAuto(ex))ops.push(()=>del('lates',ex.id).then(()=>logIt('איחור מהבית שנרשם מהנוכחות הוסר, אחרי שהסימון השתנה: '+stuName(sid),'lates')))})});
   if(!ops.length)return;_hlBusy=true;
   (async()=>{try{for(const f of ops)await f()}catch(e){console.warn('hl',e)}finally{_hlBusy=false;_hlSeen=null;if(typeof render==='function')render()}})()}
-function exitCard(){const now=today()+'T'+tStr(nowMin()),L=exitAll().filter(x=>(x.b||'9999')>=now).sort((a,b)=>(a.a<b.a?-1:1)),out=L.filter(x=>x.a<=now),soon=L.filter(x=>x.a>now);
-  const row=x=>{const s=stuById(x.sid)||{},f=t=>esc(hW(t.slice(0,10)))+' '+esc(t.slice(11));return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(x.sid))}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(exTxt(x))}<div class="small muted">${f(x.a)} ← ${x.b?f(x.b):'בלי שעת חזרה'}${x.src==='pg'?' · מפגישונים':''}</div></div>${canTeach()&&x.src!=='pg'?`<button class="btn sm" data-act="exEd" data-id="${esc(x.id)}">✏</button>`:''}</div>`};
+function exitCard(){const now=today()+'T'+tStr(nowMin()),L=exitAll().filter(x=>(x.b||'9999')>=now).sort((a,b)=>(a.a<b.a?-1:1)),out=L.filter(x=>x.a<=now),soon=L.filter(x=>x.a>now),RT=exRetList(now);
+  const row=x=>{const s=stuById(x.sid)||{},f=t=>esc(hW(t.slice(0,10)))+' '+esc(t.slice(11));return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(x.sid))}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(exTxt(x))}<div class="small muted">${f(x.a)} ← ${x.b?f(x.b):'בלי שעת חזרה'}${x.src==='pg'?' · מפגישונים':''}</div>${exKeptHtml(x)}</div>${canTeach()&&x.src!=='pg'?`<button class="btn sm" data-act="exEd" data-id="${esc(x.id)}">✏</button>`:''}</div>`};
   let open=false;try{open=localStorage.getItem('exOpen')==='1'}catch(e){}
   const SD=stdLive().sort((a,b)=>String(a.sj).localeCompare(String(b.sj),'he')||String(stuName(a.sid)).localeCompare(String(stuName(b.sid)),'he'));
   const srow=x=>{const s=stuById(x.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(x.sid))}</b> <span class="small muted">${esc(s.cls||'')}</span> · ${esc(x.sj)}<div class="small muted">${esc(x.why||'')}${stdWdTxt(x)?' · '+esc(stdWdTxt(x)):''}${x.b?' · עד '+esc(hW(x.b.slice(0,10))):''}</div></div>${canTeach()?`<button class="btn sm" data-act="stdEd" data-id="${esc(x.id)}" aria-label="עריכה">✏</button>`:''}</div>`};
-  return `${foldable('pgun','אישורים מפגישונים בלי שם מזוהה: '+(typeof pgUn==='function'?pgUn().length:0),pgUnCard())}<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><button class="exh" data-act="exTog" aria-expanded="${open}"><h3 style="margin:0">🏠 יציאות באישור</h3><span class="small muted">${L.length?'בחוץ עכשיו '+out.length+(soon.length?' · בהמשך '+soon.length:''):'אין כרגע'}${SD.length?' · קבועים '+SD.length:''} ${open?'▴':'▾'}</span></button>${canTeach()?'<button class="btn sm pri" data-act="exNew">＋ יציאה באישור</button>':''}</div>
+  return `${foldable('pgun','אישורים מפגישונים בלי שם מזוהה: '+(typeof pgUn==='function'?pgUn().length:0),pgUnCard())}<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><button class="exh" data-act="exTog" aria-expanded="${open}"><h3 style="margin:0">🏠 יציאות באישור</h3><span class="small muted">${(L.length?'בחוץ עכשיו '+out.length+(soon.length?' · בהמשך '+soon.length:''):'אין כרגע')+(RT.length?' · חזרו '+RT.length:'')}${SD.length?' · קבועים '+SD.length:''} ${open?'▴':'▾'}</span></button>${canTeach()?'<button class="btn sm pri" data-act="exNew">＋ יציאה באישור</button>':''}</div>
    ${!open?'':L.length?`${out.length?`<div class="small" style="margin:8px 0 4px"><b>בחוץ עכשיו (${out.length})</b></div><div class="tl">${out.map(row).join('')}</div>`:''}${soon.length?`<div class="small" style="margin:8px 0 4px"><b>יוצאים בהמשך (${soon.length})</b></div><div class="tl">${soon.slice(0,20).map(row).join('')}</div>`:''}`:'<div class="small muted" style="margin-top:6px">אין כרגע יציאות באישור. בשיעורים שבטווח של יציאה, הבחור מופיע מראש כחיסור באישור.</div>'}
+   ${open&&RT.length?exRetHtml(RT):''}
    ${open&&SD.length?`<div class="small" style="margin:10px 0 4px"><b>📌 אישורים קבועים לסדר (${SD.length})</b></div><div class="tl">${SD.map(srow).join('')}</div><div class="small muted">אישור קבוע חדש רושמים מתוך הסדר עצמו, בחלון של הבחור: "אישור קבוע".</div>`:''}</div>`}
 ACT.exTog=()=>{try{localStorage.setItem('exOpen',localStorage.getItem('exOpen')==='1'?'0':'1')}catch(e){}render()};
 ACT.exNew=()=>exitModal({});ACT.exEd=el=>{const x=exitAll().find(z=>z.id===el.dataset.id);if(x)exitModal({x})};
 function exitModal(o){if(!canTeach()||!studyAll())return;const x=o.x||null,now=today()+'T'+tStr(Math.ceil(nowMin()/5)*5),A=S.students.filter(s=>s.active!==false).sort((a,b)=>String(a.cls).localeCompare(String(b.cls),'he')||String(a.name).localeCompare(String(b.name),'he')),pre=x?x.sid:o.sid;
-  const a=x?x.a:now,b=x?x.b||'':'';
+  const a=x?x.a:now,b=x?(x.b0!=null?x.b0:x.b)||'':'';
   const m=modal(`<h3>🏠 ${x?'עריכת יציאה באישור':'יציאה באישור'}</h3>
    ${x?`<p><b>${esc(stuName(x.sid))}</b></p>`:`<input id="xQ" placeholder="חיפוש בחור" autocomplete="off" style="margin-bottom:6px"><div id="xL" class="pll" style="max-height:30vh">${A.map(s=>`<label class="pli" data-k="${esc(nmKey(s.name))}"><input type="checkbox" value="${s.id}" ${s.id===pre?'checked':''}> <span>${esc(s.name)}</span> <span class="small muted">${esc(s.cls||'')}</span></label>`).join('')}</div>`}
    <div class="chips" id="xK" style="margin:8px 0">${Object.entries(EXK).map(([k,n])=>`<button class="chip ${(x?x.k:'home')===k?'on':''}" data-k="${k}">${n}</button>`).join('')}</div>
