@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="25.12 14:53">
+<head><meta name="app-build" content="28.12 14:06">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -666,6 +666,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .msb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit;font-size:14.5px;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msb.on{border-color:var(--accent);background:var(--accent-soft,rgba(31,111,235,.08));font-weight:600}.msb .msc{opacity:.6;font-size:11px}
 .msl{display:grid;max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px}.msi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}.msi:last-child{border-bottom:0}.msi input{width:18px;height:18px;flex:0 0 auto}.msi .mst{flex:1}.msi .msx{opacity:.75;min-height:0;padding:2px 8px}
 
+.tdue{display:inline-block;background:#b42318;color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:1.6}.tdue.ok{background:#1a7f37}.hdb{border-color:#b42318;background:#fff6f5;margin-bottom:12px}.hdb h3{color:#b42318}.hdx{border:1px solid #b42318;background:#fff6f5;border-radius:10px;padding:8px 10px;margin:0 0 10px;color:#7a271a}
 .dk.clk{cursor:pointer}.dk.clk:hover{border-color:var(--pri,#1f6feb)}.dpres{margin-bottom:14px}
 .dsh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.dvm{display:flex;flex-direction:column;gap:6px;flex:0 0 auto}.dvm button{border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;border:2px solid;background:var(--surface);cursor:pointer;min-width:112px;line-height:1.2}
 .dvm-now{border-color:#d92d20;color:#b42318}.dvm-now.on{background:#d92d20;color:#fff}.dvm-day{border-color:#f79009;color:#b54708}.dvm-day.on{background:#f79009;color:#fff}.dvm-rng{border-color:#7a5af8;color:#5925dc}.dvm-rng.on{background:#7a5af8;color:#fff}
@@ -1427,7 +1428,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 25.12 14:53</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 28.12 14:06</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1655,12 +1656,17 @@ function telDial(p){const t=telParse(p);return !t?'':t.intl?'+'+t.d:t.d}
 function mailOk(e){e=String(e||'').trim();if(!e)return true;
   return e.split(/[,;\s]+/).filter(Boolean).every(x=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(x)&&!/[֐-׿]/.test(x)&&!/@(gmial|gamil|gmal|gmai|gnail|gmaill|gmali)\.|@gmail\.(?!com$)|\.(con|cmo|ocm|comm|cm|om)$/i.test(x))}
 const stuBad=s=>[['phone','טלפון האב'],['phone2','טלפון האם']].filter(([k])=>s[k]&&!telOk(s[k])).map(x=>x[1]).concat([['email','מייל'],['email2','מייל נוסף']].filter(([k])=>s[k]&&!mailOk(s[k])).map(x=>x[1]));
-const teaBad=t=>(t.phone&&!telOk(t.phone)?['טלפון']:[]).concat(t.email&&!mailOk(t.email)?['מייל']:[]);
+const teaBad=t=>(t.phone&&!telOk(t.phone)?['טלפון']:[]).concat(t.wa&&!telOk(t.wa)?['מספר וואטסאפ']:[]).concat(t.email&&!mailOk(t.email)?['מייל']:[]);
+/* the number a WhatsApp message to a staff member goes to: his WhatsApp number when he has one, else his phone */
+const teaWa=t=>!t?'':(t.wa&&telOk(t.wa)?t.wa:(t.phone||''));
+function teaTelCell(x){const w=x.wa&&telOk(x.wa)?x.wa:'',p=x.phone||'';if(!x.wa||(w&&p&&telDial(w)===telDial(p)))return telCell(p);
+  const pt=!p?'':telOk(p)?`<a data-stop class="tel" href="tel:${esc(telDial(p))}">${esc(p)}</a>`:`<span class="badv" title="המספר נראה שגוי">${esc(p)}</span>`,wt=w?`<span title="מספר לוואטסאפ בלבד">${esc(w)}</span> <a data-stop class="wa" href="${esc(waLink(w))}" target="_blank" rel="noopener" title="וואטסאפ">💬</a>`:`<span class="badv" title="מספר הוואטסאפ נראה שגוי">${esc(x.wa)}</span>`;
+  return `<td dir="ltr" style="text-align:right;white-space:nowrap">${pt}${pt?'<br>':''}${wt}</td>`}
 function telCell(v){if(!v)return '<td></td>';
   return `<td dir="ltr" style="text-align:right;white-space:nowrap">${telOk(v)?`<a data-stop class="tel" href="tel:${esc(telDial(v))}">${esc(v)}</a> <a data-stop class="wa" href="${esc(waLink(v))}" target="_blank" rel="noopener" title="וואטסאפ">💬</a>`:`<span class="badv" title="המספר נראה שגוי">${esc(v)}</span>`}</td>`}
 function mailCell(...vs){const L=vs.filter(Boolean);if(!L.length)return '<td></td>';
   return `<td dir="ltr" style="text-align:right">${L.map(v=>mailOk(v)?`<a data-stop class="tel" ${mailA(v)}>${esc(v)}</a>`:`<span class="badv" title="כתובת המייל נראית שגויה">${esc(v)}</span>`).join('<br>')}</td>`}
-const SCHK=[['sP','טלפון האב','t'],['sP2','טלפון האם','t'],['sE','מייל','m'],['sE2','מייל נוסף','m']],TCHK=[['tP','טלפון','t'],['tE','מייל','m']];
+const SCHK=[['sP','טלפון האב','t'],['sP2','טלפון האם','t'],['sE','מייל','m'],['sE2','מייל נוסף','m']],TCHK=[['tP','טלפון','t'],['tW','מספר וואטסאפ','t'],['tE','מייל','m']];
 function liveChk(m,F){F.forEach(([id,,k])=>{const el=$('#'+id,m);if(!el)return;
   const f=()=>{const ok=k==='t'?telOk(el.value):mailOk(el.value);el.classList.toggle('badf',!ok);el.title=ok?'':(k==='t'?'המספר נראה שגוי':'כתובת המייל נראית שגויה')};
   el.addEventListener('input',f);el.addEventListener('blur',f);f()})}
@@ -1675,7 +1681,7 @@ ACT.tmInvite=el=>{const id=el.dataset.id,t=S.team.find(z=>z.id===id)||{},tea=(S.
   const nm=t.name||el.dataset.name||(tea&&tea.name)||'',url=location.origin+location.pathname;
   const txt='שלום'+(nm?' '+nm:'')+',\nהוספתי אותך למערכת הישיבה.\n\nכניסה בקישור:\n'+url+'\n\nיש להיכנס עם חשבון הגוגל:\n'+id+'\n\n'+(myName()||'');
   const m=modal(`<h3>הזמנה למערכת${nm?' · '+esc(nm):''}</h3><p class="small muted">ההודעה מוכנה, ואפשר לשנות אותה לפני השליחה.</p>
-  <div class="frm"><label class="fld full"><span>טלפון לוואטסאפ (בלי מספר, תבחר את איש הקשר בתוך וואטסאפ)</span><input id="iP" inputmode="tel" dir="ltr" value="${esc(tea&&tea.phone||'')}"></label>
+  <div class="frm"><label class="fld full"><span>טלפון לוואטסאפ (בלי מספר, תבחר את איש הקשר בתוך וואטסאפ)</span><input id="iP" inputmode="tel" dir="ltr" value="${esc(teaWa(tea))}"></label>
   <label class="fld full"><span>ההודעה</span><textarea id="iT" rows="9">${esc(txt)}</textarea></label></div>
   <div class="btnrow"><button class="btn pri" id="iW">💬 שלח בוואטסאפ</button><button class="btn" id="iM">✉ שלח במייל</button><button class="btn" data-close>סגור</button></div>`,'sm');
   $('#iW',m).onclick=()=>{const p=$('#iP',m).value.trim(),tx=$('#iT',m).value;window.open(p?waLink(p,tx):'https://wa.me/?text='+encodeURIComponent(tx),'_blank','noopener')};
@@ -3060,9 +3066,9 @@ function gMissing(){const t=today(),from=addDays(t,-7),out=[];
     if(!hasG(e,c))out.push({e,c,g:G.length===1?G[0]:null})})});return out}
 /* the teacher's own group in a class and subject, when he opens grades from a reminder */
 function ggMine(c,subj){if(studyAll()||typeof grpList!=='function')return '';const me=myTid();if(!me)return '';const L=exGrpsC({subj},c).filter(g=>g.t===me);return L.length===1?L[0].id:''}
-function gRemind(e,c,g){const sj=subjList().find(s=>s.n===e.subj),tid=(sj&&sj.t&&sj.t[c]&&teaName(sj.t[c])?sj.t[c]:'')||(g&&g.t)||'',tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!tea.phone||!telOk(tea.phone))return null;
+function gRemind(e,c,g){const sj=subjList().find(s=>s.n===e.subj),tid=(sj&&sj.t&&sj.t[c]&&teaName(sj.t[c])?sj.t[c]:'')||(g&&g.t)||'',tea=tid&&(S.teachers||[]).find(x=>x.id===tid);if(!tea||!teaWa(tea)||!telOk(teaWa(tea)))return null;
   const txt='שלום '+tea.name+',\nתזכורת: עדיין לא הוזנו ציונים למבחן ב'+e.subj+' בשיעור '+c+' מ'+hW(e.date)+'.\nאפשר להזין את הציונים כאן:\n'+location.origin+location.pathname+'\nתודה,\n'+(myName()||'');
-  return{name:tea.name,url:waLink(tea.phone,txt)}}
+  return{name:tea.name,url:waLink(teaWa(tea),txt)}}
 try{if(location.hostname==='t.test')window.__SHT={shStu,shName,S,V,mailGs,shPage,SHCSS}}catch(e){}
 
 /* ---- grades of a study group: only the students of one teacher's group ---- */
@@ -3839,14 +3845,15 @@ function lAfterSent(l,sid){const e=ATT(l.key),c=e&&e.c&&e.c[sid];if(!c)return fa
 /* an absence that counts as missing in the short lists: not one that was marked "with approval" (approved or still waiting), as in the summary of the lesson */
 const absPlain=v=>!!v&&v.k==='a'&&!(v.x&&v.ap!=='n');
 function lEntry(l,ids){const d={d:l.d,r:l.rid||'',a:l.a,b:l.b,g:l.g||'',act:l.act||'',subj:l.subj,cls:l.cls||[],t:l.t||'',m:l.m||'',L:ids,by:myName()||'',at:Date.now(),ok:Date.now()};if(l.jc)d.jc=l.jc;if(l.mk)d.mk=l.mk;return d}
-async function lSet(l,sid,fn){if(!lCanEdit(l))return false;const e=ATT(l.key),cur=JSON.parse(JSON.stringify((e&&e.s&&e.s[sid])||{})),nx=fn(cur)||{};
-  Object.keys(nx).forEach(k=>{if(nx[k]==null||nx[k]==='')delete nx[k]});const keep=!!(nx.k||nx.p||nx.e);if(keep)nx.u=myName()||'';else{delete nx.x;delete nx.ap;delete nx.why;delete nx.f}
+async function lSet(l,sid,fn){if(!lCanEdit(l))return false;const e=ATT(l.key),cur=JSON.parse(JSON.stringify((e&&e.s&&e.s[sid])||{})),k0=cur.k,nx=fn(cur)||{};
+  Object.keys(nx).forEach(k=>{if(nx[k]==null||nx[k]==='')delete nx[k]});const hb=hdBlk(l,sid);if(hb&&nx.k!=='a')return hdNo(sid,hb);if(hb&&k0!=='a')nx.nh=1;const keep=!!(nx.k||nx.p||nx.e);if(keep)nx.u=myName()||'';else{delete nx.x;delete nx.ap;delete nx.why;delete nx.f}
   const ids=lIds(l),now=Date.now();V.flash={key:l.key,sid,ts:now};LASTCOL='attend';
-  if(!e){const d=lEntry(l,ids);d.s=keep?{[sid]:nx}:{};d.c={[sid]:now};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
-  return W(upd('attend',l.key,{['s.'+sid]:keep?nx:null,['c.'+sid]:now,L:ids}),false)}
+  if(!e){const d=lEntry(l,ids);d.s=Object.assign(hdFill(l,null,sid),keep?{[sid]:nx}:{});d.c={[sid]:now};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
+  return W(upd('attend',l.key,Object.assign(hdFillU(l,e,sid),{['s.'+sid]:keep?nx:null,['c.'+sid]:now,L:ids})),false)}
 ACT.lAll=async()=>{const l=lByKey(V.myL);if(!l||!lCanEdit(l)||ATT(l.key))return;V.flash={key:l.key,sid:'*',ts:Date.now()};LASTCOL='attend';
   /* a class that already came in is in what he sees, so "everyone is here" says it was looked at too */
-  const d=Object.assign(lEntry(l,lStu(l).map(s=>s.id)),{s:{}});if(l.jc){const soon=lJcSoon(l),jk={};Object.keys(l.jc).forEach(c=>{if(!soon.includes(c)&&(l.d<today()||(l.d===today()&&nowMin()>=tMin(l.jc[c])-L_LEAD)))jk[c]=Date.now()});if(Object.keys(jk).length)d.jok=jk}
+  const HF=hdFill(l,null),hn=Object.keys(HF);if(hn.length){const a=await ask('לא נכנסים בלי המטלה',`${hn.length===1?'בחור אחד לא נכנס בלי המטלה, והוא יסומן כחסר':hn.length+' בחורים לא נכנסים בלי המטלה, והם יסומנו כחסרים'}:<div class="small" style="margin:8px 0">${hn.map(id=>esc(stuName(id))+' ('+esc(hdBlk(l,id).treat)+')').join(' · ')}</div>כל השאר יירשמו כנמצאים.`,[{t:'ביטול',v:0},{t:'אישור',v:1,c:'pri'}]);if(a.v!==1)return;V.flash={key:l.key,sid:'*',ts:Date.now()}}
+  const d=Object.assign(lEntry(l,lStu(l).map(s=>s.id)),{s:HF});if(l.jc){const soon=lJcSoon(l),jk={};Object.keys(l.jc).forEach(c=>{if(!soon.includes(c)&&(l.d<today()||(l.d===today()&&nowMin()>=tMin(l.jc[c])-L_LEAD)))jk[c]=Date.now()});if(Object.keys(jk).length)d.jok=jk}
   if(V.myX&&V.myX.key===l.key)V.myX=null;W(put('attend',l.key,d),'✓ נרשם: כולם בשיעור')};
 /* an entry with nothing in it (only "everyone is here"): can be taken back, and the lesson waits for attendance again */
 const lBare=e=>!Object.values(e.s||{}).some(Boolean)&&!Object.values(e.v||{}).some(Boolean)&&!Object.values(e.in||{}).some(Boolean)&&!(e.xc||[]).length&&!e.ex;
@@ -3904,7 +3911,7 @@ function lJcBar(l,w){if(!l.jc)return '';const e=ATT(l.key),soon=lJcSoon(l),pend=
     :pend.includes(c)?`<span class="chip" style="margin:0;border-color:var(--wait);color:var(--wait)">שיעור ${esc(c)} הצטרף ב־${esc(l.jc[c])}</span>${w?`<button class="btn sm pri" data-act="lJok" data-k="${kk}" data-c="${esc(c)}">✓ בדקתי את שיעור ${esc(c)}</button>`:''}`
     :`<span class="chip" style="margin:0">שיעור ${esc(c)} · מ־${esc(l.jc[c])}${e&&e.jok&&e.jok[c]?' ✓':''}</span>`).join('')}</div>`}
 function lBase(l,sid){const st=tMin(l.a),pl=pullFor(l,sid),ex=exState(l,sid),jc=lJcOf(l,sid);let b=jc!=null&&jc>st?jc:st;if(pl&&pl.b!=null&&pl.b+5>b)b=pl.b+5;if(ex&&ex.back!=null&&ex.back+5>b)b=ex.back+5;return b}
-ACT.lLate=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!lCanEdit(l))return;const pl=pullFor(l,sid);
+ACT.lLate=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!lCanEdit(l))return;const hb=hdBlk(l,sid);if(hb){hdNo(sid,hb);return}const pl=pullFor(l,sid);
   if(plOn(pl,l)){toast(pl.b==null?'הבחור אצל '+pl.by+'. כשישחרר אותו יהיו לו 5 דקות להגיע':'הבחור אצל '+pl.by+' בסדר הזה','err');return}
   if(pl&&l.d===today()&&nowMin()<pl.b+5){toast('הוא שוחרר ב־'+tStr(pl.b)+' ויש לו עד '+tStr(pl.b+5)+' להגיע. עד אז אי אפשר לסמן איחור','err');return}
   const ex=exState(l,sid);if(ex&&ex.away){toast(ex.std?'יש לו אישור קבוע לסדר הזה. אם הוא כאן היום, מסמנים "נמצא"':'הבחור יצא באישור ('+exTxt(ex.x)+')','err');return}
@@ -3967,11 +3974,11 @@ function tile(l,s,v,w,tp){v=v||{};const k=v.k||'',pl=pullFor(l,s.id),xs=exState(
   /* "one by one": the square has no buttons. a touch on an unmarked one says "he is here"; on a marked one, and by a long press on any, the choices open */
   if(tp&&w){const act=tp==='cyc'&&wb&&!v.x?'lCyc':tp==='todo'&&wb?'lSeen':'lOpt';
     return `<div class="tile bl ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${isExc(v)?'exc':''} ${on?'fl':''}" data-act="${act}" data-lp="1" data-k="${kk}" data-sid="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}${act==='lCyc'?': '+(k==='a'?'חיסור':k==='l'?'איחור':seen?'נמצא':'בלי סימון')+'. נגיעה עוברת לסימון הבא: נמצא, איחור, חיסור, בלי סימון. לחיצה ארוכה פותחת את כל האפשרויות':tp==='todo'?': נגיעה מסמנת נמצא, לחיצה ארוכה פותחת אפשרויות':': אפשרויות'}" ${on?`style="animation-delay:-${fl}ms"`:''}>
-     <div class="tn tnv" data-sid="${s.id}">${esc(s.name)}</div>${k||plb||inn||v.p||isExc(v)||ex?`<div class="ts">${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`:''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${ex?`<div class="small">${esc(ex)}</div>`:''}</div>`:''}<span class="tok">✓</span></div>`}
+     <div class="tn tnv" data-sid="${s.id}">${esc(s.name)}</div>${k||plb||inn||v.p||isExc(v)||ex||hdChip(l,s.id)?`<div class="ts">${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`:''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${ex?`<div class="small">${esc(ex)}</div>`:''}</div>`:''}<span class="tok">✓</span></div>`}
   const tap=false;
   /* the colours: green = seen here, orange = late, red = absent, purple = away with approval (a permit, or an absence that was approved), white = not marked */
   return `<div class="tile ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${isExc(v)?'exc':''} ${tap?'tpv':''} ${on?'fl':''}" ${tap?`data-act="lSeen" data-k="${kk}" data-sid="${s.id}"`:''} ${on?`style="animation-delay:-${fl}ms"`:''}>
-   ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?(w?`<button class="tex rel" data-act="lHere" data-k="${kk}" data-sid="${s.id}" title="לחיצה: ביטול">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא ✕</button>`:`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`):''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p&&!isExc(v)&&!inn?'&nbsp;':''}</div>
+   ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?(w?`<button class="tex rel" data-act="lHere" data-k="${kk}" data-sid="${s.id}" title="לחיצה: ביטול">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא ✕</button>`:`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`):''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p&&!isExc(v)&&!inn?'&nbsp;':''}</div>
    ${wb?`<div class="tb" data-stop><button class="tbb l ${k==='l'?'on':''}" data-act="lLate" data-k="${kk}" data-sid="${s.id}">איחור</button><button class="tbb a ${k==='a'?'on':''}" data-act="lAbs" data-k="${kk}" data-sid="${s.id}">חיסור</button><button class="tbb p ${v.p?'on':''}" data-act="lDis" data-k="${kk}" data-sid="${s.id}">הפרעה</button><button class="tbb e ${isExc(v)?'on':''}" data-act="lStar" data-k="${kk}" data-sid="${s.id}" aria-label="מצטיין" title="מצטיין">⭐</button></div>
    ${k?`<button class="tx ${v.x?'on':''} ${v.ap||''}" data-act="lExc" data-k="${kk}" data-sid="${s.id}">${esc(ex)||'סמן כבאישור'}</button>`:''}${tp==='back'?`<button class="tx" data-act="lUnseen" data-k="${kk}" data-sid="${s.id}">↩ להחזיר לרשימה</button>`:''}`:(w&&xa?`<div class="tb"><button class="tbb h" data-act="lHere" data-k="${kk}" data-sid="${s.id}">✓ נמצא</button></div>`:'')+(ex?`<div class="small">${esc(ex)}</div>`:'')}<span class="tok">✓</span></div>`}
 /* ---------- a seder is the whole yeshiva together: the list can show some of the classes only, in the order of the names or class by class.
@@ -4011,14 +4018,16 @@ ACT.lCyc=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCan
   if(st==='')return ACT.lSeen(el);
   if(st==='v'){ACT.lLate(el);if(document.getElementById('lStrip'))_cycP={k:l.key,sid,t:performance.now()};return}
   if(st==='l')return lSet(l,sid,x=>{x.k='a';delete x.m;delete x.at;delete x.f;if(x.x)x.ap='p';return x});
+  {const hb=hdBlk(l,sid);if(hb)return hdNo(sid,hb)}
   const now=Date.now();V.flash={key:l.key,sid,ts:now};LASTCOL='attend';return W(upd('attend',l.key,{['s.'+sid]:v.p?{p:1,u:v.u||myName()||''}:v.e?{e:1,u:v.u||myName()||''}:null,['v.'+sid]:null,['c.'+sid]:now,L:lIds(l)}),false)};
 ACT.lSeen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
-  if(!e){const d=lEntry(l,lIds(l));d.s={};d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
-  return W(upd('attend',l.key,{['v.'+sid]:1}),false)};
+  const hb=hdBlk(l,sid);if(hb){const was=((e&&e.s&&e.s[sid])||{}).k==='a';if(!was)lSet(l,sid,x=>{x.k='a';delete x.m;delete x.at;delete x.f;return x});hdNo(sid,hb,!was);return}
+  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
+  return W(upd('attend',l.key,Object.assign(hdFillU(l,e,sid),{['v.'+sid]:1})),false)};
 /* the choices for one student, big and in the colours of the squares. every choice is one of the marks that already exist */
 function lOptOpen(l,sid){if(!l||!lCanEdit(l))return;const e=ATT(l.key),v=((e&&e.s)||{})[sid]||{},seen=!!(e&&e.v&&e.v[sid]),xs0=exState(l,sid)||{},xa=!!xs0.away,pl=pullFor(l,sid),aw=plOn(pl,l),inn=lIn(l,sid)&&!!exRaw(l,sid),apy=v.k==='a'&&v.x&&v.ap==='y';
   const B=(id,cls,t,sub)=>`<button class="lob ${cls}" id="${id}"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</button>`;
-  const m=modal(`<h3>${esc(stuName(sid))}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(l.subj)} · ${esc(l.a)}–${esc(l.b)}${v.k?' · '+esc(markTxt(v)):seen?' · סומן נמצא':''}</p>
+  const m=modal(`<h3>${esc(stuName(sid))}</h3><p class="small muted" style="margin:-4px 0 10px">${esc(l.subj)} · ${esc(l.a)}–${esc(l.b)}${v.k?' · '+esc(markTxt(v)):seen?' · סומן נמצא':''}</p>${hdBlk(l,sid)?hdBox(sid):''}
    ${xa?`<div class="lobs">${B('oH','g one','✓ נמצא','למרות האישור')}</div><p class="small muted">${xs0.std?'יש לו אישור קבוע לסדר הזה'+(xs0.x.why?' ('+esc(xs0.x.why)+')':'')+'. אם הוא כאן היום, מסמנים "נמצא", ולהיום הוא כמו כל בחור.':'הוא רשום ביציאה באישור. אם הוא כאן, מסמנים "נמצא", ומאותו רגע הוא כמו כל בחור.'}</p>`
     :aw?'<p class="small muted">הוא רשום אצל רב אחר כרגע.</p>'
     :`<div class="lobs">${!seen||v.k?B('oV','g one','✓ נמצא',v.k?'מבטל את הסימון':''):''}${B('oL','o',v.k==='l'?'איחור ✓':'איחור',v.k==='l'?'שינוי שעה או ביטול':'')}${B('oA','r',v.k==='a'&&!apy?'חיסור ✓':'חיסור',v.k==='a'&&!apy?'לחיצה מבטלת':'')}${B('oX','p',apy?'חיסור באישור ✓':'חיסור באישור',apy?esc(v.why||''):'עם סיבה')}${B('oP','s',v.p?'הפרעה ✓':'הפרעה',v.p?'לחיצה מבטלת':'')}${v.k==='a'?'':B('oE','y',v.e?'⭐ מצטיין ✓':'⭐ מצטיין',v.e?'לחיצה מבטלת':'הצטיין בשיעור')}</div>`}
@@ -4047,8 +4056,9 @@ ACT.lRest=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;con
   const a=await ask('חיסור לכל מי שנשאר',`${ids.length===1?'בחור אחד נשאר':ids.length+' בחורים נשארו'} ברשימה בלי סימון, ו${ids.length===1?'הוא יסומן כחסר':'הם יסומנו כחסרים'}:<div class="small" style="margin:8px 0;max-height:180px;overflow:auto">${nm.map(esc).join(' · ')}</div><span class="small muted">אפשר לבטל אחר כך לכל בחור בנפרד, ברשימת "חסרים".</span>`,[{t:'ביטול',v:0},{t:ids.length===1?'לסמן חיסור':'לסמן חיסור ל־'+ids.length,v:1,c:'pri'}]);if(a.v!==1)return;
   const now=Date.now(),d={L:lIds(l)},u=myName()||'';ids.forEach(id=>{d['s.'+id]={k:'a',u};d['c.'+id]=now});LASTCOL='attend';NEXTLOG='סומן חיסור לכל מי שנשאר ברשימה ('+ids.length+'): '+l.subj+' '+l.a+'–'+l.b;SNK=null;W(upd('attend',l.key,d),ids.length===1?'סומן חיסור אחד':'סומנו '+ids.length+' חיסורים')};
 ACT.lHere=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
+  {const hb=hdBlk(l,sid);if(hb&&!(e&&e.in&&e.in[sid])){hdNo(sid,hb);return}}
   const xr=exRaw(l,sid),perm=!!(xr&&!xr.std),on=!(e&&e.in&&e.in[sid]),say=()=>{if(perm)toast(on?'סומן נמצא ✓ היציאה באישור נסגרה. אם הוא עוד לא יצא, מחזירים את האישור ברשימת היציאות':'הסימון בוטל · הוא חזר לרשימת היציאות באישור')};
-  if(!e){const d=lEntry(l,lIds(l));d.s={};d.in={[sid]:1};d.ib={[sid]:myName()||''};d.it={[sid]:Date.now()};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false).then(r=>{say();return r})}
+  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.in={[sid]:1};d.ib={[sid]:myName()||''};d.it={[sid]:Date.now()};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false).then(r=>{say();return r})}
   return W(upd('attend',l.key,{['in.'+sid]:on?1:null,['ib.'+sid]:on?(myName()||''):null,['it.'+sid]:on?Date.now():null,['ik.'+sid]:null}),false).then(r=>{say();return r})};
 ACT.lUnseen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l)||!ATT(l.key))return;LASTCOL='attend';return W(upd('attend',l.key,{['v.'+sid]:null}),false)};
 /* one quiet row over the list: the classes to show (used all the time), and one button for what is chosen once (how to mark, the order) */
@@ -4108,7 +4118,7 @@ function lPanel(l){const e=ATT(l.key),soonC=lJcSoon(l),SS=soonC.length?lStu(l).f
      ${cyc&&G[''].length&&(G.v.length||G.x.length)?`<div class="sdend"><button class="btn" data-act="lRest" data-k="${kk}" data-ids="${G[''].map(s=>s.id).join(',')}">סיום: חיסור לכל מי שנשאר (${G[''].length})</button></div>`:''}
      ${botL.length?`<div class="tiles bl snkb ${zc}"><div class="tgh">סומנו <small>${botL.length}</small></div>${botL.map(s=>tile(l,s,st[s.id],w,'opt')).join('')}</div>`:''}<div>`;
   const fl=V.flash&&V.flash.key===l.key&&V.flash.sid==='*'&&Date.now()-V.flash.ts<1500,sentN=l.d<today()&&inPerD(l.d,shCfg())?SS.filter(s=>shSentAt(s.id)).length:0;
-  return `<div class="card lsn foc" id="lsn"><div class="lh"><button class="btn sm lbk" data-act="lClose" aria-label="חזרה לשיעורים" title="חזרה לשיעורים">→ חזרה</button><div class="lt">${l.dl?'<span title="הזמנים נדחו היום">⏰</span> ':''}${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}</div>
+  return `${hdBan(l,A)}<div class="card lsn foc" id="lsn"><div class="lh"><button class="btn sm lbk" data-act="lClose" aria-label="חזרה לשיעורים" title="חזרה לשיעורים">→ חזרה</button><div class="lt">${l.dl?'<span title="הזמנים נדחו היום">⏰</span> ':''}${esc(l.subj)} <span class="muted">· ${esc(l.a)}–${esc(l.b)}</span></div>${w||sd?`<button class="btn sm lgear" data-act="sdOpt" data-k="${kk}" aria-label="תצוגה" title="תצוגה">⚙</button>`:''}</div>
    <div class="small muted lsub">${esc(lGrp(l))}${l.act&&lWho(l)&&!lGrp(l).includes(lWho(l))?' · '+esc(lWho(l)):''}${l.d!==today()?' · '+esc(hW(l.d)):''}</div>
    <div class="lsum"><span><b>${SS.length-c('a')-aw-xw}</b> מתוך ${SS.length} בשיעור</span>${ax?`<span class="xq">${ax===1?'חיסור אחד':ax+' חיסורים'} באישור${axP?` (${axP===1?'אחד ממתין':axP+' ממתינים'} לאישור)`:''}</span>`:''}${xwE?`<span class="xq">${xwE===1?'אחד יצא':xwE+' יצאו'} באישור</span>`:''}${xwS?`<span class="xq">${xwS===1?'אחד':xwS} באישור קבוע</span>`:''}${c('l')?`<span class="w">${c('l')===1?'איחור אחד':c('l')+' איחורים'}</span>`:''}${c('a')-ax?`<span class="b">${c('a')-ax===1?'חיסור אחד':(c('a')-ax)+' חיסורים'}</span>`:''}${aw?`<span class="q">${aw} אצל רב אחר</span>`:''}${dis?`<span class="p">${dis===1?'הפרעה אחת':dis+' הפרעות'}</span>`:''}${exc?`<span class="e">⭐ ${exc===1?'מצטיין אחד':exc+' מצטיינים'}</span>`:''}
     ${e?`<span class="ok ${fl?'fl2':''}">✓ הנוכחות נרשמה${e.by&&e.by!==myName()?' · '+esc(e.by):''}</span>${w&&lBare(e)?`<button class="lnk" data-act="lAllX" data-k="${kk}">ביטול</button>`:''}`:(w&&!tap?'<button class="btn sm pri" data-act="lAll">✓ כולם כאן</button>':'<span class="muted">עדיין לא נרשמה נוכחות</span>')}</div>
@@ -4762,7 +4772,7 @@ ACT.dPresL=el=>{const d=el.dataset.d,now=!!el.dataset.now,P=dPres(d,now?nowMin()
   const srt=L=>L.slice().sort((a,b)=>String(a.s.cls).localeCompare(String(b.s.cls),'he')||String(a.s.name).localeCompare(String(b.s.name),'he'));
   modal(`<h3>🏫 ${now?'בחוץ עכשיו':esc(hW(d))}</h3><div style="max-height:62vh;overflow:auto">${P.out.length?`<div class="dsub">${now?'ביציאה באישור':'בחוץ כל היום'} (${P.out.length})</div>${srt(P.out).map(row).join('')}`:''}${P.part.length?`<div class="dsub">חלק מהיום (${P.part.length})</div>${srt(P.part).map(row).join('')}`:''}${P.out.length||P.part.length?'':'<div class="dok">✓ אין יציאות באישור</div>'}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`)};
 /* the lines above that sit inside a window: the app listens to presses only inside the page itself, so these few actions are heard in windows too */
-const MB_ACT=new Set(['tkGo','tkDone','dLs','dStuF']);
+const MB_ACT=new Set(['tkGo','tkDone','dLs','dStuF','hdOk']);
 document.addEventListener('click',e=>{const el=e.target&&e.target.closest&&e.target.closest('.mb [data-act]');if(!el||!MB_ACT.has(el.dataset.act)||!ACT[el.dataset.act])return;if(el.dataset.act==='tkGo')document.querySelectorAll('.mb').forEach(x=>closeEl(x));ACT[el.dataset.act](el,e)});
 /* ================= every exam belongs to one study group: separating the exams of a whole class =================
    an old exam is kept on "subject and class", and can hold the grades of two study groups. here each such exam becomes an exam of a group:
@@ -4859,6 +4869,41 @@ function exRetHtml(RT){const f=t=>esc(hW(t.slice(0,10)))+' '+esc(t.slice(11));
      <div class="small muted">האישור היה: ${f(x.a)} ← ${x.b0?f(x.b0):'בלי שעת חזרה'}${x.src==='pg'?' · מפגישונים':''}</div></div>${canTeach()&&studyAll()?`<button class="btn sm" data-act="exKeep" data-id="${esc(x.id)}" title="הבחור עוד לא יצא: האישור ממשיך כרגיל">↩ להחזיר את האישור</button>`:''}</div>`}).join('')}</div>
    <div class="small muted">בחור שנשאר לעוד שיעור ורק אחר כך יוצא: לוחצים "להחזיר את האישור", והאישור ממשיך כרגיל. הסימון שהיה בשיעור נשאר.</div>`}
 const exKeptHtml=x=>x.kept?`<div class="small" style="color:#1a7f37">היה ב${esc(x.kept.subj||'שיעור')} ${esc(x.kept.d===today()?'היום':hS(x.kept.d))} ${esc(x.kept.t)}, והאישור הוחזר${x.kept.by?' · '+esc(x.kept.by):''}</div>`:'';
+/* ================= a task a student owes on his return from home, shown where attendance is taken =================
+   a student who came back late from home gets a treatment in the late-returns area (a signed letter, a talk with the parents...), to be done by the next return.
+   from the day of that return, and until it is marked done, the lesson says so: a red mark on his square, and a list above the lesson of who may not come in
+   without it. a signed letter is marked "handed in" right there by the mashgiach. a treatment that only the manager or the chief mashgiach closes (so it is set
+   in the settings of the treatments) is marked there by them alone. nothing new is stored: it is the same "done" of the late-returns area */
+let _hdC=null;
+function hdIdx(){let R;try{R=dv().rows}catch(e){return new Map()}const t=today();if(_hdC&&_hdC.R===R&&_hdC.t===t)return _hdC.m;const m=new Map();
+  R.forEach(x=>{if(!x.counted||!x.s||x.l.waive)return;const sid=x.l.studentId,o=m.get(sid)||{open:[],done:[]};
+    if(x.l.done==='yes'){if(x.l.doneDate!==t)return;o.done.push(x)}else if(needSign(x)&&x.due&&x.due<=t)o.open.push(x);else return;m.set(sid,o)});
+  _hdC={R,t,m};return m}
+const hdOf=sid=>hdIdx().get(sid)||null;
+const hdLet=x=>tkMeta(x.tk||x.l.task||'').let;
+const hdCanMark=x=>canW()&&!trLocked(x)&&(studyAll()||modLv('late')>=2);
+const hdWho=x=>tkMeta(x.tk||x.l.task||'').mgr?'רק המשגיח הראשי או מנהל מסמנים':'משגיח מסמן כשהמטלה מוגשת';
+function hdChip(l,sid){if(!l||l.d!==today())return '';const o=hdOf(sid);if(!o)return '';
+  return o.open.length?`<span class="tdue" title="${esc('לא נכנס בלי: '+o.open.map(x=>x.treat).join(', '))}">⚠ ${esc(o.open[0].treat)}</span> `:o.done.length?`<span class="tdue ok">✓ ${hdLet(o.done[0])?'המכתב הוגש':'המטלה בוצעה'}</span> `:''}
+const hdBtn=x=>hdCanMark(x)?`<button class="btn sm pri" data-act="hdOk" data-id="${esc(x.id)}">✓ ${hdLet(x)?'המכתב הוגש':'בוצע'}</button>`:`<span class="small muted" style="max-width:46%">${hdWho(x)}</span>`;
+const hdLine=x=>`נדרש: <b>${esc(x.treat)}</b> · איחר ב${esc(x.r.name||hW(x.r.date))}${x.l.sig==='no'?' · <b style="color:#b42318">סומן: לא ביצע</b>':x.l.sig==='mid'?' · ביניים'+(x.l.sigNote?': '+esc(x.l.sigNote):''):''}`;
+/* above the lesson: who may not come in without his task */
+function hdBan(l,A){if(!l||l.d!==today()||!A||!A.length)return '';const O=[],Dn=[];A.forEach(s=>{const o=hdOf(s.id);if(!o)return;o.open.forEach(x=>O.push(x));o.done.forEach(x=>Dn.push(x))});if(!O.length&&!Dn.length)return '';
+  return `<div class="card hdb">${O.length?`<h3>⚠ לא נכנסים בלי המטלה (${O.length})</h3><div class="small muted" style="margin-bottom:6px">איחרו בחזרה מהבית ועוד לא הביאו את המטלה. אי אפשר לסמן אותם נמצאים או מאחרים עד שהמטלה מסומנת, והם נרשמים כחסרים.</div>
+   <div class="tl">${O.map(x=>`<div class="it apr"><div style="flex:1;min-width:170px"><b>${esc(stName(x))}</b> <span class="small muted">שיעור ${esc(x.s.cls||'')}</span><div class="small">${hdLine(x)}</div></div>${hdBtn(x)}</div>`).join('')}</div>`:''}
+   ${Dn.length?`<div class="small" style="color:#1a7f37;margin-top:${O.length?8:0}px"><b>✓ הושלמו היום:</b> ${Dn.map(x=>esc(stName(x))+' ('+esc(x.treat)+(x.l.sigBy?', '+esc(x.l.sigBy):'')+')').join(' · ')}</div>`:''}</div>`}
+/* in the window of one student */
+function hdBox(sid){const o=hdOf(sid);if(!o||!o.open.length)return '';return `<div class="hdx"><b>⚠ לא נכנס בלי המטלה</b><div class="small">אפשר לסמן לו רק חיסור, עד שהמטלה מסומנת.</div>${o.open.map(x=>`<div class="bar" style="justify-content:space-between;gap:8px;margin-top:6px;align-items:center"><span class="small" style="flex:1">${hdLine(x)}</span>${hdBtn(x)}</div>`).join('')}</div>`}
+ACT.hdOk=el=>{const x=rowById(el.dataset.id);if(!x)return;if(!hdCanMark(x)){toast(hdWho(x),'err');return}if(x.l.done==='yes')return;
+  LASTCOL='lates';NEXTLOG='מטלה סומנה מהנוכחות: '+stName(x)+' · '+x.treat;W(signOk(x),'✓ '+stName(x)+': '+(hdLet(x)?'המכתב הוגש':'בוצע')+' · עכשיו אפשר לסמן אותו בשיעור');if(el.closest&&el.closest('.mb')){const sp=document.createElement('span');sp.className='small';sp.style.cssText='color:#1a7f37;font-weight:700';sp.textContent='✓ סומן';el.replaceWith(sp)}};
+/* ---- the block: in a lesson of today he cannot be marked as present, late or "here" until the task is marked as done. he is written as absent,
+   and "not from home" (nh), so that on the day of a return this absence does not open a new late in the lates area by itself ---- */
+const hdBlk=(l,sid)=>{if(!l||l.d!==today())return null;const o=hdOf(sid);return o&&o.open.length?o.open[0]:null};
+const hdNo=(sid,x,did)=>{toast(stuName(sid)+' לא נכנס בלי המטלה ('+x.treat+')'+(did?' · סומן חיסור':' · אפשר לסמן רק חיסור'),'err');return false};
+const hdAbs=()=>({k:'a',nh:1,u:myName()||''});
+/* whoever is blocked and has no mark gets an absence, whenever the attendance of the lesson is written */
+function hdFill(l,e,skip){const out={};lIds(l).forEach(id=>{if(id===skip||!hdBlk(l,id))return;if(e&&((e.s&&e.s[id])||(e.v&&e.v[id])||(e.in&&e.in[id])))return;if((exState(l,id)||{}).away||plOn(pullFor(l,id),l))return;out[id]=hdAbs()});return out}
+const hdFillU=(l,e,skip)=>{const F=hdFill(l,e,skip),o={};Object.keys(F).forEach(id=>{o['s.'+id]=F[id]});return o};
 function taskCard(){const L=taskAll().filter(t=>t.k==='grp'&&t.st==='o').sort((a,b)=>a.at-b.at);if(!L.length)return '';
   return `<div class="card" style="border-color:var(--wait)"><h3>בקשות לבירור שיבוץ (${L.length})</h3><div class="tl">${L.map(t=>{const g=grpById(t.g),s=stuById(t.sid)||{};return `<div class="it apr"><div style="flex:1;min-width:180px"><b>${esc(s.name||stuName(t.sid))}</b> <span class="small muted">שיעור ${esc(s.cls||'')}</span><div class="small">${g?esc(g.subj+' · '+gTea(g)):'הקבוצה כבר לא קיימת'}${t.x?' · "'+esc(t.x)+'"':''}</div><div class="small muted">${esc(t.by||'')} · ${esc(hW(iso(new Date(t.at))))}</div></div>
    ${g?`<button class="btn sm pri" data-act="tkGo" data-id="${esc(t.id)}">פתח בשיבוץ</button>`:''}<button class="btn sm" data-act="tkDone" data-id="${esc(t.id)}">טופל</button></div>`}).join('')}</div></div>`}
@@ -4869,7 +4914,7 @@ ACT.tkDone=el=>tkDoneAsk(el);
 /* clicking a student's name in a lesson */
 ACT.lStu=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid,s=stuById(sid);if(!l||!s)return;const v=((ATT(l.key)||{}).s||{})[sid]||{},me=myTid();
   const G=grpList().filter(g=>gMem(g).includes(sid)).sort((a,b)=>gSubjOrder(a.subj)-gSubjOrder(b.subj)),mash=lCanEdit(l)&&(studyAll()||l.m===me);
-  const m=modal(`<h3>${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}</p>${G.length?`<div class="small" style="margin-bottom:10px">${G.map(g=>`<div>${esc(g.subj)}: ${esc(gTea(g))}</div>`).join('')}</div>`:''}${prtReqLine(sid)}
+  const m=modal(`<h3>${esc(s.name)}</h3><p class="small muted">שיעור ${esc(s.cls||'')}</p>${l.d===today()?hdBox(sid):''}${G.length?`<div class="small" style="margin-bottom:10px">${G.map(g=>`<div>${esc(g.subj)}: ${esc(gTea(g))}</div>`).join('')}</div>`:''}${prtReqLine(sid)}
    <div class="stm">${l.g&&canTeach()?'<button class="btn" id="sQ">🔁 לא אמור להיות בקבוצה הזו · שלח לבירור</button>':''}${canTeach()&&prtAskOk(l,sid)?'<button class="btn" id="sR">↗ כדאי פרטני · בקשה למנהל הלימודים</button>':''}${canTeach()&&l.d===today()?'<button class="btn" id="sP">🙋 לקחתי אותו אליי</button>':''}
     ${mash&&v.k==='a'?'<button class="btn" id="sM">טיפול משגיח: באישור או נמצא</button>':''}${studyAll()&&canTeach()?'<button class="btn" id="sX">🏠 יציאה באישור</button>':''}${l.act&&studyAll()&&canTeach()?`<button class="btn" id="sS">📌 אישור קבוע ל${esc(l.subj)}${stdAny(l.subj,sid)?': עריכה או ביטול':''}</button>`:''}${canTeach()?'<button class="btn" id="sE">📝 פתיחת אירוע</button>':''}${typeof modOk==='function'&&modOk('late')&&typeof ACT.openStu==='function'?'<button class="btn" id="sC">👤 הכרטיס של הבחור</button>':''}</div>
    <div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
@@ -6108,7 +6153,8 @@ ACT.smvNew=el=>{if(!smvCan())return;const d=el.dataset.d||V.myD||today(),isT=d==
    a treatment = a task name (CFG().tasks) with: its sentence in the letter (taskText), the lates in which it is chosen by itself
    (ladder[level-1].task), who closes it and whether a letter goes to the parents (taskMeta[name] = {mgr:1, let:0|1}).
    A late goes through: send the letter -> waiting for the treatment -> done. Whoever did not do it by the next return is "back" by itself. */
-const tkMeta=t=>{const m=((CFG().taskMeta||{})[t])||{};return{mgr:!!m.mgr,let:m.let!=null?!!m.let:isSignTask(t),sig:m.sig!=null?!!m.sig:true}};
+const isCallTask=t=>/שיח/.test(t||'')&&/הורים|טלפון/.test(t||'');
+const tkMeta=t=>{const m=((CFG().taskMeta||{})[t])||{};return{mgr:m.mgr!=null?!!m.mgr:isCallTask(t),let:m.let!=null?!!m.let:isSignTask(t),sig:m.sig!=null?!!m.sig:true}};
 /* the chief mashgiach (CFG().chief = team ids) closes and changes treatments like a manager */
 const isChief=()=>{const id=(typeof AS!=='undefined'&&AS.id)||MYID;return (CFG().chief||[]).includes(id)};
 const canAppr=()=>canSet()||(canW()&&isChief());
@@ -6438,7 +6484,7 @@ function alertsRaw(){
     const np=act.filter(s=>!(s.phone||s.phone2)).length;if(np)add('info','core',np+' בחורים בלי טלפון של ההורים','cstu:tel');
     const nm=act.filter(s=>!(s.email||s.email2)).length;if(nm)add('info','core',nm+' בחורים בלי מייל של ההורים','cstu:mail');
     const nb=act.filter(s=>stuBad(s).length).length;if(nb)add('info','core',nb+' בחורים שמספר הטלפון או המייל של ההורים נראה שגוי','cstu:bad');
-    const T=S.teachers||[],tp=T.filter(x=>!x.phone).length,te=T.filter(x=>!x.email).length,tb=T.filter(x=>teaBad(x).length).length;
+    const T=S.teachers||[],tp=T.filter(x=>!x.phone&&!x.wa).length,te=T.filter(x=>!x.email).length,tb=T.filter(x=>teaBad(x).length).length;
     if(tp)add('info','core',tp+' מורים בלי טלפון','ctea');if(te)add('info','core',te+' מורים בלי מייל. בלי מייל אי אפשר לשלוח להם הודעות במייל','ctea');if(tb)add('info','core',tb+' מורים שהטלפון או המייל שלהם נראה שגוי','ctea')}
   if(modLv('late')>=2){
     const d=dv(),cnt=d.rows.filter(x=>x.counted);
@@ -6540,24 +6586,24 @@ function vCoreTea(){
   return `<div class="bar">${w?'<button class="btn pri" data-act="teaEdit">＋ איש צוות</button><label class="btn" style="cursor:pointer">⬆ ייבוא מורים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="teaImp" hidden></label>':''}</div>
   <div class="bar" style="margin-bottom:8px">${[['','הכל',A.length],...Object.entries(SROLES).map(([k,t])=>[k,t,A.filter(x=>(x.roles||[]).includes(k)).length])].map(([k,t,n])=>`<button class="btn sm ${(k?F.includes(k):!F.length)?'pri':''}" data-act="teaR" data-v="${k}">${t} (${n})</button>`).join('')}</div>
   <div class="small muted" style="margin:-4px 0 10px">${L.length} ${F.length===1?esc(SROLES[F[0]]):'אנשי צוות'}${F.length>1?' ('+F.map(k=>esc(SROLES[k])).join(', ')+')':''}. אפשר לסמן כמה תפקידים יחד. את הכניסה למערכת (שם משתמש וסיסמה, או גוגל) נותנים במסך משתמשים והרשאות.</div>
-  ${L.length?`<div class="tw"><table><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th>מקצועות ושיעורים</th><th>גישה למערכת</th></tr></thead><tbody>${L.map(x=>`<tr class="${w?'clk':''}" ${w?`data-act="teaEdit" data-id="${x.id}"`:''}><td><b>${esc(x.name)}</b></td><td class="small">${esc(roleTxt(x))||'<span class="muted">—</span>'}</td>${telCell(x.phone)}${mailCell(x.email)}<td>${esc(x.subj||'')}</td><td>${teaAcc(x)}</td></tr>`).join('')}</tbody></table></div>`:(F.length?'<div class="empty">אין אנשי צוות בתפקיד הזה. מסמנים תפקיד בכרטיס של איש הצוות.</div>':'<div class="empty">עדיין לא הוזנו אנשי צוות.</div>')}`}
+  ${L.length?`<div class="tw"><table><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th>מקצועות ושיעורים</th><th>גישה למערכת</th></tr></thead><tbody>${L.map(x=>`<tr class="${w?'clk':''}" ${w?`data-act="teaEdit" data-id="${x.id}"`:''}><td><b>${esc(x.name)}</b></td><td class="small">${esc(roleTxt(x))||'<span class="muted">—</span>'}</td>${teaTelCell(x)}${mailCell(x.email)}<td>${esc(x.subj||'')}</td><td>${teaAcc(x)}</td></tr>`).join('')}</tbody></table></div>`:(F.length?'<div class="empty">אין אנשי צוות בתפקיד הזה. מסמנים תפקיד בכרטיס של איש הצוות.</div>':'<div class="empty">עדיין לא הוזנו אנשי צוות.</div>')}`}
 /* chip filters that take several items: a tap adds or removes one, "הכל" clears */
 function chipL(v){return Array.isArray(v)?v:(v?[v]:[])}
 function chipTog(v,k){if(!k)return[];const L=chipL(v).slice(),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);return L}
 ACT.teaR=el=>{V.teaR=chipTog(V.teaR,el.dataset.v);render()};
 ACT.teaEdit=el=>{const x=el.dataset.id?(S.teachers||[]).find(z=>z.id===el.dataset.id):null;
   const m=modal(`<h3>${x?'עריכת איש צוות':'איש צוות חדש'}</h3><div class="frm"><label class="fld full"><span>שם</span><input id="tN" value="${esc(x?x.name:'')}"></label>
-  <label class="fld"><span>טלפון</span><input id="tP" inputmode="tel" dir="ltr" value="${esc(x?x.phone||'':'')}"></label><label class="fld"><span>מייל</span><input id="tE" type="email" dir="ltr" value="${esc(x?x.email||'':'')}"></label>
+  <label class="fld"><span>טלפון רגיל</span><input id="tP" inputmode="tel" dir="ltr" value="${esc(x?x.phone||'':'')}"></label><label class="fld"><span>מספר וואטסאפ</span><input id="tW" inputmode="tel" dir="ltr" value="${esc(x?x.wa||'':'')}" placeholder="רק אם שונה מהרגיל"></label><div class="small muted" style="grid-column:1/-1;margin-top:-4px">הודעות וואטסאפ נשלחות למספר הוואטסאפ. כשהוא ריק, הן נשלחות לטלפון הרגיל.</div><label class="fld full"><span>מייל</span><input id="tE" type="email" dir="ltr" value="${esc(x?x.email||'':'')}"></label>
   <label class="fld full"><span>מקצועות ושיעורים</span><input id="tS" placeholder="למשל: גמרא שיעור א, הלכה" value="${esc(x?x.subj||'':'')}"></label>
   <div class="fld full"><span>תפקיד (אפשר כמה)</span><div class="chips">${Object.entries(SROLES).map(([k,t])=>`<label class="chip"><input type="checkbox" data-role="${k}" ${x&&(x.roles||[]).includes(k)?'checked':''}> ${t}</label>`).join('')}</div></div></div>
   <div class="btnrow"><button class="btn pri" id="tSv">שמור</button>${x?'<button class="btn bad" id="tDl">מחק</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   liveChk(m,TCHK);
   $('#tSv',m).onclick=async()=>{const n=$('#tN',m).value.trim().replace(/\s+/g,' ');if(!n){toast('חסר שם','err');return}
     const T=(S.teachers||[]).filter(z=>z.id!==(x&&x.id));if(T.some(z=>nmKey(z.name)===nmKey(n))){toast('מורה בשם הזה כבר קיים','err');return}
-    const d={name:n,phone:fmtTel($('#tP',m).value),email:$('#tE',m).value.trim().toLowerCase(),subj:$('#tS',m).value.trim(),roles:[...m.querySelectorAll('[data-role]')].filter(z=>z.checked).map(z=>z.dataset.role)};
+    const d={name:n,phone:fmtTel($('#tP',m).value),wa:fmtTel($('#tW',m).value),email:$('#tE',m).value.trim().toLowerCase(),subj:$('#tS',m).value.trim(),roles:[...m.querySelectorAll('[data-role]')].filter(z=>z.checked).map(z=>z.dataset.role)};
     const dup=d.email&&T.find(z=>z.email===d.email);if(dup){toast('המייל הזה כבר רשום אצל '+dup.name,'err');return}
     if(!await chkOk(m,TCHK))return;
-    const TF={name:'שם',phone:'טלפון',email:'מייל',subj:'מקצועות',roles:'תפקיד'},ch=x?Object.keys(TF).filter(k=>String(x[k]||'')!==String(d[k]||'')):[];
+    const TF={name:'שם',phone:'טלפון',wa:'מספר וואטסאפ',email:'מייל',subj:'מקצועות',roles:'תפקיד'},ch=x?Object.keys(TF).filter(k=>String(x[k]||'')!==String(d[k]||'')):[];
     if(x&&!ch.length){closeEl(m);return}
     NEXTLOG=x?'עודכנו פרטי המורה '+n+': '+ch.map(k=>TF[k]).join(', '):'נוסף מורה: '+n;
     if(await W(put('teachers',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),'נשמר ✓')){closeEl(m);if(x&&ch.includes('roles'))roleMods(x,d)}};
@@ -6567,15 +6613,15 @@ CHG.teaImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;if(!win
   const cl=c=>String(c==null?'':c).replace(/[‎‏‪-‮⁦-⁩﻿]/g,'').replace(/\s+/g,' ').trim();
   rows=rows.map(r=>r.map(cl)).filter(r=>r.some(Boolean));const hi=rows.findIndex(r=>r.filter(Boolean).length>=2);if(hi<0){toast('לא נמצאו נתונים','err');return}
   const H=rows[hi].map(h=>norm(h)),D=rows.slice(hi+1),col=re=>H.findIndex(h=>re.test(h));
-  const fi=col(/שם\s*פרטי/),la=col(/שם\s*משפחה/),ci={name:fi>=0&&la>=0?-2:col(/^שם|מורה|^רב/),phone:col(/טל|נייד|פלאפון|פלאפ/),email:col(/מייל|אימייל|אימל|דואל|דואר|mail/i),subj:col(/מקצוע|שיעור|כיתה/)};
+  const fi=col(/שם\s*פרטי/),la=col(/שם\s*משפחה/),ci={name:fi>=0&&la>=0?-2:col(/^שם|מורה|^רב/),phone:H.findIndex(h=>/טל|נייד|פלאפון|פלאפ/.test(h)&&!/ו+א?טסאפ|whats/i.test(h)),wa:col(/ו+א?טסאפ|whats/i),email:col(/מייל|אימייל|אימל|דואל|דואר|mail/i),subj:col(/מקצוע|שיעור|כיתה/)};
   if(ci.name===-1){toast('לא נמצאה עמודת שם','err');return}
   const skip=H.filter(h=>/זהות|ת\.?ז|לידה/.test(h));
   const recs=[];D.forEach(r=>{let n,sj='';if(ci.name===-2){let fn=r[fi]||'';const mm=fn.match(/^(.*?)\s+[-–]\s+(.+)$/);if(mm){fn=mm[1];sj=mm[2]}n=(fn+' '+(r[la]||'')).trim()}else n=r[ci.name]||'';
     n=n.replace(/\s+/g,' ').trim();if(!n)return;const d={name:n};
-    if(ci.phone>=0&&r[ci.phone])d.phone=fmtTel(r[ci.phone]);if(ci.email>=0&&r[ci.email])d.email=r[ci.email].toLowerCase();if(ci.subj>=0&&r[ci.subj])d.subj=r[ci.subj];else if(sj)d.subj=sj;recs.push(d)});
+    if(ci.phone>=0&&r[ci.phone])d.phone=fmtTel(r[ci.phone]);if(ci.wa>=0&&r[ci.wa])d.wa=fmtTel(r[ci.wa]);if(ci.email>=0&&r[ci.email])d.email=r[ci.email].toLowerCase();if(ci.subj>=0&&r[ci.subj])d.subj=r[ci.subj];else if(sj)d.subj=sj;recs.push(d)});
   const same=(a,b)=>(a.phone&&b.phone&&telDial(a.phone)===telDial(b.phone))||(a.email&&b.email&&a.email===b.email),merged=[],U=[];
   recs.forEach(d=>{const o=U.find(x=>same(x,d)||nmKey(x.name)===nmKey(d.name));if(!o){U.push(d);return}
-    merged.push(o.name+' + '+d.name);if(d.name.length>o.name.length)o.name=d.name;['phone','email','subj'].forEach(k=>{if(!o[k]&&d[k])o[k]=d[k]})});
+    merged.push(o.name+' + '+d.name);if(d.name.length>o.name.length)o.name=d.name;['phone','wa','email','subj'].forEach(k=>{if(!o[k]&&d[k])o[k]=d[k]})});
   const T=S.teachers||[];let nNew=0,nUpd=0;const ops=[];
   U.forEach(d=>{const ex=T.find(x=>nmKey(x.name)===nmKey(d.name))||T.find(x=>same(x,d));if(ex){nUpd++;ops.push(()=>upd('teachers',ex.id,d))}else{nNew++;ops.push(()=>put('teachers',uid(),d))}});
   const a=await ask('ייבוא מורים','בקובץ '+(nNew+nUpd)+' מורים: '+nNew+' חדשים, '+nUpd+' קיימים שיעודכנו.'+(merged.length?'<br><br>שורות עם אותו טלפון או מייל אוחדו לאותו מורה:<br>'+merged.map(esc).join('<br>'):'')+(skip.length?'<br><br><span class="small muted">העמודות '+skip.map(esc).join(', ')+' לא נשמרות.</span>':'')+'<br><br>להמשיך?',[{t:'לא',v:0},{t:'כן',v:1,c:'pri'}]);if(a.v!==1)return;
@@ -7215,20 +7261,25 @@ function tmRow(t,canE,adm){const own=t.role==='owner',me_=t.id===MYID,pw=isIntId
 function vTeam(){
   const fb=!!FBX(),canE=canTeamW(),adm=fb&&isAdmU();if(adm)pwSubStart();
   const A=S.team.filter(t=>!t.link&&!t.bot),q=nmKey(V.tmF||'');
-  const L=A.filter(t=>!q||nmKey((t.name||'')+' '+(t.un||'')+' '+t.id).includes(q)).sort((a,b)=>(a.role==='owner'?0:a.adm?1:2)-(b.role==='owner'?0:b.adm?1:2)||String(a.name||'').localeCompare(String(b.name||''),'he'));
+  const noT=(S.teachers||[]).filter(x=>!A.some(t=>t.tid===x.id||(x.email&&t.id===x.email))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),noAcc=noT.length;
+  const K=chipL(V.tmK).filter(k=>k!=='no'||noAcc),never=t=>t.id!==MYID&&!Math.max(lastSeen(t.id),...tmLinks(t.id).map(g=>lastSeen(g.id)),0),TK={pw:t=>isIntId(t.id),g:t=>!isIntId(t.id),blk:t=>!!t.blk,nv:never},KU=K.filter(k=>TK[k]),nNv=A.filter(never).length;
+  const kb=(k,n,t,b)=>`<button class="btn sm ${(k?K.includes(k):!K.length)?'pri':''}" data-act="tmK" data-v="${k}"${b&&!K.includes(k)?' style="border-color:#f0c36d;font-weight:700"':''}>${n} ${t}</button>`;
+  const L=A.filter(t=>(!K.length||KU.some(k=>TK[k](t)))&&(!q||nmKey((t.name||'')+' '+(t.un||'')+' '+t.id).includes(q))).sort((a,b)=>(a.role==='owner'?0:a.adm?1:2)-(b.role==='owner'?0:b.adm?1:2)||String(a.name||'').localeCompare(String(b.name||''),'he'));
   const nPw=A.filter(t=>isIntId(t.id)).length,nG=A.length-nPw,nB=A.filter(t=>t.blk).length;
-  const noAcc=(S.teachers||[]).filter(x=>!A.some(t=>t.tid===x.id||(x.email&&t.id===x.email))).length;
   return `<div class="card"><h3>${typeof hlp==='function'?hlp('perm'):''}משתמשים והרשאות</h3>
   <p class="small muted">${fb?'נכנסים למערכת בשתי דרכים: עם שם משתמש וסיסמה, או עם חשבון גוגל. הסיסמאות גלויות רק לבעלים ולמי שמסומן כמנהל משתמשים. מי שלא ברשימה לא רואה כלום, וחסימה או הסרה עוצרות אותו מיד. ההרשאות נאכפות בשרת.':'כל אדם מקבל שם שיוצג באפליקציה ורמת גישה בכל אזור.'}</p>
-  <div class="small muted" style="margin:4px 0 10px">${A.length} משתמשים · ${nPw} עם שם משתמש · ${nG} עם גוגל${nB?' · '+nB+' חסומים':''}${noAcc?' · <b>'+noAcc+' אנשי צוות עדיין בלי כניסה</b>':''}</div>
+  <div class="bar" style="margin:4px 0 4px;flex-wrap:wrap">${kb('',A.length,'משתמשים')}${kb('pw',nPw,'עם שם משתמש')}${kb('g',nG,'עם גוגל')}${nB?kb('blk',nB,'חסומים'):''}${nNv?kb('nv',nNv,'עדיין לא נכנסו'):''}${noAcc?kb('no',noAcc,'אנשי צוות בלי כניסה',1):''}</div>
+  <div class="small muted" style="margin:0 0 10px">לחיצה על מספר מציגה רק את מי ששייך אליו. אפשר לבחור כמה יחד.</div>
   ${canE&&fb?`<div class="bar"><button class="btn pri" data-act="tmNew">＋ משתמש עם שם וסיסמה</button><label class="btn" style="cursor:pointer">⬆ ייבוא שמות משתמשים וסיסמאות<input type="file" accept=".xlsx,.xls,.csv" data-ch="tmImp" hidden></label>${adm&&nPw?`<button class="btn" data-act="pwAll">${V.pwAll?'🙈 הסתר סיסמאות':'👁 הצג סיסמאות'}</button>`:''}</div>`:''}
   ${A.length>8?`<div class="bar" style="margin:8px 0"><input class="grow" id="tmF" data-in="tmF" placeholder="חיפוש לפי שם או שם משתמש" value="${esc(V.tmF||'')}" autocomplete="off"></div>`:''}
   <details class="rolebox small muted" style="margin:8px 0"><summary>מה כל רמת גישה מאפשרת</summary><div>לכל אדם קובעים רמת גישה בכל אזור בנפרד. מי שאין לו גישה לאזור לא רואה אותו בתפריט.</div><div><b>מעקב איחורים</b>: צפייה · צוות (הזנה, טיפול, מכתבים ודוחות, מצב משגיח) · מנהל (גם הגדרות המעקב).</div><div><b>לימודים והערכה</b>: צפייה · מורה (נוכחות והערכות לתלמידים שלו, מבחנים וציונים) · משגיח (נוכחות וציונים של כל הישיבה, אישורים, בלי הגדרות) · עריכה מלאה (גם קבוצות, מערכת שעות, מקצועות, גיליונות ושליחה להורים).</div><div><b>יציאה לבריכה</b>: צפייה · עריכה. כברירת מחדל אין גישה, כי יש בו מידע רגיש מההורים.</div><div><b>נתוני בסיס</b>: צפייה · עריכה (בחורים, פרטי הורים, שיעורים, חזרות ומורים).</div><div><b>מנהל משתמשים</b> (רק הבעלים מסמן): רואה סיסמאות, מוסיף, חוסם ומשנה משתמשים והרשאות.</div></details>
-  ${L.map(t=>tmRow(t,canE,adm)).join('')||'<div class="muted small">'+(q?'לא נמצאו משתמשים.':'אין עדיין משתמשים.')+'</div>'}
+  ${K.includes('no')?`<div class="small" style="margin:6px 0 4px;font-weight:700">אנשי צוות שעדיין אין להם כניסה למערכת (${noT.filter(x=>!q||nmKey(x.name).includes(q)).length})</div>`+noT.filter(x=>!q||nmKey(x.name).includes(q)).map(x=>`<div class="tmrow"><b style="flex:1;min-width:140px">${esc(x.name)}</b>${roleTxt(x)?`<span class="tag">${esc(roleTxt(x))}</span>`:''}${teaWa(x)?`<span class="muted small" dir="ltr">${esc(teaWa(x))}</span>`:'<span class="muted small">בלי טלפון</span>'}${canE&&fb?`<button class="btn sm pri" data-act="tmNew" data-tid="${esc(x.id)}">＋ צור לו כניסה</button>`:''}</div>`).join('')+(KU.length&&L.length?'<div class="small" style="margin:12px 0 4px;font-weight:700">משתמשים</div>':''):''}
+  ${K.length&&!KU.length?'':(L.map(t=>tmRow(t,canE,adm)).join('')||'<div class="muted small">'+(q||K.length?'לא נמצאו משתמשים.':'אין עדיין משתמשים.')+'</div>')}
   ${canE?`<div class="bar" style="margin-top:14px"><input class="grow" id="tmq" data-in="tmq" placeholder="הוספת משתמש עם גוגל: כתובת המייל שלו…" dir="ltr" inputmode="email" value="${esc(V.tmq||'')}" autocomplete="off"></div>
   <div class="chips" style="margin-top:6px">${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((V.tmq||'').trim())?(S.team.some(t=>t.id===(V.tmq||'').trim().toLowerCase())?'<span class="muted small">הכתובת כבר ברשימה.</span>':`<button class="chip on" data-act="tmAdd" data-id="${esc((V.tmq||'').trim().toLowerCase())}" data-name="">＋ הוסף את ${esc((V.tmq||'').trim().toLowerCase())}</button>`):''}</div>`
   :'<div class="muted small" style="margin-top:8px">שינוי הרשאות מבוצע על ידי הבעלים ומנהל המשתמשים.</div>'}</div>`}
 INP.tmF=v=>{V.tmF=v.value;render()};
+ACT.tmK=el=>{V.tmK=chipTog(V.tmK,el.dataset.v);render()};
 ACT.pwAll=()=>{V.pwAll=!V.pwAll;render()};
 /* what the teachers list shows in "access" */
 function teaAcc(x){const t=S.team.find(z=>!z.link&&(z.tid===x.id||(x.email&&z.id===x.email)));if(!t)return '<span class="muted small">—</span>';return (t.blk?'⛔ חסום':isIntId(t.id)?'✓ שם משתמש':'✓ גוגל')}
@@ -7270,7 +7321,7 @@ function tmLoginModal(t){
     <div class="bar"><input id="lG" class="grow" dir="ltr" inputmode="email" placeholder="כתובת Gmail" value="${esc(gSug)}" autocomplete="off"><button class="btn ${gSug?'pri':''}" id="lGa">הוסף</button></div>${gSug?'<div class="small muted">הכתובת נלקחה מרשימת המורים. לחיצה על "הוסף" מאפשרת לו להיכנס גם עם חשבון הגוגל הזה.</div>':''}</div>`
    :(t.role!=='owner'&&t.id!==MYID?`<div class="btnrow" style="margin-top:12px"><button class="btn" id="lMk">＋ הוסף לו כניסה בשם משתמש וסיסמה</button></div>${gKeep(t)?'<div class="small muted">הוא מוגדר להמשיך עם גוגל בלבד.</div>':''}`:'')}
   <label class="fld full"><span>איש צוות ברשימת המורים</span><select id="lT"><option value="">—</option>${T.map(x=>`<option value="${esc(x.id)}" ${tea&&tea.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-  <label class="fld full"><span>טלפון לוואטסאפ</span><input id="lTel" inputmode="tel" dir="ltr" value="${esc(tea&&tea.phone||'')}" placeholder="בלי מספר: תבחר איש קשר בתוך וואטסאפ"></label>
+  <label class="fld full"><span>טלפון לוואטסאפ</span><input id="lTel" inputmode="tel" dir="ltr" value="${esc(teaWa(tea))}" placeholder="בלי מספר: תבחר איש קשר בתוך וואטסאפ"></label>
   <div class="btnrow"><button class="btn pri" id="lWa">💬 שלח לו את פרטי הכניסה בוואטסאפ</button></div>
   <label class="fld full"><span>מייל</span><input id="lMl" inputmode="email" dir="ltr" value="${esc(tml)}" placeholder="כתובת מייל" autocomplete="off"></label>
   <div class="btnrow"><button class="btn" id="lEm">✉ שלח לו את פרטי הכניסה במייל</button></div>
@@ -7303,7 +7354,7 @@ function tmLoginModal(t){
 }
 
 /* ---------- one new username account ---------- */
-ACT.tmNew=()=>{if(!canTeamW()||!FBX())return;const A=S.team.filter(t=>!t.link);
+ACT.tmNew=el=>{if(!canTeamW()||!FBX())return;const A=S.team.filter(t=>!t.link);
   const T=(S.teachers||[]).filter(x=>!A.some(t=>t.tid===x.id||(x.email&&t.id===x.email))).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   const m=modal(`<h3>משתמש חדש עם שם וסיסמה</h3><div class="frm">
   <label class="fld full"><span>איש צוות</span><select id="nT"><option value="">בחר מהרשימה…</option>${T.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${(x.roles||[]).length?' · '+esc(roleTxt(x)):''}</option>`).join('')}<option value="_">מישהו שלא ברשימת המורים</option></select></label>
@@ -7314,6 +7365,7 @@ ACT.tmNew=()=>{if(!canTeamW()||!FBX())return;const A=S.team.filter(t=>!t.link);
   <div class="btnrow"><button class="btn pri" id="nGo">צור משתמש</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   const sel=$('#nT',m),U=$('#nU',m);let auto=true;U.oninput=()=>{auto=false};
   sel.onchange=()=>{$('#nNw',m).hidden=sel.value!=='_';const tea=T.find(x=>x.id===sel.value);if(auto)U.value=tea?unSuggest(tea.name,tea,new Set(S.team.map(z=>z.un).filter(Boolean))):''};
+  {const tid=el&&el.dataset&&el.dataset.tid;if(tid&&T.some(x=>x.id===tid)){sel.value=tid;sel.onchange()}}
   $('#nGo',m).onclick=async()=>{const go=$('#nGo',m);if(go._b)return;const tea=T.find(x=>x.id===sel.value),name=tea?tea.name:$('#nN',m).value.trim();if(!sel.value){toast('בחר איש צוות','err');return}if(!name){toast('חסר שם','err');return}
     go._b=1;setTimeout(()=>{go._b=0},15000);const id=await uRun(()=>mkUser({name,un:U.value,pw:$('#nP',m).value.trim(),tid:tea&&tea.id,mods:defMods(tea)}),'המשתמש נוצר ✓','נוצר משתמש: '+name+' ('+FBX().unNorm(U.value)+')');
     if(id){closeEl(m);await new Promise(r=>setTimeout(r,60));const n=S.team.find(z=>z.id===id);if(n)tmLoginModal(n)}}};
@@ -7370,7 +7422,7 @@ CHG.tmImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canTeamW()||!
         if(x.act==='upd'){const t=S.team.find(z=>z.id===x.ex);id=await unSet(t,x.un);await new Promise(r=>setTimeout(r,40));id=await pwSet(S.team.find(z=>z.id===id)||t,pw)}
         else if(x.act==='conv'){const t=S.team.find(z=>z.id===x.ex);id=await mkUser({name:(tea&&tea.name)||t.name||x.name,un:x.un,pw,tid:x.tid,mods:tMods(t),blk:t.blk,gmail:t.id})}
         else id=await mkUser({name:(tea&&tea.name)||x.name,un:x.un,pw,tid:x.tid,mods:defMods(tea)});
-        out.push({ok:1,id,name:(tea&&tea.name)||x.name,un:x.un,pw,tel:(tea&&tea.phone)||x.tel})}
+        out.push({ok:1,id,name:(tea&&tea.name)||x.name,un:x.un,pw,tel:teaWa(tea)||x.tel})}
       catch(e){out.push({ok:0,name:x.name,un:x.un,err:acctErr(e)});if(/operation-not-allowed|admin-restricted|too-many|permission/.test(String(e&&e.code)))break}
       await new Promise(r=>setTimeout(r,120))}}
     finally{busy(-1)}
