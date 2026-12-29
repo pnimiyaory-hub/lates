@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="29.12 20:33">
+<head><meta name="app-build" content="29.12 20:51">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1414,6 +1414,7 @@ function modTabs(k){
   return[...(canTeamW()?[['users','משתמשים והרשאות']]:[]),...(IS_OWNER||(typeof isAdmU==='function'&&isAdmU())?[['conn','חיבורים']]:[]),...(canLogV()?[['alog','יומן פעולות']]:[]),...(canAdmin()?[['bak','גיבוי']]:[])]}
 const TABMOD={v07:'moe',v07me:'moe',ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'late',rep:'late',set:'late',entry:'late',exams:'study',grades:'study',sheets:'study',subj:'study',tt:'study',grp:'study',pdir:'study',tsum:'trip',tatt:'trip',tapr:'trip',tfld:'trip',dnow:'dorm',dset:'dorm',cstu:'core',ctea:'core',ccls:'core',cret:'core',users:'admin',bak:'admin',sset:'study',alog:'admin',conn:'admin'};
 
+if(!window._v7hl){window._v7hl=1;window.addEventListener('hashchange',()=>{try{if(/^#v07/.test(location.hash)){V.v7go=true;V.v7hc=Date.now();V.v7mi=0;render()}}catch(e){}})}
 function doRender(){
   if(!READY)return;
   /* the link of the self entry (#v07): straight to that screen, once the data is here */
@@ -1444,7 +1445,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 20:33</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 20:51</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4987,6 +4988,7 @@ function vV07(){if(!v7Can())return '<div class="empty" style="margin-top:30px">�
   if(vw==='staff'){const M=new Map();X.forEach(({s,x})=>x.A.filter(a=>!a.x).forEach(a=>{const o=M.get(a.key)||{a,n:0,g:0};o.n++;if(v7Has(x.src[a.key]))o.g++;o.rl=o.rl||[];String(a.role||'').split(' · ').forEach(r=>{if(r&&!o.rl.includes(r))o.rl.push(r)});M.set(a.key,o)}));
     const fin=o=>!!(C.done[o.a.key]||o.g>=o.n),L=[...M.values()].sort((p,q)=>fin(p)-fin(q)||String(p.a.name).localeCompare(String(q.a.name),'he'));
     return head+tog+`<div class="card"><h3>עם מי צריך לדבר (${L.filter(o=>!fin(o)).length} נשארו מתוך ${L.length})</h3><div class="small muted" style="margin-bottom:6px">הרשימה נבנית מקבוצות הלימוד של הבחורים, ממנהל הלימודים, מהמשגיחים ומצוות הפנימיה.</div>
+    ${(()=>{const can=L.filter(o=>v7UserOf(o.a.key)&&!(C.fin||{})[o.a.key]),cl=can.filter(o=>!(C.inv||{})[o.a.key]).length,op=can.length-cl;return `<div class="bar" style="flex-wrap:wrap;margin-bottom:8px">${cl?`<button class="btn" data-act="v7InvAll">📨 לפתוח הזנה עצמית לכולם (${cl})</button>`:''}${op?`<button class="btn" data-act="v7InvMsg">📋 העתקת הודעה עם הקישור</button><span class="small muted">פתוח ל־${op}. מי שפתוח לו רואה את זה גם בחשבון שלו באפליקציה, בפעמון ובתפריט.</span>`:''}</div>`})()}
     ${L.map(o=>`<button class="v7r" data-act="v7T" data-k="${esc(o.a.key)}"><span class="nm"><b>${esc(o.a.name)}</b><span class="small muted">${esc((o.rl||[]).join(' · '))}</span></span><span class="tag${o.g>=o.n?' ok':''}">${o.g>=o.n?'✓ ':''}${o.g} מתוך ${o.n} מולאו</span>${(C.fin||{})[o.a.key]?'<span class="tag ok">✓ סיים להזין בעצמו</span>':C.done[o.a.key]?'<span class="tag ok">✓ עברתי איתו</span>':(C.inv||{})[o.a.key]?'<span class="tag">פתוח להזנה עצמית</span>':''}</button>`).join('')||'<div class="muted small">לא נמצאו אנשי צוות. בודקים שהבחורים משובצים לקבוצות לימוד.</div>'}
     <div class="v7set"><div class="small" style="font-weight:700;margin-bottom:4px">הוספת איש צוות ידנית</div><div class="small muted" style="margin-bottom:6px">למי שיש לו מה לומר על הבחורים ואינו ברשימה האוטומטית. הוא יתווסף לכל הבחורים.</div>
     <div class="bar" style="flex-wrap:wrap"><select id="v7ad" class="grow"><option value="">בחירת איש צוות…</option>${(S.teachers||[]).filter(x=>!M.has('t_'+x.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${roleTxt(x)?' · '+esc(roleTxt(x)):''}</option>`).join('')}</select><button class="btn pri" data-act="v7Add">＋ הוסף</button></div></div></div>`}
@@ -5082,14 +5084,24 @@ const v7MeOpen=()=>{const k=v7MeKey(),c=v7CfgNow();return !!(k&&c.inv&&c.inv[k]&
 const v7UserOf=key=>{const tid=String(key).slice(2),tea=(S.teachers||[]).find(x=>x.id===tid);return S.team.find(t=>!t.blk&&(t.tid===tid||(tea&&tea.email&&t.id===tea.email)))||null};
 const v7Link=()=>location.origin+location.pathname+'#v07';
 const v7SaveMe=(sid,d)=>{const k=v7MeKey();if(!v7MeOpen()||!Object.keys(d).every(f=>f.indexOf('src.'+k+'.')===0))return Promise.resolve(false);LASTCOL='tasks';NEXTLOG='';return W(v7Put('v07_'+activeY()+'_'+sid,{k:'v07',sid},d),false)};
+/* the explanation that opens every time the link is opened */
+const v7MeWho=()=>((v7CfgNow().invBy||{})[v7MeKey()])||'ישראל חייבי';
+function v7MeInfo(){if(!v7MeOpen())return;modal(`<h3>לפני שמתחילים</h3>
+  <div style="line-height:1.6"><p style="margin:0 0 10px"><b>לא חייבים לכתוב על כל בחור.</b> כותבים רק על מי שיש לגביו מידע חשוב וחריג, שיכול לעזור להנהלה לקדם את התלמיד ולסייע לו.</p>
+  <p style="margin:0 0 10px"><b>על מי שכותבים, חשוב לפרט ככל האפשר.</b> מה הקושי, איך הוא מתבטא, ממתי, ומה כבר נוסה.</p>
+  <p style="margin:0 0 10px"><b>אפשר לצאת ולחזור.</b> הכול נשמר לבד, והקישור ממשיך לעבוד גם בימים הבאים, עד שלוחצים "סיימתי הכול".</p>
+  <p style="margin:0"><b>בסיום לוחצים "סיימתי הכול".</b> ${esc(v7MeWho())} מחכה ללחיצה הזו כדי להעביר את המידע הלאה. בלי הלחיצה המידע לא מתקדם.</p></div>
+  <div class="btnrow"><button class="btn pri" data-close>הבנתי</button></div>`,'sm')}
+ACT.v7MeInfo=()=>v7MeInfo();
 function vV07Me(){const key=v7MeKey();if(!v7MeOpen())return '<div class="empty" style="margin-top:30px">אין כרגע בקשה פתוחה להזנה.</div>';
+  if(!V.v7mi){V.v7mi=1;setTimeout(v7MeInfo,80)}
   const A=v7Stu().filter(s=>v7Src(s.id).some(a=>a.key===key)),g=A.filter(s=>v7Has(((v7Rec(s.id)||{}).src||{})[key])).length;
-  return `<div class="card"><h3>הבחורים שלך</h3><div class="small muted">על כל בחור שיש לו קושי מסמנים את סוג הקושי וכותבים בכמה מילים. בחור שאין מה לציין עליו משאירים ריק. הכול נשמר לבד, ואפשר לצאת ולחזור. בסיום לוחצים "סיימתי הכול" למטה.</div>
+  return `<div class="card"><div class="bar" style="justify-content:space-between;gap:8px"><h3 style="margin:0">הבחורים שלך</h3><button class="btn sm" data-act="v7MeInfo">ℹ הסבר</button></div><div class="small muted" style="margin-top:6px">כותבים רק על מי שיש לגביו מידע חשוב וחריג, ועליו מפרטים ככל האפשר. מסמנים את סוג הקושי וכותבים. הכול נשמר לבד, ואפשר לצאת ולחזור. בסיום לוחצים "סיימתי הכול" למטה, כדי שהמידע יעבור הלאה.</div>
   <div class="small" style="margin:6px 0;font-weight:700">${g} מתוך ${A.length} מולאו</div>
   ${A.map(s=>{const e=((v7Rec(s.id)||{}).src||{})[key]||{},id='v7m_'+s.id;return `<div class="v7b"><b>${esc(s.name)}</b> <span class="small muted">שיעור ${esc(s.cls||'')}${v7Has(e)?' · נשמר':''}</span>
     <div class="chips v7k">${Object.keys(V7KIND).map(k=>`<button class="chip ${(e.kd||[]).includes(k)?'on':''}" data-act="v7MKd" data-sid="${s.id}" data-v="${k}">${V7KIND[k]}</button>`).join('')}</div>
-    <textarea class="v7t" id="${id}" rows="3" data-in="v7D" data-ch="v7MSrc" data-sid="${s.id}" placeholder="הקשיים של הבחור">${v7Val(id,e.t)}</textarea>${v7MicBtn(id)}</div>`}).join('')||'<div class="muted small">לא נמצאו בחורים שלך.</div>'}
-  <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="v7MFin">✓ סיימתי הכול</button></div></div>`}
+    <textarea class="v7t" id="${id}" rows="3" data-in="v7D" data-ch="v7MSrc" data-sid="${s.id}" placeholder="הקשיים של הבחור, בפירוט">${v7Val(id,e.t)}</textarea>${v7MicBtn(id)}</div>`}).join('')||'<div class="muted small">לא נמצאו בחורים שלך.</div>'}
+  <div class="bar" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" data-act="v7MFin">✓ סיימתי הכול</button><span class="small muted" style="flex:1;min-width:160px">${esc(v7MeWho())} מחכה ללחיצה הזו כדי להעביר את המידע הלאה.</span></div></div>`}
 CHG.v7MSrc=v=>{const k=v7MeKey();v7Und(v.id,v7SaveMe(v.dataset.sid,{['src.'+k+'.t']:v.value.trim(),['src.'+k+'.at']:Date.now()}))};
 ACT.v7MKd=el=>{const k=v7MeKey(),sid=el.dataset.sid,e=((v7Rec(sid)||{}).src||{})[k]||{};v7SaveMe(sid,{['src.'+k+'.kd']:chipTog(e.kd||[],el.dataset.v),['src.'+k+'.at']:Date.now()})};
 ACT.v7MFin=async()=>{const k=v7MeKey();if(!v7MeOpen())return;try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}
@@ -5102,7 +5114,12 @@ function v7InvBox(key,name){const C=v7Cfg(),inv=(C.inv||{})[key],fin=(C.fin||{})
   if(!inv)return `<div class="bar" style="margin:6px 0;flex-wrap:wrap"><button class="btn" data-act="v7Inv" data-k="${esc(key)}" data-v="open">📨 לפתוח לו הזנה עצמית</button><span class="small muted" style="flex:1;min-width:150px">הוא יראה רק את הבחורים שלו ואת מה שהוא עצמו כותב.</span></div>`;
   const tea=(S.teachers||[]).find(x=>x.id===String(key).slice(2)),tel=tea?teaWa(tea):'',msg='שלום '+name+', אבקש להזין מידע על הבחורים שלך. נכנסים בקישור עם הכניסה הרגילה שלך למערכת, ובסיום לוחצים "סיימתי הכול":\n'+v7Link();
   return `<div class="bar" style="margin:6px 0;flex-wrap:wrap"><span class="tag ok">פתוח להזנה עצמית</span>${tel&&telOk(tel)?`<a class="btn sm pri" target="_blank" rel="noopener" href="${esc(waLink(tel,msg))}">💬 לשלוח לו את הקישור</a>`:''}<button class="btn sm" data-act="v7InvCp">📋 העתקת הקישור</button><button class="btn sm" data-act="v7Inv" data-k="${esc(key)}" data-v="">לסגור</button></div>`}
-ACT.v7Inv=el=>{if(!v7Can())return;const k=el.dataset.k;v7CfgSave(el.dataset.v==='open'?{['inv.'+k]:Date.now(),['fin.'+k]:null,['done.'+k]:null}:{['inv.'+k]:null},el.dataset.v==='open'?'נפתח לו ✓':'נסגר')};
+ACT.v7Inv=el=>{if(!v7Can())return;const k=el.dataset.k;v7CfgSave(el.dataset.v==='open'?{['inv.'+k]:Date.now(),['invBy.'+k]:myName()||'',['fin.'+k]:null,['done.'+k]:null}:{['inv.'+k]:null},el.dataset.v==='open'?'נפתח לו ✓':'נסגר')};
+function v7InvKeys(){const m=new Map();v7Stu().forEach(s=>v7Src(s.id).filter(a=>!a.x).forEach(a=>m.set(a.key,a.name)));return [...m].map(([key,name])=>({key,name}))}
+ACT.v7InvAll=async()=>{if(!v7Can())return;const C=v7Cfg(),A=v7InvKeys(),no=A.filter(a=>!v7UserOf(a.key)),T=A.filter(a=>v7UserOf(a.key)&&!(C.fin||{})[a.key]&&!(C.inv||{})[a.key]);if(!T.length){toast('אין למי לפתוח','err');return}
+  const r=await ask('לפתוח הזנה עצמית לכולם?',`<div>ההזנה תיפתח ל־${T.length} אנשי צוות: ${esc(T.map(a=>a.name).join(' · '))}.</div><div class="small muted" style="margin-top:6px">כל אחד יראה רק את הבחורים שלו ואת מה שהוא עצמו כותב. זה יופיע אצלו באפליקציה, בפעמון ובתפריט, וגם הקישור יוביל אותו לשם.</div>${no.length?`<div class="small" style="margin-top:6px">בלי כניסה למערכת, ולכן לא ייפתח להם: ${esc(no.map(a=>a.name).join(' · '))}.</div>`:''}`,[{t:'ביטול',v:0},{t:'לפתוח לכולם',v:1,c:'pri'}]);if(r.v!==1)return;
+  const d={},now=Date.now(),by=myName()||'';T.forEach(a=>{d['inv.'+a.key]=now;d['invBy.'+a.key]=by});v7CfgSave(d,'נפתח ל־'+T.length+' אנשי צוות ✓')};
+ACT.v7InvMsg=async()=>{const t='שלום, אבקש מכל אחד להזין מידע על הבחורים שלו. נכנסים בקישור עם הכניסה הרגילה למערכת. כותבים רק על מי שיש לגביו מידע חשוב וחריג, בפירוט, ובסיום לוחצים "סיימתי הכול":\n'+v7Link();try{await navigator.clipboard.writeText(t);toast('ההודעה הועתקה ✓ אפשר להדביק אותה בקבוצה')}catch(e){ask('הודעה לשליחה',`<textarea class="v7t" rows="6" readonly>${esc(t)}</textarea>`,[{t:'סגור',v:0}])}};
 ACT.v7InvCp=async()=>{try{await navigator.clipboard.writeText(v7Link());toast('הקישור הועתק ✓')}catch(e){toast(v7Link())}};
 /* ---- polishing the wording of the texts, outside the app: a file goes out with every text and a code, comes back with a column of the new wording, and the import
    only replaces texts. the file has no names of boys or of staff. a text that was changed in the app since the file went out is left alone, and the original
