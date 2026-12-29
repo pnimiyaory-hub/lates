@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="28.12 14:06">
+<head><meta name="app-build" content="29.12 10:52">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -40,7 +40,7 @@ const BUN={
   log:{c:'lg',key:d=>dayKey(d.ts),recent:62},
   exams:{c:'eb',key:d=>String(d.y||'_')},
   groups:{c:'gb',key:d=>String(d.y||'_')},
-  attend:{c:'nb',key:d=>String(d.d||'').slice(0,7)||'_'},
+  attend:{c:'nb',key:d=>{const s=String(d.d||''),n=+s.slice(8,10);return s.length>=10&&n?s.slice(0,7)+(n>20?'c':n>10?'b':'a'):(s.slice(0,7)||'_')}},   /* a third of a month in a bundle, so a bundle stays far from the limits of one document */
   evals:{c:'vb',key:d=>String(d.y||'_')},
   pulls:{c:'pb',key:d=>String(d.d||'').slice(0,7)||'_'},
   events:{c:'xb',key:d=>String(d.y||'_')},
@@ -266,7 +266,10 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     return q}
   async function bulkUpdate(name,list){if(DEMO){for(const x of list){await dNeed(name,x.id);dUpd(name,x.id,x.d)}return}if(roB(name))throw roErr();const b=BUN[name];
     if(!b){for(const x of list)await Fs.updateDoc(Fs.doc(fs,name,x.id),x.d);return}
-    const by={};list.forEach(x=>{const k=IDX[name]&&IDX[name].get(x.id);if(k)(by[k]=by[k]||[]).push(x)});
+    const by={};for(const x of list){const k=IDX[name]&&IDX[name].get(x.id);if(!k)continue;
+      const mg=JSON.parse(JSON.stringify((CUR[name]&&CUR[name].get(x.id))||{}));Object.keys(x.d).forEach(f=>{const p=String(f).split('.');let o=mg;for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=x.d[f]===undefined?null:x.d[f]});
+      if(b.key(mg)!==k){await bSet(name,x.id,mg);continue}   /* its bundle changed: it moves, whole */
+      (by[k]=by[k]||[]).push(x)}
     for(const k of Object.keys(by)){const args=[];by[k].forEach(x=>Object.keys(x.d).forEach(f=>args.push(FP('m',x.id,...String(f).split('.')),x.d[f]===undefined?null:x.d[f])));
       await Fs.updateDoc(bref(b,k),...args);by[k].forEach(x=>{const mg=JSON.parse(JSON.stringify(CUR[name].get(x.id)||{}));Object.keys(x.d).forEach(f=>{const p=String(f).split('.');let o=mg;for(let i=0;i<p.length-1;i++){if(!o[p[i]]||typeof o[p[i]]!=='object')o[p[i]]={};o=o[p[i]]}o[p[p.length-1]]=x.d[f]===undefined?null:x.d[f]});CUR[name].set(x.id,mg)})}}
   /* many new entries, or many removals, in one write per bundle document */
@@ -1428,7 +1431,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 28.12 14:06</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 10:52</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
