@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="29.12 20:14">
+<head><meta name="app-build" content="29.12 20:33">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1444,7 +1444,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 20:14</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 20:33</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4944,9 +4944,11 @@ const v7Stu=()=>{const c=v7Cfg().cls||[];return S.students.filter(s=>s.active!==
 /* the staff of every boy */
 let _v7C=null;
 function v7Idx(){if(_v7C&&_v7C.g===S.grps&&_v7C.t===S.teachers&&_v7C.s===S.students&&_v7C.k===S.taskAll&&_v7C.y===v7Y())return _v7C.m;const m=new Map(),T=S.teachers||[],G=grpList().filter(g=>g.t).map(g=>({g,M:new Set(gMem(g))}));
-  const R=[['mash','משגיח'],['pnim','מנהל פנימיה'],['madr','מדריך']].map(([r,n])=>[n,T.filter(x=>(x.roles||[]).includes(r)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'))]);
+  const R=[['menahel','מנהל לימודים'],['mash','משגיח'],['pnim','מנהל פנימיה'],['madr','מדריך']].map(([r,n])=>[n,T.filter(x=>(x.roles||[]).includes(r)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'))]);
+  const AD=(v7Cfg().add||[]).map(id=>T.find(x=>x.id===id)).filter(Boolean);
   S.students.forEach(s=>{const out=[];G.forEach(({g,M})=>{if(!M.has(s.id))return;const k='t_'+g.t;let o=out.find(x=>x.key===k);if(!o){o={key:k,name:teaName(g.t)||'רב',sj:[],rl:[]};out.push(o)}if(g.subj&&!o.sj.includes(g.subj))o.sj.push(g.subj)});
     R.forEach(([n,L])=>L.forEach(x=>{const k='t_'+x.id;let o=out.find(z=>z.key===k);if(!o){o={key:k,name:x.name,sj:[],rl:[]};out.push(o)}o.rl.push(n)}));
+    AD.forEach(x=>{const k='t_'+x.id;if(!out.some(z=>z.key===k))out.push({key:k,name:x.name,sj:[],rl:[roleTxt(x)||'נוסף ידנית'],man:1})});
     out.forEach(o=>{o.role=[...o.rl,...o.sj].join(' · ')});
     const r=v7Rec(s.id);Object.entries((r&&r.src)||{}).forEach(([k,v])=>{if(k.indexOf('x_')===0&&v)out.push({key:k,name:v.n||'מקור נוסף',role:'מקור נוסף',x:1})});m.set(s.id,out)});
   _v7C={g:S.grps,t:S.teachers,s:S.students,k:S.taskAll,y:v7Y(),m};return m}
@@ -4982,10 +4984,12 @@ function vV07(){if(!v7Can())return '<div class="empty" style="margin-top:30px">�
   const chips=`<div class="bar" style="flex-wrap:wrap;margin:0 0 4px">${kb('','כל הבחורים')}${kb('col','לאסוף מידע')}${kb('dec','להחליט')}${kb('yes','להגיש')}${kb('chk','בבדיקה')}${kb('no','לא להגיש')}${kb('rdy','מוכנים למנדי אלבז')}${kb('mnd','הועברו למנדי אלבז')}${kb('pass','עברו ועדה')}${kb('lv_m','מובהקים')}${kb('lv_g','גבוליים')}${kb('cmp','תלונת הורים פתוחה')}</div>`;
   const tog=`<div class="bar" style="margin:8px 0"><button class="btn ${vw==='stu'?'pri':''}" data-act="v7V" data-v="stu">לפי בחור</button><button class="btn ${vw==='staff'?'pri':''}" data-act="v7V" data-v="staff">לפי איש צוות</button></div>`;
   if(!A.length)return head+'<div class="empty">אין בחורים בשיעורים שנבחרו.</div>';
-  if(vw==='staff'){const M=new Map();X.forEach(({s,x})=>x.A.filter(a=>!a.x).forEach(a=>{const o=M.get(a.key)||{a,n:0,g:0};o.n++;if(v7Has(x.src[a.key]))o.g++;if(a.role&&!(o.rl||(o.rl=[])).includes(a.role))o.rl.push(a.role);M.set(a.key,o)}));
+  if(vw==='staff'){const M=new Map();X.forEach(({s,x})=>x.A.filter(a=>!a.x).forEach(a=>{const o=M.get(a.key)||{a,n:0,g:0};o.n++;if(v7Has(x.src[a.key]))o.g++;o.rl=o.rl||[];String(a.role||'').split(' · ').forEach(r=>{if(r&&!o.rl.includes(r))o.rl.push(r)});M.set(a.key,o)}));
     const fin=o=>!!(C.done[o.a.key]||o.g>=o.n),L=[...M.values()].sort((p,q)=>fin(p)-fin(q)||String(p.a.name).localeCompare(String(q.a.name),'he'));
-    return head+tog+`<div class="card"><h3>עם מי צריך לדבר (${L.filter(o=>!fin(o)).length} נשארו מתוך ${L.length})</h3><div class="small muted" style="margin-bottom:6px">הרשימה נבנית מקבוצות הלימוד של הבחורים, מהמשגיחים ומצוות הפנימיה.</div>
-    ${L.map(o=>`<button class="v7r" data-act="v7T" data-k="${esc(o.a.key)}"><span class="nm"><b>${esc(o.a.name)}</b><span class="small muted">${esc((o.rl||[]).join(' · '))}</span></span><span class="tag${o.g>=o.n?' ok':''}">${o.g>=o.n?'✓ ':''}${o.g} מתוך ${o.n} מולאו</span>${(C.fin||{})[o.a.key]?'<span class="tag ok">✓ סיים להזין בעצמו</span>':C.done[o.a.key]?'<span class="tag ok">✓ עברתי איתו</span>':(C.inv||{})[o.a.key]?'<span class="tag">פתוח להזנה עצמית</span>':''}</button>`).join('')||'<div class="muted small">לא נמצאו אנשי צוות. בודקים שהבחורים משובצים לקבוצות לימוד.</div>'}</div>`}
+    return head+tog+`<div class="card"><h3>עם מי צריך לדבר (${L.filter(o=>!fin(o)).length} נשארו מתוך ${L.length})</h3><div class="small muted" style="margin-bottom:6px">הרשימה נבנית מקבוצות הלימוד של הבחורים, ממנהל הלימודים, מהמשגיחים ומצוות הפנימיה.</div>
+    ${L.map(o=>`<button class="v7r" data-act="v7T" data-k="${esc(o.a.key)}"><span class="nm"><b>${esc(o.a.name)}</b><span class="small muted">${esc((o.rl||[]).join(' · '))}</span></span><span class="tag${o.g>=o.n?' ok':''}">${o.g>=o.n?'✓ ':''}${o.g} מתוך ${o.n} מולאו</span>${(C.fin||{})[o.a.key]?'<span class="tag ok">✓ סיים להזין בעצמו</span>':C.done[o.a.key]?'<span class="tag ok">✓ עברתי איתו</span>':(C.inv||{})[o.a.key]?'<span class="tag">פתוח להזנה עצמית</span>':''}</button>`).join('')||'<div class="muted small">לא נמצאו אנשי צוות. בודקים שהבחורים משובצים לקבוצות לימוד.</div>'}
+    <div class="v7set"><div class="small" style="font-weight:700;margin-bottom:4px">הוספת איש צוות ידנית</div><div class="small muted" style="margin-bottom:6px">למי שיש לו מה לומר על הבחורים ואינו ברשימה האוטומטית. הוא יתווסף לכל הבחורים.</div>
+    <div class="bar" style="flex-wrap:wrap"><select id="v7ad" class="grow"><option value="">בחירת איש צוות…</option>${(S.teachers||[]).filter(x=>!M.has('t_'+x.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${roleTxt(x)?' · '+esc(roleTxt(x)):''}</option>`).join('')}</select><button class="btn pri" data-act="v7Add">＋ הוסף</button></div></div></div>`}
   const L=X.filter(o=>!K.length||K.some(k=>o.x.K.includes(k)));
   return head+chips+tog+`<div class="card">${L.map(({s,x})=>`<button class="v7r" data-act="v7Open" data-sid="${s.id}"><span class="nm"><b>${esc(s.name)}</b><span class="small muted">שיעור ${esc(s.cls||'')}${(x.r.kinds||[]).length?' · '+(x.r.kinds||[]).map(k=>V7KIND[k]).filter(Boolean).join(', '):''}</span></span>
     <span class="tag${x.all?' ok':''}">מידע ${x.got.length}/${x.A.length}</span>${x.r.dec?`<span class="tag ${x.r.dec==='yes'?'ok':x.r.dec==='no'?'bad':''}">${V7DEC[x.r.dec]}</span>`:''}${V7LVL[x.r.lvl]?`<span class="tag">${V7LVL[x.r.lvl]}</span>`:''}${x.r.dec==='yes'?`<span class="tag">שלבים ${x.nSt}/${V7ST.length}</span>`:''}${x.r.comm==='y'?'<span class="tag ok">עבר ועדה</span>':''}${x.cmpOpen?'<span class="tag bad">תלונה פתוחה</span>':''}</button>`).join('')||'<div class="muted small">אין בחורים בסינון הזה.</div>'}</div>`}
@@ -4994,7 +4998,7 @@ function vV07(){if(!v7Can())return '<div class="empty" style="margin-top:30px">�
 function v7Staff(key){const C=v7Cfg(),A=v7Stu().filter(s=>v7Src(s.id).some(a=>a.key===key)),a0=(A[0]&&v7Src(A[0].id).find(a=>a.key===key))||{name:teaName(key.slice(2))||''},g=A.filter(s=>v7Has(((v7Rec(s.id)||{}).src||{})[key])).length;
   return `<div class="bar" style="margin-bottom:8px"><button class="btn" data-act="v7Back">→ חזרה</button></div>
   <div class="card"><h3>${esc(a0.name)}</h3><div class="small muted">מה הוא אומר על כל בחור שלו. הטקסט נשמר כשיוצאים מהתיבה. ${g} מתוך ${A.length} מולאו.</div>
-  <div class="bar" style="margin:8px 0"><button class="btn ${C.done[key]?'pri':''}" data-act="v7Done" data-k="${esc(key)}">${C.done[key]?'✓ עברתי איתו על כולם':'לסמן: עברתי איתו על כולם'}</button><span class="small muted" style="flex:1;min-width:150px">${C.done[key]?'בחור שלא נכתב עליו כלום נחשב כמי שאין מה לציין עליו.':''}</span></div>${v7InvBox(key,a0.name)}
+  <div class="bar" style="margin:8px 0"><button class="btn ${C.done[key]?'pri':''}" data-act="v7Done" data-k="${esc(key)}">${C.done[key]?'✓ עברתי איתו על כולם':'לסמן: עברתי איתו על כולם'}</button><span class="small muted" style="flex:1;min-width:150px">${C.done[key]?'בחור שלא נכתב עליו כלום נחשב כמי שאין מה לציין עליו.':''}</span></div>${v7InvBox(key,a0.name)}${(C.add||[]).includes(String(key).slice(2))&&a0.man?`<div class="bar" style="margin:6px 0"><span class="tag">נוסף ידנית</span><button class="btn sm bad" data-act="v7AddX" data-id="${esc(String(key).slice(2))}">להסיר מהרשימה</button></div>`:''}
   ${A.map(s=>{const e=((v7Rec(s.id)||{}).src||{})[key]||{},id='v7x_'+s.id;return `<div class="v7b"><div class="bar" style="justify-content:space-between;gap:8px"><button class="lnk" data-act="v7Open" data-sid="${s.id}"><b>${esc(s.name)}</b></button><span class="small muted">${e.z?'אין מה לציין':v7Has(e)?'נשמר '+v7When(e.at):''}</span></div>
     ${v7KdChips(s.id,key,e)}<textarea class="v7t" id="${id}" rows="3" data-in="v7D" data-ch="v7Src" data-sid="${s.id}" data-k="${esc(key)}" placeholder="הקשיים של הבחור, לדבריו">${v7Val(id,e.t)}</textarea><div class="bar" style="gap:6px;flex-wrap:wrap">${v7MicBtn(id)}${v7PolTag(s.id,key,e.pl,e.t0)}${v7Has(e)?'':`<button class="btn sm" data-act="v7Z" data-sid="${s.id}" data-k="${esc(key)}">אין מה לציין</button>`}</div></div>`}).join('')||'<div class="muted small">אין לו בחורים בשיעורים שנבחרו.</div>'}</div>`}
 
@@ -5054,6 +5058,8 @@ ACT.v7K=el=>{V.v7K=chipTog(V.v7K,el.dataset.v);render()};
 ACT.v7Set=()=>{V.v7set=!V.v7set;render()};
 ACT.v7Cls=el=>{const c=v7Cfg().cls||[];v7CfgSave({cls:chipTog(c,el.dataset.v)})};
 ACT.v7Who=el=>{if(!IS_OWNER)return;v7CfgSave({view:chipTog(v7Cfg().view||[],el.dataset.id)},'נשמר ✓')};
+ACT.v7Add=()=>{const id=($('#v7ad')||{}).value;if(!id){toast('בוחרים איש צוות','err');return}const A=v7Cfg().add||[];if(!A.includes(id))v7CfgSave({add:[...A,id]},'נוסף לרשימה ✓')};
+ACT.v7AddX=async el=>{const id=el.dataset.id,r=await ask('להסיר מהרשימה?','מה שכבר נכתב בשמו נשאר שמור, ויחזור אם תוסיף אותו שוב.',[{t:'ביטול',v:0},{t:'להסיר',v:1,c:'bad'}]);if(r.v!==1)return;if(await v7CfgSave({add:(v7Cfg().add||[]).filter(x=>x!==id)},'הוסר מהרשימה')){V.v7t='';render()}};
 ACT.v7Done=el=>{const k=el.dataset.k;v7CfgSave({['done.'+k]:v7Cfg().done[k]?null:Date.now()})};
 ACT.v7Kd=el=>{const sid=el.dataset.sid,k=el.dataset.k,e=((v7Rec(sid)||{}).src||{})[k]||{};v7Save(sid,{['src.'+k+'.kd']:chipTog(e.kd||[],el.dataset.v),['src.'+k+'.at']:Date.now(),['src.'+k+'.z']:null})};
 ACT.v7Z=el=>{v7Save(el.dataset.sid,{['src.'+el.dataset.k]:{z:1,t:'',at:Date.now()}})};
