@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="29.12 17:29">
+<head><meta name="app-build" content="29.12 18:18">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -809,6 +809,7 @@ function derive(){
     else{hist[sid]=(hist[sid]||0)+1;x.level=0;x.lk=0;x.hist=hist[sid];x.status='';x.treat='היסטוריה - לא נספר לטיפול'}
     x.overdue=x.counted&&x.status==='wait'&&daysBetween(x.r.date,today())>=cfg.remind;
     x.days=daysBetween(x.r.date,today())});
+  for(let i=rows.length-1;i>=0;i--){const x=rows[i];if(x.s&&x.s.active===false&&x.counted&&x.status!=='done')rows.splice(i,1)}
   const stu=new Map();
   rows.forEach(x=>{const k=x.l.studentId;const o=stu.get(k)||{sid:k,tot:0,hist:0,cnt:0,min:0,last:null};o.tot++;x.counted?o.cnt++:o.hist++;if(x.min!=null)o.min+=x.min;o.last=x;stu.set(k,o)});
   const active=S.students.filter(s=>s.active!==false).length;
@@ -1130,17 +1131,20 @@ ACT.editStu=el=>{
   <label class="fld"><span>מייל</span><input id="sE" type="email" dir="ltr" value="${esc(s?s.email||'':'')}"></label><label class="fld"><span>מייל נוסף</span><input id="sE2" type="email" dir="ltr" value="${esc(s?s.email2||'':'')}"></label>
   <label class="fld full"><span>עיר מגורים</span><input id="sCity" value="${esc(s?s.city||'':'')}"></label>
   <label class="fld"><span>שם פרטי (למכתבים)</span><input id="sFn" value="${esc(s?s.first||'':'')}" placeholder="${esc(s?nameParts(s).first:'מחושב אוטומטית')}"></label><label class="fld"><span>שם משפחה (למכתבים)</span><input id="sLn" value="${esc(s?s.last||'':'')}" placeholder="${esc(s?nameParts(s).last:'מחושב אוטומטית')}"></label>
-  ${s?`<label class="fld full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sA" ${s.active===false?'':'checked'}><span>בחור פעיל (מי שעזב לא יופיע בחיפוש וברשימות)</span></label>`:''}</div>
+  ${s?(stuFrz(s)?`<div class="fld full"><div class="v7rdy" style="background:#e8f1fb;color:#0b4a8f">❄ מוקפא מאז ${esc(hF(s.frz.d))}${s.frz.n?' · '+esc(s.frz.n):''}${s.frz.by?' · '+esc(s.frz.by):''}</div><div class="small muted">הוא לא מופיע בנוכחות, באיחורים, בפנימיה ובשאר האזורים. מה שנרשם עליו נשמר, והוא עדיין משובץ לקבוצות שלו.</div><div class="bar" style="margin-top:6px"><button class="btn pri" id="sUf" type="button">להפשיר ולהחזיר לפעילות</button></div><input type="checkbox" id="sA" hidden></div>`:`<label class="fld full" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sA" ${s.active===false?'':'checked'}><span>בחור פעיל (מי שעזב לא יופיע בחיפוש וברשימות)</span></label>${s.active!==false?`<div class="fld full" style="border-top:1px solid #e3e8ef;padding-top:8px"><span>הקפאה זמנית, למי שלא ברור אם עזב: הוא לא יופיע בשום רשימה עד שמפשירים אותו, ומה שנרשם עליו נשמר.</span><div class="bar" style="gap:6px;flex-wrap:wrap"><input id="sFzN" class="grow" placeholder="סיבה קצרה"><button class="btn" id="sFz" type="button">❄ להקפיא</button></div></div>`:''}`):''}</div>
   <div class="btnrow"><button class="btn pri" id="sS">שמור</button>${s?'<button class="btn bad" id="sD">מחק בחור</button>':''}<button class="btn" data-close>סגור</button></div>`,'sm');
   liveChk(m,SCHK);
   $('#sS',m).onclick=async()=>{const n=$('#sN',m).value.trim().replace(/\s+/g,' ');if(!n){toast('חסר שם','err');return}
     if(S.students.some(x=>x.id!==(s&&s.id)&&norm(x.name)===norm(n))){toast('בחור בשם הזה כבר קיים','err');return}
-    const d=Object.assign({},s||{},{name:n,cls:$('#sC',m).value,father:$('#sF',m).value.trim(),phone:fmtTel($('#sP',m).value),mother:$('#sM',m).value.trim(),phone2:fmtTel($('#sP2',m).value),email:$('#sE',m).value.trim().toLowerCase(),email2:$('#sE2',m).value.trim().toLowerCase(),city:$('#sCity',m).value.trim(),first:$('#sFn',m).value.trim()||undefined,last:$('#sLn',m).value.trim()||undefined,active:s?$('#sA',m).checked:true,createdAt:s?s.createdAt||Date.now():Date.now()});delete d.id;
+    const d=Object.assign({},s||{},{name:n,cls:$('#sC',m).value,father:$('#sF',m).value.trim(),phone:fmtTel($('#sP',m).value),mother:$('#sM',m).value.trim(),phone2:fmtTel($('#sP2',m).value),email:$('#sE',m).value.trim().toLowerCase(),email2:$('#sE2',m).value.trim().toLowerCase(),city:$('#sCity',m).value.trim(),first:$('#sFn',m).value.trim()||undefined,last:$('#sLn',m).value.trim()||undefined,active:s?(stuFrz(s)?false:$('#sA',m).checked):true,createdAt:s?s.createdAt||Date.now():Date.now()});delete d.id;
+    if(s&&!stuFrz(s)){if(d.active===false){if(s.active!==false)d.offD=today()}else{d.offD=null;d.frz=null}}
     if(!await chkOk(m,SCHK))return;
     const SF={name:'שם',cls:'שיעור',father:'שם האב',phone:'טלפון האב',mother:'שם האם',phone2:'טלפון האם',email:'מייל',email2:'מייל נוסף',city:'עיר',first:'שם פרטי',last:'שם משפחה',active:'פעיל'},vv=(o,k)=>k==='active'?String(o.active!==false):String(o[k]==null?'':o[k]);
     const ch=s?Object.keys(SF).filter(k=>vv(s,k)!==vv(d,k)):[];if(s&&!ch.length){closeEl(m);return}
     NEXTLOG=s?'עודכנו פרטי '+n+': '+ch.map(k=>k==='cls'?'שיעור ('+(s.cls||'—')+' ← '+(d.cls||'—')+')':k==='active'?(d.active!==false?'סומן כפעיל':'סומן כלא פעיל'):SF[k]).join(', '):'נוסף בחור: '+n;
     if(await W(put('students',s?s.id:uid(),d)))closeEl(m)};
+  if(s&&$('#sFz',m))$('#sFz',m).onclick=async()=>{const n=$('#sFzN',m).value.trim();NEXTLOG='הוקפא: '+s.name+(n?' ('+n+')':'');LASTCOL='students';if(await W(upd('students',s.id,{active:false,offD:null,frz:{d:today(),n,by:myName()||'',at:Date.now()}}),'הבחור הוקפא ❄'))closeEl(m)};
+  if(s&&$('#sUf',m))$('#sUf',m).onclick=async()=>{NEXTLOG='הופשר והוחזר לפעילות: '+s.name;LASTCOL='students';if(await W(upd('students',s.id,{active:true,offD:null,frz:null}),'הבחור הוחזר לפעילות ✓'))closeEl(m)};
   if(s)$('#sD',m).onclick=async()=>{const has=S.lates.some(l=>l.studentId===s.id);if(has){toast('לבחור יש איחורים רשומים. אפשר לסמן אותו כלא פעיל.','err');return}
     const r=await ask('מחיקת בחור','למחוק את '+esc(s.name)+'?<br>הבחור וכל הפרטים שלו, כולל פרטי ההורים, יעברו לסל המחזור ויישמרו שם 45 יום. עד אז אפשר לשחזר אותו.',[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
     if(r.v===1){NEXTLOG='הועבר לסל המחזור: '+s.name;if(await W(upd('students',s.id,{deleted:{at:Date.now(),by:myName()||''}}),'הבחור הועבר לסל המחזור'))closeEl(m)}}};
@@ -1435,7 +1439,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 17:29</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 18:18</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1490,7 +1494,7 @@ function vBackup(){
 
 /* --- base data: students and parents --- */
 function vCoreStu(){
-  const w=canCoreW(),cfg=CFG(),act=S.students.filter(s=>s.active!==false);let L=V.cin?S.students.slice():act.slice();
+  const w=canCoreW(),cfg=CFG(),act=S.students.filter(s=>s.active!==false);const FZ=S.students.filter(stuFrz);if(V.cfrz&&!FZ.length)V.cfrz=false;let L=V.cfrz?FZ.slice():V.cin?S.students.slice():act.slice();
   if(V.cq){const ws=norm(V.cq).split(' ').filter(Boolean);L=L.filter(s=>{const h=norm([s.name,s.father,s.mother].join(' '));return ws.every(x=>h.includes(x))})}
   {const f=mvF('ccl');if(f)L=L.filter(s=>f.has(s.cls))}
   if(V.cmiss&&MISS[V.cmiss])L=L.filter(s=>s.active!==false&&MISS[V.cmiss][1](s));
@@ -1499,9 +1503,9 @@ function vCoreStu(){
   const noTel=act.filter(s=>!(s.phone||s.phone2)).length,noMail=act.filter(s=>!(s.email||s.email2)).length,ph=v=>`<td dir="ltr" style="text-align:right">${esc(v||'')}</td>`;
   return `<div class="bar"><input type="search" id="cq" data-in="cq" placeholder="חיפוש בחור או הורה…" value="${esc(V.cq||'')}" autocomplete="off">${mselBtn('ccl')}${mo.length?`<select data-ch="cmiss" class="${V.cmiss?'on':''}"><option value="">כל הפרטים</option>${mo.map(([k,t,n])=>`<option value="${k}" ${V.cmiss===k?'selected':''}>${t} (${n})</option>`).join('')}</select>`:''}
   ${w?'<button class="btn pri" data-act="addStu">＋ בחור</button><button class="btn" data-act="bulkStu">הוספה מרובה</button><label class="btn" style="cursor:pointer">⬆ ייבוא פרטי הורים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="parImp" hidden></label>':''}${dl?'<button class="btn" data-act="stuXlsx">⬇ אקסל</button>':''}${w&&S.bin.length?`<button class="btn" data-act="binOpen">🗑 סל המחזור (${S.bin.length})</button>`:''}</div>
-  <div class="small muted" style="margin:-4px 0 10px">${act.length} בחורים פעילים${noTel?' · חסר טלפון: '+noTel:''}${noMail?' · חסר מייל: '+noMail:''} · <label style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-ch="cin" ${V.cin?'checked':''}> הצג גם בחורים שאינם פעילים</label></div>
+  <div class="small muted" style="margin:-4px 0 10px">${act.length} בחורים פעילים${noTel?' · חסר טלפון: '+noTel:''}${noMail?' · חסר מייל: '+noMail:''} · <label style="cursor:pointer;white-space:nowrap"><input type="checkbox" data-ch="cin" ${V.cin?'checked':''}> הצג גם בחורים שאינם פעילים</label>${FZ.length?` <button class="btn sm ${V.cfrz?'pri':''}" data-act="cFrz" style="margin-inline-start:6px">❄ מוקפאים (${FZ.length})</button>`:''}</div>
   ${L.length?`<div class="tw"><table><thead><tr><th>בחור</th><th class="n">שיעור</th><th>שם האב</th><th>טלפון האב</th><th>שם האם</th><th>טלפון האם</th><th>מייל</th></tr></thead><tbody>${L.map(s=>`<tr class="${w?'clk':''} ${s.active===false?'hist':''}" ${w?`data-act="editStu" data-id="${s.id}"`:''}><td><b>${esc(s.name)}</b>${s.active===false?' <span class="muted small">('+esc(stuState(s))+')</span>':''}</td><td class="n">${esc(s.cls||'')}</td><td>${esc(s.father||'')}</td>${telCell(s.phone)}<td>${esc(s.mother||'')}</td>${telCell(s.phone2)}${mailCell(s.email,s.email2)}</tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין בחורים בתצוגה הזו.</div>'}`}
-INP.cq=v=>{V.cq=v.value;render()};CHG.ccl=v=>{V.ccl=v.value;render()};CHG.cin=v=>{V.cin=v.checked;render()};
+INP.cq=v=>{V.cq=v.value;render()};CHG.ccl=v=>{V.ccl=v.value;render()};CHG.cin=v=>{V.cin=v.checked;render()};ACT.cFrz=()=>{V.cfrz=!V.cfrz;render()};
 ACT.stuXlsx=()=>xlsxSave([{name:'בחורים והורים',rows:[['שם','שיעור','שם האב','טלפון האב','שם האם','טלפון האם','מייל','מייל נוסף','פעיל'],
   ...S.students.slice().sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he')).map(s=>[s.name,s.cls||'',s.father||'',s.phone||'',s.mother||'',s.phone2||'',s.email||'',s.email2||'',s.active===false?'לא':'כן'])]}],'בחורים והורים - '+today()+'.xlsx');
 
@@ -1612,7 +1616,7 @@ function applyYear(){if(!V.year)V.year=activeY();const y=V.year;
     S.students=live.filter(s=>!any||(s.yh&&s.yh[y]!=null)||had.has(s.id)).map(s=>s.yh&&s.yh[y]!=null?Object.assign({},s,{cls:s.yh[y],active:true}):s)}
   S.bin=(S.stuAll||[]).filter(s=>s.deleted);dirty()}
 ACT.yearSet=el=>{V.year=+el.dataset.v;V.yearSet=V.year!==activeY();V.drawer=false;V.sel.clear();applyYear();render();window.scrollTo(0,0)};
-const stuState=s=>s.grad?'בוגר '+yLabel(s.grad):s.left?'עזב ב'+yLabel(s.left):'לא פעיל';
+const stuState=s=>s.grad?'בוגר '+yLabel(s.grad):s.left?'עזב ב'+yLabel(s.left):stuFrz(s)?'❄ מוקפא מאז '+hS(s.frz.d)+(s.frz.n?' · '+s.frz.n:''):'לא פעיל';
 
 /* --- moving to the next school year (owner) --- */
 function vRollCard(){
@@ -3527,9 +3531,11 @@ const GKN={l:'שיעור',s:'סדר / תפילה',g:'ציונים בלבד'};
 const GTL={ram:'ר"מ',ramp:'ר"מ פרטני',mashpia:'משפיע',mash:'משגיח',t:'מורה'};
 const grpList=()=>S.grps||[],grpById=id=>grpList().find(g=>g.id===id);
 const gOpen=(p,d)=>(!p.f||p.f<=d)&&(!p.t||p.t>d);
+let _offC=null;const stuOffMap=()=>{if(_offC&&_offC.s===S.students)return _offC.m;const m=new Map();S.students.forEach(s=>{const o=(s.frz&&s.frz.d)||s.offD||(s.active===false?'2026-12-29':'');if(o)m.set(s.id,o)});_offC={s:S.students,m};return m};
+const stuFrz=s=>!!(s&&s.active===false&&s.frz&&s.frz.d);
 function gMem(g,d,seen){d=d||today();if(!g)return[];if(g.link){if((seen||[]).includes(g.id))return[];return gMem(grpById(g.link),d,[...(seen||[]),g.id])}
   if(g.all)return S.students.filter(s=>s.active!==false&&(g.cls||[]).includes(s.cls)).map(s=>s.id);
-  return Object.keys(g.m||{}).filter(sid=>(g.m[sid]||[]).some(p=>gOpen(p,d)))}
+  const OF=stuOffMap();return Object.keys(g.m||{}).filter(sid=>(g.m[sid]||[]).some(p=>gOpen(p,d))&&!(OF.get(sid)&&d>=OF.get(sid)))}
 const gTea=g=>teaName(g.t)||'בלי רב';
 const gTitle=g=>GTL[g.ti||'']||'';
 const gCls=g=>(g.cls||[]).length>1?'שיעורים '+g.cls.join(', '):'שיעור '+((g.cls||[])[0]||'');
@@ -6799,7 +6805,7 @@ function alGo(go){go=String(go||'');
   if(go==='att:m'){V.mod='study';V.tab='my';V.myL='';V.myX=null;V.myT=1;V.atV='h';V.atF='m';V.atR1=(typeof attFrom==='function'&&attFrom()<today()&&attFrom())||addDays(today(),-120);V.atR2=today();V.atc='*';V.ats='';return}
   const[tab,st]=go.split(':');
     V.tab=tab;if(tab==='my'){V.myL='';V.myX=null;V.myStay=1}if(/^t(sum|att|apr|fld)$/.test(tab))V.trip='';if(tab==='grades'){V.gAud=false;if(st){const[gc,gs,gg]=st.split('|');V.gc=gc;V.gs=gs;V.gg=gg||ggMine(gc,gs)}}
-    else if(tab==='grp'){V.gHi=st||'';const L=st&&typeof gWrong==='function'?gWrong().filter(x=>x.s.id===st):[];V.gfS=[...new Set(L.map(x=>x.g.subj))];V.gfK=[];V.gfC=[];V.gfT=[];if(st)setTimeout(()=>{if(typeof gHist==='function')gHist(st)},150)}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
+    else if(tab==='grp'){V.gHi=st||'';const L=st&&typeof gWrong==='function'?gWrong().filter(x=>x.s.id===st):[];V.gfS=[...new Set(L.map(x=>x.g.subj))];V.gfK=[];V.gfC=[];V.gfT=[];if(st)setTimeout(()=>{if(typeof gHist==='function')gHist(st)},150)}else if(tab==='cstu'){V.cmiss=st||'';V.cq='';V.ccl='';V.cin=false;V.cfrz=false}else if(st){V.st=st;V.lv='all';V.ret='';V.cls='';V.q=''}}
 
 /* ================= teachers (base data) ================= */
 const telIntl=p=>{const t=telParse(p);return !t?'':t.intl?t.d:'972'+t.d.slice(1)};
