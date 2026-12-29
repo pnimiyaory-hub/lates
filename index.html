@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="29.12 14:51">
+<head><meta name="app-build" content="29.12 17:29">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1394,19 +1394,21 @@ const canCoreW=()=>(IS_OWNER||modLv('core')>=2)&&platW()&&!yearRO();
 const canAdmin=()=>IS_OWNER||canSet()||isAdmU();
 /* the log of actions: the managers of the lates area, and (when it is set as open) whoever has that area */
 const canLogV=()=>canSet()||(CFG().logOpen!==false&&modLv('late')>=1);
-const modOk=k=>k==='moe'?(typeof v7Can==='function'&&v7Can()):k==='admin'?(canAdmin()||canLogV()):k==='dorm'?(modLv('dorm')>=1||(typeof dormX==='function'&&dormX())):modLv(k)>=1;
+const modOk=k=>k==='moe'?(typeof v7Can==='function'&&(v7Can()||v7MeOpen())):k==='admin'?(canAdmin()||canLogV()):k==='dorm'?(modLv('dorm')>=1||(typeof dormX==='function'&&dormX())):modLv(k)>=1;
 function modTabs(k){
   if(k==='late')return[['home','בית'],['stu','בחורים'],['rep','דוחות'],...(canSet()?[['set','הגדרות']]:[])];
   if(k==='study')return studyTabs();
   if(k==='dorm')return[['dnow','נוכחות'],...(typeof dormLv==='function'&&dormLv()>=2?[['dset','הגדרות']]:[])];
-  if(k==='moe')return[['v07','ועדות 07']];
+  if(k==='moe')return v7Can()?[['v07','ועדות 07']]:[['v07me','הבחורים שלי']];
   if(k==='trip')return[['tsum','יציאה'],['tatt','נוכחות ואוטובוסים'],['tapr','אישורי הורים'],['tfld','ספירה בשטח']];
   if(k==='core')return[['cstu','בחורים והורים'],['ctea','מורים ומשגיחים'],['ccls','שיעורים'],['cret','חזרות'],['ccal','לוח שנה']];
   return[...(canTeamW()?[['users','משתמשים והרשאות']]:[]),...(IS_OWNER||(typeof isAdmU==='function'&&isAdmU())?[['conn','חיבורים']]:[]),...(canLogV()?[['alog','יומן פעולות']]:[]),...(canAdmin()?[['bak','גיבוי']]:[])]}
-const TABMOD={v07:'moe',ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'late',rep:'late',set:'late',entry:'late',exams:'study',grades:'study',sheets:'study',subj:'study',tt:'study',grp:'study',pdir:'study',tsum:'trip',tatt:'trip',tapr:'trip',tfld:'trip',dnow:'dorm',dset:'dorm',cstu:'core',ctea:'core',ccls:'core',cret:'core',users:'admin',bak:'admin',sset:'study',alog:'admin',conn:'admin'};
+const TABMOD={v07:'moe',v07me:'moe',ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'late',rep:'late',set:'late',entry:'late',exams:'study',grades:'study',sheets:'study',subj:'study',tt:'study',grp:'study',pdir:'study',tsum:'trip',tatt:'trip',tapr:'trip',tfld:'trip',dnow:'dorm',dset:'dorm',cstu:'core',ctea:'core',ccls:'core',cret:'core',users:'admin',bak:'admin',sset:'study',alog:'admin',conn:'admin'};
 
 function doRender(){
-  if(!READY)return;const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null,fv=fid&&a.matches&&a.matches('.gi')?a.value:null;
+  if(!READY)return;
+  /* the link of the self entry (#v07): straight to that screen, once the data is here */
+  if(!V.v7hc){V.v7hc=Date.now();try{V.v7go=/^#v07/.test(location.hash)}catch(e){}}if(V.v7go&&Date.now()-V.v7hc>40000)V.v7go=0;if(V.v7go&&typeof v7Can==='function'&&(v7Can()||v7MeOpen())){V.v7go=0;V.mod='moe';V.tab=v7Can()?'v07':'v07me';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null,fv=fid&&a.matches&&a.matches('.gi')?a.value:null;
   calcRole();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();if(typeof hlSync==='function')hlSync();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
@@ -1416,7 +1418,7 @@ function doRender(){
   const tabs=modTabs(V.mod);if(V.tab!=='entry'&&!tabs.some(t=>t[0]===V.tab||(t[2]||[]).includes(V.tab)))V.tab=tabs[0][0];
   const L=V.mod==='late',w=canW(),cfg=CFG(),sg=L&&isSg();
   const wait=L?dv().rows.filter(x=>x.counted&&x.status==='wait').length:0;
-  const VIEWS={ccal:vCoreCal,dash:vDash,my:vMy,home:vHome,care:vCare,stu:vStudents,rep:vReports,set:vSettings,entry:vEntry,exams:()=>vExams()+exJrCard(),grades:vGrades,sheets:vSheets,prt:vPrt,subj:vSubj,tt:vTT,grp:vGroups,pdir:vParDir,v07:vV07,tsum:vTripSum,tatt:vTripAtt,tapr:vTripApr,tfld:vTripFld,dnow:vDorm,dset:vDormSet,cstu:vCoreStu,ctea:vCoreTea,ccls:vCoreCls,cret:vCoreRet,users:vTeam,bak:vBackup,sset:vStudySet,alog:vAdminLog,conn:vConn};
+  const VIEWS={ccal:vCoreCal,dash:vDash,my:vMy,home:vHome,care:vCare,stu:vStudents,rep:vReports,set:vSettings,entry:vEntry,exams:()=>vExams()+exJrCard(),grades:vGrades,sheets:vSheets,prt:vPrt,subj:vSubj,tt:vTT,grp:vGroups,pdir:vParDir,v07:vV07,v07me:vV07Me,tsum:vTripSum,tatt:vTripAtt,tapr:vTripApr,tfld:vTripFld,dnow:vDorm,dset:vDormSet,cstu:vCoreStu,ctea:vCoreTea,ccls:vCoreCls,cret:vCoreRet,users:vTeam,bak:vBackup,sset:vStudySet,alog:vAdminLog,conn:vConn};
   if(!(V.mod==='study'&&V.tab==='my'))V.myT=0;   /* the lates-and-absences screen lives only inside the attendance tab */
   const view=sg?(V.tab==='entry'?vEntry():vSigner()):(V.mod==='study'?shabBanner()+(typeof setNav==='function'?setNav():''):'')+VIEWS[V.tab](),AL=sg?[]:alerts();
   /* an open lesson is the whole screen: no header, no tabs, no alerts */
@@ -1433,7 +1435,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 14:51</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 29.12 17:29</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -4972,7 +4974,7 @@ function vV07(){if(!v7Can())return '<div class="empty" style="margin-top:30px">�
   if(vw==='staff'){const M=new Map();X.forEach(({s,x})=>x.A.filter(a=>!a.x).forEach(a=>{const o=M.get(a.key)||{a,n:0,g:0};o.n++;if(v7Has(x.src[a.key]))o.g++;if(a.role&&!(o.rl||(o.rl=[])).includes(a.role))o.rl.push(a.role);M.set(a.key,o)}));
     const fin=o=>!!(C.done[o.a.key]||o.g>=o.n),L=[...M.values()].sort((p,q)=>fin(p)-fin(q)||String(p.a.name).localeCompare(String(q.a.name),'he'));
     return head+tog+`<div class="card"><h3>עם מי צריך לדבר (${L.filter(o=>!fin(o)).length} נשארו מתוך ${L.length})</h3><div class="small muted" style="margin-bottom:6px">הרשימה נבנית מקבוצות הלימוד של הבחורים, מהמשגיחים ומצוות הפנימיה.</div>
-    ${L.map(o=>`<button class="v7r" data-act="v7T" data-k="${esc(o.a.key)}"><span class="nm"><b>${esc(o.a.name)}</b><span class="small muted">${esc((o.rl||[]).join(' · '))}</span></span><span class="tag${o.g>=o.n?' ok':''}">${o.g>=o.n?'✓ ':''}${o.g} מתוך ${o.n} מולאו</span>${C.done[o.a.key]?'<span class="tag ok">✓ עברתי איתו</span>':''}</button>`).join('')||'<div class="muted small">לא נמצאו אנשי צוות. בודקים שהבחורים משובצים לקבוצות לימוד.</div>'}</div>`}
+    ${L.map(o=>`<button class="v7r" data-act="v7T" data-k="${esc(o.a.key)}"><span class="nm"><b>${esc(o.a.name)}</b><span class="small muted">${esc((o.rl||[]).join(' · '))}</span></span><span class="tag${o.g>=o.n?' ok':''}">${o.g>=o.n?'✓ ':''}${o.g} מתוך ${o.n} מולאו</span>${(C.fin||{})[o.a.key]?'<span class="tag ok">✓ סיים להזין בעצמו</span>':C.done[o.a.key]?'<span class="tag ok">✓ עברתי איתו</span>':(C.inv||{})[o.a.key]?'<span class="tag">פתוח להזנה עצמית</span>':''}</button>`).join('')||'<div class="muted small">לא נמצאו אנשי צוות. בודקים שהבחורים משובצים לקבוצות לימוד.</div>'}</div>`}
   const L=X.filter(o=>!K.length||K.some(k=>o.x.K.includes(k)));
   return head+chips+tog+`<div class="card">${L.map(({s,x})=>`<button class="v7r" data-act="v7Open" data-sid="${s.id}"><span class="nm"><b>${esc(s.name)}</b><span class="small muted">שיעור ${esc(s.cls||'')}${(x.r.kinds||[]).length?' · '+(x.r.kinds||[]).map(k=>V7KIND[k]).filter(Boolean).join(', '):''}</span></span>
     <span class="tag${x.all?' ok':''}">מידע ${x.got.length}/${x.A.length}</span>${x.r.dec?`<span class="tag ${x.r.dec==='yes'?'ok':x.r.dec==='no'?'bad':''}">${V7DEC[x.r.dec]}</span>`:''}${V7LVL[x.r.lvl]?`<span class="tag">${V7LVL[x.r.lvl]}</span>`:''}${x.r.dec==='yes'?`<span class="tag">שלבים ${x.nSt}/${V7ST.length}</span>`:''}${x.r.comm==='y'?'<span class="tag ok">עבר ועדה</span>':''}${x.cmpOpen?'<span class="tag bad">תלונה פתוחה</span>':''}</button>`).join('')||'<div class="muted small">אין בחורים בסינון הזה.</div>'}</div>`}
@@ -4981,7 +4983,7 @@ function vV07(){if(!v7Can())return '<div class="empty" style="margin-top:30px">�
 function v7Staff(key){const C=v7Cfg(),A=v7Stu().filter(s=>v7Src(s.id).some(a=>a.key===key)),a0=(A[0]&&v7Src(A[0].id).find(a=>a.key===key))||{name:teaName(key.slice(2))||''},g=A.filter(s=>v7Has(((v7Rec(s.id)||{}).src||{})[key])).length;
   return `<div class="bar" style="margin-bottom:8px"><button class="btn" data-act="v7Back">→ חזרה</button></div>
   <div class="card"><h3>${esc(a0.name)}</h3><div class="small muted">מה הוא אומר על כל בחור שלו. הטקסט נשמר כשיוצאים מהתיבה. ${g} מתוך ${A.length} מולאו.</div>
-  <div class="bar" style="margin:8px 0"><button class="btn ${C.done[key]?'pri':''}" data-act="v7Done" data-k="${esc(key)}">${C.done[key]?'✓ עברתי איתו על כולם':'לסמן: עברתי איתו על כולם'}</button><span class="small muted" style="flex:1;min-width:150px">${C.done[key]?'בחור שלא נכתב עליו כלום נחשב כמי שאין מה לציין עליו.':''}</span></div>
+  <div class="bar" style="margin:8px 0"><button class="btn ${C.done[key]?'pri':''}" data-act="v7Done" data-k="${esc(key)}">${C.done[key]?'✓ עברתי איתו על כולם':'לסמן: עברתי איתו על כולם'}</button><span class="small muted" style="flex:1;min-width:150px">${C.done[key]?'בחור שלא נכתב עליו כלום נחשב כמי שאין מה לציין עליו.':''}</span></div>${v7InvBox(key,a0.name)}
   ${A.map(s=>{const e=((v7Rec(s.id)||{}).src||{})[key]||{},id='v7x_'+s.id;return `<div class="v7b"><div class="bar" style="justify-content:space-between;gap:8px"><button class="lnk" data-act="v7Open" data-sid="${s.id}"><b>${esc(s.name)}</b></button><span class="small muted">${e.z?'אין מה לציין':v7Has(e)?'נשמר '+v7When(e.at):''}</span></div>
     ${v7KdChips(s.id,key,e)}<textarea class="v7t" id="${id}" rows="3" data-in="v7D" data-ch="v7Src" data-sid="${s.id}" data-k="${esc(key)}" placeholder="הקשיים של הבחור, לדבריו">${v7Val(id,e.t)}</textarea><div class="bar" style="gap:6px;flex-wrap:wrap">${v7MicBtn(id)}${v7PolTag(s.id,key,e.pl,e.t0)}${v7Has(e)?'':`<button class="btn sm" data-act="v7Z" data-sid="${s.id}" data-k="${esc(key)}">אין מה לציין</button>`}</div></div>`}).join('')||'<div class="muted small">אין לו בחורים בשיעורים שנבחרו.</div>'}</div>`}
 
@@ -5055,6 +5057,36 @@ ACT.v7GivX=el=>{v7Save(V.v7s,{['giv.'+el.dataset.id]:null})};
 ACT.v7CmpAdd=()=>{const t=$('#v7cn').value.trim();if(!t){toast('כותבים את התלונה','err');return}v7Save(V.v7s,{['cmp.'+uid()]:{d:today(),t}})};
 ACT.v7CmpT=el=>{const id=el.dataset.id,f=el.dataset.f,c=((v7Rec(V.v7s)||{}).cmp||{})[id]||{};v7Save(V.v7s,{['cmp.'+id+'.'+f]:c[f]?null:1})};
 
+/* ---- a staff member writes about his boys by himself: the owner opens it for him and sends him a link. with his regular sign-in he sees one screen only:
+   his boys, the kind of the difficulty and a text box for each. he sees nothing that others wrote, no decision and no step. when he presses "finished",
+   it closes for him, and he is marked as done ---- */
+const v7MeKey=()=>{const t=myTid();return t?'t_'+t:''};
+const v7MeOpen=()=>{const k=v7MeKey(),c=v7CfgNow();return !!(k&&c.inv&&c.inv[k]&&!(c.fin&&c.fin[k]))};
+const v7UserOf=key=>{const tid=String(key).slice(2),tea=(S.teachers||[]).find(x=>x.id===tid);return S.team.find(t=>!t.blk&&(t.tid===tid||(tea&&tea.email&&t.id===tea.email)))||null};
+const v7Link=()=>location.origin+location.pathname+'#v07';
+const v7SaveMe=(sid,d)=>{const k=v7MeKey();if(!v7MeOpen()||!Object.keys(d).every(f=>f.indexOf('src.'+k+'.')===0))return Promise.resolve(false);LASTCOL='tasks';NEXTLOG='';return W(v7Put('v07_'+activeY()+'_'+sid,{k:'v07',sid},d),false)};
+function vV07Me(){const key=v7MeKey();if(!v7MeOpen())return '<div class="empty" style="margin-top:30px">אין כרגע בקשה פתוחה להזנה.</div>';
+  const A=v7Stu().filter(s=>v7Src(s.id).some(a=>a.key===key)),g=A.filter(s=>v7Has(((v7Rec(s.id)||{}).src||{})[key])).length;
+  return `<div class="card"><h3>הבחורים שלך</h3><div class="small muted">על כל בחור שיש לו קושי מסמנים את סוג הקושי וכותבים בכמה מילים. בחור שאין מה לציין עליו משאירים ריק. הכול נשמר לבד, ואפשר לצאת ולחזור. בסיום לוחצים "סיימתי הכול" למטה.</div>
+  <div class="small" style="margin:6px 0;font-weight:700">${g} מתוך ${A.length} מולאו</div>
+  ${A.map(s=>{const e=((v7Rec(s.id)||{}).src||{})[key]||{},id='v7m_'+s.id;return `<div class="v7b"><b>${esc(s.name)}</b> <span class="small muted">שיעור ${esc(s.cls||'')}${v7Has(e)?' · נשמר':''}</span>
+    <div class="chips v7k">${Object.keys(V7KIND).map(k=>`<button class="chip ${(e.kd||[]).includes(k)?'on':''}" data-act="v7MKd" data-sid="${s.id}" data-v="${k}">${V7KIND[k]}</button>`).join('')}</div>
+    <textarea class="v7t" id="${id}" rows="3" data-in="v7D" data-ch="v7MSrc" data-sid="${s.id}" placeholder="הקשיים של הבחור">${v7Val(id,e.t)}</textarea>${v7MicBtn(id)}</div>`}).join('')||'<div class="muted small">לא נמצאו בחורים שלך.</div>'}
+  <div class="bar" style="margin-top:12px"><button class="btn pri" data-act="v7MFin">✓ סיימתי הכול</button></div></div>`}
+CHG.v7MSrc=v=>{const k=v7MeKey();v7Und(v.id,v7SaveMe(v.dataset.sid,{['src.'+k+'.t']:v.value.trim(),['src.'+k+'.at']:Date.now()}))};
+ACT.v7MKd=el=>{const k=v7MeKey(),sid=el.dataset.sid,e=((v7Rec(sid)||{}).src||{})[k]||{};v7SaveMe(sid,{['src.'+k+'.kd']:chipTog(e.kd||[],el.dataset.v),['src.'+k+'.at']:Date.now()})};
+ACT.v7MFin=async()=>{const k=v7MeKey();if(!v7MeOpen())return;try{const a=document.activeElement;if(a&&a.blur)a.blur()}catch(e){}
+  const r=await ask('לסיים את ההזנה?','אחרי הסיום ההזנה נסגרת ואי אפשר לשנות בה.',[{t:'עוד לא',v:0},{t:'סיימתי הכול',v:1,c:'pri'}]);if(r.v!==1)return;
+  LASTCOL='tasks';NEXTLOG='';const ok=await W(v7Put('v07c_'+activeY(),{k:'v07c'},{['fin.'+k]:Date.now(),['done.'+k]:Date.now()}),'נשמר, תודה רבה ✓');if(ok){V.v7d={};V.mod='';V.tab='';render()}};
+/* the owner's side */
+function v7InvBox(key,name){const C=v7Cfg(),inv=(C.inv||{})[key],fin=(C.fin||{})[key],u=v7UserOf(key);
+  if(!u)return '<div class="small muted" style="margin:6px 0">אין לו כניסה למערכת, ולכן אי אפשר לפתוח לו הזנה עצמית.</div>';
+  if(fin)return `<div class="bar" style="margin:6px 0;flex-wrap:wrap"><span class="tag ok">✓ סיים להזין בעצמו · ${esc(v7When(fin))}</span><button class="btn sm" data-act="v7Inv" data-k="${esc(key)}" data-v="open">לפתוח לו שוב</button></div>`;
+  if(!inv)return `<div class="bar" style="margin:6px 0;flex-wrap:wrap"><button class="btn" data-act="v7Inv" data-k="${esc(key)}" data-v="open">📨 לפתוח לו הזנה עצמית</button><span class="small muted" style="flex:1;min-width:150px">הוא יראה רק את הבחורים שלו ואת מה שהוא עצמו כותב.</span></div>`;
+  const tea=(S.teachers||[]).find(x=>x.id===String(key).slice(2)),tel=tea?teaWa(tea):'',msg='שלום '+name+', אבקש להזין מידע על הבחורים שלך. נכנסים בקישור עם הכניסה הרגילה שלך למערכת, ובסיום לוחצים "סיימתי הכול":\n'+v7Link();
+  return `<div class="bar" style="margin:6px 0;flex-wrap:wrap"><span class="tag ok">פתוח להזנה עצמית</span>${tel&&telOk(tel)?`<a class="btn sm pri" target="_blank" rel="noopener" href="${esc(waLink(tel,msg))}">💬 לשלוח לו את הקישור</a>`:''}<button class="btn sm" data-act="v7InvCp">📋 העתקת הקישור</button><button class="btn sm" data-act="v7Inv" data-k="${esc(key)}" data-v="">לסגור</button></div>`}
+ACT.v7Inv=el=>{if(!v7Can())return;const k=el.dataset.k;v7CfgSave(el.dataset.v==='open'?{['inv.'+k]:Date.now(),['fin.'+k]:null,['done.'+k]:null}:{['inv.'+k]:null},el.dataset.v==='open'?'נפתח לו ✓':'נסגר')};
+ACT.v7InvCp=async()=>{try{await navigator.clipboard.writeText(v7Link());toast('הקישור הועתק ✓')}catch(e){toast(v7Link())}};
 /* ---- polishing the wording of the texts, outside the app: a file goes out with every text and a code, comes back with a column of the new wording, and the import
    only replaces texts. the file has no names of boys or of staff. a text that was changed in the app since the file went out is left alone, and the original
    wording of every text is kept, so it can be brought back ---- */
@@ -6727,8 +6759,9 @@ function alertsRaw(){
   if((IS_OWNER||(typeof isAdmU==='function'&&isAdmU()))&&typeof pendVis==='function'){const pv=pendVis().length;if(pv)add('warn','admin',pv+(pv===1?' בקשת גישה ממתינה':' בקשות גישה ממתינות')+' לאישור','users','rq')}
   if(IS_OWNER){const nn=S.team.filter(x=>x.role!=='owner'&&!x.name).length;if(nn)add('info','admin',nn+' משתמשים בלי שם תצוגה','users');
     const sy=schoolYear(t);if(sy>activeY())add('warn','admin','התחילה שנת '+yLabel(sy)+'. כדאי לבצע מעבר שנה','bak')}
+  if(typeof v7MeOpen==='function'&&v7MeOpen())add('warn','moe','התבקשת להזין מידע על הבחורים שלך','v07me','v7');
   return A}
-const AREA_N={late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',core:'נתוני בסיס',admin:'ניהול'};
+const AREA_N={moe:'משרד החינוך',late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',core:'נתוני בסיס',admin:'ניהול'};
 /* ---- a new thing that waits for me pops up at the top of the screen, on any screen of the app, on the computer and on the phone, as long as the app is open.
    the first seconds after the app opens only learn what is already waiting (that is on the overview and in the bell); after that, every rise in a number pops up once.
    not while the app is shown as someone else, and not in a demo ---- */
