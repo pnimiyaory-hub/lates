@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="30.12 15:38">
+<head><meta name="app-build" content="30.12 16:25">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1449,7 +1449,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 30.12 15:38</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 30.12 16:25</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2089,10 +2089,22 @@ function tModel(T){const cl=CFG().classes,ST=tStu(),ci=c=>{const i=cl.indexOf(c)
     b.load=b.go+staffN(b).length+(b.st||[]).length;b.over=b.seats>0&&b.load>b.seats;b.join=b.L.filter(s=>!b.cls.includes(s.cls))});
   const pool=cl.map(c=>{const L=ST.filter(s=>s.cls===c);return{c,L,reg:L.length,need:L.filter(s=>tSt(T,s.id)!=='out').length}}).filter(p=>p.reg);
   return{B,pool,ST}}
-function tApr(T){const rows=Object.entries(T.apr||{}).map(([k,r])=>Object.assign({k},r)),ST=tStu(),ids=new Set(ST.map(s=>s.id)),by={};
+/* the last test of the lifeguard of every boy, up to this outing (before it only, when asked so) */
+function tSwT(T,before){const E=[];(S.dormAll||[]).forEach(d=>{if(d.src==='pool'&&!d.gone&&d.swt&&d.d&&(before?d.d<T.date:d.d<=T.date))Object.entries(d.swt).forEach(([sid,x])=>{if(x&&x.v)E.push([d.d,x.at||0,sid,x])})});
+  E.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);const m={};E.forEach(e=>{m[e[2]]={v:e[3].v,by:e[3].by||'',at:e[3].at||0,d:e[0]}});return m}
+const tLgTxt=lg=>!lg?'':(lg.v==='p'?'עבר מבחן מציל':'לא עבר מבחן מציל')+' ב־'+hS(lg.d)+(lg.by?' · '+lg.by:'');
+const tLgMk=(A,s)=>{const i=A.I[s.id];return i&&i.lgPass?'עבר מבחן מציל':''};
+async function swPut(docId,date,sid,v){const st=S.students.find(x=>x.id===sid);try{await FBX().batch([{c:'dorm',id:docId,d:{d:date,src:'pool',swt:{[sid]:v?{v,by:myName()||'',at:Date.now()}:null}},merge:true}]);
+    try{logIt((st?st.name:'')+': '+(v==='p'?'עבר מבחן שחייה של המציל':v==='f'?'לא עבר מבחן שחייה של המציל':'בוטל רישום מבחן המציל')+' (יציאה לבריכה '+hS(date)+')')}catch(_){}
+    toast(v==='p'?'נרשם: עבר מבחן מציל ✓':v==='f'?'נרשם: לא עבר':'בוטל');return true}catch(e){toast('לא נשמר: '+((e&&e.message)||''),'err');return false}}
+async function swAsk(name,lg){const r=await ask('לא יודע לשחות · '+esc(name),`<div style="line-height:1.6"><b>נשאר במים רדודים, עד גובה הברכיים.</b>${lg?`<div class="small muted" style="margin-top:4px">${esc(tLgTxt(lg))}</div>`:''}<div style="margin-top:8px">אם המציל בדק אותו עכשיו, מסמנים את התוצאה. היא נשמרת גם ליציאות הבאות.</div></div>`,[{t:'עוד לא נבדק',v:0},{t:'לא עבר',v:'f',c:'bad'},{t:'עבר מבחן מציל',v:'p',c:'pri'}]);return r.v==='p'||r.v==='f'?r.v:''}
+/* the card at the head of a pool list: the boys who do not swim, in sight all the time, with the result of the test. items: {id,name,lg,here,ns} */
+function swCard(X,w,act,attr){if(!X.length)return '';return `<div class="card" style="padding:10px 12px;border:2px solid #c0392b;background:#fff5f4"><b style="color:#a12a1e">⚠ לא יודעים לשחות ברשימה הזו (${X.filter(o=>o.ns).length})</b><div class="small" style="margin:2px 0 6px">נשארים במים רדודים, עד גובה הברכיים. מי שעבר מבחן של המציל רשאי לשחות.</div>
+  ${X.map(o=>`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px dashed #e3b1ab"><span style="flex:1;min-width:120px"><b>${esc(o.name)}</b>${o.lg?`<br><span class="small" style="color:${o.lg.v==='p'?'var(--done)':'#a12a1e'}">${esc(tLgTxt(o.lg))}</span>`:'<br><span class="small muted">עוד לא נבדק על ידי מציל</span>'}</span>${w?`<button class="btn sm ${o.lg&&o.lg.v==='p'?'pri':''}" data-act="${act}" ${attr}="${o.id}" data-v="p">עבר</button><button class="btn sm ${o.lg&&o.lg.v==='f'?'bad':''}" data-act="${act}" ${attr}="${o.id}" data-v="f">לא עבר</button>${o.here?`<button class="btn sm" data-act="${act}" ${attr}="${o.id}" data-v="" title="ביטול הרישום של היום" aria-label="ביטול הרישום של היום">↩</button>`:''}`:''}</div>`).join('')}</div>`}
+function tApr(T){const SW=tSwT(T),rows=Object.entries(T.apr||{}).map(([k,r])=>Object.assign({k},r)),ST=tStu(),ids=new Set(ST.map(s=>s.id)),by={};
   rows.forEach(r=>{if(r.sid&&ids.has(r.sid))(by[r.sid]=by[r.sid]||[]).push(r)});
   const I={};ST.forEach(s=>{const R=by[s.id]||[],ok=R.map(r=>r.ok).filter(v=>v!=null),sw=R.map(r=>r.swim).filter(v=>v!=null);
-    I[s.id]={n:R.length,R,no:ok.includes(false),okC:ok.includes(true)&&ok.includes(false),noSwim:sw.includes(false),swC:sw.includes(true)&&sw.includes(false)}});
+    const lg=SW[s.id]||null,pn=sw.includes(false),sq=pn||(!sw.length&&!!lg);I[s.id]={n:R.length,R,no:ok.includes(false),okC:ok.includes(true)&&ok.includes(false),pNo:pn,lg,sq,lgPass:sq&&!!lg&&lg.v==='p',noSwim:sq&&!(lg&&lg.v==='p'),swC:sw.includes(true)&&sw.includes(false)}});
   const act=ST.filter(s=>tSt(T,s.id)!=='out');
   return{rows,I,has:rows.length>0,act,got:act.filter(s=>I[s.id].n).length,miss:act.filter(s=>!I[s.id].n),no:act.filter(s=>I[s.id].no),noSwim:act.filter(s=>I[s.id].noSwim),
     conf:act.filter(s=>I[s.id].okC||I[s.id].swC),unm:rows.filter(r=>!r.sid||!ids.has(r.sid)),outR:rows.filter(r=>r.sid&&tSt(T,r.sid)==='out')}}
@@ -2106,6 +2118,9 @@ function tripAlerts(T,pre){const M=tModel(T),A=tApr(T),p=pre?'יציאה לבר�
   return L}
 const tAprMk=(A,s)=>{if(!A.has)return '';const i=A.I[s.id];return !i.n?'אין אישור':i.no?'לא מאשר':''};
 const tSwimMk=(A,s)=>{const i=A.I[s.id];return i&&(i.noSwim)?'לא יודע לשחות':''};
+/* the boys of a list whose swimming is in question: those who do not swim, and those who passed the test (so that it can be taken back) */
+const tSwL=(A,L)=>L.filter(s=>{const i=A.I[s.id];return i&&i.sq});
+const tSwItems=(T,A,L)=>{const own=((dormDoc('pool_'+T.id)||{}).swt)||{};return tSwL(A,L.filter(s=>tSt(T,s.id)!=='out')).map(s=>({id:s.id,name:s.name,lg:A.I[s.id].lg,here:!!(own[s.id]&&own[s.id].v),ns:A.I[s.id].noSwim}))};
 
 /* --- shared bar --- */
 function tBar(T){const L=S.trips||[],w=canTripW();
@@ -2278,7 +2293,8 @@ function vTripApr(){const T=curTrip();if(!T)return vTripSum();const w=canTripW()
    A.no.length?sec('ההורים לא מאשרים',A.no.length,`<p class="small muted">אסור שהם ייסעו. כדאי לסמן אותם "לא נמצא".</p><div class="tl">${A.no.map(s=>`<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(s.name)} <span class="muted small">(${esc(s.cls||'')})</span></span>${w?`<button class="btn sm bad" data-act="tOutMark" data-id="${s.id}">סמן לא נמצא</button>`:''}</div>`).join('')}</div>`,'bad'):'',
    A.conf.length?sec('אישורים כפולים עם סתירה',A.conf.length,`<p class="small muted">עד שזה מתברר, מתייחסים לבחור כמי שלא יודע לשחות או לא מאושר.</p><div class="tl">${A.conf.map(s=>{const i=A.I[s.id];return `<div class="it"><b>${esc(s.name)}</b> <span class="small">${i.swC?'· באישור אחד "יודע לשחות" ובאחר "לא יודע"':''}${i.okC?' · באישור אחד מאשרים ובאחר לא':''}</span></div>`}).join('')}</div>`,'warn'):'',
    sec('יוצאים בלי אישור הורים',A.miss.length,A.miss.length?cl.map(c=>{const X=A.miss.filter(s=>s.cls===c);return X.length?`<div class="gh">שיעור ${esc(c)} (${X.length})</div><div class="tl">${X.map(s=>`<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(s.name)}</span>${tel(s)?`<a class="btn sm" data-stop href="${esc(waLink(tel(s),tRemTxt(T,s)))}" target="_blank" rel="noopener" title="הודעה להורים בוואטסאפ">💬</a>`:'<span class="small muted">אין טלפון</span>'}</div>`).join('')}</div>`:''}).join(''):'<div class="small">לכולם יש אישור ✓</div>',A.miss.length?'warn':''),
-   sec('לא יודעים לשחות',A.noSwim.length,A.noSwim.length?byC(A.noSwim,s=>esc(s.name)):'<div class="small muted">אין</div>'),
+   sec('לא יודעים לשחות',A.noSwim.length,A.noSwim.length?byC(A.noSwim,s=>esc(s.name)+(A.I[s.id].lg?' <span class="muted">('+esc(tLgTxt(A.I[s.id].lg))+')</span>':'')):'<div class="small muted">אין</div>'),
+   A.act.some(s=>A.I[s.id].lgPass)?sec('עברו מבחן של המציל, ולכן שוחים',A.act.filter(s=>A.I[s.id].lgPass).length,`<p class="small muted">ההורים כתבו שאינם יודעים לשחות, או שלא נכשלו בעבר, והמציל בדק ואישר.</p>`+byC(A.act.filter(s=>A.I[s.id].lgPass),s=>esc(s.name)+' <span class="muted">('+esc(tLgTxt(A.I[s.id].lg))+')</span>')):'',
    A.outR.length?`<div class="small muted" style="margin:6px 2px">${A.outR.length} אישורים של בחורים שסומנו "לא נמצא" לא נספרים.</div>`:'',
    `<details class="card"><summary><b>כל התשובות מהטופס (${A.rows.length})</b></summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>בחור</th><th>בטופס</th><th>אישור</th><th>שחייה</th><th>הערות</th><th>חתימה</th></tr></thead><tbody>${A.rows.slice().sort((a,b)=>String(sn2(a)).localeCompare(String(sn2(b)),'he')).map(r=>`<tr><td>${esc(sn2(r)||'—')}</td><td>${esc(tAprWho(r))}</td><td>${r.ok===true?'מאשר':r.ok===false?'<b style="color:var(--bad)">לא מאשר</b>':'—'}</td><td>${r.swim===true?'יודע':r.swim===false?'<b>לא יודע</b>':'—'}</td><td>${esc(r.notes||'')}</td><td>${esc(r.sign||'')}</td></tr>`).join('')}</tbody></table></div></details>`].join('')}`}
 const sn2=r=>(S.students.find(s=>s.id===r.sid)||{}).name||'';
@@ -2300,10 +2316,13 @@ function vTripFld(){const T=curTrip();if(!T)return vTripSum();if(canTripW()&&typ
   return `${tBar(T)}<div class="chips" style="margin-bottom:10px">${Ls.map(x=>{const f=((T.field||{})[x.k])||{},n=x.S.filter(s=>f[s.id]).length;return `<button class="chip ${x.k===V.tfl?'on':''}" data-act="tFl" data-v="${x.k}">${esc(x.t)} ${n?`<span class="small">${n}/${x.S.length}</span>`:''}</button>`}).join('')}</div>
   ${L?`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:18px;flex:1">${esc(L.t)}: ${got.length} מתוך ${L.S.length}</b>${w&&got.length?'<button class="btn sm" data-act="tFlClr">איפוס</button>':''}</div>
    ${miss.length&&miss.length<L.S.length?`<div class="small" style="margin-top:6px;color:var(--bad);line-height:1.8"><b>חסרים (${miss.length}):</b> ${miss.map(s=>esc(s.name)).join(' · ')}</div>`:miss.length?'':'<div class="small" style="margin-top:6px;color:var(--done)"><b>כולם נספרו ✓</b></div>'}</div>
-   <div class="small muted" style="margin:0 0 8px">${w?'לחיצה על שם מסמנת שהוא נמצא. לחיצה נוספת מבטלת. כל מי שמשתמש באפליקציה רואה את הספירה מתעדכנת.':'צפייה בלבד.'}</div>
-   <div class="fgrid">${L.S.map(s=>`<button class="fb ${on(s)?'on':''}" ${w?`data-act="tFlT" data-id="${s.id}"`:'disabled'}>${on(s)?'✓ ':''}${esc(s.name)}${s.cls&&!V.tfl.startsWith('pool_')?` <span class="small muted">${esc(s.cls)}</span>`:''}${tSwimMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg">לא שוחה</span>':''}</button>`).join('')}</div>`:'<div class="empty">אין רשימות</div>'}`}
+   ${String(V.tfl).indexOf('pool_')===0?swCard(tSwItems(T,A,L.S),w,'tSwP','data-id'):''}<div class="small muted" style="margin:0 0 8px">${w?'לחיצה על שם מסמנת שהוא נמצא. לחיצה נוספת מבטלת. כל מי שמשתמש באפליקציה רואה את הספירה מתעדכנת.':'צפייה בלבד.'}</div>
+   <div class="fgrid">${L.S.map(s=>`<button class="fb ${on(s)?'on':''}" ${w?`data-act="tFlT" data-id="${s.id}"`:'disabled'}>${on(s)?'✓ ':''}${esc(s.name)}${s.cls&&!V.tfl.startsWith('pool_')?` <span class="small muted">${esc(s.cls)}</span>`:''}${tSwimMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg bad">לא שוחה</span>':tLgMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg">עבר מבחן מציל</span>':''}</button>`).join('')}</div>`:'<div class="empty">אין רשימות</div>'}`}
 ACT.tFl=el=>{V.tfl=el.dataset.v;render()};
-ACT.tFlT=el=>{const T=curTrip();if(!T||!canTripW())return;const k=V.tfl,id=el.dataset.id,on=!!(((T.field||{})[k]||{})[id]);W(upd('trips',T.id,{['field.'+k+'.'+id]:on?null:Date.now()}),false)};
+ACT.tFlT=async el=>{const T=curTrip();if(!T||!canTripW())return;const k=V.tfl,id=el.dataset.id,on=!!(((T.field||{})[k]||{})[id]);const ok=await W(upd('trips',T.id,{['field.'+k+'.'+id]:on?null:Date.now()}),false);
+  /* a boy who does not swim is marked as present at the pool: whoever marks him is reminded, and can write the result of the test of the lifeguard */
+  if(ok!==false&&!on&&String(k).indexOf('pool_')===0){const i=tApr(T).I[id],s=S.students.find(x=>x.id===id);if(i&&i.noSwim&&s){const v=await swAsk(s.name,i.lg);if(v)swPut('pool_'+T.id,T.date,id,v)}}};
+ACT.tSwP=el=>{const T=curTrip();if(T&&canTripW())swPut('pool_'+T.id,T.date,el.dataset.id,el.dataset.v||null)};
 ACT.tFlClr=async()=>{const T=curTrip();if(!T||!canTripW())return;const r=await ask('איפוס הספירה','לאפס את הספירה של הרשימה הזו?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1)W(upd('trips',T.id,{['field.'+V.tfl]:{}}),'אופס')};
 
 /* --- printed pages (A4, one page each) --- */
@@ -2327,7 +2346,7 @@ function tPages(T,W,H){const M=tModel(T),A=tApr(T),out=[],am=s=>tAprMk(A,s);
       out.push(pHead(b.name+' · '+busCls(b),T,'צריכים להיות: הלוך <b>'+b.go+'</b> · חזור <b>'+b.ret+'</b>')+`<div class="two">${G.map(g=>`<div><div class="sub2">שיעור ${esc(g.c)} · ${g.L.filter(s=>tSt(T,s.id)!=='out').length}</div><table><colgroup><col style="width:7%"/><col/><col style="width:16%"/><col style="width:16%"/></colgroup><thead><tr><th>#</th><th>שם</th><th>עלייה</th><th>חזור</th></tr></thead><tbody>${pRows(T,g.L,f,{mk:am,go:1,ret:1})}</tbody></table></div>`).join('<div class="sep"></div>')}</div>`);return}
     const cc=b.join.length>0,f=tFit(H,b.L.length,0,b.L,W*(cc?0.48:0.56),am);
     out.push(pHead(b.name+' · '+busCls(b)+(cc?' ועוד':''),T,'צריכים להיות: הלוך <b>'+b.go+'</b> · חזור <b>'+b.ret+'</b>')+`<table><colgroup><col style="width:6%"/><col/>${cc?'<col style="width:8%"/>':''}<col style="width:19%"/><col style="width:19%"/></colgroup><thead><tr><th>#</th><th>שם</th>${cc?'<th>שיעור</th>':''}<th>עלייה לאוטובוס</th><th>אוטובוס – חזור</th></tr></thead><tbody>${pRows(T,b.L,f,{mk:am,cls:cc,go:1,ret:1})}</tbody></table>`)});
-  M.pool.forEach(p=>{const f=tFit(H,p.L.length,0,p.L,W*0.5,s=>tSwimMk(A,s));out.push(pHead('בריכה · שיעור '+p.c,T,'צריכים להיות: <b>'+p.need+'</b>')+`<table><colgroup><col style="width:6%"/><col/><col style="width:22%"/><col style="width:22%"/></colgroup><thead><tr><th>#</th><th>שם</th><th>מיד בהגעה לבריכה</th><th>באמצע הרחצה</th></tr></thead><tbody>${pRows(T,p.L,f,{mk:s=>tSwimMk(A,s),extra:[1,2]})}</tbody></table>`)});
+  M.pool.forEach(p=>{const f=tFit(H,p.L.length,0,p.L,W*0.5,s=>tSwimMk(A,s));out.push(pHead('בריכה · שיעור '+p.c,T,'צריכים להיות: <b>'+p.need+'</b>')+`<table><colgroup><col style="width:6%"/><col/><col style="width:22%"/><col style="width:22%"/></colgroup><thead><tr><th>#</th><th>שם</th><th>מיד בהגעה לבריכה</th><th>באמצע הרחצה</th></tr></thead><tbody>${pRows(T,p.L,f,{mk:s=>tSwimMk(A,s)||tLgMk(A,s),extra:[1,2]})}</tbody></table>`)});
   M.B.filter(b=>b.join.length).forEach(b=>{const G=[...new Set(b.join.map(s=>s.cls))].map(c=>({c,L:b.join.filter(s=>s.cls===c)})),n=Math.max(...G.map(g=>g.L.length)),rh=Math.max(18,Math.min(36,Math.floor((H-430)/Math.max(n,1)))),fs=Math.min(20,Math.round(rh*0.62),Math.floor(((W-9)/G.length*0.88-16)/(Math.max(...b.join.map(s=>String(s.name).length))*0.6))),st=staffN(b);
     out.push(`<div style="text-align:center;padding-top:14px"><div style="font-size:92px;font-weight:700;line-height:1.05">${esc(b.name)}.</div>${b.driver?`<div style="font-size:26px;margin-top:6px">נהג: <b>${esc(b.driver)}</b></div>`:''}<div style="font-size:46px;font-weight:700;margin:14px 0 6px">${esc(busCls(b))} ועוד..</div>${st.length?`<div style="font-size:24px">מדריכים: <b>${esc(st.join(', '))}</b></div>`:''}</div>
      <div class="two" style="margin-top:22px">${G.map(g=>`<div><div class="sub2">מצטרפים משיעור ${esc(g.c)} (${g.L.filter(s=>tSt(T,s.id)!=='out').length})</div><table><colgroup><col style="width:10%"/><col/></colgroup><tbody>${g.L.map((s,i)=>`<tr class="${tSt(T,s.id)==='out'?'out':''}" style="height:${rh}px;font-size:${fs}px"><td class="n">${i+1}</td><td>${esc(s.name)}</td></tr>`).join('')}</tbody></table></div>`).join('<div class="sep"></div>')}</div>`)});
@@ -2340,7 +2359,7 @@ async function tPrint(T){await fontsReady();const P=tPages(T,703,1012);let pa=do
 async function tPdf(T){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
   const P=tPages(T,734,1063),J=[];for(const p of P)J.push(await rJpeg(`<div xmlns="http://www.w3.org/1999/xhtml" style="width:794px;height:1123px;background:#fff;box-sizing:border-box;padding:30px"><style>${FONT_CSS}${TPCSS}</style><div class="pg" style="width:734px;height:1063px">${p}</div></div>`,794,1123,2));return rPdfBytes(J)}
 function tXlsx(T){const M=tModel(T),A=tApr(T),stx=s=>({out:'לא נמצא',noret:'לא חוזר'})[tSt(T,s.id)]||'נמצא',bn=id=>(M.B.find(b=>b.id===id)||{}).name||'';
-  const ap=s=>{const i=A.I[s.id];return !A.has?'':!i.n?'אין אישור':i.okC?'סתירה':i.no?'לא מאשר':'מאשר'},sw=s=>{const i=A.I[s.id];return !i||!i.n?'':i.swC?'סתירה (לא יודע)':i.noSwim?'לא יודע':'יודע'};
+  const ap=s=>{const i=A.I[s.id];return !A.has?'':!i.n?'אין אישור':i.okC?'סתירה':i.no?'לא מאשר':'מאשר'},sw=s=>{const i=A.I[s.id];if(!i)return '';if(i.lgPass)return 'עבר מבחן מציל ('+hS(i.lg.d)+')';if(i.noSwim&&i.lg&&i.lg.v==='f')return 'לא יודע · לא עבר מבחן מציל ('+hS(i.lg.d)+')';return !i.n?(i.noSwim?'לא יודע':''):i.swC?'סתירה (לא יודע)':i.noSwim?'לא יודע':'יודע'};
   const sh=[];M.B.forEach(b=>sh.push({name:b.name.slice(0,28),rows:[['#','שם','שיעור','מצב','אישור הורים'],...b.L.map((s,i)=>[i+1,s.name,s.cls||'',stx(s),ap(s)])]}));
   M.pool.forEach(p=>sh.push({name:'בריכה '+p.c,rows:[['#','שם','מצב','יודע לשחות'],...p.L.map((s,i)=>[i+1,s.name,stx(s),sw(s)])]}));
   sh.push({name:'כל הבחורים',rows:[['שם','שיעור','נוכחות','אוטובוס','עבר אוטובוס','אישור הורים','יודע לשחות','אישור רפואי','הערות ההורים','מי מילא'],...M.ST.map(s=>{const i=A.I[s.id]||{R:[]};
@@ -6792,7 +6811,8 @@ function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)
   const todo=A.filter(x=>!st(x)),here=A.filter(x=>st(x)==='v'),miss=A.filter(x=>st(x)==='x'),ex=A.filter(x=>st(x)==='ex'),late=here.filter(x=>(M[x.id].m||0)>0),perm=A.filter(x=>st(x)==='p'),back=A.filter(x=>{const v=M[x.id];return v&&v.pa&&(st(x)==='pe'||v.pr)});
   const vw=['v','x','ex','p'].includes(V.dv)?V.dv:'',W=w&&op;
   const RM=lo?dRoomMap():new Map(),byR=RM.size>0,rk=x=>{const r=RM.get(x.id);return r?r.i*100+r.j:1e6};
-  const tags=x=>{const v=M[x.id]||{};return (lo&&v.it?`<button class="dtag t" data-act="dIt" data-sid="${x.id}" ${W?'':'disabled'}>עד ${esc(v.it)}</button>`:'')+(v.r||[]).map(r=>`<span class="dtag">${esc(r)}</span>`).join('')};
+  const SWM=s.src==='pool'&&lk==='pool'?new Map(dSwItems(s).map(o=>[o.id,o])):null;
+  const tags=x=>{const v=M[x.id]||{},sw=SWM&&SWM.get(x.id);return (sw?(sw.ns?'<span class="dtag" style="background:#fde2df;color:#a12a1e;font-weight:700">לא שוחה</span>':'<span class="dtag">עבר מבחן מציל</span>'):'')+(lo&&v.it?`<button class="dtag t" data-act="dIt" data-sid="${x.id}" ${W?'':'disabled'}>עד ${esc(v.it)}</button>`:'')+(v.r||[]).map(r=>`<span class="dtag">${esc(r)}</span>`).join('')};
   const T0=q?todo.filter(x=>norm(x.name).includes(q)):todo,T=byR?T0.slice().sort((a,b)=>rk(a)-rk(b)):T0,hm=ms=>{const t=new Date(ms);return tStr(t.getHours()*60+t.getMinutes())};
   const info=x=>{const v=M[x.id]||{},a=[];if(v.pa)a.push('אישור יציאה'+(v.to?' · '+esc(v.to):'')+' · '+(v.pr==='no'?'לא חזר':v.pr==='late'?'חזר באיחור':'חזר בזמן'));if(v.m>0)a.push(`<b style="color:var(--bad)">איחור ${v.m} דק׳</b>${v.t?' · הגיע '+esc(v.t):''}`);else if(v.t&&s.dl)a.push('הגיע '+esc(v.t));
     if(v.by)a.push(esc(v.by)+(v.at?' '+hm(v.at):''));return a.length?`<div class="small muted">${a.join(' · ')}</div>`:''};
@@ -6814,7 +6834,10 @@ function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)
    ${lo?loHead:s.dl?`<div class="small muted">עד ${esc(s.dl)} זה בזמן. אחרי ${esc(s.dl)} נפתח פס שעות לרישום האיחור.</div>`:''}
    ${LS.length>1?`<div class="seg" style="margin:8px 0">${LS.map(l=>`<button class="${l.k===lk?'on':''}" data-act="dLs" data-k="${l.k}">${esc(l.t)}<span class="c" style="margin-inline-start:8px">(${l.L.length})</span></button>`).join('')}</div>`:''}
    ${s.src==='pool'&&!LS.some(l=>l.k.startsWith('go_'))?'<div class="small muted" style="margin:6px 0">לא שובצת לאוטובוס, ולכן מופיעה רק הרשימה בבריכה.</div>':''}
-   ${sum}${note}${body}</div>`}
+   ${SWM?swCard(dSwItems(s),W,'dSwP','data-sid'):''}${sum}${note}${body}</div>`}
+/* the boys in question on the pool list of the dormitory staff: what was written today on this list comes before what the earlier outings said */
+function dSwItems(s){const doc=dormDoc(s.id)||{},own=doc.swt||{},lg=doc.lg||{};return dIds(doc.sq||[]).map(x=>{const t=own[x.id]&&own[x.id].v?{v:own[x.id].v,by:own[x.id].by||'',d:s.d}:(lg[x.id]||null);return{id:x.id,name:x.name,lg:t,here:!!(own[x.id]&&own[x.id].v),ns:!(t&&t.v==='p')}})}
+ACT.dSwP=el=>{const s=dCur();if(!s||s.src!=='pool'||!dormCanW(s)){toast('אי אפשר לסמן ברשימה הזו עכשיו','err');return}swPut(s.id,s.d,el.dataset.sid,el.dataset.v||null)};
 /* the weekly lists: name, opening time and from when it is a late (the dormitory manager) */
 function dormInfo(){const days=[0,1,2,3,4,5,6].map(k=>({k,R:ttRows(k).filter(r=>r.dorm)})).filter(x=>x.R.length),staff=S.team.filter(t=>!t.bot&&!t.blk&&!t.link&&tMods(t).dorm>=2),C=dCfg(),w=dormLv()>=3&&!!db&&!(typeof yearRO==='function'&&yearRO());
   const rw=(x,r)=>{const c=C[r.id]||{},nm=(typeof dlyNm==='function'?dlyNm(r):r.n)||'פעילות',dis=w?'':'disabled';
@@ -6840,7 +6863,9 @@ ACT.dVw=el=>{V.dv=el.dataset.v||'';V.dq='';render()};
 const dormLate=s=>!!s.dl&&(s.d<today()||nowMin()>tMin(s.dl));
 ACT.dMk=async el=>{const d=V.dD||dDay0(),s=dormSess(d).find(x=>x.id===V.dS);if(!s)return;const q=!!V.dq,v=el.dataset.v;
   if(v==='v'&&s.src!=='lo'&&dormLate(s)){dormStrip(el,s,el.dataset.sid);return}
-  el.disabled=true;const ok=await dormMark(s,V.dL,el.dataset.sid,v,v==='v'&&s.src==='lo'?{m:null,t:null}:v==='v'&&s.dl&&s.d===today()?{t:tStr(nowMin())}:null);if(ok&&q){V.dq='';render();setTimeout(()=>{const f=document.getElementById('dq');if(f)f.focus()},30)}};
+  el.disabled=true;const ok=await dormMark(s,V.dL,el.dataset.sid,v,v==='v'&&s.src==='lo'?{m:null,t:null}:v==='v'&&s.dl&&s.d===today()?{t:tStr(nowMin())}:null);
+  if(ok&&v==='v'&&s.src==='pool'&&V.dL==='pool'){const o=dSwItems(s).find(z=>z.id===el.dataset.sid);if(o&&o.ns){const r=await swAsk(o.name,o.lg);if(r)swPut(s.id,s.d,o.id,r)}}
+  if(ok&&q){V.dq='';render();setTimeout(()=>{const f=document.getElementById('dq');if(f)f.focus()},30)}};
 ACT.dTm=el=>{const d=V.dD||dDay0(),s=dormSess(d).find(x=>x.id===V.dS);if(s&&s.dl)dormStrip(el,s,el.dataset.sid)};
 function dormStrip(btn,s,sid){lStripClose();const cur=(((dormDoc(s.id)||{}).m||{})[V.dL]||{})[sid]||{},lo=s.src==='lo',dl=(lo&&cur.it)||s.dl,N=m=>lo&&m!=null&&m<240?m+1440:m,tStr=dTS,base=N(tMin(dl)),isT=s.d===today()||(lo&&s.d===dDay0()),now=N(nowMin()),q=!!V.dq;
   const anchor=cur.t&&tMin(cur.t)!=null?N(tMin(cur.t)):isT?now:base+10,R=btn.getBoundingClientRect(),W=Math.min(innerWidth-12,620),bx=R.left+R.width/2,L=Math.max(6,Math.min(innerWidth-W-6,bx-W/2)),ref=bx-L;
@@ -6859,8 +6884,9 @@ function dormStrip(btn,s,sid){lStripClose();const cur=(((dormDoc(s.id)||{}).m||{
 const _dpH={};
 function dormPoolSync(T){if(!T||!T.date||!canTripW()||typeof tModel!=='function')return;const M=tModel(T);
   const B=M.B.map(b=>({k:b.id,n:b.name,st:(b.st||[]).slice(),s:b.L.filter(s=>tSt(T,s.id)!=='out').map(s=>s.id),r:b.L.filter(s=>!['out','noret'].includes(tSt(T,s.id))).map(s=>s.id)}));
-  const all=[...new Set(B.flatMap(b=>b.s))],x=[...new Set(B.flatMap(b=>b.st))],d={d:T.date,src:'pool',name:'יציאה לבריכה',B,all,x,a:T.tO||'',b:T.tB||'',gone:0},h=JSON.stringify(d),id='pool_'+T.id,cur=dormDoc(id);
-  if(_dpH[id]===h)return;if(cur&&JSON.stringify({d:cur.d,src:cur.src,name:cur.name,B:cur.B,all:cur.all,x:cur.x,a:cur.a||'',b:cur.b||'',gone:cur.gone||0})===h){_dpH[id]=h;return}
+  const AP=tApr(T),PV=tSwT(T,true),sq=tSwL(AP,M.ST.filter(s=>tSt(T,s.id)!=='out')).map(s=>s.id).sort(),lg={};sq.forEach(i=>{if(PV[i])lg[i]={v:PV[i].v,d:PV[i].d,by:PV[i].by||''}});
+  const all=[...new Set(B.flatMap(b=>b.s))],x=[...new Set(B.flatMap(b=>b.st))],d={d:T.date,src:'pool',name:'יציאה לבריכה',B,all,x,a:T.tO||'',b:T.tB||'',gone:0,sq,lg},h=JSON.stringify(d),id='pool_'+T.id,cur=dormDoc(id);
+  if(_dpH[id]===h)return;if(cur&&JSON.stringify({d:cur.d,src:cur.src,name:cur.name,B:cur.B,all:cur.all,x:cur.x,a:cur.a||'',b:cur.b||'',gone:cur.gone||0,sq:cur.sq||[],lg:cur.lg||{}})===h){_dpH[id]=h;return}
   _dpH[id]=h;FBX().batch([{c:'dorm',id,d,merge:true}]).catch(e=>{delete _dpH[id];console.warn('dorm pool',e)})}
 /* an outing that was deleted: its list closes, and its hours no longer cancel lessons */
 function dormPoolGone(tid){const id='pool_'+tid;if(!dormDoc(id))return;delete _dpH[id];FBX().batch([{c:'dorm',id,d:{gone:1,a:'',b:''},merge:true}]).catch(e=>console.warn('dorm pool',e))}
