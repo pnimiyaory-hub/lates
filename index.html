@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="30.12 14:03">
+<head><meta name="app-build" content="30.12 15:38">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1449,7 +1449,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 30.12 14:03</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 30.12 15:38</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1547,7 +1547,7 @@ const PF=[['name','שם הבחור (מלא)',/^(שם ה?(תלמיד|בחור)|ת
   ['email','מייל',/(מייל|דואל|דוא ל|דואר|אימייל|mail)/i],['email2','מייל נוסף',/(מייל|דואל|דואר|mail).*(אם|אמא|נוסף|2)/i],['city','עיר מגורים',/^(עיר|ישוב|יישוב|עיר מגורים|מקום מגורים|מגורים)$/]];
 CHG.parImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;
   if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף ונסה שוב','err');return}
-  let rows;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let rows;try{const wb=xlsxRead(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   rows=rows.map(r=>r.map(c=>String(c==null?'':c).trim())).filter(r=>r.some(Boolean));
   const hi=rows.findIndex(r=>r.filter(Boolean).length>=2);if(hi<0||rows.length<hi+2){toast('לא נמצאו נתונים בקובץ','err');return}
   const H=rows[hi].map((h,i)=>h||'עמודה '+(i+1)),D=rows.slice(hi+1),used=new Set(),guess={};
@@ -1958,7 +1958,7 @@ function anyCls(v){const s=norm(v);if(!s||/כלל|כל ה|הכל|כולם/.test(
   s.replace(/שיעור/g,' ').split(/[\s,\-–\/+&]+/).map(x=>x.trim().replace(/^ו(?=[א-ת]$)/,'')).filter(Boolean).forEach(x=>{const c=cl.find(z=>norm(z)===x);if(c){if(!out.includes(c))out.push(c)}else bad.push(x)});
   return bad.length?{cls:out,bad}:{cls:out.sort((a,b)=>cl.indexOf(a)-cl.indexOf(b))}}
 CHG.exImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let rows;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let rows;try{const wb=xlsxRead(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   rows=rows.map(r=>r.map(c=>String(c==null?'':c).trim()));
   const KEYS=/מקצוע|תאריך|שעה|שיעור|הספק|חומר|הער|נושא/;const hi=rows.findIndex(r=>r.filter(c=>KEYS.test(c)).length>=2);if(hi<0){toast('לא נמצאה שורת כותרות (מקצוע, תאריך...)','err');return}
   const H=rows[hi].map(norm),col=re=>H.findIndex(h=>re.test(h));
@@ -2126,7 +2126,7 @@ function vTripSum(){const T=curTrip(),w=canTripW();if(T&&w&&typeof dormPoolSync=
   ${M.pool.map(p=>`<tr><td>בריכה<br><span class="small muted">שיעור ${esc(p.c)}</span></td><td class="n">${p.reg}</td><td class="n"><b>${p.need}</b></td><td></td></tr>`).join('')}</tbody></table></div>
   <div class="kns">${A.has?k(A.got+'/'+A.act.length,'got','התקבלו אישורים')+k(A.miss.length,'miss','בלי אישור',A.miss.length?'warn':'')+k(A.no.length,'no','לא מאשרים',A.no.length?'bad':'')+k(A.noSwim.length,'noSwim','לא יודעים לשחות'):`<div class="small muted" style="padding:6px 0">עדיין לא הועלה קובץ אישורי ההורים. <button class="btn sm" data-act="tGo" data-v="tapr">להעלאה</button></div>`}</div>
   <div class="small" style="margin-top:8px;line-height:1.9">${out.length?`<div><b>לא נמצאים (${out.length}):</b> ${tNames(out)}</div>`:''}${nr.length?`<div><b>לא חוזרים (${nr.length}):</b> ${tNames(nr)}</div>`:''}${mv.length?`<div><b>עוברים אוטובוס (${mv.length}):</b> ${tNames(mv)}</div>`:''}${!out.length&&!nr.length&&!mv.length?'<span class="muted">כולם נמצאים, ואף אחד לא עובר אוטובוס.</span>':''}</div>
-  <div class="btnrow">${window.__FB?'<button class="btn pri" data-act="tOut" data-f="print">🖨 הדפסת כל הדפים</button>':''}<button class="btn" data-act="tOut" data-f="pdf">📄 PDF</button><button class="btn" data-act="tOut" data-f="xlsx">📊 אקסל</button>${w?'<button class="btn" data-act="tBuses">🚌 פרטי האוטובוסים</button><button class="btn bad" data-act="tDel">מחיקת היציאה</button>':''}</div></div>`}
+  <div class="btnrow">${window.__FB?'<button class="btn pri" data-act="tOut" data-f="print">🖨 הדפסת כל הדפים</button>':''}<button class="btn" data-act="tOut" data-f="pdf">📄 PDF</button><button class="btn" data-act="tOut" data-f="xlsx">📊 אקסל</button>${w?'<button class="btn" data-act="tBuses">🚌 פרטי האוטובוסים</button><button class="btn bad" data-act="tDel">מחיקת היציאה</button>':''}</div></div>${tdCard(T,w)}`}
 ACT.tNames=el=>{const T=curTrip();if(!T)return;const A=tApr(T),key=el.dataset.k;
   const L=key==='got'?A.act.filter(s=>A.I[s.id].n):A[key]||[],t={got:'התקבל אישור',miss:'בלי אישור הורים',no:'ההורים לא מאשרים',noSwim:'לא יודעים לשחות'}[key];
   const cl=CFG().classes;modal(`<h3>${esc(t)} (${L.length})</h3>${cl.map(c=>{const X=L.filter(s=>s.cls===c);return X.length?`<div class="gh">שיעור ${esc(c)} (${X.length})</div><div class="small" style="line-height:1.9">${X.map(s=>esc(s.name)).join(' · ')}</div>`:''}).join('')||'<div class="empty">אין</div>'}<div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm')};
@@ -2199,10 +2199,10 @@ ACT.tMv=el=>{const T=curTrip();if(!T||!canTripW())return;const s=S.students.find
   m.addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b){go(b.dataset.to);closeEl(m)}})};
 ACT.tMvClr=async()=>{const T=curTrip();if(!T||!canTripW())return;const n=Object.values(T.mv||{}).filter(Boolean).length;
   const r=await ask('ביטול המעברים','להחזיר את כל '+n+' הבחורים שעוברים אוטובוס לאוטובוס הרגיל שלהם?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v!==1)return;NEXTLOG='בוטלו כל המעברים בין האוטובוסים (יציאה '+hS(T.date)+')';W(upd('trips',T.id,{mv:{}}),'בוטל')};
-ACT.tPlan=()=>{const T=curTrip();if(!T||!canTripW())return;const M=tModel(T),P=tPlan(T,M);if(!P)return;
+ACT.tPlan=()=>{const T=curTrip();if(!T||!canTripW())return;const M=tModel(T),P=tPlan(T,M);if(!P)return;const AP=tApr(T);
   const m=modal(`<h3>הצעת שיבוץ ל${esc(P.target.name)}</h3><p class="small muted">התור: מי שעבר הכי מעט פעמים, ומי שעבר הכי מזמן, מוצע ראשון. בין מי שעברו אותו דבר מתחילים מסוף הרשימה ועולים למעלה. ${P.need!=null?'מסומנים '+P.need+' בחורים לפי ההצעה. ':''}אפשר לקבוע בעצמך כמה להעביר מכל שיעור, וגם לסמן ולבטל בחור מסוים.</p>
   <div class="small" id="plTot" style="font-weight:700;margin:0 0 6px"></div>
-  ${P.own.filter(g=>g.L.length).map(g=>`<div class="gh" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1">שיעור ${esc(g.c)}${g.n?' · מוצעים '+g.n:''}</span><label class="small" style="display:flex;align-items:center;gap:6px;font-weight:400">כמה להעביר<input type="number" inputmode="numeric" min="0" max="${g.L.length}" value="${g.n}" data-pn="${esc(g.c)}" style="width:64px;text-align:center"></label></div><div class="tl" data-pc="${esc(g.c)}">${g.L.map((s,i)=>{const h=tHist(T,s.id);return `<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pl="${s.id}" ${i<g.n?'checked':''}><span style="flex:1">${esc(s.name)}</span><span class="small muted">${h.length?'עבר '+h.length+' · אחרון '+esc(hS(h[h.length-1])):'עוד לא עבר'}</span></label>`}).join('')}</div>`).join('')}
+  ${P.own.filter(g=>g.L.length).map(g=>`<div class="gh" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1">שיעור ${esc(g.c)}${g.n?' · מוצעים '+g.n:''}</span><label class="small" style="display:flex;align-items:center;gap:6px;font-weight:400">כמה להעביר<input type="number" inputmode="numeric" min="0" max="${g.L.length}" value="${g.n}" data-pn="${esc(g.c)}" style="width:64px;text-align:center"></label></div><div class="tl" data-pc="${esc(g.c)}">${g.L.map((s,i)=>{const h=tHist(T,s.id);return `<label class="it" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-pl="${s.id}" ${i<g.n?'checked':''}><span style="flex:1">${esc(s.name)}${tAprMk(AP,s)?` <span class="tg ${tAprMk(AP,s)==='לא מאשר'?'bad':'warn'}">${tAprMk(AP,s)}</span>`:''}</span><span class="small muted">${h.length?'עבר '+h.length+' · אחרון '+esc(hS(h[h.length-1])):'עוד לא עבר'}</span></label>`}).join('')}</div>`).join('')}
   <div class="btnrow"><button class="btn pri" id="plOk">העבר את המסומנים</button><button class="btn" data-close>ביטול</button></div>`,'sm');
   const plTot=()=>{const n=m.querySelectorAll('[data-pl]:checked').length;$('#plTot',m).textContent='מסומנים להעברה: '+n;$('#plOk',m).textContent=n?(n===1?'העבר בחור אחד':'העבר '+n+' בחורים'):'העבר את המסומנים'};
   /* a number typed for a class marks that many from the head of its queue; a mark by hand updates the number */
@@ -2234,7 +2234,7 @@ function tStuSel(r,cands){const ST=tStu(),c=(cands||[]).map(id=>ST.find(s=>s.id=
   return `<select data-ch="tAprSel" data-k="${r.k}"><option value="">— בחר בחור —</option>${c.map(s=>`<option value="${s.id}">★ ${esc(s.name)} (${esc(s.cls||'')})</option>`).join('')}${ST.map(s=>`<option value="${s.id}" ${r.sid===s.id?'selected':''}>${esc(s.name)} (${esc(s.cls||'')})</option>`).join('')}</select>`}
 const tAprWho=r=>[r.first,r.last].filter(Boolean).join(' ')+(r.cls?' · שיעור '+r.cls:'');
 CHG.tAprImp=async v=>{const f=v.files&&v.files[0];v.value='';const T=curTrip();if(!f||!T||!canTripW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let rows;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let rows;try{const wb=xlsxRead(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   rows=rows.map(r=>r.map(c=>String(c==null?'':c)));const hi=rows.findIndex(r=>r.filter(c=>/משפחה|חותמת|שחי|נסיע|תלמיד/.test(tcl(c))).length>=2);if(hi<0){toast('לא נמצאה שורת הכותרות של הטופס','err');return}
   const H=rows[hi].map(tcl),col=re=>H.findIndex(h=>re.test(h));
   const ci={ts:col(/חותמת|זמן/),em:col(/מייל|אימייל|דואל/),first:col(/שם התלמיד|שם הבחור|שם פרטי|^שם$/),last:col(/משפחה/),id:col(/זהות/),ok:col(/נסיע|יציאה|השתתפ/),cls:col(/^שיעור|^כיתה/),swim:col(/שחי/),med:col(/רפוא/),sign:col(/חתימ/),notes:col(/הער/)};
@@ -2346,10 +2346,148 @@ function tXlsx(T){const M=tModel(T),A=tApr(T),stx=s=>({out:'לא נמצא',noret
   sh.push({name:'כל הבחורים',rows:[['שם','שיעור','נוכחות','אוטובוס','עבר אוטובוס','אישור הורים','יודע לשחות','אישור רפואי','הערות ההורים','מי מילא'],...M.ST.map(s=>{const i=A.I[s.id]||{R:[]};
     return[s.name,s.cls||'',stx(s),bn(tBus(T,s)),tMoved(T,s)?'כן':'',ap(s),sw(s),(i.R||[]).some(r=>r.med===true)?'כן':(i.R||[]).some(r=>r.med===false)?'יש מגבלה':'',(i.R||[]).map(r=>r.notes).filter(Boolean).join(' | '),(i.R||[]).map(r=>r.sign).filter(Boolean).join(' | ')]})]});
   if(A.has)sh.push({name:'תשובות הטופס',rows:[['חותמת זמן','שם בטופס','משפחה בטופס','שיעור בטופס','הותאם ל','אישור','שחייה','חתימה','הערות'],...A.rows.map(r=>[r.ts||'',r.first||'',r.last||'',r.cls||'',sn2(r)||'לא הותאם',r.ok===true?'מאשר':r.ok===false?'לא מאשר':'',r.swim===true?'יודע':r.swim===false?'לא יודע':'',r.sign||'',r.notes||''])]});
+  {const C=tdGet(T).ctl.filter(r=>r.n||r.r||r.t||r.x);if(C.length)sh.push({name:'טבלת שליטה',rows:[['שם','תפקיד','טלפון','הערה'],...C.map(r=>[r.n||'',r.r||'',r.t||'',r.x||''])]})}
   return xlsxSave(sh,fname('יציאה לבריכה '+hS(T.date)+' '+yLabel(V.year))+'.xlsx')}
 ACT.tOut=async el=>{const T=curTrip();if(!T)return;const f=el.dataset.f;if(f==='print')return tPrint(T);if(f==='xlsx')return tXlsx(T);
   busy(1);try{const pdf=await tPdf(T);await saveOut(fname('יציאה לבריכה '+hS(T.date))+'.pdf',pdf,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
 
+/* ================= pool trips: the papers of an outing, made from its own data =================
+   the notice of the buses (who rides where, the boys who join the other bus marked), the boys with no approval of the parents,
+   the safety briefing with its quiz, and the control table. the fixed wording is kept in the settings of the area (tripcfg.doc) and can be edited;
+   the pool, the timetable and the control table are kept on the outing, and start as they were on the outing before it.
+   every page is A4 and the size of its letters is fitted so that it fills one page */
+const TD_DEF={
+ intro:'אנו יוצאים היום לפעילות גיבוש כיתתית ב{בריכה}.\nאל לנו לשכוח כי בכל רגע נתון אנו מהווים דוגמה לתלמידי ישיבה. גם הנהלת הבריכה בוחנת את התנהגותנו ביום זה, ועלינו ליצור אצלה את הרושם הטוב ביותר, כדי שנוכל ליהנות מהבריכה הזו גם להבא.\nכדי לשמור על כללי הבטיחות עליך לקרוא אותם, לענות על השאלות וליישם אותם בשטח.',
+ pts:['כדי לשמור על הכושר שלך, וכדי למנוע מצב שבו אתה מתעייף בתוך המים, מומלץ על 45 דקות שחייה ו־15 דקות מנוחה.',
+  'במהלך השחייה אין לשחק משחקים שמסכנים אותך ואת חבריך. לדוגמה: אין לרוץ על שפת הבריכה, ואין לקיים משחקי הטבעות או קפיצות ראש לבריכה.',
+  'יש להישמע להוראות המציל ולנהלי הבריכה.',
+  'יש להקפיד על שתיית מים מרובה, כליטר לשעת שחייה.',
+  'תלמיד שלא יישמע להוראות המציל והרבנים ימצא את עצמו מחוץ לפעילות, והמשך השתתפותו בפעילויות מסוג זה ייקבע בדיון של הצוות.',
+  'תלמיד שאינו יודע לשחות יישאר במים שמגיעים עד גובה ברכיו.',
+  'אם אינך חש בטוב, אין להיכנס לבריכה.',
+  'זוגות ברזל: כלל התלמידים יחולקו לזוגות ברזל. על כל בן זוג להיות בקרבת בן זוגו ולוודא במהלך הרחצה שהוא כשיר להמשיך, ושחלילה לא חלה הרעה במצבו או שהוא מאבד את כושר השחייה. תלמיד שמזהה שינוי במצב בן זוגו יסייע לו לצאת מהבריכה וידווח על כך מייד לאנשי הצוות.',
+  'אם במהלך הרחצה אינך חש בטוב, עליך לגשת מייד לרבנים או לקרוא למציל.',
+  'ההליכה מהישיבה לבריכה ובחזרה תהיה כראוי לחייל של הרבי: מסודר היטב בבגדיו, עם נעליים (בלי נעלי בית וקרוקס) ועם המדים.',
+  'לפני כל אכילה בשטח הבריכה יש לשים לב שנטלת ידיים, ושהנך לבוש כראוי: גופייה, טלית קטן ומכנסיים ארוכים.'].join('\n'),
+ qs:['מהו זוג ברזל?','האם אפשר להיפרד מזוג הברזל לכמה דקות?','מה עליי לעשות אם אני מזהה שבן זוגי אינו חש בטוב?','כמה זמן רחצה מותר לכל היותר עד להפסקה של 15 דקות?','אילו משחקים אסור לקיים בבריכה?','על מה עליי להקפיד במהלך הרחצה?'].join('\n'),
+ noapr:'בחור שלא יתקבל אישור בעבורו עד מחר בבוקר לא יוכל לצאת לבריכה!'};
+const TD_SCHED='19:00 ארוחת ערב\n19:20 עלייה לאוטובוסים\n19:30 יציאה בפועל\n20:00 כניסה לבריכה\n22:30 יציאה מהמים\n23:00 יציאה בפועל חזרה לישיבה\n00:30 כיבוי אורות';
+const tdCfg=()=>{const c=(S.tcfg&&S.tcfg.doc)||{};return{intro:c.intro||TD_DEF.intro,pts:c.pts||TD_DEF.pts,qs:c.qs||TD_DEF.qs,noapr:c.noapr||TD_DEF.noapr}};
+const tdLines=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+/* what an outing did not set is taken from the nearest outing before it that did */
+const tdPrev=(T,f)=>{const p=(S.tripAll||[]).filter(t=>t.id!==T.id&&t.date<T.date&&t[f]!=null&&(!Array.isArray(t[f])||t[f].length)).sort((a,b)=>a.date<b.date?1:-1)[0];return p?p[f]:null};
+const tdCrew=b=>(b.st||[]).map(id=>(S.team.find(t=>t.id===id)||{}).name).filter(Boolean).concat(staffN(b));
+/* the first control table: the one in charge, the escorts and the drivers of the buses, and the fixed lines. phones come from the staff list where there is one */
+function tdCtlAuto(T){const R=[],tel=id=>{const m=S.team.find(t=>t.id===id),t=m&&m.tid&&S.teachers.find(x=>x.id===m.tid);return t?teaWa(t)||'':''};
+  const own=S.team.find(t=>t.role==='owner'&&t.name);R.push({n:(own&&own.name)||'ישראל חייבי',r:'אחראי היציאה',t:own?tel(own.id):'',x:''});
+  (T.buses||[]).forEach(b=>{(b.st||[]).forEach(id=>{const m=S.team.find(t=>t.id===id);if(m&&m.name)R.push({n:m.name,r:'מלווה · '+b.name,t:tel(id),x:''})});staffN(b).forEach(n=>R.push({n,r:'מלווה · '+b.name,t:'',x:''}))});
+  (T.buses||[]).forEach(b=>R.push({n:b.driver||'',r:'נהג · '+b.name,t:'',x:''}));
+  R.push({n:'',r:'מנהל המוסד',t:'',x:''},{n:'',r:'חברת ההסעות',t:'',x:''},{n:'',r:'חובש',t:'',x:''},{n:'הלשכה לתיאום טיולים',r:'משרד החינוך',t:'02-6223360',x:''},{n:'חדר מצב',r:'משרד החינוך',t:'02-6222211',x:''},{n:'חדר מצב חירום',r:'משרד החינוך',t:'*9267',x:'חירום בלבד'});return R}
+const tdGet=T=>{const pl=T.place!=null?T.place:tdPrev(T,'place'),sc=T.sched!=null?T.sched:tdPrev(T,'sched'),ct=(T.ctl&&T.ctl.length?T.ctl:null)||tdPrev(T,'ctl');
+  return{place:pl||'',sched:sc||'',ctl:ct?JSON.parse(JSON.stringify(ct)):tdCtlAuto(T),own:{place:T.place!=null,sched:T.sched!=null,ctl:!!(T.ctl&&T.ctl.length)}}};
+/* a line of the timetable: the hour may come first or last */
+const tdTime=l=>{let m=l.match(/^(\d{1,2}[:.]\d{2})\s*[-–—:]?\s*(.+)$/);if(m)return[m[1].replace('.',':'),m[2]];m=l.match(/^(.+?)\s*[-–—:]?\s*(\d{1,2}[:.]\d{2})$/);return m?[m[2].replace('.',':'),m[1]]:['',l]};
+
+const TDCSS=".dz{line-height:1.45;color:#000}.dz .dh{display:flex;justify-content:space-between;font-size:.8em;margin-bottom:.3em}"
+ +".dz h2{font-size:1.75em;line-height:1.2;text-align:center;margin:.1em 0 .25em;font-weight:700}.dz .dsub{text-align:center;font-size:1.05em;margin-bottom:.6em}"
+ +".dz .dsec{font-weight:700;font-size:1.12em;border-bottom:2px solid #000;margin:.7em 0 .3em;padding-bottom:.1em}"
+ +".dz ul,.dz ol{margin:0;padding:0 1.3em 0 0}.dz li{margin:.18em 0}.dz p{margin:.25em 0}"
+ +".dz .dbus{border:3px solid #000;border-radius:.5em;margin:0 0 .7em;overflow:hidden}.dz .dbh{background:#000;color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding:.15em .6em}"
+ +".dz .dbn{font-size:2em;font-weight:700}.dz .dbc{font-size:1.35em;font-weight:700}.dz .dbi{display:flex;flex-wrap:wrap;gap:.1em 1.6em;padding:.3em .7em;font-size:1.05em;border-bottom:1px solid #000}"
+ +".dz .dbb{padding:.35em .7em;font-size:1.05em}.dz .djn{margin:.45em .5em .5em;border:3px dashed #000;border-radius:.4em;background:#ffe98a;padding:.3em .55em .45em}"
+ +".dz .djt{font-size:1.3em;font-weight:700;text-align:center;margin-bottom:.15em}.dz .djc{font-weight:700;font-size:1.05em;margin-top:.25em;border-bottom:1px solid #000}"
+ +".dz .dgr{display:grid;grid-template-columns:repeat(var(--c,3),1fr);gap:0 .8em}.dz .dgr>div{font-weight:700;font-size:1.15em;white-space:nowrap;overflow:hidden;padding:.08em 0;border-bottom:1px dotted #777}"
+ +".dz .dgr>div>i{font-style:normal;font-weight:400;font-size:.75em;display:inline-block;min-width:1.7em}"
+ +".dz .dwarn{border:3px solid #000;background:#000;color:#fff;font-weight:700;text-align:center;font-size:1.25em;padding:.45em .6em;margin-top:.8em;border-radius:.4em}"
+ +".dz .dnm{display:flex;gap:2em;margin:.3em 0 .5em}.dz .dnm>span{flex:1;border-bottom:1px solid #000;padding-bottom:.1em}.dz .dnm>span.s{flex:0 0 28%}"
+ +".dz .dtm{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.05em 2em}.dz .dtm>div{display:flex;gap:.6em;border-bottom:1px dotted #777;padding:.1em 0}.dz .dtm b{min-width:3.2em}"
+ +".dz .dq li{margin:.25em 0 0}.dz .dql{border-bottom:1px solid #000;height:1.25em;margin-bottom:.1em}"
+ +".dz table.dct{width:100%;border-collapse:collapse;table-layout:fixed}.dz table.dct th{background:#000;color:#fff;border:1px solid #000;font-size:.9em;padding:.3em .4em;height:auto}"
+ +".dz table.dct td{border:1px solid #000;padding:.35em .5em;font-weight:400;white-space:normal;height:auto}.dz table.dct td.b{font-weight:700}.dz table.dct td.l{direction:ltr;text-align:right;font-weight:700;white-space:nowrap}"
+ +".dz .dft{font-size:.85em;text-align:center;margin-top:.5em}";
+const tdHead=(l,r)=>`<div class="dh"><span>${esc(l)}</span><span>${esc(r)}</span></div>`;
+const tdGrid=(L,c)=>`<div class="dgr" style="--c:${c}">${L.map((s,i)=>`<div><i>${i+1}.</i>${esc(s.name)}</div>`).join('')}</div>`;
+/* each paper: the largest size of letters it may have, and its page for a given size */
+const TD={
+ bus:T=>{const M=tModel(T),cl=CFG().classes,d=tdGet(T),here=L=>L.filter(s=>tSt(T,s.id)!=='out');
+  return{max:26,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hWF(T.date))}<h2>יציאה לבריכה · שיבוץ לאוטובוסים</h2>${d.place?`<div class="dsub">${esc(d.place)}</div>`:''}
+   ${M.B.map(b=>{const J=here(b.join),cr=tdCrew(b),gone=here(M.ST.filter(s=>b.cls.includes(s.cls)&&tBus(T,s)!==b.id)),G=cl.map(c=>({c,L:J.filter(s=>s.cls===c)})).filter(g=>g.L.length);
+    return `<div class="dbus"><div class="dbh"><span class="dbn">${esc(b.name)}</span><span class="dbc">${esc(busCls(b))}${J.length?' ועוד '+J.length+' מצטרפים':''}</span></div>
+    ${b.driver||cr.length?`<div class="dbi">${b.driver?`<span>נהג: <b>${esc(b.driver)}</b></span>`:''}${cr.length?`<span>מלווים: <b>${esc(cr.join(', '))}</b></span>`:''}</div>`:''}
+    ${J.length?`<div class="djn"><div class="djt">מצטרפים לאוטובוס הזה</div>${G.map(g=>`<div class="djc">משיעור ${esc(g.c)} (${g.L.length})</div>${tdGrid(g.L,J.length>24?3:2)}`).join('')}</div>`:''}
+    ${gone.length?`<div class="dbb">חוץ מ־${gone.length} בחורים ${gone.length===1?'שנוסע':'שנוסעים'} הפעם ב${esc((M.B.find(x=>x.id===tBus(T,gone[0]))||{}).name||'אוטובוס אחר')}, לפי הרשימה.</div>`:''}</div>`}).join('')}
+   <div class="dft">מי שאינו מופיע ברשימת המצטרפים נוסע באוטובוס של השיעור שלו.</div></div>`}},
+ miss:T=>{const A=tApr(T),cl=CFG().classes;if(!A.has)return null;const G=cl.map(c=>({c,L:A.miss.filter(s=>s.cls===c)})).filter(g=>g.L.length);
+  return{max:26,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hF(today()))}<h2>טרם התקבל אישור הורים</h2><div class="dsub">יציאה לבריכה · ${esc(hWF(T.date))}</div>
+   ${A.miss.length?G.map(g=>`<div class="dsec">שיעור ${esc(g.c)} (${g.L.length})</div>${tdGrid(g.L,2)}`).join('')+`<div class="dwarn">${esc(tdCfg().noapr)}</div>`:'<div class="dsub" style="margin-top:2em;font-weight:700">לכל הבחורים שיוצאים התקבל אישור ✓</div>'}</div>`}},
+ brief:T=>{const c=tdCfg(),d=tdGet(T),S2=tdLines(d.sched).map(tdTime),intro=tdLines(c.intro.split('{בריכה}').join(d.place||'בריכה'));
+  return{max:15,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('ב״ה',hF(T.date))}<h2>תדריך ובוחן בטיחות ליציאה לבריכה</h2>
+   <div class="dnm"><span>שם:</span><span class="s">שיעור:</span></div><p><b>תמים יקר!</b></p>${intro.map(p=>`<p>${esc(p)}</p>`).join('')}
+   <div class="dsec">דגשי בטיחות</div><ul>${tdLines(c.pts).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+   ${S2.length?`<div class="dsec">זמנים</div><div class="dtm" style="grid-template-rows:repeat(${Math.ceil(S2.length/2)},auto)">${S2.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`:''}
+   <div class="dsec">שאלות</div><ol class="dq">${tdLines(c.qs).map(q=>`<li>${esc(q)}<div class="dql"></div></li>`).join('')}</ol></div>`}},
+ ctl:T=>{const d=tdGet(T),R=d.ctl.filter(r=>r.n||r.r||r.t||r.x);
+  return{max:20,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hWF(T.date))}<h2>טבלת שליטה · יציאה לבריכה</h2>${d.place?`<div class="dsub">${esc(d.place)}</div>`:''}
+   <table class="dct"><colgroup><col style="width:31%"/><col style="width:27%"/><col style="width:24%"/><col/></colgroup><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>הערה</th></tr></thead><tbody>${R.map(r=>`<tr><td class="b">${esc(r.n||'')}</td><td>${esc(r.r||'')}</td><td class="l"><span dir="ltr" style="unicode-bidi:isolate">${esc(r.t||'')}</span></td><td>${esc(r.x||'')}</td></tr>`).join('')}</tbody></table></div>`}}};
+const TD_N={bus:'מודעת האוטובוסים',miss:'טרם התקבל אישור',brief:'תדריך ובוחן בטיחות',ctl:'טבלת שליטה'};
+/* the height a page would take, measured off the screen with the styles of the print */
+function tdMeasure(html,W){let h=document.getElementById('tdMs');if(!h){h=document.createElement('div');h.id='tdMs';h.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(h);h.attachShadow({mode:'open'})}
+  const sr=h.shadowRoot;sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:${W}px;height:auto!important;overflow:visible!important}</style><div class="pg">${html}</div>`;const r=sr.querySelector('.pg').scrollHeight;sr.innerHTML='';return r}
+async function tdPages(T,kinds,W,H){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
+  const out=[];for(const k of kinds){const b=TD[k](T);if(!b)continue;let fs=b.max,html=b.f(fs);while(fs>7&&tdMeasure(html,W)>H){fs-=.5;html=b.f(fs)}out.push(html)}return out}
+async function tdPrint(T,kinds){const P=await tdPages(T,kinds,703,1012);if(!P.length)return false;let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  const sr=pa.shadowRoot||pa.attachShadow({mode:'open'});sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:703px;height:1012px;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`+P.map(p=>`<div class="pg">${p}</div>`).join('');
+  setTimeout(()=>{try{window.print()}catch(e){toast('ההדפסה אינה זמינה בתצוגה הזו','err')}},80);return true}
+async function tdPdf(T,kinds){const P=await tdPages(T,kinds,734,1063),J=[];for(const p of P)J.push(await rJpeg(`<div xmlns="http://www.w3.org/1999/xhtml" style="width:794px;height:1123px;background:#fff;box-sizing:border-box;padding:30px"><style>${FONT_CSS}${TPCSS}${TDCSS}</style><div class="pg" style="width:734px;height:1063px">${p}</div></div>`,794,1123,2));return J.length?rPdfBytes(J):null}
+ACT.tdOut=async el=>{const T=curTrip();if(!T)return;const k=el.dataset.k,pdf=el.dataset.f==='pdf'||!window.__FB,kinds=k==='all'?Object.keys(TD):[k];
+  if(kinds.length===1&&k==='miss'&&!tApr(T).has){toast('עוד לא הועלו אישורי ההורים ליציאה הזו','err');return}
+  if(!pdf){busy(1);try{await tdPrint(T,kinds)}catch(e){console.error(e);toast('ההכנה להדפסה נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}return}
+  busy(1);try{const b=await tdPdf(T,kinds);if(b)await saveOut(fname((k==='all'?'מסמכים ליציאה לבריכה':TD_N[k]+' · בריכה')+' '+hS(T.date))+'.pdf',b,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
+/* the card of the papers on the summary of the outing */
+function tdCard(T,w){const d=tdGet(T),A=tApr(T),n=tdLines(d.sched).length,cn=d.ctl.filter(r=>r.n||r.t).length,inh=k=>d.own[k]?'':' <span class="muted">(כמו ביציאה הקודמת)</span>';
+  const b=(k,ic,t)=>`<button class="btn" data-act="tdOut" data-k="${k}">${ic} ${t}</button>`;
+  return `<div class="card"><h3>מסמכים ליציאה</h3><div class="small muted">נוצרים לבד מהנתונים של היציאה, כל אחד בדף אחד מוכן להדפסה.</div>
+  <div class="small" style="margin:8px 0;line-height:1.9"><div>הבריכה: ${d.place?'<b>'+esc(d.place)+'</b>'+(tdPrev(T,'place')!=null?inh('place'):''):'<span style="color:var(--wait)">לא הוזנה</span>'}</div><div>לוח זמנים: ${n?'<b>'+n+' שורות</b>'+(tdPrev(T,'sched')!=null?inh('sched'):''):'<span style="color:var(--wait)">לא הוזן</span>'}</div><div>טבלת שליטה: <b>${cn} שורות</b>${d.own.ctl?'':tdPrev(T,'ctl')?' <span class="muted">(כמו ביציאה הקודמת)</span>':' <span class="muted">(מולאה לבד מפרטי האוטובוסים, כדאי לעבור עליה)</span>'}</div></div>
+  <div class="btnrow">${b('bus','🚌','מודעת האוטובוסים')}${b('miss','📋','טרם התקבל אישור'+(A.has?' ('+A.miss.length+')':''))}${b('brief','🏊','תדריך ובוחן בטיחות')}${b('ctl','☎','טבלת שליטה')}<button class="btn" data-act="tdOut" data-k="all" data-f="pdf">📄 כל המסמכים ב-PDF</button></div>
+  ${w?'<div class="btnrow"><button class="btn pri" data-act="tdEdit">✏ הבריכה, הזמנים וטבלת השליטה</button><button class="btn" data-act="tdText">✏ הנוסח הקבוע</button></div>':''}</div>`}
+ACT.tdEdit=()=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T);let R=d.ctl;
+  const m=modal(`<h3>פרטים למסמכים · ${esc(hW(T.date))}</h3>
+  <label class="fld full"><span>הבריכה, כפי שתיכתב במסמכים</span><input id="tdP" value="${esc(d.place)}" placeholder="בריכת וייסגל בעיר רחובות"></label>
+  <label class="fld full"><span>לוח זמנים: שורה לכל דבר, השעה ואחריה מה קורה</span><textarea id="tdS" rows="8" placeholder="${esc(TD_SCHED)}">${esc(d.sched)}</textarea></label>
+  <div class="small" style="font-weight:700;margin:10px 0 4px">טבלת שליטה</div><div class="small muted" style="margin-bottom:6px">שם, תפקיד, טלפון והערה. שורה ריקה לא מודפסת.</div><div id="tdR"></div>
+  <div class="btnrow" style="margin-top:6px"><button class="btn sm" id="tdAdd">＋ שורה</button><button class="btn sm" id="tdAuto">מילוי מחדש מפרטי האוטובוסים</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מקובץ אקסל<input type="file" accept=".xlsx,.xls,.csv" id="tdImp" hidden></label></div>
+  <div class="btnrow"><button class="btn pri" id="tdSv">שמור</button><button class="btn" data-close>ביטול</button></div>`,'wide');
+  const sync=()=>{R=[...m.querySelectorAll('[data-cr]')].map(r=>({n:r.querySelector('[data-cf=n]').value.trim(),r:r.querySelector('[data-cf=r]').value.trim(),t:r.querySelector('[data-cf=t]').value.trim(),x:r.querySelector('[data-cf=x]').value.trim()}))};
+  const draw=()=>{$('#tdR',m).innerHTML=R.map((r,i)=>`<div data-cr="${i}" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:6px 0;border-top:1px dashed var(--line,#dde3ea)"><input data-cf="n" placeholder="שם" value="${esc(r.n||'')}"><input data-cf="r" placeholder="תפקיד" value="${esc(r.r||'')}"><input data-cf="t" placeholder="טלפון" dir="ltr" inputmode="tel" value="${esc(r.t||'')}" style="text-align:right"><div style="display:flex;gap:6px"><input data-cf="x" placeholder="הערה" value="${esc(r.x||'')}" style="flex:1;min-width:0"><button class="btn sm bad" data-crx="${i}" title="הסר שורה" aria-label="הסר שורה">✕</button></div></div>`).join('')};
+  /* a control table that is kept as an Excel file is taken in as it is: the columns are found by their titles (name, role, phone, note). in a file with several sheets, the one of the pool */
+  m.addEventListener('change',async e=>{if(e.target.id!=='tdImp')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
+    let A;try{const wb=xlsxRead(await f.arrayBuffer()),sn=wb.SheetNames.find(n=>/בריכה/.test(n))||wb.SheetNames[0];A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(_){toast('לא ניתן לקרוא את הקובץ','err');return}
+    const hi=A.findIndex(r=>r.some(c=>/^שם/.test(c))&&r.some(c=>/טלפון|נייד/.test(c)));if(hi<0){toast('לא נמצאו בקובץ עמודות "שם" ו"טלפון"','err');return}
+    const H=A[hi],ci=re=>H.findIndex(c=>re.test(c)),cn=ci(/^שם/),cr=ci(/תפקיד/),ct=ci(/טלפון|נייד/),cx=ci(/הער/),g=(r,i)=>i>=0?(r[i]||''):'';
+    const tel=v=>{const d=v.replace(/\D/g,'');return /^5\d{8}$/.test(d)&&!/[*]/.test(v)?'0'+v:v};
+    const N=A.slice(hi+1).map(r=>({n:g(r,cn),r:g(r,cr),t:tel(g(r,ct)),x:g(r,cx)})).filter(r=>r.n||r.t);if(!N.length){toast('לא נמצאו שורות בקובץ','err');return}
+    sync();if(d.own.ctl){const q=await ask('ייבוא טבלת שליטה','להחליף את הטבלה ב־'+N.length+' השורות שבקובץ? מה שהוקלד בטבלה יימחק.',[{t:'לא',v:0},{t:'כן',v:1,c:'pri'}]);if(q.v!==1)return}
+    R=N;draw();toast(N.length+' שורות נלקחו מהקובץ. לוחצים "שמור" כדי לקבע')});
+  draw();m.addEventListener('click',async e=>{const x=e.target.closest('[data-crx]');if(x){sync();R.splice(+x.dataset.crx,1);draw();return}
+    if(e.target.id==='tdAdd'){sync();R.push({n:'',r:'',t:'',x:''});draw();const L=m.querySelectorAll('[data-cr]');L[L.length-1].querySelector('input').focus();return}
+    if(e.target.id==='tdAuto'){const r=await ask('מילוי מחדש','להחליף את הטבלה ברשימה שנבנית מפרטי האוטובוסים? מה שהוקלד בטבלה יימחק.',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){R=tdCtlAuto(T);draw()}return}
+    if(e.target.id==='tdSv'){sync();NEXTLOG='עודכנו פרטי המסמכים ליציאה של '+hS(T.date);if(await W(upd('trips',T.id,{place:$('#tdP',m).value.trim(),sched:tdLines($('#tdS',m).value).join('\n'),ctl:R.filter(r=>r.n||r.r||r.t||r.x)}),'נשמר ✓'))closeEl(m)}})};
+ACT.tdText=()=>{if(!canTripW())return;const c=tdCfg();
+  const m=modal(`<h3>הנוסח הקבוע של המסמכים</h3><p class="small muted">הנוסח הזה משמש בכל היציאות. במקום שכתוב {בריכה} ייכנס שם הבריכה של אותה יציאה.</p>
+  <label class="fld full"><span>תדריך: פתיחה (שורה לכל פסקה)</span><textarea id="tdI" rows="6">${esc(c.intro)}</textarea></label>
+  <label class="fld full"><span>תדריך: דגשי בטיחות (שורה לכל דגש)</span><textarea id="tdPt" rows="12">${esc(c.pts)}</textarea></label>
+  <label class="fld full"><span>בוחן: שאלות (שורה לכל שאלה)</span><textarea id="tdQ" rows="7">${esc(c.qs)}</textarea></label>
+  <label class="fld full"><span>השורה המודגשת בתחתית "טרם התקבל אישור"</span><textarea id="tdN" rows="2">${esc(c.noapr)}</textarea></label>
+  <div class="btnrow"><button class="btn pri" id="txSv">שמור</button><button class="btn" id="txDef">חזרה לנוסח ההתחלתי</button><button class="btn" data-close>ביטול</button></div>`,'wide');
+  $('#txDef',m).onclick=()=>{$('#tdI',m).value=TD_DEF.intro;$('#tdPt',m).value=TD_DEF.pts;$('#tdQ',m).value=TD_DEF.qs;$('#tdN',m).value=TD_DEF.noapr;toast('הנוסח ההתחלתי הוחזר לתיבות. לוחצים "שמור" כדי לקבע')};
+  $('#txSv',m).onclick=async()=>{const v=id=>tdLines($(id,m).value).join('\n'),doc={intro:v('#tdI'),pts:v('#tdPt'),qs:v('#tdQ'),noapr:v('#tdN')};
+    if(await W(put('tripcfg','main',Object.assign({},S.tcfg||{},{doc,id:undefined})),'הנוסח נשמר ✓'))closeEl(m)}};
+
+/* reading an uploaded table. an Excel file is read as it is; a text file (CSV) is decoded here and handed over as text */
+function xlsxRead(buf){const u=new Uint8Array(buf);if((u[0]===0x50&&u[1]===0x4B)||(u[0]===0xD0&&u[1]===0xCF))return XLSX.read(u,{type:'array'});
+  let t;try{if(u[0]===0xFF&&u[1]===0xFE)t=new TextDecoder('utf-16le').decode(u);else if(u[0]===0xFE&&u[1]===0xFF)t=new TextDecoder('utf-16be').decode(u);else t=new TextDecoder('utf-8',{fatal:true}).decode(u)}
+  catch(e){try{t=new TextDecoder('windows-1255').decode(u)}catch(_){return XLSX.read(u,{type:'array'})}}
+  return XLSX.read(t.replace(/^﻿/,''),{type:'string'})}
 /* ================= styled Excel files (own writer: colors, borders, frozen headers, filters, merged cells, formulas) ================= */
 const XS={def:0,txt:1,num:2,dec:3,pct:4,date:5,hdr:6,hdr2:7,title:8,muted:9,sec:10,lbl:11,tot:12,totd:13,totl:14,good:15,bad:16,miss:17,gdec:18,rank:19,note:20,txtc:21,goodd:22,badd:23,totp:24};
 const XSTY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -2720,7 +2858,7 @@ function parseG(v){if(v==null)return null;const s=String(v).trim();if(!s||/^[-�
   if(n<0||n>100){const f=n>100&&n<1000&&Math.floor(n/10)<=100?Math.floor(n/10):null;return{bad:n,fix:f}}return n}
 const isN=x=>typeof x==='number';
 CHG.gImp=async v=>{if(!gAllW()){v.value='';toast('ייבוא ציונים לכל הישיבה פתוח רק למי שיש לו הרשאת ציונים לכל הישיבה','err');return}const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let wb;try{wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let wb;try{wb=xlsxRead(await f.arrayBuffer())}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const cl=CFG().classes,sy=V.year,P=shCfg(),out=[],errs=[];
   for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];let R=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
     (ws['!merges']||[]).forEach(m=>{const val=(R[m.s.r]||[])[m.s.c];for(let r=m.s.r;r<=m.e.r;r++)for(let k=m.s.c;k<=m.e.c;k++){if(!R[r])R[r]=[];if(R[r][k]===''||R[r][k]==null)R[r][k]=val}});
@@ -3255,7 +3393,7 @@ function gpPlan(F){const me=myTid(),all=gAll(),IT=new Map(),P={grp:0,ex:new Set(
   P.bad=ok.filter(x=>x.n&&typeof x.n==='object');P.chg=ok.filter(x=>typeof x.n==='number'&&x.old!=null&&x.old!==x.n);P.add=ok.filter(x=>typeof x.n==='number'&&x.old==null);
   P.clr=ok.filter(x=>x.n==null&&x.old!=null);P.same=ok.filter(x=>typeof x.n==='number'&&x.old===x.n).length;return P}
 CHG.gpImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let wb;try{wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let wb;try{wb=xlsxRead(await f.arrayBuffer())}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const F=gpRead(wb);if(!F.some(x=>x.blocks.length)){toast('זה לא קובץ "אקסל פשוט לפי מורה": לא נמצאה בו שורת כותרת "בחור"','err');return}
   const P=gpPlan(F),nG=n=>n===1?'ציון אחד':n+' ציונים',noq=L=>L.filter(x=>!x.q),row=x=>`<tr><td>${esc(x.s.name)}</td><td class="small">${esc(x.sec)}<br>${esc(x.lbl)}</td><td class="num">${x.old==null?'—':x.old}</td><td class="num"><b>${x.n==null?'—':x.n}</b></td></tr>`;
   const tbl=(L)=>`<div class="tw" style="max-height:38vh;overflow:auto"><table class="t"><thead><tr><th>בחור</th><th>קבוצה ומבחן</th><th>במערכת</th><th>בקובץ</th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>`;
@@ -3487,7 +3625,7 @@ ACT.ttXlsx=()=>{const cl=CFG().classes,seen={},L=[];
   if(rows.length<2){toast('המערכת עדיין ריקה','err');return}
   xlsxSave([{name:'מערכת שעות',rows}],'מערכת שעות - '+today()+'.xlsx')};
 CHG.ttImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudySet())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let R;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'}),sn=wb.SheetNames.find(n=>/מערכת|שעות/.test(n))||wb.SheetNames[0];R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let R;try{const wb=xlsxRead(await f.arrayBuffer()),sn=wb.SheetNames.find(n=>/מערכת|שעות/.test(n))||wb.SheetNames[0];R=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const hi=R.findIndex(r=>r.some(c=>/^ימים$/.test(c))&&r.some(c=>/^עד$/.test(c)));if(hi<0){toast('לא נמצאה שורת הכותרות (ימים, מ־, עד)','err');return}
   const H=R[hi].map(x=>x.replace(/['׳]/g,'')),ci=re=>H.findIndex(h=>re.test(h)),cl=CFG().classes;
   const c={d:ci(/^ימים$/),a:ci(/^מ/),b:ci(/^עד$/),n:ci(/^שם$/),all:ci(/כל השיעורים/),m:ci(/^משגיח$/),g:ci(/מזין ציונים/),dm:ci(/צוות פנימיה/)},cc={},YES=/כן|v|✓|1/i;cl.forEach(k=>cc[k]=H.findIndex(h=>h==='שיעור '+k));
@@ -3749,7 +3887,7 @@ function gTeaMatch(name){const T=S.teachers||[],n=String(name||'').trim();if(!n)
   if(C.length===1)return C[0].id;const C2=C.filter(t=>nmTok(t.name)[0]===tk[0]);return C2.length===1?C2[0].id:''}
 const GKIN={'שיעור':'l','סדר':'s','תפילה':'s','סדר / תפילה':'s','ציונים בלבד':'g','ציונים':'g'},GTIN={'ר"מ':'ram','ר"מ פרטני':'ramp','משפיע':'mashpia','משגיח':'mash','מורה':'t'};
 CHG.grpImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canStudyA())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let wb;try{wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let wb;try{wb=xlsxRead(await f.arrayBuffer())}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const rows=n=>{const ws=wb.Sheets[n];return ws?XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim())):null};
   const sg=wb.SheetNames.find(n=>/קבוצות/.test(n)),sp=wb.SheetNames.find(n=>/שיבוץ/.test(n));
   if(!sg){toast('זה לא קובץ הקבוצות המסודר: חסר בו גיליון "קבוצות"','err');return}
@@ -4966,7 +5104,9 @@ function v7Sub(){if(!db||!MYID)return;
   if(v7Can()){if(!_v7s.all){_v7s.all=1;const L=sn=>sn.docs.map(d=>Object.assign({id:d.id},d.data()));
       db.collection('v07').onSnapshot(sn=>{S.v7=L(sn);dirty();render();v7Absorb();v7Migrate()},e=>{console.warn('v07',e);S.v7err=1;render()});
       db.collection('v07in').onSnapshot(sn=>{S.v7in=L(sn).filter(x=>x.id!=='_cfg');dirty();render();v7Absorb();v7Migrate()},e=>{console.warn('v07in',e);S.v7err=1;render()})}}
-  else if((S.v7cfg.invE||[]).includes(meId())&&!_v7s.me){_v7s.me=1;db.collection('v07in').doc(meId()).onSnapshot(s=>{S.v7me=(s.exists&&s.data())||{};S.v7meX=!!s.exists;dirty();render()},e=>{console.warn('v07 me',e);_v7s.me=0})}}
+  else{/* the document is followed by the name of whoever the system is shown as: when the owner looks at the system as one staff member and then as another, the first one's document must not stay on the screen */
+    const id=(S.v7cfg.invE||[]).includes(meId())?meId():'';if(_v7s.me===id)return;if(typeof _v7s.meU==='function'){try{_v7s.meU()}catch(e){}}_v7s.meU=null;_v7s.me=id;S.v7me=null;S.v7meX=false;if(!id)return;
+    _v7s.meU=db.collection('v07in').doc(id).onSnapshot(s=>{if(_v7s.me!==id)return;S.v7me=(s.exists&&s.data())||{};S.v7meX=!!s.exists;dirty();render()},e=>{console.warn('v07 me',e);if(_v7s.me===id)_v7s.me=null})}}
 /* what a staff member wrote by himself is copied into the records, on the side of whoever may see them. only what is newer than what the record holds */
 let _v7ab=0;
 function v7Absorb(){if(_v7ab||!v7Can()||!S.v7||!S.v7in||yearRO())return;const y=String(activeY()),by={};if(String(v7Y())!==y)return;
@@ -5221,7 +5361,7 @@ ACT.v7Pol=()=>{V.v7pol=!V.v7pol;render()};
 ACT.v7PolX=()=>{const R=v7PolRows();if(!R.length){toast('אין עדיין טקסטים לליטוש','err');return}
   xlsxSave([{name:'טקסטים',rows:[['קוד (לא לשנות)','סוג','טקסט מקורי','טקסט מלוטש'],...R]},{name:'הוראות',rows:[['מה עושים עם הקובץ'],['בגיליון "טקסטים" כל שורה היא טקסט אחד שנכתב על תלמיד, במילים חופשיות.'],['בעמודה "טקסט מלוטש" כותבים את אותו תוכן בניסוח ברור, ענייני ומכבד, בעברית.'],['לא מוסיפים עובדות, לא משמיטים עובדות ולא משנים את המשמעות.'],['לא נוגעים בעמודות "קוד", "סוג" ו"טקסט מקורי", ולא מוחקים או מוסיפים שורות.'],['מחזירים את הקובץ באותו מבנה, כקובץ אקסל.']]}],fname('ועדות 07 - טקסטים לליטוש - '+today())+'.xlsx')};
 CHG.v7PolI=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!v7Can())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let A=null,hi=-1;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});for(const n of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c)));const i=R.findIndex(r=>r.some(c=>/^קוד/.test(c.trim()))&&r.some(c=>/מלוטש/.test(c))&&r.some(c=>/מקורי/.test(c)));if(i>=0){A=R;hi=i;break}}}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let A=null,hi=-1;try{const wb=xlsxRead(await f.arrayBuffer());for(const n of wb.SheetNames){const R=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c)));const i=R.findIndex(r=>r.some(c=>/^קוד/.test(c.trim()))&&r.some(c=>/מלוטש/.test(c))&&r.some(c=>/מקורי/.test(c)));if(i>=0){A=R;hi=i;break}}}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   if(!A){toast('זה לא קובץ ליטוש: חסרות העמודות "קוד", "טקסט מקורי" ו"טקסט מלוטש"','err');return}
   const H=A[hi].map(c=>c.trim()),ci=H.findIndex(c=>/^קוד/.test(c)),cn=H.findIndex(c=>/מלוטש/.test(c)),co=H.findIndex(c=>/מקורי/.test(c)),ch=[],sk={same:0,empty:0,gone:0,chg:[]},seen=new Set();
   A.slice(hi+1).forEach(r=>{const id=String(r[ci]||'').trim();if(!id||seen.has(id))return;seen.add(id);const nw=String(r[cn]||'').replace(/\r/g,'').trim();if(!nw){sk.empty++;return}
@@ -6975,7 +7115,7 @@ ACT.teaEdit=el=>{const x=el.dataset.id?(S.teachers||[]).find(z=>z.id===el.datase
     if(await W(put('teachers',x?x.id:uid(),Object.assign({},x||{},d,{id:undefined})),'נשמר ✓')){closeEl(m);if(x&&ch.includes('roles'))roleMods(x,d)}};
   if(x)$('#tDl',m).onclick=async()=>{const r=await ask('מחיקת מורה','למחוק את '+esc(x.name)+'?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){NEXTLOG='נמחק המורה: '+x.name;if(await W(del('teachers',x.id),'נמחק'))closeEl(m)}}};
 CHG.teaImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f)return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let rows;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let rows;try{const wb=xlsxRead(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const cl=c=>String(c==null?'':c).replace(/[‎‏‪-‮⁦-⁩﻿]/g,'').replace(/\s+/g,' ').trim();
   rows=rows.map(r=>r.map(cl)).filter(r=>r.some(Boolean));const hi=rows.findIndex(r=>r.filter(Boolean).length>=2);if(hi<0){toast('לא נמצאו נתונים','err');return}
   const H=rows[hi].map(h=>norm(h)),D=rows.slice(hi+1),col=re=>H.findIndex(h=>re.test(h));
@@ -7738,7 +7878,7 @@ ACT.tmNew=el=>{if(!canTeamW()||!FBX())return;const A=S.team.filter(t=>!t.link);
 
 /* ---------- usernames and passwords from a file (e.g. the pedagogical system) ---------- */
 CHG.tmImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canTeamW()||!FBX())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let R;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).replace(/[‎‏‪-‮⁦-⁩]/g,'').trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let R;try{const wb=xlsxRead(await f.arrayBuffer());R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).replace(/[‎‏‪-‮⁦-⁩]/g,'').trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   R=R.filter(r=>r.some(Boolean));
   const HU=/שם\s*ה?משתמש|^משתמש$|user|login|קוד\s*כניסה|^כניסה$/i,HP=/סיסמ|pass|pwd/i,HF=/שם\s*פרטי|first/i,HL=/שם\s*משפחה|last|surname|family/i,HN=/^שם(\s*מלא)?$|שם\s*(ה?מורה|איש\s*(ה)?צוות|ה?עובד)|^מורה$|^name$|full\s*name/i,HT=/טלפון|נייד|phone|mobile|סלולרי/i;
   const hi=R.slice(0,10).findIndex(r=>r.some(c=>HU.test(c))&&r.some(c=>HP.test(c)));
@@ -7965,7 +8105,7 @@ const calPd=s=>{s=String(s||'').trim();let m;if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})
   if((m=/^(\d{1,2})[./](\d{1,2})[./](\d{2,4})$/.exec(s))){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
   if(/^\d{5}$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+(+s)*864e5);return d.toISOString().slice(0,10)}return ''};
 CHG.calImp=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!canCoreW())return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
-  let R;try{const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array'});R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
+  let R;try{const wb=xlsxRead(await f.arrayBuffer());R=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false,dateNF:'yyyy-mm-dd'}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   const hi=R.slice(0,8).findIndex(r=>r.includes('תאריך')&&(r.includes('סוג')||r.includes('שם')));if(hi<0){toast('לא מצאתי שורת כותרות עם "תאריך" ו"סוג"','err');return}
   const H=R[hi],c=n=>H.findIndex(x=>x===n),C={d:c('תאריך'),k:c('סוג'),n:c('שם'),tm:c('שעה'),d2:c('עד תאריך'),tm2:c('שעת חזרה'),note:c('הערה')},g=(r,i)=>i>=0?(r[i]||''):'';
   const L=R.slice(hi+1).map(r=>({d:calPd(g(r,C.d)),k:CALIN[g(r,C.k)]||'other',n:g(r,C.n),tm:g(r,C.tm),d2:calPd(g(r,C.d2)),tm2:g(r,C.tm2),note:g(r,C.note)})).filter(x=>x.d&&x.n);
