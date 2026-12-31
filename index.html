@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="30.12 17:11">
+<head><meta name="app-build" content="31.12 08:36">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1449,7 +1449,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 30.12 17:11</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 08:36</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2057,7 +2057,7 @@ ACT.sjEd=el=>{if(!canStudySet())return;const i=el.dataset.i!=null?+el.dataset.i:
 const canTripW=()=>(IS_OWNER||modLv('trip')>=2)&&platW()&&!yearRO();
 let _tripSub=false;
 function tripSub(){if(_tripSub||!db||!(IS_OWNER||modLv('trip')>=1))return;_tripSub=true;
-  sub('trips',a=>{S.tripAll=a;applyYear()});sub('tripcfg',a=>{S.tcfg=a.find(x=>x.id==='main')||null})}
+  sub('trips',a=>{S.tripAll=a;S.tripOk=true;applyYear()});sub('tripcfg',a=>{S.tcfg=a.find(x=>x.id==='main')||null})}
 const TBUS_DEF=[{id:'b1',name:'אוטובוס 1',cls:['א'],seats:0,driver:'',staff:''},{id:'b2',name:'אוטובוס 2',cls:['ב','ג'],seats:0,driver:'',staff:''}];
 function curTrip(){const L=S.trips||[];if(V.trip){const x=L.find(t=>t.id===V.trip);if(x)return x}const t=today();
   return L.filter(x=>x.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0]||L[0]||null}
@@ -6404,11 +6404,11 @@ ACT.dlySet=()=>{if(!dlyW())return;const c=dlyCfg(),tp=dlyTpl(),D0=c.D;let D=c.D,
 
 /* the people who see the pool outings write the morning after each one into the settings, so that teachers (who do not see the outings) get it too.
    Runs whenever the outings or the settings change: adding, moving or deleting an outing in its tab updates the late morning at once */
-const _dlyP={};function dlySync(){if(!studyAdm()||!dlyW()||!S.scfg||!S.tripAll)return;const c=dlyCfg();if(!c.trip)return;
+const _dlyP={},_dlyN={};function dlySync(){if(!studyAdm()||!dlyW()||!S.scfg||!S.tripOk||!(IS_OWNER||modLv('trip')>=1))return;const c=dlyCfg();if(!c.trip)return;
   const t=today(),U={},now=Date.now(),fresh=k=>_dlyP[k]&&now-_dlyP[k]<30000;
   S.tripAll.forEach(T=>{if(!T.date)return;const nd=addDays(T.date,1);if(nd<t||pd(nd).getDay()===6||c.days[nd]||fresh('+'+nd))return;U['dly.days.'+nd]={D:0,why:'אחרי יציאה לבריכה',src:'trip',by:'',at:now}});
   Object.entries(c.days).forEach(([d,x])=>{if(x&&x.src==='trip'&&!x.by&&d>=t&&!fresh('-'+d)&&!S.tripAll.some(T=>T.date===addDays(d,-1)))U['dly.days.'+d]=null});
-  const K=Object.keys(U);if(!K.length)return;K.forEach(k=>_dlyP[(U[k]?'+':'-')+k.slice(9)]=now);upd('studycfg','main',U).catch(e=>console.warn(e))}
+  Object.keys(U).forEach(k=>{if((_dlyN[k]||0)>=3){delete U[k];return}_dlyN[k]=(_dlyN[k]||0)+1});const K=Object.keys(U);if(!K.length)return;K.forEach(k=>_dlyP[(U[k]?'+':'-')+k.slice(9)]=now);upd('studycfg','main',U).catch(e=>console.warn(e))}
 try{if(location.hostname==='t.test')window.__EV=s=>eval(s)}catch(e){}
 
 /* ================= the letter to the parents: layout 2 (December 2026) =================
