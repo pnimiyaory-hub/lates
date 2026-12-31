@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 18:15">
+<head><meta name="app-build" content="31.12 19:00">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1404,8 +1404,8 @@ function rPdfBytes(pages){
   put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
   obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));
   obj(2,()=>put('<</Type/Pages/Kids['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']/Count '+N+'>>'));
-  pages.forEach((p,i)=>{const pid=3+i*3,cid=pid+1,iid=pid+2,cs='q '+A4W+' 0 0 '+A4H+' 0 0 cm /Im0 Do Q';
-    obj(pid,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+A4W+' '+A4H+']/Resources<</XObject<</Im0 '+iid+' 0 R>>>>/Contents '+cid+' 0 R>>'));
+  pages.forEach((p,i)=>{const pid=3+i*3,cid=pid+1,iid=pid+2,PW=p.land?A4H:A4W,PH=p.land?A4W:A4H,cs='q '+PW+' 0 0 '+PH+' 0 0 cm /Im0 Do Q';
+    obj(pid,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</XObject<</Im0 '+iid+' 0 R>>>>/Contents '+cid+' 0 R>>'));
     obj(cid,()=>put('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream'));
     obj(iid,()=>{put('<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.bytes.length+'>>\nstream\n');put(p.bytes);put('\nendstream')})});
   const xref=len;let x='xref\n0 '+total+'\n0000000000 65535 f \n';for(let i=1;i<total;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
@@ -1490,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 18:15</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 19:00</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2541,7 +2541,8 @@ const TDCSS=".dz{line-height:1.45;color:#000}.dz .dh{display:flex;justify-conten
  +".dz .dq li{margin:.25em 0 0}.dz .dql{border-bottom:1px solid #000;height:1.25em;margin-bottom:.1em}"
  +".dz table.dct{width:100%;border-collapse:collapse;table-layout:fixed}.dz table.dct th{background:#000;color:#fff;border:1px solid #000;font-size:.9em;padding:.3em .4em;height:auto}"
  +".dz table.dct td{border:1px solid #000;padding:.35em .5em;font-weight:400;white-space:normal;height:auto}.dz table.dct td.b{font-weight:700}.dz table.dct td.l{direction:ltr;text-align:right;font-weight:700;white-space:nowrap}"
- +".dz .dft{font-size:.85em;text-align:center;margin-top:.5em}";
+ +".dz .dft{font-size:.85em;text-align:center;margin-top:.5em}"
+ +".d2{display:flex;width:100%;height:100%;position:relative}.d2h{flex:1 1 0;min-width:0;overflow:hidden}.d2:after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #999}";
 const tdHead=(l,r)=>`<div class="dh"><span>${esc(l)}</span><span>${esc(r)}</span></div>`;
 const tdGrid=(L,c)=>`<div class="dgr" style="--c:${c}">${L.map((s,i)=>`<div><i>${i+1}.</i>${esc(s.name)}</div>`).join('')}</div>`;
 /* each paper: the largest size of letters it may have, and its page for a given size */
@@ -2558,7 +2559,7 @@ const TD={
   return{max:26,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hF(today()))}<h2>טרם התקבל אישור הורים</h2><div class="dsub">יציאה לבריכה · ${esc(hWF(T.date))}</div>
    ${A.miss.length?G.map(g=>`<div class="dsec">שיעור ${esc(g.c)} (${g.L.length})</div>${tdGrid(g.L,2)}`).join('')+`<div class="dwarn">${esc(tdCfg().noapr)}</div>`:'<div class="dsub" style="margin-top:2em;font-weight:700">לכל הבחורים שיוצאים התקבל אישור ✓</div>'}</div>`}},
  brief:T=>{const c=tdCfg(),d=tdGet(T),S2=tdLines(d.sched).map(tdTime),intro=tdLines(c.intro.split('{בריכה}').join(d.place||'בריכה'));
-  return{max:15,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('ב״ה',hF(T.date))}<h2>תדריך ובוחן בטיחות ליציאה לבריכה</h2>
+  return{max:15,two:1,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('ב״ה',hF(T.date))}<h2>תדריך ובוחן בטיחות ליציאה לבריכה</h2>
    <div class="dnm"><span>שם:</span><span class="s">שיעור:</span></div><p><b>תמים יקר!</b></p>${intro.map(p=>`<p>${esc(p)}</p>`).join('')}
    <div class="dsec">דגשי בטיחות</div><ul>${tdLines(c.pts).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
    ${S2.length?`<div class="dsec">זמנים</div><div class="dtm" style="grid-template-rows:repeat(${Math.ceil(S2.length/2)},auto)">${S2.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join('')}</div>`:''}
@@ -2570,12 +2571,19 @@ const TD_N={bus:'מודעת האוטובוסים',miss:'טרם התקבל איש
 /* the height a page would take, measured off the screen with the styles of the print */
 function tdMeasure(html,W){let h=document.getElementById('tdMs');if(!h){h=document.createElement('div');h.id='tdMs';h.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(h);h.attachShadow({mode:'open'})}
   const sr=h.shadowRoot;sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:${W}px;height:auto!important;overflow:visible!important}</style><div class="pg">${html}</div>`;const pg=sr.querySelector('.pg'),r=pg.scrollWidth>W+1?1e9:pg.scrollHeight;sr.innerHTML='';return r}
-async function tdPages(T,kinds,W,H){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
-  const out=[];for(const k of kinds){const b=TD[k](T);if(!b)continue;let fs=b.max,html=b.f(fs);while(fs>7&&tdMeasure(html,W)>H){fs-=.5;html=b.f(fs)}out.push(html)}return out}
-async function tdPrint(T,kinds){const P=await tdPages(T,kinds,703,1012);if(!P.length)return false;let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  const sr=pa.shadowRoot||pa.attachShadow({mode:'open'});sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:703px;height:1012px;break-after:page;page-break-after:always}.pg:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`+P.map(p=>`<div class="pg">${p}</div>`).join('');
+/* a paper that is printed twice on a sheet (two:1) gets a page that lies on its side, H wide and W high, with the paper in each of its halves.
+   G is the gap between the halves: twice the margin of the sheet, so that each half has the same margin on both its sides after the cut. out.land tells which pages lie on their side */
+async function tdPages(T,kinds,W,H,G){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
+  const out=[];out.land=[];G=G||60;for(const k of kinds){const b=TD[k](T);if(!b)continue;const w=b.two?Math.floor((H-G)/2):W,h=b.two?W:H;let fs=b.max,html=b.f(fs);while(fs>7&&tdMeasure(html,w)>h){fs-=.5;html=b.f(fs)}
+    out.land.push(!!b.two);out.push(b.two?`<div class="d2" style="gap:${G}px"><div class="d2h">${html}</div><div class="d2h">${html}</div></div>`:html)}return out}
+const tdLandOff=()=>{const x=document.getElementById('tdLand');if(x)x.remove()};
+async function tdPrint(T,kinds){const P=await tdPages(T,kinds,703,1012,90);if(!P.length)return false;let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  const sr=pa.shadowRoot||pa.attachShadow({mode:'open'});sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:703px;height:1012px;break-after:page;page-break-after:always}.pg.land{width:1012px;height:703px;margin:0 auto}.pg:last-child{break-after:auto;page-break-after:auto}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`+P.map((p,i)=>`<div class="pg${P.land[i]?' land':''}">${p}</div>`).join('');
+  /* the sheet is turned on its side only for this print: the rule is taken away when the print window closes, and at the next touch of the screen */
+  tdLandOff();if(P.land.every(Boolean)){const st=document.createElement('style');st.id='tdLand';st.textContent='@media print{@page{size:A4 landscape;margin:12mm}}';document.head.appendChild(st);
+    window.addEventListener('afterprint',tdLandOff,{once:true});setTimeout(()=>document.addEventListener('pointerdown',tdLandOff,{once:true,capture:true}),1500)}
   setTimeout(()=>{try{window.print()}catch(e){toast('ההדפסה אינה זמינה בתצוגה הזו','err')}},80);return true}
-async function tdPdf(T,kinds){const P=await tdPages(T,kinds,734,1063),J=[];for(const p of P)J.push(await rJpeg(`<div xmlns="http://www.w3.org/1999/xhtml" style="width:794px;height:1123px;background:#fff;box-sizing:border-box;padding:30px"><style>${FONT_CSS}${TPCSS}${TDCSS}</style><div class="pg" style="width:734px;height:1063px">${p}</div></div>`,794,1123,2));return J.length?rPdfBytes(J):null}
+async function tdPdf(T,kinds){const P=await tdPages(T,kinds,734,1063,60),J=[];for(let i=0;i<P.length;i++){const L=P.land[i],pw=L?1123:794,ph=L?794:1123,j=await rJpeg(`<div xmlns="http://www.w3.org/1999/xhtml" style="width:${pw}px;height:${ph}px;background:#fff;box-sizing:border-box;padding:30px"><style>${FONT_CSS}${TPCSS}${TDCSS}</style><div class="pg" style="width:${pw-60}px;height:${ph-60}px">${P[i]}</div></div>`,pw,ph,2);j.land=L;J.push(j)}return J.length?rPdfBytes(J):null}
 ACT.tdOut=async el=>{const T=curTrip();if(!T)return;const k=el.dataset.k,pdf=el.dataset.f==='pdf'||!window.__FB,kinds=k==='all'?Object.keys(TD):[k];
   if(kinds.length===1&&k==='miss'&&!tApr(T).has){toast('עוד לא הועלו אישורי ההורים ליציאה הזו','err');return}
   if(!pdf){busy(1);try{await tdPrint(T,kinds)}catch(e){console.error(e);toast('ההכנה להדפסה נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}return}
@@ -2585,17 +2593,89 @@ function tdCard(T,w){const d=tdGet(T),A=tApr(T),n=tdLines(d.sched).length,cn=d.c
   const b=(k,ic,t)=>`<button class="btn" data-act="tdOut" data-k="${k}">${ic} ${t}</button>`;
   return `<div class="card"><h3>מסמכים ליציאה</h3><div class="small muted">נוצרים לבד מהנתונים של היציאה, כל אחד בדף אחד מוכן להדפסה.</div>
   <div class="small" style="margin:8px 0;line-height:1.9"><div>שעות היציאה: ${T.tO&&T.tB?'<b>'+esc(T.tO)+'–'+esc(T.tB)+'</b>':'<span style="color:var(--wait)">לא הוזנו</span> <span class="muted">(בכפתור השעון שלמעלה)</span>'}</div><div>הבריכה: ${d.place?'<b>'+esc(d.place)+'</b>'+(tdPrev(T,'place')!=null?inh('place'):''):'<span style="color:var(--wait)">לא הוזנה</span>'}</div><div>לוח זמנים לתדריך: ${n?'<b>'+n+' שורות</b>'+(tdPrev(T,'sched')!=null?inh('sched'):''):'<span style="color:var(--wait)">לא הוזן</span>'}</div><div>טבלת שליטה: <b>${cn} שורות</b>${d.own.ctl?'':tdPrev(T,'ctl')?' <span class="muted">(כמו ביציאה הקודמת)</span>':' <span class="muted">(מולאה לבד מפרטי האוטובוסים, כדאי לעבור עליה)</span>'}</div></div>
-  <div class="btnrow">${b('bus','🚌','מודעת האוטובוסים')}${b('miss','📋','טרם התקבל אישור'+(A.has?' ('+A.miss.length+')':''))}${b('brief','🏊','תדריך ובוחן בטיחות')}${b('ctl','☎','טבלת שליטה')}<button class="btn" data-act="tdOut" data-k="all" data-f="pdf">📄 כל המסמכים ב-PDF</button></div>
+  <div class="btnrow">${b('bus','🚌','מודעת האוטובוסים')}${b('miss','📋','טרם התקבל אישור'+(A.has?' ('+A.miss.length+')':''))}${b('brief','🏊','תדריך ובוחן בטיחות (שניים בדף)')}${b('ctl','☎','טבלת שליטה')}<button class="btn" data-act="tdOut" data-k="all" data-f="pdf">📄 כל המסמכים ב-PDF</button></div>
   ${w?'<div class="btnrow"><button class="btn pri" data-act="tdEdit" data-p="a">✏ הבריכה ולוח הזמנים לתדריך</button><button class="btn" data-act="tdEdit" data-p="c">✏ טבלת שליטה</button><button class="btn" data-act="tdText">✏ הנוסח הקבוע</button></div>':''}</div>`}
-ACT.tdEdit=el=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T),pt=(el&&el.dataset&&el.dataset.p)||'';let R=d.ctl;
-  const m=modal(`<h3>${pt==='c'?'טבלת שליטה':pt==='a'?'הבריכה ולוח הזמנים לתדריך':'פרטים למסמכים'} · ${esc(hW(T.date))}</h3>
+/* ---- the people of the control tables.
+   everyone who was ever written in a control table is kept in one list (tripcfg.ppl), with the role, the phone and the remark he had last.
+   the table of an outing is made by choosing from that list: whoever is chosen is a line of the table, and whoever is not chosen
+   is not in the table but stays in the list for the outings to come. taking a person off an outing never deletes him.
+   a person is known by his phone, and where there is no phone by his name */
+const tpTel=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('972'))d='0'+d.slice(3);return d};
+const tpRow=r=>({n:String((r&&r.n)||'').trim(),r:String((r&&r.r)||'').trim(),t:String((r&&r.t)||'').trim(),x:String((r&&r.x)||'').trim()});
+/* two records of one person: the same phone; when one of them has no phone, the same name. two phones that differ are two people, even under one name */
+const tpSame=(a,b)=>{const ta=tpTel(a.t),tb=tpTel(b.t);if(ta&&tb)return ta===tb;const na=norm(a.n);return !!na&&na===norm(b.n)};
+/* a line that was edited is still the same person as long as his name or his phone stayed */
+const tpKin=(a,b)=>{const ta=tpTel(a.t),na=norm(a.n);return(!!ta&&ta===tpTel(b.t))||(!!na&&na===norm(b.n))};
+/* the list as it is kept. before it was ever kept it is gathered from the tables of all the outings, the later outing having the last word */
+function tpBank(){if(S.tcfg&&Array.isArray(S.tcfg.ppl))return S.tcfg.ppl.map(tpRow).filter(p=>p.n||p.t);
+  const B=[];(S.tripAll||[]).filter(t=>t.ctl&&t.ctl.length).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(t=>t.ctl.forEach(r0=>{const r=tpRow(r0);if(!(r.n||r.t))return;
+    const i=B.findIndex(p=>tpSame(p,r));if(i<0)B.push(r);else B[i]={n:r.n||B[i].n,r:r.r||B[i].r,t:r.t||B[i].t,x:r.x||B[i].x}}));return B}
+const TPPCSS='.cqh{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:12px 0 5px}'
+ +'#tdR{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px;position:relative}'
+ +'.cqr{display:flex;align-items:center;gap:6px;padding:1px 8px;border-top:1px solid var(--line)}.cqr:first-child{border-top:0}'
+ +'.cqr.open{display:block;padding:8px;background:var(--surface2)}.cqr.new{animation:cqf 1.8s}@keyframes cqf{from{background:#fdeccb}to{background:transparent}}'
+ +'.cqm{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;background:none;border:0;padding:8px 0;font:inherit;color:inherit;text-align:right;cursor:pointer}'
+ +'.cqe{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cqe input{min-width:0;width:100%}'
+ +'.cqb{display:flex;flex-wrap:wrap;gap:6px;max-height:36vh;overflow:auto;padding:2px}'
+ +'.cqt{display:flex;flex-direction:column;align-items:flex-start;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 10px;font:inherit;color:inherit;font-size:14px;line-height:1.3;cursor:pointer;max-width:100%;text-align:right}'
+ +'.cqt span{font-size:12px;color:var(--muted)}.cqt.on{background:var(--fg);color:var(--bg);border-color:transparent}.cqt.on span{color:inherit;opacity:.75}'
+ +'.cqb.del .cqt{border:1px dashed var(--bad)}';
+ACT.tdEdit=el=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T),pt=(el&&el.dataset&&el.dataset.p)||'';
+  /* R: the lines of this outing. B: the list of the people, each with a number for this window; a line of a person carries the number of his tile (b).
+     the list itself is changed only when a line leaves the table and when the window is saved */
+  const B0=tpBank(),GONE=[];let R=d.ctl.map(tpRow),B=B0.map((p,i)=>Object.assign({},p,{id:i+1})),seq=B.length,E=-1,DM=false;
+  const m=modal(`<style>${TPPCSS}</style><h3>${pt==='c'?'טבלת שליטה':pt==='a'?'הבריכה ולוח הזמנים לתדריך':'פרטים למסמכים'} · ${esc(hW(T.date))}</h3>
   <div ${pt==='c'?'hidden':''}><label class="fld full"><span>הבריכה, כפי שתיכתב במסמכים</span><input id="tdP" value="${esc(d.place)}" placeholder="בריכת וייסגל בעיר רחובות"></label>
   <label class="fld full"><span>לוח הזמנים שיודפס בתדריך: שורה לכל דבר, השעה ואחריה מה קורה. השורות האפורות הן רק דוגמה</span><textarea id="tdS" rows="8" placeholder="${esc(TD_SCHED)}">${esc(d.sched)}</textarea></label></div>
-  <div ${pt==='a'?'hidden':''}><div class="small" style="font-weight:700;margin:10px 0 4px">טבלת שליטה</div><div class="small muted" style="margin-bottom:6px">שם, תפקיד, טלפון והערה. שורה ריקה לא מודפסת.</div><div id="tdR"></div>
-  <div class="btnrow" style="margin-top:6px"><button class="btn sm" id="tdAdd">＋ שורה</button><button class="btn sm" id="tdAuto">מילוי מחדש מפרטי האוטובוסים</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מקובץ אקסל<input type="file" accept=".xlsx,.xls,.csv" id="tdImp" hidden></label></div></div>
+  <div ${pt==='a'?'hidden':''}><div class="cqh"><b>ביציאה הזו: <span id="tdN"></span></b><span class="small muted">זה מה שמודפס בדף. לחיצה על שורה פותחת אותה לעריכה</span></div><div id="tdR"></div>
+  <div class="btnrow" style="margin-top:6px"><button class="btn sm" id="tdAdd">＋ איש חדש</button></div>
+  <div class="cqh"><b>כל האנשים: <span id="tdBn"></span></b><span class="small muted" id="tdBh"></span></div>
+  <input type="search" id="tdF" placeholder="חיפוש ברשימה…" autocomplete="off" style="display:none;width:100%;margin-bottom:6px">
+  <div id="tdB" class="cqb"></div><div style="margin-top:8px"><button type="button" class="lnk" id="tdDM"></button></div>
+  <div class="btnrow" style="margin-top:10px"><button class="btn sm" id="tdAuto">מילוי מחדש מפרטי האוטובוסים</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מקובץ אקסל<input type="file" accept=".xlsx,.xls,.csv" id="tdImp" hidden></label></div></div>
   <div class="btnrow"><button class="btn pri" id="tdSv">שמור</button><button class="btn" data-close>ביטול</button></div>`,'wide');
-  const sync=()=>{R=[...m.querySelectorAll('[data-cr]')].map(r=>({n:r.querySelector('[data-cf=n]').value.trim(),r:r.querySelector('[data-cf=r]').value.trim(),t:r.querySelector('[data-cf=t]').value.trim(),x:r.querySelector('[data-cf=x]').value.trim()}))};
-  const draw=()=>{$('#tdR',m).innerHTML=R.map((r,i)=>`<div data-cr="${i}" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:6px 0;border-top:1px dashed var(--line,#dde3ea)"><input data-cf="n" placeholder="שם" value="${esc(r.n||'')}"><input data-cf="r" placeholder="תפקיד" value="${esc(r.r||'')}"><input data-cf="t" placeholder="טלפון" dir="ltr" inputmode="tel" value="${esc(r.t||'')}" style="text-align:right"><div style="display:flex;gap:6px"><input data-cf="x" placeholder="הערה" value="${esc(r.x||'')}" style="flex:1;min-width:0"><button class="btn sm bad" data-crx="${i}" title="הסר שורה" aria-label="הסר שורה">✕</button></div></div>`).join('')};
+  const bi=id=>B.findIndex(p=>p.id===id),rowOn=r=>r.n||r.r||r.t||r.x,nm=p=>p.n||p.r||p.t;
+  /* every line of a person is tied to his tile. a line of someone the list has not met gets a new tile, placed after the tile of the line before it.
+     a line that was written over with someone else lets go of its tile, and the one who was there stays in the list */
+  const link=()=>{R.forEach((r,i)=>{let p=r.b!=null?B[bi(r.b)]:null;if(r.b!=null&&!p)delete r.b;
+      if(!(r.n||r.t)){if(p){if(p.nw)B.splice(bi(p.id),1);delete r.b}return}
+      if(p&&!p.nw&&r.ed&&!tpKin(p,r)){delete r.b;p=null}
+      if(p&&p.nw){if(B.some(z=>z!==p&&tpSame(z,r))){B.splice(bi(p.id),1);delete r.b;p=null}else{p.n=r.n;p.r=r.r;p.t=r.t;p.x=r.x}}
+      if(p)return;
+      const q=B.find(z=>tpSame(z,r));
+      if(q){if(R.some(z=>z!==r&&z.b===q.id)){if(r.ed&&!r.dp){r.dp=1;toast(nm(r)+' כבר נמצא בטבלה')}return}
+        r.b=q.id;if(r.ed){if(!r.n)r.n=q.n;if(!r.r)r.r=q.r;if(!r.t)r.t=q.t;if(!r.x)r.x=q.x}return}
+      const np={n:r.n,r:r.r,t:r.t,x:r.x,id:++seq,nw:1};let at=B.length;for(let k=i-1;k>=0;k--){const j=R[k].b!=null?bi(R[k].b):-1;if(j>=0){at=j+1;break}}
+      B.splice(at,0,np);r.b=np.id})};
+  /* what the line says goes to the tile: a line that was edited here as it is, a line that was not only where it says something */
+  const apply=r=>{const p=r.b!=null?B[bi(r.b)]:null;if(!p)return;if(r.ed){p.n=r.n;p.r=r.r;p.t=r.t;p.x=r.x}else{if(r.n)p.n=r.n;if(r.r)p.r=r.r;if(r.t)p.t=r.t;if(r.x)p.x=r.x}};
+  const sync=()=>{const o=m.querySelector('[data-cr].open'),r=R[E];if(o&&r){const g=f=>o.querySelector('[data-cf='+f+']').value.trim(),v={n:g('n'),r:g('r'),t:g('t'),x:g('x')};
+      if(v.n!==r.n||v.r!==r.r||v.t!==r.t||v.x!==r.x){Object.assign(r,v);r.ed=1;delete r.dp}}link()};
+  const drop=i=>{apply(R[i]);R.splice(i,1);if(E===i)E=-1;else if(E>i)E--};
+  /* closing the open line: a line that was left empty goes */
+  const shut=keep=>{const cur=keep||null;R=R.filter(r=>rowOn(r)||r===cur);E=cur?R.indexOf(cur):-1};
+  const add=id=>{const p=B[bi(id)],row={n:p.n,r:p.r,t:p.t,x:p.x,b:id},ph=p.r?R.findIndex(r=>!r.n&&!r.t&&r.b==null&&norm(r.r)===norm(p.r)):-1;
+    if(ph>=0){if(E===ph)E=-1;R[ph]=row;return}
+    const oi=bi(id);let at=-1,last=-1;for(let i=0;i<R.length;i++){const j=R[i].b!=null?bi(R[i].b):-1;if(j<0)continue;if(j>oi){at=i;break}last=i}
+    if(at<0)at=last>=0?last+1:R.length;R.splice(at,0,row);if(E>=at)E++};
+  const drawB=()=>{const F=$('#tdF',m),q=norm(F.value),qd=q.replace(/\D/g,'');F.style.display=B.length>14||q?'':'none';
+    const L=q?B.filter(p=>norm(p.n+' '+p.r).includes(q)||(qd&&tpTel(p.t).includes(qd))):B,on=p=>R.some(r=>r.b===p.id);
+    $('#tdBn',m).textContent=B.length+(B.length?' · מסומנים '+B.filter(on).length:'');
+    $('#tdBh',m).textContent=!B.length?'':DM?'לוחצים על מי שרוצים למחוק. המחיקה נשמרת בלחיצה על "שמור"':'לחיצה מוסיפה לטבלה, לחיצה נוספת מורידה';
+    const dm=$('#tdDM',m);dm.textContent=DM?'סיום מחיקה':'מחיקת אנשים מהרשימה';dm.style.display=B.length?'':'none';
+    const bx=$('#tdB',m);bx.className='cqb'+(DM?' del':'');
+    bx.innerHTML=!B.length?'<div class="muted small">עוד אין אנשים ברשימה. כל מי שנכנס לטבלה נשמר כאן ליציאות הבאות.</div>':!L.length?'<div class="muted small">לא נמצא ברשימה</div>'
+      :L.map(p=>{const o=on(p),v=(o&&R.find(r=>r.b===p.id))||p,dup=!!v.n&&B.some(z=>z!==p&&norm(z.n)===norm(v.n));
+        return `<button type="button" class="cqt${o?' on':''}" data-pp="${p.id}" aria-pressed="${o}"><b>${DM?'🗑 ':o?'✓ ':''}${esc(nm(v))}</b>${v.n&&v.r?`<span>${esc(v.r)}</span>`:''}${(dup||!v.n)&&v.t&&(v.n||v.r)?`<span dir="ltr">${esc(v.t)}</span>`:''}</button>`}).join('')};
+  const draw=()=>{const n=R.filter(rowOn).length;$('#tdN',m).textContent=n===1?'שורה אחת':n+' שורות';const bx=$('#tdR',m);bx.style.maxHeight=E>=0?'none':'';
+    bx.innerHTML=!R.length?'<div class="muted small" style="padding:10px">הטבלה ריקה. מסמנים אנשים ברשימה שלמטה, או מוסיפים איש חדש.</div>':R.map((r,i)=>i===E
+      ?`<div data-cr="${i}" class="cqr open"><div class="cqe"><input data-cf="n" placeholder="שם" value="${esc(r.n)}"><input data-cf="r" placeholder="תפקיד" value="${esc(r.r)}"><input data-cf="t" placeholder="טלפון" dir="ltr" inputmode="tel" value="${esc(r.t)}" style="text-align:right"><input data-cf="x" placeholder="הערה" value="${esc(r.x)}"></div>
+        <div class="btnrow" style="margin-top:6px"><button type="button" class="btn sm pri" data-crk>סיום</button><button type="button" class="btn sm" data-crm="-1" ${i?'':'disabled'} title="העלאה בשורה אחת" aria-label="העלאה בשורה אחת">▲</button><button type="button" class="btn sm" data-crm="1" ${i<R.length-1?'':'disabled'} title="הורדה בשורה אחת" aria-label="הורדה בשורה אחת">▼</button><button type="button" class="btn sm" data-crx="${i}">✕ הורדה מהיציאה</button></div></div>`
+      :`<div data-cr="${i}" class="cqr"><button type="button" class="cqm" data-cre="${i}" title="עריכה">${r.n?`<b>${esc(r.n)}</b>`:'<span class="muted">בלי שם</span>'}${r.r?`<span class="muted">${esc(r.r)}</span>`:''}${r.t?`<span dir="ltr">${esc(r.t)}</span>`:''}${r.x?`<span class="muted small">${esc(r.x)}</span>`:''}</button><button type="button" class="btn sm" data-crx="${i}" title="הורדה מהיציאה הזו" aria-label="הורדה מהיציאה הזו">✕</button></div>`).join('');
+    drawB()};
+  /* the line that was just added is shown inside the frame of the table, without moving the window from the tiles */
+  const show=i=>{const bx=$('#tdR',m),rw=bx.querySelector('[data-cr="'+i+'"]');if(!rw)return;rw.classList.add('new');bx.scrollTop=Math.max(0,rw.offsetTop-bx.clientHeight/2+rw.offsetHeight/2)};
+  m.addEventListener('input',e=>{if(e.target.id==='tdF')drawB()});
   /* a control table that is kept as an Excel file is taken in as it is: the columns are found by their titles (name, role, phone, note). in a file with several sheets, the one of the pool */
   m.addEventListener('change',async e=>{if(e.target.id!=='tdImp')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!window.XLSX){toast('ספריית האקסל לא נטענה, רענן את הדף','err');return}
     let A;try{const wb=xlsxRead(await f.arrayBuffer()),sn=wb.SheetNames.find(n=>/בריכה/.test(n))||wb.SheetNames[0];A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false}).map(r=>r.map(c=>String(c==null?'':c).trim()))}catch(_){toast('לא ניתן לקרוא את הקובץ','err');return}
@@ -2603,12 +2683,33 @@ ACT.tdEdit=el=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T),pt=
     const H=A[hi],ci=re=>H.findIndex(c=>re.test(c)),cn=ci(/^שם/),cr=ci(/תפקיד/),ct=ci(/טלפון|נייד/),cx=ci(/הער/),g=(r,i)=>i>=0?(r[i]||''):'';
     const tel=v=>{const d=v.replace(/\D/g,'');return /^5\d{8}$/.test(d)&&!/[*]/.test(v)?'0'+v:v};
     const N=A.slice(hi+1).map(r=>({n:g(r,cn),r:g(r,cr),t:tel(g(r,ct)),x:g(r,cx)})).filter(r=>r.n||r.t);if(!N.length){toast('לא נמצאו שורות בקובץ','err');return}
-    sync();if(d.own.ctl){const q=await ask('ייבוא טבלת שליטה','להחליף את הטבלה ב־'+N.length+' השורות שבקובץ? מה שהוקלד בטבלה יימחק.',[{t:'לא',v:0},{t:'כן',v:1,c:'pri'}]);if(q.v!==1)return}
-    R=N;draw();toast(N.length+' שורות נלקחו מהקובץ. לוחצים "שמור" כדי לקבע')});
-  draw();m.addEventListener('click',async e=>{const x=e.target.closest('[data-crx]');if(x){sync();R.splice(+x.dataset.crx,1);draw();return}
-    if(e.target.id==='tdAdd'){sync();R.push({n:'',r:'',t:'',x:''});draw();const L=m.querySelectorAll('[data-cr]');L[L.length-1].querySelector('input').focus();return}
-    if(e.target.id==='tdAuto'){const r=await ask('מילוי מחדש','להחליף את הטבלה ברשימה שנבנית מפרטי האוטובוסים? מה שהוקלד בטבלה יימחק.',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){R=tdCtlAuto(T);draw()}return}
-    if(e.target.id==='tdSv'){sync();NEXTLOG='עודכנו פרטי המסמכים ליציאה של '+hS(T.date);const U={};if(pt!=='c'){U.place=$('#tdP',m).value.trim();U.sched=tdLines($('#tdS',m).value).join('\n')}if(pt!=='a')U.ctl=R.filter(r=>r.n||r.r||r.t||r.x);if(await W(upd('trips',T.id,U),'נשמר ✓'))closeEl(m)}})};
+    sync();if(d.own.ctl||R.some(r=>r.ed)){const q=await ask('ייבוא טבלת שליטה','להחליף את הטבלה ב־'+N.length+' השורות שבקובץ? מי שבטבלה עכשיו יישאר ברשימת האנשים שלמטה.',[{t:'לא',v:0},{t:'כן',v:1,c:'pri'}]);if(q.v!==1)return}
+    R.forEach(apply);R=N.map(tpRow);E=-1;link();draw();toast(N.length+' שורות נלקחו מהקובץ. לוחצים "שמור" כדי לקבע')});
+  link();draw();
+  m.addEventListener('click',async e=>{const t=e.target;let x;
+    if((x=t.closest('[data-crx]'))){sync();drop(+x.dataset.crx);draw();return}
+    if((x=t.closest('[data-cre]'))){sync();const r=R[+x.dataset.cre];shut(r);draw();const f=m.querySelector('[data-cr].open input');if(f)f.focus();return}
+    if(t.closest('[data-crk]')){sync();shut();draw();return}
+    if((x=t.closest('[data-crm]'))){sync();const j=E+(+x.dataset.crm);if(E>=0&&j>=0&&j<R.length){const a=R[E];R[E]=R[j];R[j]=a;E=j;draw();const f=m.querySelector('[data-cr].open input');if(f)f.focus()}return}
+    if((x=t.closest('[data-pp]'))){sync();const id=+x.dataset.pp,p=B[bi(id)];if(!p)return;const i=R.findIndex(r=>r.b===id);
+      if(DM){const q=await ask('מחיקה מהרשימה','למחוק את <b>'+esc(nm(i>=0?R[i]:p))+'</b> מרשימת האנשים? הוא לא יוצע עוד ביציאות הבאות.'+(i>=0?' הוא יירד גם מהטבלה של היציאה הזו.':''),[{t:'לא',v:0},{t:'מחיקה',v:1,c:'bad'}]);
+        if(q.v===1&&bi(id)>=0){GONE.push(tpRow(p));if(i>=0)GONE.push(tpRow(R[i]));R=R.filter(r=>r.b!==id);E=-1;B.splice(bi(id),1);draw()}return}
+      if(i>=0){drop(i);draw();return}
+      add(id);draw();show(R.findIndex(r=>r.b===id));return}
+    if(t.id==='tdDM'){DM=!DM;drawB();return}
+    if(t.id==='tdAdd'){sync();shut();R.push({n:'',r:'',t:'',x:''});E=R.length-1;draw();const f=m.querySelector('[data-cr].open input');if(f)f.focus();return}
+    if(t.id==='tdAuto'){const r=await ask('מילוי מחדש','להחליף את הטבלה ברשימה שנבנית מפרטי האוטובוסים? מי שבטבלה עכשיו יישאר ברשימת האנשים שלמטה.',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){sync();R.forEach(apply);R=tdCtlAuto(T).map(tpRow);E=-1;link();draw()}return}
+    if(t.id==='tdSv'){sync();const U={};let P=null;if(pt!=='c'){U.place=$('#tdP',m).value.trim();U.sched=tdLines($('#tdS',m).value).join('\n')}
+      if(pt!=='a'){R.forEach(apply);U.ctl=R.filter(rowOn).map(tpRow);
+        /* the list keeps the order of the table: the tiles of the chosen people change places among themselves */
+        const pos=[],ent=[];R.forEach(r=>{const j=r.b!=null?bi(r.b):-1;if(j>=0&&!ent.includes(B[j])){pos.push(j);ent.push(B[j])}});pos.sort((a,b)=>a-b);pos.forEach((p,k)=>{B[p]=ent[k]});
+        P=B.map(tpRow).filter(p=>p.n||p.t);
+        /* whoever another device added to the list while this window was open stays; when nothing changed the list is not written */
+        const live=S.tcfg&&Array.isArray(S.tcfg.ppl)?S.tcfg.ppl.map(tpRow):null;
+        if(live){live.forEach(p=>{if((p.n||p.t)&&!B0.some(q=>tpSame(q,p))&&!P.some(q=>tpSame(q,p))&&!GONE.some(q=>tpSame(q,p)))P.push(p)});if(JSON.stringify(live)===JSON.stringify(P))P=null}}
+      NEXTLOG='עודכנו פרטי המסמכים ליציאה של '+hS(T.date);LASTCOL='trips';
+      /* the table and the list are saved together. where the list may not be written by this user, the table is saved alone */
+      if(await W(P?FBX().batch([{t:'upd',c:'trips',id:T.id,d:clean(U)},{c:'tripcfg',id:'main',d:{ppl:P},merge:true}]).catch(e=>{if(!tfPermE(e))throw e;return upd('trips',T.id,U)}):upd('trips',T.id,U),'נשמר ✓'))closeEl(m)}})};
 ACT.tdText=()=>{if(!canTripW())return;const c=tdCfg();
   const m=modal(`<h3>הנוסח הקבוע של המסמכים</h3><p class="small muted">הנוסח הזה משמש בכל היציאות. במקום שכתוב {בריכה} ייכנס שם הבריכה של אותה יציאה.</p>
   <label class="fld full"><span>תדריך: פתיחה (שורה לכל פסקה)</span><textarea id="tdI" rows="6">${esc(c.intro)}</textarea></label>
