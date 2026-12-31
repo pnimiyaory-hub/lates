@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 17:07">
+<head><meta name="app-build" content="31.12 18:15">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1490,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 17:07</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 18:15</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -8723,7 +8723,7 @@ ACT.hlp=el=>{const H=HELP[el.dataset.k];if(!H)return;
 document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.hlp');if(!h)return;e.preventDefault();e.stopPropagation();ACT.hlp(h)},true);
 /* ---------- one press, one save: a second press on the same main button is ignored when it comes right after the first (a double tap), or while the save that the first press started is still on its way. A press after a refused save (a missing field) passes, and so does a press while some other save runs in the background ---------- */
 let _priEl=null,_priAt=0,_priB=0,_priSav=false;
-document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.btn.pri');if(!b||!e.isTrusted)return;const now=performance.now(),same=b===_priEl,dt=now-_priAt;
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('.btn.pri');if(!b||!e.isTrusted||b.tagName==='LABEL')return;const now=performance.now(),same=b===_priEl,dt=now-_priAt;
   if(same&&(dt<300||(_priSav&&busyN>_priB&&dt<15000))){e.preventDefault();e.stopImmediatePropagation();if(dt>=300)toast('שומר, רגע…');return}
   _priEl=b;_priAt=now;_priB=busyN;_priSav=false;const ck=()=>{if(_priEl===b&&_priAt===now&&busyN>_priB)_priSav=true};setTimeout(ck,0);setTimeout(ck,120)},true);
 
