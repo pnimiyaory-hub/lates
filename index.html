@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 13:02">
+<head><meta name="app-build" content="31.12 16:19">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -162,7 +162,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     started=true;curEmail=email;gate('');
     /* a demo that was on stays on when this tab reloads (a phone reloads a tab by itself), until it is ended: otherwise what is tried next would be saved for real */
     try{DEMO=sessionStorage.getItem('yDemo')===email}catch(e){}
-    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,live:LIVE,setDemo:b=>setDemo(b),isDemo:()=>DEMO,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
+    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,live:LIVE,lost:LOST,setDemo:b=>setDemo(b),isDemo:()=>DEMO,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
     resolveReady({db:makeDb(),user:makeUser(u,email,role,name,td),dl:{save:saveFile}});
   });
 
@@ -193,7 +193,10 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
      the first picture can come from the copy kept on the device, which may be hours old; whatever the app writes by itself waits for the server's picture.
      the listeners also hear when only that changes (no new data): such a call does not go on to the app, so nothing is drawn again for it */
   const LIVE={},MD={includeMetadataChanges:true};
-  const liveSet=n=>{if(LIVE[n])return;LIVE[n]=true;try{if(window.__FB&&window.__FB.onLive)window.__FB.onLive(n)}catch(e){}};
+  /* LOST[name]: since when the server is silent for a collection that it had already confirmed (the listener says so when the connection drops) */
+  const LOST={},ping=n=>{try{if(window.__FB&&window.__FB.onLive)window.__FB.onLive(n)}catch(e){}};
+  const liveSet=n=>{const was=LOST[n];if(was)delete LOST[n];if(LIVE[n]){if(was)ping(n);return}LIVE[n]=true;ping(n)};
+  const lostSet=n=>{if(LIVE[n]&&!LOST[n]){LOST[n]=Date.now();ping(n)}};
   const fromSrv=s=>!(s&&s.metadata&&s.metadata.fromCache);
   /* demo: a sandbox. every write lands on a local layer over the real data and shows at once, and nothing is sent to the server.
      OV[name]: id -> the local data (null = deleted here). SUBS / DSUB: the listeners of a collection / of one document, with the last real data each one got */
@@ -272,7 +275,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
       orderBy:()=>q,limit:()=>q,where:()=>q,
       doc:id=>docRef(name,id),
       onSnapshot:(cb,eb)=>{const x={cb,last:null};(SUBS[name]=SUBS[name]||[]).push(x);const got=list=>{x.last=list;cb(snapList(dList(name,list)))};let un;
-        const on=(s,mk)=>{const sv=fromSrv(s);if(x.seen&&s.docChanges&&!s.docChanges().length){if(sv)liveSet(name);return}x.seen=1;got(mk());if(sv)liveSet(name)};
+        const on=(s,mk)=>{const sv=fromSrv(s);if(x.seen&&s.docChanges&&!s.docChanges().length){if(sv)liveSet(name);else lostSet(name);return}x.seen=1;got(mk());if(sv)liveSet(name);else lostSet(name)};
         if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;
           un=Fs.onSnapshot(qq,MD,s=>on(s,()=>flatten(name,s.docs)),e=>{if(eb)eb(e)})}
         else un=Fs.onSnapshot(Fs.collection(fs,name),MD,s=>on(s,()=>s.docs.map(d=>[d.id,d.data()])),e=>{if(eb)eb(e)});
@@ -470,7 +473,7 @@ td.gc.gbk{position:relative}
 .lob.g{background:#e8f5ee;border-color:#2e7d5b;color:#1d5c41}.lob.o{background:var(--wait-soft);border-color:var(--wait);color:#7a4d00}.lob.r{background:var(--bad-soft);border-color:var(--bad);color:#8e2a1f}.lob.p{background:#efe8fa;border-color:#7b4bb7;color:#5b3a8e}.lob.s{background:#eceff1;border-color:#455a64;color:#37474f}
 .tiles .tile.apy .tbb.a.on{background:#7b4bb7;border-color:#7b4bb7}.tiles .tile.apy .ts{color:#5b3a8e}.tiles .tile.apy .tx.y{border-color:#7b4bb7;color:#5b3a8e}
 #asBar.dm{background:#fff3d6;border-top:2px solid #e08a00;color:#4a2f00}body.dmmode .top{box-shadow:inset 0 4px 0 #e08a00}.asd{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:right;padding:9px 12px;margin:0 0 10px;border:1px solid #e08a00;border-radius:10px;background:#fffaf0;font:inherit;color:inherit;cursor:pointer}
-.dtag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:0;background:var(--wait-soft);color:var(--wait);font:inherit;font-size:12px;font-weight:600}.dtag.t{background:var(--surface2);color:var(--fg);cursor:pointer}
+.dtag{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;border:0;background:var(--wait-soft);color:var(--wait);font:inherit;font-size:12px;font-weight:600}.dtag.t{background:var(--surface2);color:var(--fg);cursor:pointer}.dtag.ns1{background:#fff1b8;color:#5f4a00;font-weight:700}.dtag.cx{background:#e9ecf6;color:#33415f}.dmr.dns1{border-color:#d9a900;background:#fffbe6}.nsc{flex-wrap:nowrap;gap:4px}.nsc .chip{padding:5px 9px;min-width:34px}
 .dbk{margin:8px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:12px}.dpr{display:flex;gap:6px;align-items:center;margin-top:6px}
 .dpb{flex:1;text-align:start;border:2px solid var(--wait);background:var(--wait-soft);border-radius:10px;padding:9px 12px;font:inherit;color:var(--fg);cursor:pointer;min-height:44px}
 .dpr.blink .dpb{animation:dblink 1s steps(2,start) infinite}@keyframes dblink{50%{background:var(--bad);color:#fff;border-color:var(--bad)}}
@@ -646,7 +649,7 @@ a.tel{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}a
 .kns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.kn{display:flex;flex-direction:column;align-items:center;min-width:86px;flex:1;padding:8px 6px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font:inherit;color:inherit;cursor:pointer}.kn b{font-size:20px}.kn span{font-size:12px;color:var(--muted);text-align:center}.kn.warn{border-color:#f0c36d;background:#fffaf0}.kn.bad{border-color:#f0b4ad;background:#fdf1ef}
 .trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.trow .tn{flex:1;min-width:140px;font-weight:600}.trow .tst{font-size:12px;color:var(--muted);min-width:52px;text-align:center}.trow.out{background:#2b2f36;color:#fff;border-color:#2b2f36}.trow.out .tst,.trow.out .muted{color:#d0d6de}.trow.nr .tst{color:#fff;background:#2b2f36;border-radius:8px;padding:2px 6px}
 .tg{font-size:11.5px;border:1px solid var(--line);border-radius:8px;padding:1px 6px;white-space:nowrap}.tg.warn{border-color:#f0c36d;background:#fff6e5;color:#7a4b00}.tg.bad{border-color:#f0b4ad;background:#fdecea;color:#b3261e}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fb{padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700;text-align:right;cursor:pointer;color:inherit;min-height:52px}.fb.on{background:#dcf2e7;border-color:#238a5e;color:#1d5f40}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fb{padding:12px 10px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font:inherit;font-weight:700;text-align:right;cursor:pointer;color:inherit;min-height:52px}.fb.on{background:#dcf2e7;border-color:#238a5e;color:#1d5f40}.fb.no{border-color:var(--bad);color:var(--bad);background:var(--bad-soft)}.tdn{display:inline-block;background:#e9ecf6;color:#33415f;border-radius:8px;padding:0 6px;font-size:12px;font-weight:600}
 
 .gw{max-height:70vh;overflow:auto}.gtab th,.gtab td{padding:4px 6px}.gtab .gn{position:sticky;right:0;background:var(--surface);z-index:1;white-space:nowrap;font-weight:600}.gtab thead th{position:sticky;top:0;background:var(--surface2);z-index:2}.gtab thead th.gn{z-index:3}
 .gth{display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:transparent;font:inherit;font-weight:700;cursor:pointer;color:inherit;min-width:74px;max-width:120px;white-space:normal;line-height:1.2}.gth small{font-weight:400;font-size:11px}.gmv{display:flex;justify-content:center;gap:4px}.gmv .x{border:0;background:transparent;cursor:pointer;font-size:16px;color:var(--muted)}
@@ -1436,7 +1439,7 @@ ACT.rpt=async el=>{const k=el.dataset.k,f=el.dataset.f,r=REPORTS[k];if(!r)return
   busy(1);try{const pdf=await rPdf(m);await saveOut(fn+'.pdf',pdf,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
 
 /* ================= areas (modules), shared base data, per-area permissions ================= */
-const MODS=[{k:'study',t:'לימודים והערכה',ic:'📚',sub:'נוכחות, מבחנים, ציונים וגיליונות הערכה'},{k:'late',t:'מעקב איחורים',ic:'🕒',sub:''},{k:'trip',t:'יציאה לבריכה',ic:'🏊',sub:'נוכחות, אוטובוסים ואישורי הורים'},{k:'moe',t:'משרד החינוך',ic:'🏛',sub:'ועדות 07'},{k:'dorm',t:'פנימיה',ic:'🛏',sub:'נוכחות של צוות הפנימיה'},{k:'core',t:'נתוני בסיס',ic:'📋',sub:'בחורים, הורים, שיעורים וחזרות · משותף לכל המערכת'},{k:'admin',t:'ניהול',ic:'⚙️',sub:'משתמשים, הרשאות וגיבוי'}];
+const MODS=[{k:'study',t:'לימודים והערכה',ic:'📚',sub:'נוכחות, מבחנים, ציונים וגיליונות הערכה'},{k:'late',t:'מעקב איחורים',ic:'🕒',sub:''},{k:'trip',t:'יציאה לבריכה',ic:'🏊',sub:'מי יוצא, אוטובוסים ואישורי הורים'},{k:'moe',t:'משרד החינוך',ic:'🏛',sub:'ועדות 07'},{k:'dorm',t:'פנימיה',ic:'🛏',sub:'נוכחות של צוות הפנימיה, גם ביציאה לבריכה'},{k:'core',t:'נתוני בסיס',ic:'📋',sub:'בחורים, הורים, שיעורים וחזרות · משותף לכל המערכת'},{k:'admin',t:'ניהול',ic:'⚙️',sub:'משתמשים, הרשאות וגיבוי'}];
 const LEG={manager:3,staff:2,signer:2,viewer:1};
 function tMods(t){const L=LEG[t&&t.role]||1,m=(t&&t.mods)||{};return{late:m.late!=null?+m.late:L,core:m.core!=null?+m.core:Math.min(L,2),study:m.study!=null?+m.study:1,trip:m.trip!=null?+m.trip:0,dorm:m.dorm!=null?+m.dorm:0,gr:m.gr?1:0}}
 function modLv(k){if(IS_OWNER)return 3;const t=myTeam();if(!t)return window.__FB?0:1;return tMods(t)[k]||0}
@@ -1450,7 +1453,7 @@ function modTabs(k){
   if(k==='study')return studyTabs();
   if(k==='dorm')return[['dnow','נוכחות'],...(typeof dormLv==='function'&&dormLv()>=2?[['dset','הגדרות']]:[])];
   if(k==='moe')return v7Can()?[['v07','ועדות 07']]:[['v07me','הבחורים שלי']];
-  if(k==='trip')return[['tsum','יציאה'],['tatt','נוכחות ואוטובוסים'],['tapr','אישורי הורים'],['tfld','ספירה בשטח']];
+  if(k==='trip')return[['tsum','יציאה'],['tatt','מי יוצא ואוטובוסים'],['tapr','אישורי הורים']];
   if(k==='core')return[['cstu','בחורים והורים'],['ctea','מורים ומשגיחים'],['ccls','שיעורים'],['cret','חזרות'],['ccal','לוח שנה']];
   return[...(canTeamW()?[['users','משתמשים והרשאות']]:[]),...(IS_OWNER||(typeof isAdmU==='function'&&isAdmU())?[['conn','חיבורים']]:[]),...(canLogV()?[['alog','יומן פעולות']]:[]),...(canAdmin()?[['bak','גיבוי']]:[])]}
 const TABMOD={v07:'moe',v07me:'moe',ccal:'core',dash:'study',my:'study',home:'late',care:'late',stu:'late',rep:'late',set:'late',entry:'late',exams:'study',grades:'study',sheets:'study',subj:'study',tt:'study',grp:'study',pdir:'study',tsum:'trip',tatt:'trip',tapr:'trip',tfld:'trip',dnow:'dorm',dset:'dorm',cstu:'core',ctea:'core',ccls:'core',cret:'core',users:'admin',bak:'admin',sset:'study',alog:'admin',conn:'admin'};
@@ -1461,7 +1464,7 @@ function doRender(){
   if(typeof v7Sub==='function')v7Sub();
   /* the link of the self entry (#v07): straight to that screen, once the data is here */
   if(!V.v7hc){V.v7hc=Date.now();try{V.v7go=/^#v07/.test(location.hash)}catch(e){}}if(V.v7go&&Date.now()-V.v7hc>40000)V.v7go=0;if(V.v7go&&typeof v7Can==='function'&&(v7Can()||v7MeOpen())){V.v7go=0;V.mod='moe';V.tab=v7Can()?'v07':'v07me';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null,fv=fid&&a.matches&&a.matches('.gi')?a.value:null;
-  calcRole();migMods();ensureOwner();binPurge();contactPurge();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();if(typeof hlSync==='function')hlSync();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
+  calcRole();migMods();ensureOwner();binPurge();contactPurge();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();if(typeof tripAutoSync==='function')tripAutoSync();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();if(typeof hlSync==='function')hlSync();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
@@ -1487,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 13:02</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 16:19</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2206,18 +2209,36 @@ ACT.tGo=el=>{V.tab=el.dataset.v;render();window.scrollTo(0,0)};
 const tNames=L=>L.map(s=>esc(s.name)+(s.cls?' <span class="muted">('+esc(s.cls)+')</span>':'')).join(' · ');
 
 /* --- summary --- */
+/* ================= the attendance of a pool outing is taken in one place: the lists of the dormitory area =================
+   the count screen that used to be in the pool area is gone. the pool area is the organiser's: who goes, the buses, the parents' approvals.
+   on the page of the outing: where the count stands, and the way to the lists */
+function tCntCard(T){const doc=typeof dormDoc==='function'?dormDoc('pool_'+T.id):null,t=today();
+  if(T.date>t)return `<div class="card" style="padding:10px 12px"><div class="small"><b>נוכחות ביציאה:</b> ביום היציאה מסמנים אותה באזור הפנימייה, ברשימות של היציאה: עלייה לאוטובוס, בבריכה וחזרה.</div></div>`;
+  if(!doc||doc.gone||!(doc.B||[]).length)return '';const ids=new Set(S.students.filter(s=>s.active!==false).map(s=>s.id)),M=doc.m||{};
+  const line=(k,tx,L)=>{const A=(L||[]).filter(i=>ids.has(i)),m=M[k]||{},v=A.filter(i=>m[i]&&m[i].s==='v').length,x=A.filter(i=>m[i]&&m[i].s==='x').length;
+    return `<div class="drow"><span>${esc(tx)}</span><span class="dm">${v||x?`<b>${v}</b> מתוך ${A.length}${x?' · <span style="color:var(--bad)">חסרים '+x+'</span>':''}`:'עוד לא סומן · '+A.length+' בחורים'}</span></div>`};
+  const rows=[...doc.B.map(b=>line('go_'+b.k,'עלייה · '+b.n,b.s)),line('pool','בבריכה · כל הישיבה',doc.all),...doc.B.map(b=>line('back_'+b.k,'חזרה · '+b.n,b.r))].join('');
+  const can=typeof dormSeen==='function'&&dormSeen(Object.assign({},doc,{id:'pool_'+T.id}));
+  return `<div class="card"><h3>נוכחות ביציאה</h3><div class="small muted" style="margin-bottom:4px;line-height:1.5">את הנוכחות מסמנים במקום אחד: באזור הפנימייה, ברשימות של היציאה. כאן רואים איפה הספירה עומדת.</div>${rows}${can?`<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn pri" data-act="tToDorm">לרשימות הנוכחות ←</button></div>`:''}</div>`}
+ACT.tToDorm=()=>{const T=curTrip();if(!T)return;V.mod='dorm';V.tab='dnow';V.dD=T.date===dDay0()?'':T.date;V.dS='pool_'+T.id;V.dv='';V.dq='';render();window.scrollTo(0,0)};
+/* marks of the count screen that used to be in the pool area (trips.field) move, once, to the lists of the dormitory area */
+const _tfMg={};
+function tfMig(T){const F=T.field||{},d={},U={};let n=0;Object.keys(F).forEach(k=>{const o=F[k]||{},cur=tfM(T,k);Object.keys(o).forEach(sid=>{if(!o[sid])return;U['field.'+k+'.'+sid]=null;if(cur[sid]&&cur[sid].s)return;(d[tfDK(k)]=d[tfDK(k)]||{})[sid]={s:'v',by:'',at:typeof o[sid]==='number'&&o[sid]>1e12?o[sid]:Date.now()};n++})});
+  if(!Object.keys(U).length||_tfMg[T.id])return;if(!autoN('fm'+T.id,12))return;_tfMg[T.id]=1;
+  const p=n?FBX().batch([{c:'dorm',id:'pool_'+T.id,d:{d:T.date,src:'pool',name:'יציאה לבריכה',m:d},merge:true}]):Promise.resolve();
+  p.then(()=>upd('trips',T.id,U)).catch(e=>console.warn('count move',e)).then(()=>{delete _tfMg[T.id]})}
 function vTripSum(){const T=curTrip(),w=canTripW();if(T&&w&&typeof dormPoolSync==='function')setTimeout(()=>dormPoolSync(T),0);
   if(!T)return `${tBar(null)}<div class="empty">עדיין אין יציאות לבריכה בשנת ${esc(yLabel(V.year))}.${w?'<br><button class="btn pri big" data-act="tripNew" style="margin-top:12px">＋ פתיחת יציאה לבריכה</button>':''}</div>`;
   const M=tModel(T),A=tApr(T),dd=Math.round((pd(T.date)-pd(today()))/864e5),AL=tripAlerts(T),out=M.ST.filter(s=>tSt(T,s.id)==='out'),nr=M.ST.filter(s=>tSt(T,s.id)==='noret'),mv=M.ST.filter(s=>tMoved(T,s));
   const k=(n,key,lab,cls)=>`<button class="kn ${cls||''}" data-act="tNames" data-k="${key}"><b>${n}</b><span>${lab}</span></button>`;
-  return `${tBar(T)}<div class="card"><h3>יציאה לבריכה · ${esc(hWF(T.date))}</h3><div class="small muted">${esc(gFmt(T.date))}${dd>0?' · בעוד '+dd+' ימים':dd===0?' · היום':''}</div>
+  return `${tBar(T)}${dd===0?tCntCard(T):''}<div class="card"><h3>יציאה לבריכה · ${esc(hWF(T.date))}</h3><div class="small muted">${esc(gFmt(T.date))}${dd>0?' · בעוד '+dd+' ימים':dd===0?' · היום':''}</div>
   ${AL.length?`<div class="tl" style="margin:10px 0">${AL.map(a=>`<div class="it al ${a.lv}"><span class="ai">${a.lv==='warn'?'⚠':'ℹ'}</span><span style="flex:1">${esc(a.text)}</span><button class="btn sm" data-act="tGo" data-v="${a.go}">לטיפול</button></div>`).join('')}</div>`:''}
   <div class="tw" style="margin-top:10px"><table><thead><tr><th>דף</th><th class="n">רשומים</th><th class="n">צריכים<br/>להיות</th><th class="n">בחזור</th></tr></thead><tbody>
   ${M.B.map(b=>`<tr class="${b.over?'bk':''}"><td><b>${esc(b.name)}</b><br><span class="small muted">${esc(busCls(b))}${b.join.length?' ועוד '+b.join.length:''}</span>${b.seats?`<br><span class="small ${b.over?'':'muted'}">${b.load} מתוך ${b.seats} מקומות כולל צוות${b.over?' · מלא מדי':''}</span>`:''}</td><td class="n">${b.reg}</td><td class="n"><b>${b.go}</b></td><td class="n"><b>${b.ret}</b></td></tr>`).join('')}
   ${M.pool.map(p=>`<tr><td>בריכה<br><span class="small muted">שיעור ${esc(p.c)}</span></td><td class="n">${p.reg}</td><td class="n"><b>${p.need}</b></td><td></td></tr>`).join('')}</tbody></table></div>
   <div class="kns">${A.has?k(A.got+'/'+A.act.length,'got','התקבלו אישורים')+k(A.miss.length,'miss','בלי אישור',A.miss.length?'warn':'')+k(A.no.length,'no','לא מאשרים',A.no.length?'bad':'')+k(A.noSwim.length,'noSwim','לא יודעים לשחות'):`<div class="small muted" style="padding:6px 0">עדיין לא הועלה קובץ אישורי ההורים. <button class="btn sm" data-act="tGo" data-v="tapr">להעלאה</button></div>`}</div>
   <div class="small" style="margin-top:8px;line-height:1.9">${out.length?`<div><b>לא נמצאים (${out.length}):</b> ${tNames(out)}</div>`:''}${nr.length?`<div><b>לא חוזרים (${nr.length}):</b> ${tNames(nr)}</div>`:''}${mv.length?`<div><b>עוברים אוטובוס (${mv.length}):</b> ${tNames(mv)}</div>`:''}${!out.length&&!nr.length&&!mv.length?'<span class="muted">כולם נמצאים, ואף אחד לא עובר אוטובוס.</span>':''}</div>
-  <div class="btnrow">${window.__FB?'<button class="btn pri" data-act="tOut" data-f="print">🖨 הדפסת כל הדפים</button>':''}<button class="btn" data-act="tOut" data-f="pdf">📄 PDF</button><button class="btn" data-act="tOut" data-f="xlsx">📊 אקסל</button>${w?'<button class="btn" data-act="tBuses">🚌 פרטי האוטובוסים</button><button class="btn bad" data-act="tDel">מחיקת היציאה</button>':''}</div></div>${tdCard(T,w)}`}
+  <div class="btnrow">${window.__FB?'<button class="btn pri" data-act="tOut" data-f="print">🖨 הדפסת כל הדפים</button>':''}<button class="btn" data-act="tOut" data-f="pdf">📄 PDF</button><button class="btn" data-act="tOut" data-f="xlsx">📊 אקסל</button>${w?'<button class="btn" data-act="tBuses">🚌 פרטי האוטובוסים</button><button class="btn bad" data-act="tDel">מחיקת היציאה</button>':''}</div></div>${dd===0?'':tCntCard(T)}${tdCard(T,w)}`}
 ACT.tNames=el=>{const T=curTrip();if(!T)return;const A=tApr(T),key=el.dataset.k;
   const L=key==='got'?A.act.filter(s=>A.I[s.id].n):A[key]||[],t={got:'התקבל אישור',miss:'בלי אישור הורים',no:'ההורים לא מאשרים',noSwim:'לא יודעים לשחות'}[key];
   const cl=CFG().classes;modal(`<h3>${esc(t)} (${L.length})</h3>${cl.map(c=>{const X=L.filter(s=>s.cls===c);return X.length?`<div class="gh">שיעור ${esc(c)} (${X.length})</div><div class="small" style="line-height:1.9">${X.map(s=>esc(s.name)).join(' · ')}</div>`:''}).join('')||'<div class="empty">אין</div>'}<div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm')};
@@ -2247,8 +2268,9 @@ ACT.tBuses=()=>{const T=curTrip();if(!T||!canTripW())return;let B=JSON.parse(JSO
     if(e.target.id==='bAdd'){sync();B.push({id:'b'+Date.now().toString(36),name:'אוטובוס '+(B.length+1),cls:[],seats:0,driver:'',staff:''});draw();return}
     if(e.target.id==='bSv'){sync();if(B.some(b=>!b.name)){toast('לכל אוטובוס צריך שם','err');return}
       const dup=cl.filter(c=>B.filter(b=>b.cls.includes(c)).length>1);if(dup.length){toast('שיעור '+dup.join(', ')+' מופיע ביותר מאוטובוס אחד','err');return}
-      const mv=Object.assign({},T.mv||{});Object.keys(mv).forEach(k=>{if(!B.some(b=>b.id===mv[k]))mv[k]=null});
-      NEXTLOG='עודכנו פרטי האוטובוסים ליציאה של '+hS(T.date);if(await W(upd('trips',T.id,{buses:B,mv}),'נשמר ✓'))closeEl(m)}})};
+      /* only a move to a bus that no longer exists is cleared, and it is looked up in the outing as it is now: a move someone made while this window was open stays */
+      const T2=(S.trips||[]).find(z=>z.id===T.id)||T,U={buses:B};Object.keys(T2.mv||{}).forEach(k=>{if(T2.mv[k]&&!B.some(b=>b.id===T2.mv[k]))U['mv.'+k]=null});
+      NEXTLOG='עודכנו פרטי האוטובוסים ליציאה של '+hS(T.date);if(await W(upd('trips',T.id,U),'נשמר ✓'))closeEl(m)}})};
 ACT.tDel=async()=>{const T=curTrip();if(!T||!canTripW())return;const r=await ask('מחיקת יציאה','למחוק את היציאה של <b>'+esc(hWF(T.date))+'</b>, כולל הנוכחות, השיבוץ ואישורי ההורים שהועלו? אי אפשר לבטל את זה.',[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
   if(r.v!==1)return;NEXTLOG='נמחקה היציאה לבריכה של '+hS(T.date);if(await W(del('trips',T.id),'נמחק')){if(typeof dormPoolGone==='function')dormPoolGone(T.id);V.trip='';render()}};
 
@@ -2349,6 +2371,8 @@ CHG.tAprImp=async v=>{const f=v.files&&v.files[0];v.value='';const T=curTrip();i
     items.forEach(x=>{const sel=m.querySelector(`[data-pi="${x.k}"]`);if(sel&&sel.value){x.sid=sel.value;x.how='manual';const rm=m.querySelector(`[data-rem="${x.k}"]`);if(rm&&rm.checked){aka[tcl(x.first)+'|'+tcl(x.last)]=x.sid;akaCh=true}}
       const o={};['ts','em','first','last','cls','ok','swim','med','sign','notes','sid','how'].forEach(q=>{if(x[q]!=null&&x[q]!=='')o[q]=x[q]});map[x.k]=o});
     busy(1);try{if(akaCh)await tcfgPut({aka});NEXTLOG='הועלו אישורי הורים ליציאה של '+hS(T.date)+': '+items.length+' תשובות'+(added.length&&Object.keys(old).length?', '+added.length+' חדשות':'');
+      /* a match that someone made by hand while this window was open is kept */
+      {const live=((S.trips||[]).find(z=>z.id===T.id)||T).apr||{};Object.keys(map).forEach(k=>{const Lv=live[k];if(Lv&&Lv.how==='manual'&&Lv.sid&&map[k]&&map[k].how!=='manual')Object.assign(map[k],{sid:Lv.sid,how:'manual'})})}
       if(await W(upd('trips',T.id,{apr:map}),'האישורים נשמרו ✓'))closeEl(m)}finally{busy(-1)}}};
 CHG.tAprSel=async v=>{const T=curTrip();if(!T||!canTripW()||!v.value)return;const r=(T.apr||{})[v.dataset.k];if(!r)return;const aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});aka[tcl(r.first)+'|'+tcl(r.last)]=v.value;
   const s=S.students.find(x=>x.id===v.value);NEXTLOG='התאמת אישור "'+tAprWho(r)+'" ל'+(s?s.name:'');
@@ -2384,22 +2408,37 @@ ACT.tRemind=()=>{const T=curTrip();if(!T)return;const A=tApr(T),cl=CFG().classes
   $('#rC',m).onclick=async()=>{try{await navigator.clipboard.writeText('חסרים אישורי הורים ליציאה לבריכה '+hW(T.date)+':\n'+list);toast('הרשימה הועתקה ✓')}catch(e){toast('ההעתקה לא הצליחה','err')}}};
 
 /* --- field counting from the phone --- */
+/* ---- one count for the outing: the trip tab reads and writes the very same marks as the lists of the dormitory staff (dorm/pool_<trip>.m),
+   so a boy counted by either of them is counted for both. the lists differ only in how they are cut: the pool by class here, as one list there.
+   a mark made in the trip tab before this change (trips.field) still counts, until it is taken back ---- */
+const tfDK=k=>{k=String(k);return k.indexOf('pool_')===0?'pool':k.indexOf('ret_')===0?'back_'+k.slice(4):k};
+const tfM=(T,k)=>(((dormDoc('pool_'+T.id)||{}).m||{})[tfDK(k)])||{};
+const tfOn=(T,k,sid)=>{const v=tfM(T,k)[sid];if(v&&v.s)return v.s==='v';return !!(((T.field||{})[k]||{})[sid])};
+const tfNo=(T,k,sid)=>{const v=tfM(T,k)[sid];return !!(v&&v.s==='x')};
+const tfPermE=e=>/permission|denied|forbidden|unauthori|403/i.test(String((e&&e.code)||'')+' '+String((e&&e.message)||''));
+function tfPut(T,k,marks){const leg=(T.field||{})[k]||{},U={};Object.keys(marks).forEach(id=>{if(marks[id]==null&&leg[id])U['field.'+k+'.'+id]=null});LASTCOL='dorm';
+  /* a user whom the server does not let write on the shared list: his mark is kept on the outing itself, as it was before, and it still counts here */
+  const old=()=>{const O={};Object.keys(marks).forEach(id=>{O['field.'+k+'.'+id]=marks[id]?Date.now():null});LASTCOL='trips';return upd('trips',T.id,O).then(()=>'old')};
+  const p=FBX().batch([{c:'dorm',id:'pool_'+T.id,d:{d:T.date,src:'pool',name:'יציאה לבריכה',m:{[tfDK(k)]:marks}},merge:true}])
+    .catch(e=>{const cur=tfM(T,k);if(!tfPermE(e)||Object.keys(marks).some(id=>marks[id]==null&&cur[id]&&cur[id].s))throw e;return old()});
+  return Object.keys(U).length?p.then(r=>r==='old'?r:upd('trips',T.id,U)):p}
 function tLists(T,M){const L=[];M.B.forEach(b=>L.push({k:'go_'+b.id,t:'עלייה · '+b.name,S:b.L.filter(s=>tSt(T,s.id)!=='out')}));
   M.pool.forEach(p=>L.push({k:'pool_'+tCk(p.c),t:'בריכה · שיעור '+p.c,S:p.L.filter(s=>tSt(T,s.id)!=='out')}));
   M.B.forEach(b=>L.push({k:'ret_'+b.id,t:'חזור · '+b.name,S:b.L.filter(s=>!tSt(T,s.id))}));return L}
 function vTripFld(){const T=curTrip();if(!T)return vTripSum();if(canTripW()&&typeof dormPoolSync==='function')setTimeout(()=>dormPoolSync(T),0);const w=canTripW(),M=tModel(T),Ls=tLists(T,M);if(!Ls.some(x=>x.k===V.tfl))V.tfl=Ls[0]&&Ls[0].k;const L=Ls.find(x=>x.k===V.tfl);
-  const F=((T.field||{})[V.tfl])||{},on=s=>!!F[s.id],got=L?L.S.filter(on):[],miss=L?L.S.filter(s=>!on(s)):[],A=tApr(T);
-  return `${tBar(T)}<div class="chips" style="margin-bottom:10px">${Ls.map(x=>{const f=((T.field||{})[x.k])||{},n=x.S.filter(s=>f[s.id]).length;return `<button class="chip ${x.k===V.tfl?'on':''}" data-act="tFl" data-v="${x.k}">${esc(x.t)} ${n?`<span class="small">${n}/${x.S.length}</span>`:''}</button>`}).join('')}</div>
+  const on=s=>tfOn(T,V.tfl,s.id),no=s=>tfNo(T,V.tfl,s.id),got=L?L.S.filter(on):[],miss=L?L.S.filter(s=>!on(s)):[],A=tApr(T);
+  return `${tBar(T)}<div class="chips" style="margin-bottom:10px">${Ls.map(x=>{const n=x.S.filter(s=>tfOn(T,x.k,s.id)).length;return `<button class="chip ${x.k===V.tfl?'on':''}" data-act="tFl" data-v="${x.k}">${esc(x.t)} ${n?`<span class="small">${n}/${x.S.length}</span>`:''}</button>`}).join('')}</div>
   ${L?`<div class="card" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:18px;flex:1">${esc(L.t)}: ${got.length} מתוך ${L.S.length}</b>${w&&got.length?'<button class="btn sm" data-act="tFlClr">איפוס</button>':''}</div>
    ${miss.length&&miss.length<L.S.length?`<div class="small" style="margin-top:6px;color:var(--bad);line-height:1.8"><b>חסרים (${miss.length}):</b> ${miss.map(s=>esc(s.name)).join(' · ')}</div>`:miss.length?'':'<div class="small" style="margin-top:6px;color:var(--done)"><b>כולם נספרו ✓</b></div>'}</div>
-   ${String(V.tfl).indexOf('pool_')===0?swCard(tSwItems(T,A,L.S),w,'tSwP','data-id'):''}<div class="small muted" style="margin:0 0 8px">${w?'לחיצה על שם מסמנת שהוא נמצא. לחיצה נוספת מבטלת. כל מי שמשתמש באפליקציה רואה את הספירה מתעדכנת.':'צפייה בלבד.'}</div>
-   <div class="fgrid">${L.S.map(s=>`<button class="fb ${on(s)?'on':''}" ${w?`data-act="tFlT" data-id="${s.id}"`:'disabled'}>${on(s)?'✓ ':''}${esc(s.name)}${s.cls&&!V.tfl.startsWith('pool_')?` <span class="small muted">${esc(s.cls)}</span>`:''}${tSwimMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg bad">לא שוחה</span>':tLgMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg">עבר מבחן מציל</span>':''}</button>`).join('')}</div>`:'<div class="empty">אין רשימות</div>'}`}
+   ${String(V.tfl).indexOf('pool_')===0?swCard(tSwItems(T,A,L.S),w,'tSwP','data-id'):''}<div class="small muted" style="margin:0 0 8px">${w?'לחיצה על שם מסמנת שהוא נמצא, ולחיצה נוספת מבטלת. הספירה משותפת עם צוות הפנימייה: סימון כאן מופיע מיד ברשימות שלהם, וסימון שלהם מופיע כאן. ✗ פירושו שהם סימנו שלא נמצא.':'צפייה בלבד.'}</div>
+   <div class="fgrid">${L.S.map(s=>`<button class="fb ${on(s)?'on':no(s)?'no':''}" ${w?`data-act="tFlT" data-id="${s.id}"`:'disabled'}${no(s)?' title="סומן אצל צוות הפנימייה: לא נמצא"':''}>${on(s)?'✓ ':no(s)?'✗ ':''}${esc(s.name)}${s.cls&&!V.tfl.startsWith('pool_')?` <span class="small muted">${esc(s.cls)}</span>`:''}${tSwimMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg bad">לא שוחה</span>':tLgMk(A,s)&&V.tfl.startsWith('pool_')?' <span class="tg">עבר מבחן מציל</span>':''}</button>`).join('')}</div>`:'<div class="empty">אין רשימות</div>'}`}
 ACT.tFl=el=>{V.tfl=el.dataset.v;render()};
-ACT.tFlT=async el=>{const T=curTrip();if(!T||!canTripW())return;const k=V.tfl,id=el.dataset.id,on=!!(((T.field||{})[k]||{})[id]);const ok=await W(upd('trips',T.id,{['field.'+k+'.'+id]:on?null:Date.now()}),false);
+ACT.tFlT=async el=>{const T=curTrip();if(!T||!canTripW())return;const k=V.tfl,id=el.dataset.id,on=tfOn(T,k,id);const ok=await W(tfPut(T,k,{[id]:on?null:{s:'v',by:myName()||'',at:Date.now()}}),false);
   /* a boy who does not swim is marked as present at the pool: whoever marks him is reminded, and can write the result of the test of the lifeguard */
   if(ok!==false&&!on&&String(k).indexOf('pool_')===0){const i=tApr(T).I[id],s=S.students.find(x=>x.id===id);if(i&&i.noSwim&&s){const v=await swAsk(s.name,i.lg);if(v)swPut('pool_'+T.id,T.date,id,v)}}};
 ACT.tSwP=el=>{const T=curTrip();if(T&&canTripW())swPut('pool_'+T.id,T.date,el.dataset.id,el.dataset.v||null)};
-ACT.tFlClr=async()=>{const T=curTrip();if(!T||!canTripW())return;const r=await ask('איפוס הספירה','לאפס את הספירה של הרשימה הזו?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1)W(upd('trips',T.id,{['field.'+V.tfl]:{}}),'אופס')};
+ACT.tFlClr=async()=>{const T=curTrip();if(!T||!canTripW())return;const r=await ask('איפוס הספירה','לאפס את הספירה של הרשימה הזו?',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v!==1)return;const L=tLists(T,tModel(T)).find(x=>x.k===V.tfl),mk={},cur=tfM(T,V.tfl);(L?L.S:[]).forEach(s=>{if(cur[s.id]||((T.field||{})[V.tfl]||{})[s.id])mk[s.id]=null});
+  if(!Object.keys(mk).length){toast('אין מה לאפס');return}NEXTLOG='אופסה הספירה של רשימה ביציאה של '+hS(T.date);W(tfPut(T,V.tfl,mk),'אופס')};
 
 /* --- printed pages (A4, one page each) --- */
 const TPCSS=".pg{box-sizing:border-box;direction:rtl;font-family:LetterFont,Arial,sans-serif;color:#000;background:#fff;overflow:hidden;position:relative}"
@@ -4269,11 +4308,11 @@ function tile(l,s,v,w,tp){v=v||{};const k=v.k||'',pl=pullFor(l,s.id),xs=exState(
   /* "one by one": the square has no buttons. a touch on an unmarked one says "he is here"; on a marked one, and by a long press on any, the choices open */
   if(tp&&w){const act=tp==='cyc'&&wb&&!v.x?'lCyc':tp==='todo'&&wb?'lSeen':'lOpt';
     return `<div class="tile bl ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${isExc(v)?'exc':''} ${on?'fl':''}" data-act="${act}" data-lp="1" data-k="${kk}" data-sid="${s.id}" role="button" tabindex="0" aria-label="${esc(s.name)}${act==='lCyc'?': '+(k==='a'?'חיסור':k==='l'?'איחור':seen?'נמצא':'בלי סימון')+'. נגיעה עוברת לסימון הבא: נמצא, איחור, חיסור, בלי סימון. לחיצה ארוכה פותחת את כל האפשרויות':tp==='todo'?': נגיעה מסמנת נמצא, לחיצה ארוכה פותחת אפשרויות':': אפשרויות'}" ${on?`style="animation-delay:-${fl}ms"`:''}>
-     <div class="tn tnv" data-sid="${s.id}">${esc(s.name)}</div>${k||plb||inn||v.p||isExc(v)||ex||hdChip(l,s.id)?`<div class="ts">${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`:''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${ex?`<div class="small">${esc(ex)}</div>`:''}</div>`:''}<span class="tok">✓</span></div>`}
+     <div class="tn tnv" data-sid="${s.id}">${esc(s.name)}</div>${k||plb||inn||v.p||isExc(v)||ex||hdChip(l,s.id)?`<div class="ts">${dnChip(l,s.id)}${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`:''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${ex?`<div class="small">${esc(ex)}</div>`:''}</div>`:''}<span class="tok">✓</span></div>`}
   const tap=false;
   /* the colours: green = seen here, orange = late, red = absent, purple = away with approval (a permit, or an absence that was approved), white = not marked */
   return `<div class="tile ${k?'k-'+k:''} ${apy?'apy':''} ${seen?'k-v':''} ${xa?'k-exit':away?'k-pull':''} ${v.p?'dis':''} ${isExc(v)?'exc':''} ${tap?'tpv':''} ${on?'fl':''}" ${tap?`data-act="lSeen" data-k="${kk}" data-sid="${s.id}"`:''} ${on?`style="animation-delay:-${fl}ms"`:''}>
-   ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?(w?`<button class="tex rel" data-act="lHere" data-k="${kk}" data-sid="${s.id}" title="לחיצה: ביטול">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא ✕</button>`:`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`):''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p&&!isExc(v)&&!inn?'&nbsp;':''}</div>
+   ${tp==='todo'&&wb?`<button class="tn tnv" data-act="lSeen" data-k="${kk}" data-sid="${s.id}"><span class="tck">✓</span>${esc(s.name)}</button><button class="tmore" data-act="lStu" data-k="${kk}" data-sid="${s.id}" aria-label="אפשרויות נוספות ל${esc(s.name)}" title="אפשרויות נוספות">⋯</button>`:`<button class="tn" data-act="lStu" data-k="${kk}" data-sid="${s.id}">${esc(s.name)}</button>`}<div class="ts">${dnChip(l,s.id)}${hdChip(l,s.id)}${k?esc(markTxt(v)):''}${k?hlChip(l,s.id,v,wb):''}${plb}${inn?(w?`<button class="tex rel" data-act="lHere" data-k="${kk}" data-sid="${s.id}" title="לחיצה: ביטול">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא ✕</button>`:`<span class="tex rel">${stdFor(l.subj,s.id,l.d)?'📌':'🏠'} באישור, אבל נמצא</span>`):''}${v.p?' <span class="tdis">הפריע</span>':''}${isExc(v)?' <span class="texc">⭐ מצטיין</span>':''}${lAfterSent(l,s.id)?' <span class="taft" title="השתנה אחרי שהגיליון נשלח או הודפס">⚠</span>':''}${!k&&!pl&&!xs&&!v.p&&!isExc(v)&&!inn?'&nbsp;':''}</div>
    ${wb?`<div class="tb" data-stop><button class="tbb l ${k==='l'?'on':''}" data-act="lLate" data-k="${kk}" data-sid="${s.id}">איחור</button><button class="tbb a ${k==='a'?'on':''}" data-act="lAbs" data-k="${kk}" data-sid="${s.id}">חיסור</button><button class="tbb p ${v.p?'on':''}" data-act="lDis" data-k="${kk}" data-sid="${s.id}">הפרעה</button><button class="tbb e ${isExc(v)?'on':''}" data-act="lStar" data-k="${kk}" data-sid="${s.id}" aria-label="מצטיין" title="מצטיין">⭐</button></div>
    ${k?`<button class="tx ${v.x?'on':''} ${v.ap||''}" data-act="lExc" data-k="${kk}" data-sid="${s.id}">${esc(ex)||'סמן כבאישור'}</button>`:''}${tp==='back'?`<button class="tx" data-act="lUnseen" data-k="${kk}" data-sid="${s.id}">↩ להחזיר לרשימה</button>`:''}`:(w&&xa?`<div class="tb"><button class="tbb h" data-act="lHere" data-k="${kk}" data-sid="${s.id}">✓ נמצא</button></div>`:'')+(ex?`<div class="small">${esc(ex)}</div>`:'')}<span class="tok">✓</span></div>`}
 /* ---------- a seder is the whole yeshiva together: the list can show some of the classes only, in the order of the names or class by class.
@@ -5766,6 +5805,11 @@ function hlCalc(d){const r=hlRet(d);if(!r)return null;const X=exCalc();
   _hl={d,a:S.attMap,r:S.returns,x:X,c:S.scfg,s:S.students,t:today(),v:out,sl:SL};return out}
 const hlLate=(r,sid)=>(S.lates||[]).find(x=>x.returnId===r.id&&x.studentId===sid)||null;
 /* what the tile of a marked student says on such a day: from home (a tap says "not from home"), or not from home (a tap takes it back) */
+/* what the dormitory staff wrote at lights-out of the night before (remarks, a late arrival, not there): shown beside the student in the lessons and the sedarim
+   of the next morning (those that start before 13:30), for whoever takes the attendance there */
+function dnNote(d,sid){const x=typeof dormDoc==='function'?dormDoc(addDays(d,-1)+'_lo'):null,v=x&&x.m&&x.m.all&&x.m.all[sid];if(!v)return '';const p=(v.r||[]).filter(Boolean).slice();
+  if(v.s==='x')p.push('לא היה בכיבוי אורות');else if(+v.m>0)p.push('איחר '+(+v.m)+' דק׳');return p.join(' · ')}
+const dnChip=(l,sid)=>{const a=tMin(l.a);if(a==null||a>=810)return '';const t=dnNote(l.d,sid);return t?`<span class="tdn" title="כך רשם צוות הפנימייה בכיבוי האורות של אתמול">🌙 אתמול בלילה: ${esc(t)}</span> `:''};
 function hlChip(l,sid,v,w){if(!v||!v.k||(v.k==='a'&&v.x&&v.ap==='y'))return '';const r=hlRet(l.d);if(!r)return '';const C=hlCalc(l.d);if(!C||!_hl.sl.includes(l.a))return '';
   const kk=esc(l.key),at=`data-act="lHome" data-k="${kk}" data-sid="${sid}"`;
   if(v.nh)return w?` <button class="thl off" ${at} title="לחיצה: כן מהבית">לא מהבית</button>`:' <span class="thl off">לא מהבית</span>';
@@ -6943,7 +6987,7 @@ function dRoomMap(){const m=new Map();(dCF().rooms||[]).forEach((r,i)=>(r.b||[])
 /* a weekly list opens at its time (today); before that it is shown but closed */
 const dormOpen=s=>!((s.src==='tt'||s.src==='dt')&&s.d===today()&&tMin(s.a)!=null&&nowMin()<tMin(s.a));
 /* extra staff of a special trip get the dormitory area only on its days */
-const dormX=()=>{const me=dormMe(),t=today(),y=addDays(t,-1);return (S.dormAll||[]).some(x=>(x.x||[]).includes(me)&&x.d>=y)||(typeof calAll==='function'&&calAll().some(e=>(e.staff||[]).includes(me)&&(e.d2||e.d)>=y))};
+const dormX=()=>{const me=dormMe(),t=today(),y=addDays(t,-1);return (typeof modLv==='function'&&modLv('trip')>=1&&(S.dormAll||[]).some(x=>x.src==='pool'&&!x.gone&&x.d>=y))||(S.dormAll||[]).some(x=>(x.x||[]).includes(me)&&x.d>=y)||(typeof calAll==='function'&&calAll().some(e=>(e.staff||[]).includes(me)&&(e.d2||e.d)>=y))};
 /* Friday: until candle lighting (18 minutes before sunset); Shabbat: until it ends. The rest of the staff stays locked from Friday 13:00 */
 /* Shabbat and Yom Tov: closed from candle lighting on the eve until nightfall at the end (when the next day is an ordinary one) */
 function dormShab(){const t=ilNow(),m=t.h*60+t.mi,s=ilDate();if(holyDay(s))return !(typeof motzash==='function'&&motzash());if(holyDay(addDays(s,1)))return typeof sunsetMin==='function'&&m>=sunsetMin(s)-18;return false}
@@ -6961,18 +7005,24 @@ function dormSess(d){if(!d)return[];const out=[],wd=pd(d).getDay(),cl=CFG().clas
     (dCF().times||[]).forEach(t=>{if(!(t.days||[]).includes(wd))return;const a=dtA(t,d);if(!a||off(a))return;out.push({id:d+'_t'+t.id,d,src:'dt',name:t.n||'בדיקת נוכחות',a,b:dtB(t,d),dl:t.l||'',cls:cl})});
     if(dLoDays().includes(wd)&&!off(loT(d)))out.push({id:d+'_lo',d,src:'lo',name:'כיבוי אורות',a:loT(d),dl:loT(d),cls:cl})}
   (S.dormAll||[]).filter(x=>x.src==='adhoc'&&x.d===d&&!x.gone).forEach(x=>out.push(Object.assign({},x,{cls:cl})));
-  const tm=s=>{const v=tMin(s.a);return v==null?(/מוצא/.test(s.tm||'')?1300:900):v};return out.sort((p,q)=>tm(p)-tm(q))}
-function dormSeen(s){const me=dormMe();return dormLv()>=1||((dormDoc(s.id)||{}).x||s.x||[]).includes(me)||(s.src==='pool'&&((dormDoc(s.id)||s).B||[]).some(b=>(b.st||[]).includes(me)))}
+  /* a list that was already marked stays in its day, also after its fixed time was taken out of the settings or moved to other days */
+  {const have=new Set(out.map(x=>x.id));(S.dormAll||[]).forEach(x=>{if(x.d!==d||x.id==='cfg'||x.gone||have.has(x.id)||!['dt','lo','tt'].includes(x.src)||!dormCnt(null,x))return;
+    out.push({id:x.id,d,src:x.src,name:x.name||'בדיקת נוכחות',a:x.a||'',dl:x.src==='lo'?(x.a||''):'',cls:cl,old:1})})}
+  const tm=s=>{const v=tMin(s.a);return v==null?(/מוצא/.test(s.tm||'')?1300:900):(v<240?v+1440:v)};return out.sort((p,q)=>tm(p)-tm(q))}
+function dormSeen(s){const me=dormMe();return dormLv()>=1||(s.src==='pool'&&typeof modLv==='function'&&modLv('trip')>=1)||((dormDoc(s.id)||{}).x||s.x||[]).includes(me)||(s.src==='pool'&&((dormDoc(s.id)||s).B||[]).some(b=>(b.st||[]).includes(me)))}
 function dormLists(s){if(s.src!=='pool')return[{k:'all',t:'כל הרשימה',L:dStu(s.cls)}];
   const doc=dormDoc(s.id)||s,B=doc.B||[],me=dormMe(),all=dormLv()>=3||(typeof modLv==='function'&&modLv('trip')>=2),mine=B.filter(b=>(b.st||[]).includes(me)),bs=all?B:mine,out=[];
   bs.forEach(b=>out.push({k:'go_'+b.k,t:'עלייה · '+b.n,L:dIds(b.s)}));out.push({k:'pool',t:'בבריכה · כל הישיבה',L:dIds(doc.all)});bs.forEach(b=>out.push({k:'back_'+b.k,t:'חזרה · '+b.n,L:dIds(b.r)}));
   return out}
 function dormCanW(s){if(!db||(typeof yearRO==='function'&&yearRO())||dormShab())return false;const L=dormLv(),me=dormMe(),doc=dormDoc(s.id)||s;
-  const who=L>=2||(doc.x||s.x||[]).includes(me)||(s.src==='pool'&&(doc.B||[]).some(b=>(b.st||[]).includes(me)));if(!who)return false;
+  const who=L>=2||(doc.x||s.x||[]).includes(me)||(s.src==='pool'&&(doc.B||[]).some(b=>(b.st||[]).includes(me)))||(s.src==='pool'&&typeof modLv==='function'&&modLv('trip')>=2);if(!who)return false;
   const t=today();if(L>=3)return s.d<=t;return s.d===t||(s.d===addDays(t,-1)&&ilNow().h<4)}
 /* a student who is out with permission (Pgishonim or entered by hand) at the time of the session */
+/* a time before four in the morning belongs to the night of the day before: it comes last in its day, and its real date is the next one */
+const dNight=a=>{const v=tMin(a);return v!=null&&v<240};
+const dMom=(s,dflt)=>(s.a&&dNight(s.a)?addDays(s.d,1):s.d)+'T'+(s.a||dflt);
 function dormExit(sid,s){if(typeof exCalc!=='function')return null;const L=exCalc().by.get(sid)||[];if(!L.length)return null;
-  const a=s.d+'T'+(s.a||'00:00'),b=s.d+'T'+(s.a||'23:59');return L.find(x=>(x.a||'')<=b&&(!x.b||x.b>=a))||null}
+  const a=dMom(s,'00:00'),b=dMom(s,'23:59');return L.find(x=>(x.a||'')<=b&&(!x.b||x.b>=a))||null}
 async function dormSet(s,k,sid,o){if(!dormCanW(s)||!dormOpen(s)){toast(dormShab()?'בשבת אין הזנה':'אי אפשר לסמן ברשימה הזו עכשיו','err');return false}
   const base={d:s.d,src:s.src,name:s.name,a:s.a||''};if(s.src!=='pool'&&s.x&&s.x.length)base.x=s.x;
   const d=Object.assign(base,{m:{[k]:{[sid]:o}}});
@@ -6980,24 +7030,113 @@ async function dormSet(s,k,sid,o){if(!dormCanW(s)||!dormOpen(s)){toast(dormShab(
 /* taking a mark back: in the lights-out list the personal time and the remarks stay */
 const dormMark=(s,k,sid,v,ex)=>dormSet(s,k,sid,v?Object.assign({s:v,by:myName()||'',at:Date.now()},ex||{}):s.src==='lo'?{s:null,m:null,t:null}:null);
 const dormCnt=(s,doc)=>{if(!doc||doc.id==='cfg')return 0;let n=0;Object.values((doc&&doc.m)||{}).forEach(o=>Object.values(o||{}).forEach(v=>{if(v&&v.s&&v.s!=='p')n++}));return n};
-function dormNear(SS,isT){if(!SS.length)return null;if(!isT)return SS[0];const n=nowMin();let best=SS[0];SS.forEach(s=>{const a=tMin(s.a);if(a!=null&&a-60<=n)best=s});return best}
+function dormNear(SS,isT){if(!SS.length)return null;if(!isT)return SS[0];const n=nowMin();let best=SS[0];SS.forEach(s=>{const a0=tMin(s.a),a=a0!=null&&a0<240?a0+1440:a0;if(a!=null&&a-60<=n)best=s});return best}
 
 MS.dcl=msCls('',true);
 function vDorm(){dormSub();const t=today(),d=V.dD||dDay0(),SS=dormSess(d).filter(dormSeen);let cur=SS.find(s=>s.id===V.dS)||(d===t?dormNear(SS,true):!V.dD&&SS.length?SS[SS.length-1]:SS[0]);V.dS=cur?cur.id:'';
   const nav=`<div class="bar dnav"><button class="btn sm" data-act="dDay" data-n="-1" title="יום קודם">▶</button>${dIn('dDd',d,'data-ch="dD"')}<button class="btn sm" data-act="dDay" data-n="1" title="יום הבא">◀</button>${d!==t?'<button class="btn sm" data-act="dDay" data-n="0">היום</button>':''}</div>`;
-  const chips=SS.length?`<div class="lchips">${SS.map(s=>{const n=dormCnt(s,dormDoc(s.id));return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${n?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small>${DSRC[s.src]||''}${n?' · ✓ '+n:''}</small></button>`}).join('')}</div>`
+  const chips=SS.length?`<div class="lchips">${SS.map(s=>{const n=dormCnt(s,dormDoc(s.id));return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${n?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small>${DSRC[s.src]||''}${n?' · ✓ '+n:''}${s.old?' · כבר לא בזמנים הקבועים':''}</small></button>`}).join('')}</div>`
     :`<div class="muted small">אין ביום הזה זמנים של צוות הפנימיה.${dormLv()>=3?' את הזמנים הקבועים קובעים בלשונית "הגדרות".':''}</div>`;
   return `${dormShab()?'<div class="card dlyb"><b>🕯 שבת</b> · אין הזנה עד מוצאי שבת.</div>':''}<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">נוכחות צוות הפנימיה</h3>${nav}</div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${chips}${d===t&&db&&dormLv()>=2&&!dormShab()&&!(typeof yearRO==='function'&&yearRO())?'<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dAdd">＋ הוסף בדיקת נוכחות</button></div>':''}</div>${cur?dormPanel(cur):''}${dormLv()>=3?dormSumCard()+(location.hostname==='t.test'&&window.__NODMIG&&!dCF().from?dormInfo():''):''}`}
+/* ================= boys who do not sleep in the dormitory, as a fixed arrangement (dorm/cfg.ns) =================
+   ns[sid] = {n:[the days whose night he is away: 0 = the night of Sunday ... 5 = Shabbat night, 6 = the night after Shabbat], ok:{date:1}}
+   ok[date]: a one-time permit: on the night of that date he does sleep here.
+   on a night he is away he is left out of the lists of that evening and night (from 20:00 until lights-out).
+   away on Shabbat night: out of every list from Friday noon until Shabbat ends; out of the lists after Shabbat only if he is away on that night too.
+   a boy who was already marked on a list stays on it. the lists of a pool outing are not touched.
+   the way a boy is marked is not changed: this only decides who is on the list */
+const DNS_EVE=1200,DNS_FRI=720,DNS_D=['א׳','ב׳','ג׳','ד׳','ה׳'];
+const dNs=()=>dCF().ns||{};
+const dNsOf=sid=>{const o=dNs()[sid];return o&&Array.isArray(o.n)&&o.n.length?o:null};
+const dNsCmp=(a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he');
+const dNsAll=()=>Object.keys(dNs()).map(k=>({o:dNsOf(k),s:stuById(k)})).filter(x=>x.o&&x.s&&x.s.active!==false).sort((a,b)=>dNsCmp(a.s,b.s));
+const dNsW=()=>dSetW(2)&&!dormShab();
+function dNsTxt(n){const a=(n||[]).slice().sort(),wk=a.filter(k=>k<5),p=[];
+  if(wk.length===5)p.push('לילות אמצע השבוע');else if(wk.length)p.push((wk.length>1?'בלילות של ימי ':'בלילה של יום ')+wk.map(k=>DNS_D[k]).join(', '));
+  if(a.includes(5))p.push('ליל שבת');if(a.includes(6))p.push('מוצאי שבת');return p.join(' · ')}
+/* the night whose arrangement decides for this list: its date. '' for a list of the day, when everybody is in the yeshiva */
+function dNsKey(s){if(!s||s.src==='pool'||!s.d)return '';const a=tMin(s.a),wd=pd(s.d).getDay(),eve=s.src==='lo'||(a!=null&&(a>=DNS_EVE||a<240));
+  if(wd===5)return eve||a==null||a>=DNS_FRI?s.d:'';
+  if(wd===6){const ms=s.src==='lo'||(a!=null&&(a<240||a>=(typeof sunsetMin==='function'?sunsetMin(s.d)+40:1080)));return ms?s.d:addDays(s.d,-1)}
+  return eve?s.d:''}
+/* 0: on the list as usual. 1: left out, he is away that night. 2: on the list by a one-time permit */
+function dNsSt(sid,s){const o=dNsOf(sid);if(!o)return 0;const k=dNsKey(s);if(!k||!o.n.includes(pd(k).getDay()))return 0;return o.ok&&o.ok[k]?2:1}
+const dNsNight=d=>{const wd=pd(d).getDay();return wd===5?'שבת '+hS(addDays(d,1)):wd===6?'מוצאי שבת '+hS(d):hDow(d)+' בלילה, '+hS(d)};
+function dNsTag(sid,s){if(dNsSt(sid,s)!==2)return '';const wd=pd(dNsKey(s)).getDay();
+  return `<span class="dtag ns1" title="בקביעות לא ישן כאן בלילה הזה, וקיבל אישור חד־פעמי">${wd===5?'נשאר לשבת':wd===6?'ישן כאן במוצאי שבת':'ישן כאן הלילה'} · אישור חד־פעמי</span>`}
+/* the side list of a list: who is left out of it, who is on it by a one-time permit, and the rest of the fixed list (a permit can be given ahead, for the coming Shabbat) */
+function dNsView(s,NSH,A,cf){const w=dNsW(),t=dDay0(),hid=new Set(NSH.map(x=>x.id)),one=A.filter(x=>dNsSt(x.id,s)===2),oneS=new Set(one.map(x=>x.id)),rest=dNsAll().map(x=>x.s).filter(x=>!hid.has(x.id)&&!oneS.has(x.id)&&(!cf||cf.has(x.cls)));
+  const oks=o=>Object.keys((o&&o.ok)||{}).filter(d=>o.ok[d]&&d>=t&&o.n.includes(pd(d).getDay())).sort();
+  const row=k=>x=>{const o=dNsOf(x.id),K=oks(o);return `<div class="dmr ${K.length?'dns1':''}" data-ns="${k}"><span class="dmn"><b>${esc(x.name)}</b> <span class="muted small">${esc(x.cls||'')}</span><div class="small muted">לא ישן כאן: ${esc(dNsTxt(o.n))}</div>${K.length?`<div class="small"><b>✓ אישור חד־פעמי:</b> ${K.map(d=>esc(dNsNight(d))).join(' · ')}</div>`:''}</span>${w?`<span class="dmb"><button class="btn sm" data-act="dNs1" data-sid="${x.id}">אישור חד־פעמי</button></span>`:''}</div>`};
+  return `<div class="dsub">לא ישנים בפנימייה <button class="btn sm" data-act="dVw" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div>
+   <div class="small muted" style="margin:2px 4px 4px;line-height:1.5">בחורים שבקביעות לא ישנים כאן בלילות מסוימים או בשבתות. בזמנים האלה הם לא ברשימה. בחור שכן נשאר מקבל אישור חד־פעמי לפי תאריך, ובאותו לילה הוא ברשימה, מודגש.</div>
+   <div class="dsub">לא ברשימה הזו (${NSH.length})</div><div class="dml">${NSH.map(row('h')).join('')||'<div class="muted small">בזמן הזה אף אחד מהם לא חסר מהרשימה.</div>'}</div>
+   ${one.length?`<div class="dsub">ברשימה הזו באישור חד־פעמי (${one.length})</div><div class="dml">${one.map(row('o')).join('')}</div>`:''}
+   ${rest.length?`<div class="dsub">שאר הרשימה הקבועה (${rest.length})</div><div class="dml">${rest.map(row('r')).join('')}</div>`:''}
+   ${w?`<div class="btnrow" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" data-act="dNsEd">✎ עריכת הרשימה הקבועה (${dNsAll().length})</button></div>`:''}`}
+/* a one-time permit, by date: the nights of the coming week on which he is away */
+ACT.dNs1=el=>{if(!dNsW())return;const sid=el.dataset.sid,st=stuById(sid);if(!dNsOf(sid)||!st)return;const t=dDay0();
+  const draw=()=>{const o=dNsOf(sid)||{n:[]},D=[];for(let i=0;i<7;i++){const d=addDays(t,i);if(o.n.includes(pd(d).getDay()))D.push(d)}
+    return D.map(d=>{const on=!!(o.ok&&o.ok[d]);return `<button type="button" class="chip ${on?'on':''}" data-d="${d}">${on?'✓ ':''}${d===t?'הלילה · ':''}${esc(dNsNight(d))}</button>`}).join('')||'<span class="muted small">בשבוע הקרוב אין לילות כאלה.</span>'};
+  const m=modal(`<h3>אישור חד־פעמי · ${esc(st.name)}</h3><p class="small muted" style="line-height:1.5">בקביעות לא ישן כאן: ${esc(dNsTxt(dNsOf(sid).n))}. מסמנים את הלילה שבו הוא כן נשאר, ובאותו לילה הוא יופיע ברשימות, מודגש. לחיצה נוספת מבטלת.</p>
+   <div class="chips" id="n1C" style="flex-wrap:wrap;gap:8px">${draw()}</div><div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'sm');
+  m.querySelector('#n1C').addEventListener('click',async e=>{const c=e.target.closest('[data-d]');if(!c||c.disabled)return;const d=c.dataset.d,o=dNsOf(sid);if(!o)return;const on=!!(o.ok&&o.ok[d]);c.disabled=true;
+    await dCfgPut({ns:{[sid]:{ok:{[d]:on?null:1}}}},st.name+': '+(on?'בוטל האישור החד־פעמי לישון בפנימייה':'אישור חד־פעמי לישון בפנימייה')+' · '+dNsNight(d));
+    setTimeout(()=>{const C=m.querySelector('#n1C');if(C)C.innerHTML=draw()},250)})};
+/* the fixed list: who, and on which nights. it is saved once, with one line in the log of changes */
+ACT.dNsEd=()=>{if(!dNsW())return;const W0={};dNsAll().forEach(x=>{W0[x.s.id]=x.o.n.slice().sort()});const Wk=JSON.parse(JSON.stringify(W0)),DL=['א','ב','ג','ד','ה','ו','ש'];
+  const m=modal(`<h3>לא ישנים בפנימייה</h3>
+   <p class="small muted" style="line-height:1.55">לכל בחור מסמנים באילו לילות הוא בקביעות לא ישן כאן. בלילות האלה הוא לא מופיע ברשימות הערב והלילה. <b>ו</b> הוא ליל שבת: מי שמסומן בו לא מופיע מיום שישי בצהריים ועד צאת השבת. <b>ה</b>: למי שיוצא כבר בחמישי בערב. <b>ש</b> הוא מוצאי שבת: למי שחוזר רק ביום ראשון.</p>
+   <div class="small" style="font-weight:700;margin:6px 2px">לא ישן כאן בלילות של:</div><div id="nsL" class="dml" style="max-height:42vh;overflow:auto"></div>
+   <div class="dcf"><input type="search" id="nsQ" placeholder="הוספת בחור: חיפוש לפי שם…" autocomplete="off"><div id="nsR" class="dml" style="max-height:24vh;overflow:auto;margin-top:6px"></div></div>
+   <div class="btnrow"><button class="btn pri" id="nsSv">שמור</button><button class="btn" data-close>ביטול</button></div>`);
+  const L=m.querySelector('#nsL'),Q=m.querySelector('#nsQ'),R=m.querySelector('#nsR');
+  const drawL=()=>{const A=Object.keys(Wk).filter(k=>Wk[k]).map(k=>stuById(k)).filter(Boolean).sort(dNsCmp);
+    L.innerHTML=A.length?A.map(s=>`<div class="dmr" data-row="${s.id}"><span class="dmn"><b>${esc(s.name)}</b> <span class="muted small">${esc(s.cls||'')}</span></span><span class="chips nsc">${DL.map((l,k)=>`<button type="button" class="chip ${Wk[s.id].includes(k)?'on':''}" data-n="${k}">${l}</button>`).join('')}</span><button type="button" class="lnk" data-rm>הסרה</button></div>`).join(''):'<div class="muted small">עדיין אין בחורים ברשימה. מוסיפים בחיפוש שלמטה.</div>'};
+  const drawR=()=>{const q=norm(Q.value);if(!q){R.innerHTML='';return}const A=dStu().filter(s=>!Wk[s.id]&&norm(s.name).includes(q)).slice(0,12);
+    R.innerHTML=A.map(s=>`<button type="button" class="btn sm dbed" data-add="${s.id}">＋ ${esc(s.name)} <span class="muted small">${esc(s.cls||'')}</span></button>`).join('')||'<div class="muted small">לא נמצא בחור כזה שעוד לא ברשימה.</div>'};
+  drawL();Q.addEventListener('input',drawR);
+  m.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){Wk[a.dataset.add]=[0,1,2,3,4];Q.value='';drawR();drawL();const r=L.querySelector('[data-row="'+a.dataset.add+'"]');if(r)r.scrollIntoView({block:'nearest'});return}
+    const row=e.target.closest('[data-row]');if(!row)return;const id=row.dataset.row;
+    if(e.target.closest('[data-rm]')){Wk[id]=null;drawL();return}
+    const c=e.target.closest('[data-n]');if(c){const k=+c.dataset.n,n=Wk[id]||[];Wk[id]=n.includes(k)?n.filter(x=>x!==k):[...n,k].sort();drawL()}});
+  m.querySelector('#nsSv').onclick=async()=>{const U={},add=[],rm=[],ch=[];new Set([...Object.keys(W0),...Object.keys(Wk)]).forEach(id=>{const a=W0[id]||[],b=Wk[id]||[];if(a.join()===b.join())return;const nm=(stuById(id)||{}).name||'';
+      if(!b.length){U[id]=null;rm.push(nm)}else{U[id]={n:b};(a.length?ch:add).push(nm+' ('+dNsTxt(b)+')')}});
+    if(!Object.keys(U).length){closeEl(m);return}
+    const msg='לא ישנים בפנימייה: '+[add.length?'נוספו '+add.join(', '):'',rm.length?'הוסרו '+rm.join(', '):'',ch.length?'עודכנו '+ch.join(', '):''].filter(Boolean).join(' · ');
+    if(await dCfgPut({ns:U},msg))closeEl(m)}};
+function dNsCard(){const L=dNsAll(),w=dNsW();
+  return `<div class="card"><h3>לא ישנים בפנימייה</h3><div class="small muted" style="line-height:1.5">בחורים שבקביעות לא ישנים כאן בלילות מסוימים או בשבתות. בזמנים האלה הם לא מופיעים ברשימות הנוכחות. אישור חד־פעמי לבחור שכן נשאר נותנים מתוך הרשימה עצמה, בכפתור "לא ישנים".</div>
+   ${L.length?`<div style="margin-top:6px">${L.map(x=>`<div class="drow"><span>${esc(x.s.name)} <span class="muted small">${esc(x.s.cls||'')}</span></span><span class="dm">${esc(dNsTxt(x.o.n))}</span></div>`).join('')}</div>`:'<div class="muted small" style="margin-top:6px">עדיין אין בחורים ברשימה.</div>'}
+   ${w?'<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dNsEd">✎ עריכת הרשימה</button></div>':''}</div>`}
+
+/* ---------- what the rest of the system knows about a boy, beside his name on the lists of today ----------
+   written in the late-returns area as not back from home, and not seen in any lesson today; or absent from every lesson of today whose attendance was taken (two at least) */
+let _dcx=null;
+function dCtxMap(d){if(_dcx&&_dcx.d===d&&_dcx.a===S.attMap&&_dcx.l===S.lates&&_dcx.r===S.returns&&_dcx.s===S.students&&_dcx.c===S.scfg&&_dcx.g===S.grpAll)return _dcx.m;const m=new Map(),st=new Map();
+  try{dayLessons(d).forEach(l=>{const e=ATT(l.key);if(!e)return;lIds(l).forEach(sid=>{const v=(e.s||{})[sid]||{};
+      if(l.jc&&!v.k){const sc=(stuById(sid)||{}).cls;if(l.jc[sc]&&!(e.jok&&e.jok[sc])&&!(e.v&&e.v[sid]))return}
+      const o=st.get(sid)||{n:0,a:0,ok:0};o.n++;if(v.k==='a'){o.a++;if(v.x&&v.ap==='y')o.ok++}st.set(sid,o)})})}catch(e){}
+  st.forEach((o,sid)=>{if(o.n>=2&&o.a===o.n)m.set(sid,{abs:o.ok===o.n?2:1})});
+  try{const R=(S.returns||[]).filter(r=>r.date&&r.date<=d&&r.date>=addDays(d,-2)).sort((a,b)=>a.date<b.date?1:-1)[0];
+    if(R)(S.lates||[]).forEach(x=>{if(x.returnId!==R.id||x.arrTime||(x.manMin!=null&&x.manMin!=='')||x.waive||x.done==='yes')return;const o=st.get(x.studentId);if(o&&o.a<o.n)return;m.set(x.studentId,{home:1})})}catch(e){}
+  _dcx={d,a:S.attMap,l:S.lates,r:S.returns,s:S.students,c:S.scfg,g:S.grpAll,m};return m}
+const dCtx=(sid,s)=>{if(!s||s.d!==dDay0())return '';const o=dCtxMap(s.d).get(sid);if(!o)return '';
+  return o.home?'<span class="dtag cx" title="כך רשום במעקב החזרות מהבית, והיום הוא עוד לא נראה בשיעורים">🏠 עוד לא חזר מהבית</span>':`<span class="dtag cx" title="חסר בכל השיעורים של היום שנלקחה בהם נוכחות">לא היה היום בשיעורים${o.abs===2?' (באישור)':''}</span>`};
 function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)return '';const lk=LS.some(l=>l.k===V.dL)?V.dL:LS[0].k;V.dL=lk;
   const L=LS.find(l=>l.k===lk),M=((doc.m||{})[lk])||{},w=dormCanW(s),op=dormOpen(s),cf=mvF('dcl'),q=norm(V.dq||'');let A=L.L;if(cf)A=A.filter(x=>cf.has(x.cls));
+  /* boys who, as a fixed arrangement, do not sleep here on the night of this list are left out of it. whoever was already marked on it stays */
+  const NSH=s.src==='pool'?[]:A.filter(x=>dNsSt(x.id,s)===1&&!(M[x.id]&&M[x.id].s));if(NSH.length){const h=new Set(NSH.map(x=>x.id));A=A.filter(x=>!h.has(x.id))}
+  const NSB=s.src!=='pool'&&(NSH.length>0||V.dv==='ns'||dNsAll().length>0);
+  const SX=s.src==='pool'&&String(lk).indexOf('back_')===0&&s.b?Object.assign({},s,{a:s.b}):s;
   const lo=s.src==='lo',pm=s.src!=='pool'&&!lo,now=Date.now(),pEnd=v=>(v.pa||0)+(v.min||0)*60000;
-  const st=x=>{const v=M[x.id];if(v&&v.s==='p')return now<pEnd(v)?'p':'pe';if(v&&v.s)return v.s;return dormExit(x.id,s)?'ex':''};
+  const st=x=>{const v=M[x.id];if(v&&v.s==='p')return now<pEnd(v)?'p':'pe';if(v&&v.s)return v.s;return dormExit(x.id,SX)?'ex':''};
   const todo=A.filter(x=>!st(x)),here=A.filter(x=>st(x)==='v'),miss=A.filter(x=>st(x)==='x'),ex=A.filter(x=>st(x)==='ex'),late=here.filter(x=>(M[x.id].m||0)>0),perm=A.filter(x=>st(x)==='p'),back=A.filter(x=>{const v=M[x.id];return v&&v.pa&&(st(x)==='pe'||v.pr)});
-  const vw=['v','x','ex','p'].includes(V.dv)?V.dv:'',W=w&&op;
+  const vw=['v','x','ex','p'].includes(V.dv)||(V.dv==='ns'&&NSB)?V.dv:'',W=w&&op;
   const RM=lo?dRoomMap():new Map(),byR=RM.size>0,rk=x=>{const r=RM.get(x.id);return r?r.i*100+r.j:1e6};
   const SWM=s.src==='pool'&&lk==='pool'?new Map(dSwItems(s).map(o=>[o.id,o])):null;
-  const tags=x=>{const v=M[x.id]||{},sw=SWM&&SWM.get(x.id);return (sw?(sw.ns?'<span class="dtag" style="background:#fde2df;color:#a12a1e;font-weight:700">לא שוחה</span>':'<span class="dtag">עבר מבחן מציל</span>'):'')+(lo&&v.it?`<button class="dtag t" data-act="dIt" data-sid="${x.id}" ${W?'':'disabled'}>עד ${esc(v.it)}</button>`:'')+(v.r||[]).map(r=>`<span class="dtag">${esc(r)}</span>`).join('')};
+  const tags=x=>{const v=M[x.id]||{},sw=SWM&&SWM.get(x.id);return dCtx(x.id,s)+dNsTag(x.id,s)+(sw?(sw.ns?'<span class="dtag" style="background:#fde2df;color:#a12a1e;font-weight:700">לא שוחה</span>':'<span class="dtag">עבר מבחן מציל</span>'):'')+(lo&&v.it?`<button class="dtag t" data-act="dIt" data-sid="${x.id}" ${W?'':'disabled'}>עד ${esc(v.it)}</button>`:'')+(v.r||[]).map(r=>`<span class="dtag">${esc(r)}</span>`).join('')};
   const T0=q?todo.filter(x=>norm(x.name).includes(q)):todo,T=byR?T0.slice().sort((a,b)=>rk(a)-rk(b)):T0,hm=ms=>{const t=new Date(ms);return tStr(t.getHours()*60+t.getMinutes())};
   const info=x=>{const v=M[x.id]||{},a=[];if(v.pa)a.push('אישור יציאה'+(v.to?' · '+esc(v.to):'')+' · '+(v.pr==='no'?'לא חזר':v.pr==='late'?'חזר באיחור':'חזר בזמן'));if(v.m>0)a.push(`<b style="color:var(--bad)">איחור ${v.m} דק׳</b>${v.t?' · הגיע '+esc(v.t):''}`);else if(v.t&&s.dl)a.push('הגיע '+esc(v.t));
     if(v.by)a.push(esc(v.by)+(v.at?' '+hm(v.at):''));return a.length?`<div class="small muted">${a.join(' · ')}</div>`:''};
@@ -7007,12 +7146,12 @@ function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)
   const PRL={'':'⏰ נגמר הזמן · לחיצה כשחזר',ok:'✓ חזר בזמן',no:'✗ לא חזר'};
   const brow=x=>{const v=M[x.id],k=v.s==='p'?'':v.pr||'';return `<div class="dpr ${k?'k-'+k:'blink'}"><button class="dpb" data-act="dPr" data-sid="${x.id}" ${W?'':'disabled'}><b>${esc(x.name)}</b> <span class="small">${esc(x.cls||'')}${v.to?' · '+esc(v.to):''} · ${k==='late'?'איחר '+(v.m||0)+' דק׳':PRL[k]}</span></button>${W&&k==='late'?`<button class="btn sm" data-act="dPl" data-sid="${x.id}">⏱ דקות</button>`:''}</div>`};
   const loHead=lo?`<div class="bar dlo"><span class="small">כיבוי אורות: <b>${esc(s.a)}</b></span>${W?`<button class="btn sm" data-act="dLoT">שינוי השעה להערב</button><label class="small"><input type="checkbox" data-ch="dInd" ${doc.ind?'checked':''}> שעה אישית לכל בחור</label>`:''}</div><div class="small muted">✓ בזמן · ⏰ איחר פותח פס שעות לרישום האיחור · ✎ הערה${byR?' · הרשימה לפי חדרים':''}</div>`:'';
-  const done=x=>`<div class="dmr"><span class="dmn">${esc(x.name)} <span class="muted small">${esc(x.cls||'')}</span>${tags(x)}${st(x)==='ex'?` <div class="small">🏠 ${esc(exTxt(dormExit(x.id,s)))}</div>`:info(x)}</span>${W&&st(x)!=='ex'?`<span class="dmb">${s.dl&&st(x)==='v'?`<button class="btn sm" data-act="dTm" data-sid="${x.id}" title="שינוי שעת ההגעה">⏱ שעה</button>`:''}${lo?`<button class="btn sm" data-act="dRm" data-sid="${x.id}" title="הערה">✎</button>`:''}<button class="btn sm" data-act="dMk" data-sid="${x.id}" data-v="">↩ להחזיר לרשימה</button></span>`:''}</div>`;
+  const done=x=>`<div class="dmr"><span class="dmn">${esc(x.name)} <span class="muted small">${esc(x.cls||'')}</span>${tags(x)}${st(x)==='ex'?` <div class="small">🏠 ${esc(exTxt(dormExit(x.id,SX)))}</div>`:info(x)}</span>${W&&st(x)!=='ex'?`<span class="dmb">${s.dl&&st(x)==='v'?`<button class="btn sm" data-act="dTm" data-sid="${x.id}" title="שינוי שעת ההגעה">⏱ שעה</button>`:''}${lo?`<button class="btn sm" data-act="dRm" data-sid="${x.id}" title="הערה">✎</button>`:''}<button class="btn sm" data-act="dMk" data-sid="${x.id}" data-v="">↩ להחזיר לרשימה</button></span>`:''}</div>`;
   const B=(k,t,n,col,sub)=>`<button class="dsb ${vw===k?'on':''}" data-act="dVw" data-v="${k}"${col&&vw!==k?` style="color:${col}"`:''}>${t} <b>${n}</b>${sub||''}</button>`;
-  const sum=`<div class="dsum">${B('','נשארו',todo.length)}${B('v','נמצאו',here.length,'var(--done)',late.length?` <small>(${late.length} באיחור)</small>`:'')}${B('x','חסרים',miss.length,'var(--bad)')}${perm.length||vw==='p'?B('p','אושרו',perm.length,'var(--wait)'):''}${ex.length?B('ex','ביציאה',ex.length):''}<span class="muted small">מתוך ${A.length}</span></div>`;
+  const sum=`<div class="dsum">${B('','נשארו',todo.length)}${B('v','נמצאו',here.length,'var(--done)',late.length?` <small>(${late.length} באיחור)</small>`:'')}${B('x','חסרים',miss.length,'var(--bad)')}${perm.length||vw==='p'?B('p','אושרו',perm.length,'var(--wait)'):''}${ex.length?B('ex','ביציאה',ex.length):''}${NSB?B('ns','לא ישנים',NSH.length):''}<span class="muted small">מתוך ${A.length}</span></div>`;
   const note=!op?`<div class="small" style="margin:6px 0;color:var(--wait)">הרשימה תיפתח ב־${esc(s.a)}.</div>`:!w?`<div class="small muted" style="margin:6px 0">${dormShab()?'בשבת אין הזנה.':'צפייה בלבד: אפשר לסמן רק ביום של הרשימה'+(dormLv()>=3?'':' (ומנהל הפנימיה גם בדיעבד)')+'.'}</div>`:'';
   const SEL={v:[here,'נמצאו'],x:[miss,'חסרים'],ex:[ex,'יצאו באישור'],p:[perm,'קיבלו אישור יציאה']};
-  const body=vw?`<div class="dsub">${SEL[vw][1]} (${SEL[vw][0].length}) <button class="btn sm" data-act="dVw" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div><div class="dml">${SEL[vw][0].map(vw==='p'?prow:done).join('')||'<div class="muted small">אין.</div>'}</div>`
+  const body=vw==='ns'?dNsView(s,NSH,A,cf):vw?`<div class="dsub">${SEL[vw][1]} (${SEL[vw][0].length}) <button class="btn sm" data-act="dVw" data-v="" style="margin-inline-start:8px">חזרה לנשארו</button></div><div class="dml">${SEL[vw][0].map(vw==='p'?prow:done).join('')||'<div class="muted small">אין.</div>'}</div>`
     :`${back.length?`<div class="dbk"><div class="small muted">חזרה מאישור יציאה · לחיצה על השם: חזר בזמן ← איחר ← לא חזר</div>${back.map(brow).join('')}</div>`:''}${todo.length?`<input type="search" id="dq" data-in="dq" placeholder="חיפוש בחור…" value="${esc(V.dq||'')}" autocomplete="off" style="margin:8px 0">`:''}
    <div class="dml">${trows()||(todo.length?'<div class="muted small">אין בחור בשם הזה ברשימה שנשארה.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>')}</div>`;
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">${esc(s.name)} ${s.a?'· '+esc(s.a)+(s.b&&s.src==='dt'?'–'+esc(s.b):''):s.tm?'· '+esc(s.tm):''}</h3><span class="bar" style="gap:6px">${s.src==='adhoc'&&W?'<button class="btn sm" data-act="dAx">הסרת הבדיקה</button>':''}${mselBtn('dcl')}</span></div>
@@ -7067,6 +7206,10 @@ function dormStrip(btn,s,sid){lStripClose();const cur=(((dormDoc(s.id)||{}).m||{
 
 /* ---- the pool: who goes on each bus and who comes back, copied for the dormitory staff by whoever edits the outing ---- */
 const _dpH={};
+/* runs at every drawing, and does its work only when something it looks at has changed */
+let _tasSig=null;
+function tripAutoSync(){if(typeof canTripW!=='function'||!canTripW()||!S.tripOk)return;const sig=[S.tripAll,S.stuAll,S.exitAll,S.pgAll,S.dormAll,today()];if(_tasSig&&sig.every((x,i)=>x===_tasSig[i]))return;
+  if(!autoOn('trips','dorm'))return;_tasSig=sig;const t=today();(S.trips||[]).forEach(T=>{if(T.date&&T.date>=t){try{dormPoolSync(T)}catch(e){console.warn('pool sync',e)}try{tfMig(T)}catch(e){console.warn('count move',e)}}})}
 function dormPoolSync(T){if(!autoOn('trips','dorm'))return;if(!T||!T.date||!canTripW()||typeof tModel!=='function')return;const M=tModel(T);
   const B=M.B.map(b=>({k:b.id,n:b.name,st:(b.st||[]).slice(),s:b.L.filter(s=>tSt(T,s.id)!=='out').map(s=>s.id),r:b.L.filter(s=>!['out','noret'].includes(tSt(T,s.id))).map(s=>s.id)}));
   const AP=tApr(T),PV=tSwT(T,true),sq=tSwL(AP,M.ST.filter(s=>tSt(T,s.id)!=='out')).map(s=>s.id).sort(),lg={};sq.forEach(i=>{if(PV[i])lg[i]={v:PV[i].v,d:PV[i].d,by:PV[i].by||''}});
@@ -7126,7 +7269,7 @@ function vDormSet(){dormSub();const C=dCF(),w3=dSetW(2),w2=dSetW(2),T=C.times||[
     <div class="small muted" style="margin-top:6px">שעה אחרת ליום מסוים, ושעה אישית לכל בחור בליל התוועדות, קובעים ברשימה עצמה.</div></div>
    <div class="card"><h3>רשימות לבחירה</h3><div class="frm"><label class="fld"><span>לאן יוצאים באישור (שורה לכל מקום)</span><textarea rows="8" data-ch="dLs" data-k="places" ${w2?'':'disabled'}>${esc(dPlaces().join('\n'))}</textarea></label>
     <label class="fld"><span>הערות בכיבוי אורות (שורה לכל הערה)</span><textarea rows="8" data-ch="dLs" data-k="marks" ${w2?'':'disabled'}>${esc(dMarks().join('\n'))}</textarea></label></div></div>
-   ${dRoomsCard()}`}
+   ${dNsCard()}${dRoomsCard()}`}
 function dRoomsCard(){const R=dRooms(),w=dSetW(2),act=S.students.filter(s=>s.active!==false),inR=new Set(R.flatMap(r=>r.b.filter(Boolean))),free=act.filter(s=>!inR.has(s.id)).length;
   return `<div class="card"><h3>שיבוץ חדרים</h3><div class="small muted">שלד ראשוני: בכל חדר בוחרים כמה מיטות יש ומי ישן בכל מיטה. ברשימת כיבוי האורות הבחורים מוצגים לפי חדר ומיטה. שובצו ${act.filter(s=>inR.has(s.id)).length} מתוך ${act.length}${free?' · נשארו '+free:''}.</div>
    <div class="drms" style="margin-top:8px">${R.map((r,i)=>`<div class="drm"><div class="bar" style="justify-content:space-between;align-items:center"><b>חדר ${esc(r.n)}</b><label class="small">מיטות <select data-ch="dRk" data-i="${i}" ${w?'':'disabled'}>${[4,5,6].map(k=>`<option ${k===r.k?'selected':''}>${k}</option>`).join('')}</select></label></div>${r.b.map((sid,j)=>{const st=sid&&stuById(sid);return `<button class="btn sm dbed" data-act="dBed" data-i="${i}" data-j="${j}" ${w?'':'disabled'}>${j+1}. ${st?esc(st.name)+' <span class="muted small">'+esc(st.cls||'')+'</span>':'<span class="muted">פנוי</span>'}</button>`}).join('')}</div>`).join('')}</div></div>`}
@@ -7870,7 +8013,7 @@ function vTeamOld(){
   const visHtml=vis.length?`<div class="rolebox" style="margin:12px 0;background:#fff7e6;border-color:#f0c36d"><b>ממתינים לאישור (${vis.length})</b>${vis.map(v=>{const nm=(V.vn&&V.vn[v.id])||'';return `<div class="tmrow"><b style="flex:1">${esc(nm||'משתמש ללא שם מזוהה')}${V.vg&&V.vg[v.id]?' <span class="tag">מחוץ לארגון</span>':''}</b><span class="muted small">נכנס ${esc(fmtSeen(v.ts))}</span>${canE?`<select id="vr_${esc(v.id)}">${TROLES.map(([k,n])=>`<option value="${k}" ${k==='staff'?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn sm pri" data-act="tmAdd" data-id="${esc(v.id)}" data-name="${esc(nm)}">אשר</button><button class="btn sm" data-act="visNo" data-id="${esc(v.id)}" title="הסר מהרשימה">דחה</button>`:''}</div>`}).join('')}</div>`:'';
   return `<div class="card"><h3>משתמשים והרשאות</h3>
   <p class="small muted">כל אדם נכנס עם חשבון הגוגל שלו. מוסיפים אותו כאן לפי כתובת המייל שלו, נותנים לו שם שיוצג באפליקציה ("מי טיפל", סימונים, יומן) ובוחרים סוג משתמש. מי שלא ברשימה לא רואה כלום, והסרה מהרשימה חוסמת אותו מיד. ההרשאות נאכפות בשרת, ורק הבעלים יכול לשנות אותן.</p>
-  <div class="rolebox small muted" style="margin-bottom:8px"><div>לכל אדם קובעים רמת גישה בכל אזור בנפרד. מי שאין לו גישה לאזור לא רואה אותו בתפריט.</div><div><b>מעקב איחורים</b>: צפייה · צוות (הזנה, טיפול, מכתבים ודוחות, סימון מהיר) · מנהל (גם הגדרות המעקב: הטיפולים והמכתב להורים).</div><div><b>לימודים והערכה</b>: צפייה · עריכה (לוח מבחנים ומקצועות).</div><div><b>יציאה לבריכה</b>: צפייה · עריכה (נוכחות, אוטובוסים, אישורי הורים וספירה בשטח). כברירת מחדל אין גישה, כי יש בו מידע רגיש מההורים.</div><div><b>נתוני בסיס</b>: צפייה · עריכה (בחורים, פרטי הורים, שיעורים, חזרות ומורים).</div><div>ניהול המשתמשים וההרשאות נמצא רק אצל הבעלים.</div></div>
+  <div class="rolebox small muted" style="margin-bottom:8px"><div>לכל אדם קובעים רמת גישה בכל אזור בנפרד. מי שאין לו גישה לאזור לא רואה אותו בתפריט.</div><div><b>מעקב איחורים</b>: צפייה · צוות (הזנה, טיפול, מכתבים ודוחות, סימון מהיר) · מנהל (גם הגדרות המעקב: הטיפולים והמכתב להורים).</div><div><b>לימודים והערכה</b>: צפייה · עריכה (לוח מבחנים ומקצועות).</div><div><b>יציאה לבריכה</b>: צפייה · עריכה (מי יוצא, אוטובוסים ואישורי הורים). כברירת מחדל אין גישה, כי יש בו מידע רגיש מההורים. את הנוכחות ביציאה מסמנים באזור הפנימייה, וצוות הפנימייה לא צריך הרשאה לאזור הזה.</div><div><b>נתוני בסיס</b>: צפייה · עריכה (בחורים, פרטי הורים, שיעורים, חזרות ומורים).</div><div>ניהול המשתמשים וההרשאות נמצא רק אצל הבעלים.</div></div>
   ${visHtml}${rows||'<div class="muted small">אין עדיין משתמשים.</div>'}
   ${canE?`<div class="bar" style="margin-top:12px"><input class="grow" id="tmq" data-in="tmq" placeholder="הוסף אדם: כתובת המייל שלו בגוגל…" dir="ltr" inputmode="email" value="${esc(V.tmq)}" autocomplete="off"></div>
   <div class="chips" style="margin-top:6px">${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((V.tmq||'').trim())?(S.team.some(t=>t.id===(V.tmq||'').trim().toLowerCase())?'<span class="muted small">הכתובת כבר ברשימה.</span>':`<button class="chip on" data-act="tmAdd" data-id="${esc((V.tmq||'').trim().toLowerCase())}" data-name="">＋ הוסף את ${esc((V.tmq||'').trim().toLowerCase())}</button>`):''}${hits.map(h=>`<button class="chip" data-act="tmAdd" data-id="${esc(h.id)}" data-name="${esc(h.name||'')}">＋ ${esc(h.name||'(ללא שם)')}${h.guest?' (אורח)':''}</button>`).join('')||(V.tmq?'<span class="muted small">לא נמצאו אנשים. יש לשתף אותם קודם עם האפליקציה.</span>':'')}</div>`
@@ -8431,6 +8574,18 @@ function verShow(){let b=document.getElementById('verBar');const t=verIdle()?'�
    answers with the old copy, it stays where it is - usable by hand, with the bar, writing nothing by itself - and tries again in a few minutes.
    and one reload by itself for each version, so a tab can never load itself again and again */
 let _stIv=0,_stUse=Date.now(),_stBusy=false,_stWait=0,_stTry=0;
+/* ---------- the server is silent ----------
+   the device says it is online, but the server sends nothing (a quota that ran out, a block on the way, a connection that hangs): the screen says so,
+   because what it shows may be old. marks go on being kept on the device and are sent when the server answers again.
+   a short break (a phone that wakes up, a network that changes) says nothing: the sign waits twenty seconds */
+function srvBar(){const F=window.__FB||{},L=F.lost||{},G=location.hostname==='t.test'&&window.__SRVGRACE!=null?+window.__SRVGRACE:20000,K=Object.keys(L).filter(k=>Date.now()-L[k]>=G),slow=!!F.live&&!liveOk(...LIVE_CORE)&&performance.now()>((location.hostname==='t.test'&&window.__SRVSLOW)||120000);let b=document.getElementById('srvBar');
+  if(!navigator.onLine||(!K.length&&!slow)||document.getElementById('lerr')){if(b){b.remove();document.body.style.paddingTop=''}return}
+  const t0=K.length?Math.min(...K.map(k=>L[k])):0,d=new Date(t0),tx=K.length?'אין תשובה מהשרת מאז '+pad(d.getHours())+':'+pad(d.getMinutes())+'. המוצג אולי לא מעודכן. מה שמסמנים נשמר במכשיר, ויישלח כשהשרת יענה.':'השרת עוד לא ענה מאז שהמערכת נפתחה. מוצג העותק ששמור במכשיר, אולי לא מעודכן.';
+  if(!b){b=document.createElement('div');b.id='srvBar';b.setAttribute('role','status');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:94;background:#8a5a00;color:#fff;padding:7px 12px;font-weight:600;text-align:center;font-size:13.5px;line-height:1.35';document.body.appendChild(b)}
+  if(b.textContent!==tx)b.textContent=tx;
+  /* the page moves down by the height of the sign, so the sign hides nothing at the top of the screen */
+  document.body.style.paddingTop=b.offsetHeight+'px'}
+setInterval(srvBar,5000);
 async function stGo(b,byHand){if(_stBusy||!b)return false;_stBusy=true;const url=location.pathname+'?v='+encodeURIComponent(b);
   try{const r=await fetch(url,{cache:'reload'}),m=r.ok?VER_META.exec(await r.text()):null;
     if(m&&verNewer(m[1],myBuild())){try{sessionStorage.setItem('yVerGo',b)}catch(e){}location.replace(url+location.hash);return true}}catch(e){}
@@ -8697,7 +8852,7 @@ async function init(){
   try{PLAT.w=await user.can('data.write')}catch(e){}try{PLAT.edit=(await user.canEdit())===true}catch(e){}
   try{MYID=await user.id()}catch(e){}if(!MYID&&me)MYID=me.id;
   bind();
-  try{if(window.__FB)window.__FB.onLive=()=>render()}catch(e){}   /* the data of a collection has just come from the server: what waited for it can run */
+  try{if(window.__FB)window.__FB.onLive=()=>{render();try{srvBar()}catch(e){}}}catch(e){}   /* the data of a collection has just come from the server: what waited for it can run */
   const hd=e=>{const t=e.target;if(t&&t.type==='date'&&t.id){const l=document.querySelector('[data-hdf="'+t.id+'"]');if(l)l.textContent=t.value?withP(hWF(t.value),t.value):'בחר תאריך';const g=document.querySelector('[data-gdf="'+t.id+'"]');if(g)g.textContent=t.value?gFmt(t.value):''}};document.addEventListener('input',hd);document.addEventListener('change',hd);
   sub('students',a=>{S.stuAll=a;applyYear();binPurge();contactPurge()});sub('returns',a=>{S.retAll=a;applyYear()});sub('teachers',a=>{S.teachers=a;S.teaOk=1});sub('exams',a=>{S.examAll=a;applyYear()});sub('groups',a=>{S.grpAll=a;applyYear()});sub('attend',a=>{S.attAll=a;attIdx(a)});sub('evals',a=>{S.evAll=a;evIdx(a)});sub('pulls',a=>{S.pullAll=a;pullIdx(a)});sub('events',a=>{S.evtAll=a});sub('tasks',a=>{S.taskAll=a});sub('exits',a=>{S.exitAll=a;exitIdx()});sub('pgin',a=>{S.pgAll=a;exitIdx()});sub('cal',a=>{S.calAll=a});sub('studycfg',a=>{S.scfg=a.find(x=>x.id==='main')||null});sub('letters',a=>{S.letAll=a;applyYear()});
   try{db.collection('log').orderBy('ts','desc').limit(1500).onSnapshot(snap=>{S.log=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(V.tab==='alog')render()},e=>console.warn('log',e))}catch(e){}
