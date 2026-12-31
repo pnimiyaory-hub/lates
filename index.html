@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 16:19">
+<head><meta name="app-build" content="31.12 17:07">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -622,7 +622,7 @@ input.tpk{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='
 .dial .n.on circle{fill:var(--accent)}.dial .n.on text{fill:#fff;font-weight:700}.dial .tk{fill:var(--muted)}.dial .tk.on{fill:var(--accent)}.dial .hd{fill:var(--accent)}
 
 #printArea{display:none}
-@media print{@page{size:A4;margin:12mm}body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff!important}#printArea .rp tr,#printArea .rp .kp{break-inside:avoid}#printArea .rp h2{break-after:avoid}#printArea .rp thead{display:table-header-group}#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{@page{size:A4;margin:12mm}body>*:not(#printArea){display:none!important}#printArea{display:block!important}html,body{margin:0!important;padding:0!important}body{background:#fff!important}#printArea .rp tr,#printArea .rp .kp{break-inside:avoid}#printArea .rp h2{break-after:avoid}#printArea .rp thead{display:table-header-group}#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
 .mnu{font-size:22px;min-width:48px;min-height:44px;padding:0 10px;line-height:1}
 .drw{position:fixed;inset:0;z-index:70}
@@ -1490,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 16:19</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 17:07</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2187,7 +2187,10 @@ function tApr(T){const SW=tSwT(T),rows=Object.entries(T.apr||{}).map(([k,r])=>Ob
   const act=ST.filter(s=>tSt(T,s.id)!=='out');
   return{rows,I,has:rows.length>0,act,got:act.filter(s=>I[s.id].n).length,miss:act.filter(s=>!I[s.id].n),no:act.filter(s=>I[s.id].no),noSwim:act.filter(s=>I[s.id].noSwim),
     conf:act.filter(s=>I[s.id].okC||I[s.id].swC),unm:rows.filter(r=>!r.sid||!ids.has(r.sid)),outR:rows.filter(r=>r.sid&&tSt(T,r.sid)==='out')}}
+const tMade=T=>{if(!T||!T.created)return '';const d=new Date(T.created);return hS(iso(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const tDup=T=>(S.tripAll||[]).filter(x=>x.id!==T.id&&x.date===T.date);
 function tripAlerts(T,pre){const M=tModel(T),A=tApr(T),p=pre?'יציאה לבריכה '+hS(T.date)+': ':'',L=[];
+  {const D=tDup(T);if(D.length&&T.date>=today())L.push({lv:'warn',text:p+'יש עוד יציאה באותו תאריך'+(tMade(D[0])?' (נפתחה '+tMade(D[0])+')':'')+', וכל אחת יוצרת רשימות נוכחות משלה. את המיותרת מוחקים בכפתור "מחיקת היציאה"',go:'tsum'})}
   M.B.forEach(b=>{if(b.over)L.push({lv:'warn',text:p+b.name+' מלא מדי: '+b.load+' מתוך '+b.seats+' מקומות כולל צוות',go:'tatt'})});
   if(!A.has){if(T.date>=today())L.push({lv:'info',text:p+'עדיין לא הועלה קובץ אישורי ההורים',go:'tapr'});return L}
   if(A.unm.length)L.push({lv:'warn',text:p+A.unm.length+' תשובות בטופס שלא הותאמו לבחור',go:'tapr'});
@@ -2203,7 +2206,7 @@ const tSwItems=(T,A,L)=>{const own=((dormDoc('pool_'+T.id)||{}).swt)||{};return 
 
 /* --- shared bar --- */
 function tBar(T){const L=S.trips||[],w=canTripW();
-  return `<div class="bar">${L.length?`<select data-ch="tripSel">${L.map(t=>`<option value="${t.id}" ${T&&T.id===t.id?'selected':''}>${esc(hW(t.date))}${t.date<today()?' (עבר)':''}</option>`).join('')}</select>`:''}${T&&w?`<button class="btn" data-act="tHours" title="שעת היציאה ושעת החזרה">🕐 ${T.tO&&T.tB?esc(T.tO)+'–'+esc(T.tB):'שעות היציאה'}</button>`:T&&T.tO&&T.tB?`<span class="small muted">🕐 ${esc(T.tO)}–${esc(T.tB)}</span>`:''}${w?'<button class="btn" data-act="tripNew">＋ יציאה חדשה</button>':''}</div>`}
+  return `<div class="bar">${L.length?`<select data-ch="tripSel">${L.map(t=>`<option value="${t.id}" ${T&&T.id===t.id?'selected':''}>${esc(hW(t.date))}${t.date<today()?' (עבר)':''}${tDup(t).length&&tMade(t)?' · נפתחה '+esc(tMade(t)):''}</option>`).join('')}</select>`:''}${T&&w?`<button class="btn" data-act="tHours" title="שעת היציאה ושעת החזרה">🕐 ${T.tO&&T.tB?esc(T.tO)+'–'+esc(T.tB):'שעות היציאה'}</button>`:T&&T.tO&&T.tB?`<span class="small muted">🕐 ${esc(T.tO)}–${esc(T.tB)}</span>`:''}${w?'<button class="btn" data-act="tripNew">＋ יציאה חדשה</button>':''}</div>`}
 CHG.tripSel=v=>{V.trip=v.value;render()};
 ACT.tGo=el=>{V.tab=el.dataset.v;render();window.scrollTo(0,0)};
 const tNames=L=>L.map(s=>esc(s.name)+(s.cls?' <span class="muted">('+esc(s.cls)+')</span>':'')).join(' · ');
@@ -2544,13 +2547,13 @@ const tdGrid=(L,c)=>`<div class="dgr" style="--c:${c}">${L.map((s,i)=>`<div><i>$
 /* each paper: the largest size of letters it may have, and its page for a given size */
 const TD={
  bus:T=>{const M=tModel(T),cl=CFG().classes,d=tdGet(T),here=L=>L.filter(s=>tSt(T,s.id)!=='out');
-  return{max:26,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hWF(T.date))}<h2>יציאה לבריכה · שיבוץ לאוטובוסים</h2>${d.place?`<div class="dsub">${esc(d.place)}</div>`:''}
+  return{max:36,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hWF(T.date))}<h2>יציאה לבריכה · שיבוץ לאוטובוסים</h2>${d.place?`<div class="dsub"${T.tO&&T.tB?' style="margin-bottom:0"':''}>${esc(d.place)}</div>`:''}${T.tO&&T.tB?`<div class="dsub">יוצאים ב־${esc(T.tO)} · חוזרים ב־${esc(T.tB)}</div>`:''}
    ${M.B.map(b=>{const J=here(b.join),cr=tdCrew(b),gone=here(M.ST.filter(s=>b.cls.includes(s.cls)&&tBus(T,s)!==b.id)),G=cl.map(c=>({c,L:J.filter(s=>s.cls===c)})).filter(g=>g.L.length);
     return `<div class="dbus"><div class="dbh"><span class="dbn">${esc(b.name)}</span><span class="dbc">${esc(busCls(b))}${J.length?' ועוד '+J.length+' מצטרפים':''}</span></div>
     ${b.driver||cr.length?`<div class="dbi">${b.driver?`<span>נהג: <b>${esc(b.driver)}</b></span>`:''}${cr.length?`<span>מלווים: <b>${esc(cr.join(', '))}</b></span>`:''}</div>`:''}
     ${J.length?`<div class="djn"><div class="djt">מצטרפים לאוטובוס הזה</div>${G.map(g=>`<div class="djc">משיעור ${esc(g.c)} (${g.L.length})</div>${tdGrid(g.L,J.length>24?3:2)}`).join('')}</div>`:''}
     ${gone.length?`<div class="dbb">חוץ מ־${gone.length} בחורים ${gone.length===1?'שנוסע':'שנוסעים'} הפעם ב${esc((M.B.find(x=>x.id===tBus(T,gone[0]))||{}).name||'אוטובוס אחר')}, לפי הרשימה.</div>`:''}</div>`}).join('')}
-   <div class="dft">מי שאינו מופיע ברשימת המצטרפים נוסע באוטובוס של השיעור שלו.</div></div>`}},
+   <div class="dft">${M.B.some(b=>here(b.join).length)?'מי שאינו מופיע ברשימת המצטרפים נוסע באוטובוס של השיעור שלו.':'כל בחור נוסע באוטובוס של השיעור שלו.'}</div></div>`}},
  miss:T=>{const A=tApr(T),cl=CFG().classes;if(!A.has)return null;const G=cl.map(c=>({c,L:A.miss.filter(s=>s.cls===c)})).filter(g=>g.L.length);
   return{max:26,f:fs=>`<div class="dz" style="font-size:${fs}px">${tdHead('בס״ד',hF(today()))}<h2>טרם התקבל אישור הורים</h2><div class="dsub">יציאה לבריכה · ${esc(hWF(T.date))}</div>
    ${A.miss.length?G.map(g=>`<div class="dsec">שיעור ${esc(g.c)} (${g.L.length})</div>${tdGrid(g.L,2)}`).join('')+`<div class="dwarn">${esc(tdCfg().noapr)}</div>`:'<div class="dsub" style="margin-top:2em;font-weight:700">לכל הבחורים שיוצאים התקבל אישור ✓</div>'}</div>`}},
@@ -2566,7 +2569,7 @@ const TD={
 const TD_N={bus:'מודעת האוטובוסים',miss:'טרם התקבל אישור',brief:'תדריך ובוחן בטיחות',ctl:'טבלת שליטה'};
 /* the height a page would take, measured off the screen with the styles of the print */
 function tdMeasure(html,W){let h=document.getElementById('tdMs');if(!h){h=document.createElement('div');h.id='tdMs';h.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none';document.body.appendChild(h);h.attachShadow({mode:'open'})}
-  const sr=h.shadowRoot;sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:${W}px;height:auto!important;overflow:visible!important}</style><div class="pg">${html}</div>`;const r=sr.querySelector('.pg').scrollHeight;sr.innerHTML='';return r}
+  const sr=h.shadowRoot;sr.innerHTML=`<style>${TPCSS}${TDCSS}.pg{width:${W}px;height:auto!important;overflow:visible!important}</style><div class="pg">${html}</div>`;const pg=sr.querySelector('.pg'),r=pg.scrollWidth>W+1?1e9:pg.scrollHeight;sr.innerHTML='';return r}
 async function tdPages(T,kinds,W,H){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
   const out=[];for(const k of kinds){const b=TD[k](T);if(!b)continue;let fs=b.max,html=b.f(fs);while(fs>7&&tdMeasure(html,W)>H){fs-=.5;html=b.f(fs)}out.push(html)}return out}
 async function tdPrint(T,kinds){const P=await tdPages(T,kinds,703,1012);if(!P.length)return false;let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
@@ -2581,15 +2584,15 @@ ACT.tdOut=async el=>{const T=curTrip();if(!T)return;const k=el.dataset.k,pdf=el.
 function tdCard(T,w){const d=tdGet(T),A=tApr(T),n=tdLines(d.sched).length,cn=d.ctl.filter(r=>r.n||r.t).length,inh=k=>d.own[k]?'':' <span class="muted">(כמו ביציאה הקודמת)</span>';
   const b=(k,ic,t)=>`<button class="btn" data-act="tdOut" data-k="${k}">${ic} ${t}</button>`;
   return `<div class="card"><h3>מסמכים ליציאה</h3><div class="small muted">נוצרים לבד מהנתונים של היציאה, כל אחד בדף אחד מוכן להדפסה.</div>
-  <div class="small" style="margin:8px 0;line-height:1.9"><div>הבריכה: ${d.place?'<b>'+esc(d.place)+'</b>'+(tdPrev(T,'place')!=null?inh('place'):''):'<span style="color:var(--wait)">לא הוזנה</span>'}</div><div>לוח זמנים: ${n?'<b>'+n+' שורות</b>'+(tdPrev(T,'sched')!=null?inh('sched'):''):'<span style="color:var(--wait)">לא הוזן</span>'}</div><div>טבלת שליטה: <b>${cn} שורות</b>${d.own.ctl?'':tdPrev(T,'ctl')?' <span class="muted">(כמו ביציאה הקודמת)</span>':' <span class="muted">(מולאה לבד מפרטי האוטובוסים, כדאי לעבור עליה)</span>'}</div></div>
+  <div class="small" style="margin:8px 0;line-height:1.9"><div>שעות היציאה: ${T.tO&&T.tB?'<b>'+esc(T.tO)+'–'+esc(T.tB)+'</b>':'<span style="color:var(--wait)">לא הוזנו</span> <span class="muted">(בכפתור השעון שלמעלה)</span>'}</div><div>הבריכה: ${d.place?'<b>'+esc(d.place)+'</b>'+(tdPrev(T,'place')!=null?inh('place'):''):'<span style="color:var(--wait)">לא הוזנה</span>'}</div><div>לוח זמנים לתדריך: ${n?'<b>'+n+' שורות</b>'+(tdPrev(T,'sched')!=null?inh('sched'):''):'<span style="color:var(--wait)">לא הוזן</span>'}</div><div>טבלת שליטה: <b>${cn} שורות</b>${d.own.ctl?'':tdPrev(T,'ctl')?' <span class="muted">(כמו ביציאה הקודמת)</span>':' <span class="muted">(מולאה לבד מפרטי האוטובוסים, כדאי לעבור עליה)</span>'}</div></div>
   <div class="btnrow">${b('bus','🚌','מודעת האוטובוסים')}${b('miss','📋','טרם התקבל אישור'+(A.has?' ('+A.miss.length+')':''))}${b('brief','🏊','תדריך ובוחן בטיחות')}${b('ctl','☎','טבלת שליטה')}<button class="btn" data-act="tdOut" data-k="all" data-f="pdf">📄 כל המסמכים ב-PDF</button></div>
-  ${w?'<div class="btnrow"><button class="btn pri" data-act="tdEdit">✏ הבריכה, הזמנים וטבלת השליטה</button><button class="btn" data-act="tdText">✏ הנוסח הקבוע</button></div>':''}</div>`}
-ACT.tdEdit=()=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T);let R=d.ctl;
-  const m=modal(`<h3>פרטים למסמכים · ${esc(hW(T.date))}</h3>
-  <label class="fld full"><span>הבריכה, כפי שתיכתב במסמכים</span><input id="tdP" value="${esc(d.place)}" placeholder="בריכת וייסגל בעיר רחובות"></label>
-  <label class="fld full"><span>לוח זמנים: שורה לכל דבר, השעה ואחריה מה קורה</span><textarea id="tdS" rows="8" placeholder="${esc(TD_SCHED)}">${esc(d.sched)}</textarea></label>
-  <div class="small" style="font-weight:700;margin:10px 0 4px">טבלת שליטה</div><div class="small muted" style="margin-bottom:6px">שם, תפקיד, טלפון והערה. שורה ריקה לא מודפסת.</div><div id="tdR"></div>
-  <div class="btnrow" style="margin-top:6px"><button class="btn sm" id="tdAdd">＋ שורה</button><button class="btn sm" id="tdAuto">מילוי מחדש מפרטי האוטובוסים</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מקובץ אקסל<input type="file" accept=".xlsx,.xls,.csv" id="tdImp" hidden></label></div>
+  ${w?'<div class="btnrow"><button class="btn pri" data-act="tdEdit" data-p="a">✏ הבריכה ולוח הזמנים לתדריך</button><button class="btn" data-act="tdEdit" data-p="c">✏ טבלת שליטה</button><button class="btn" data-act="tdText">✏ הנוסח הקבוע</button></div>':''}</div>`}
+ACT.tdEdit=el=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T),pt=(el&&el.dataset&&el.dataset.p)||'';let R=d.ctl;
+  const m=modal(`<h3>${pt==='c'?'טבלת שליטה':pt==='a'?'הבריכה ולוח הזמנים לתדריך':'פרטים למסמכים'} · ${esc(hW(T.date))}</h3>
+  <div ${pt==='c'?'hidden':''}><label class="fld full"><span>הבריכה, כפי שתיכתב במסמכים</span><input id="tdP" value="${esc(d.place)}" placeholder="בריכת וייסגל בעיר רחובות"></label>
+  <label class="fld full"><span>לוח הזמנים שיודפס בתדריך: שורה לכל דבר, השעה ואחריה מה קורה. השורות האפורות הן רק דוגמה</span><textarea id="tdS" rows="8" placeholder="${esc(TD_SCHED)}">${esc(d.sched)}</textarea></label></div>
+  <div ${pt==='a'?'hidden':''}><div class="small" style="font-weight:700;margin:10px 0 4px">טבלת שליטה</div><div class="small muted" style="margin-bottom:6px">שם, תפקיד, טלפון והערה. שורה ריקה לא מודפסת.</div><div id="tdR"></div>
+  <div class="btnrow" style="margin-top:6px"><button class="btn sm" id="tdAdd">＋ שורה</button><button class="btn sm" id="tdAuto">מילוי מחדש מפרטי האוטובוסים</button><label class="btn sm" style="cursor:pointer">⬆ ייבוא מקובץ אקסל<input type="file" accept=".xlsx,.xls,.csv" id="tdImp" hidden></label></div></div>
   <div class="btnrow"><button class="btn pri" id="tdSv">שמור</button><button class="btn" data-close>ביטול</button></div>`,'wide');
   const sync=()=>{R=[...m.querySelectorAll('[data-cr]')].map(r=>({n:r.querySelector('[data-cf=n]').value.trim(),r:r.querySelector('[data-cf=r]').value.trim(),t:r.querySelector('[data-cf=t]').value.trim(),x:r.querySelector('[data-cf=x]').value.trim()}))};
   const draw=()=>{$('#tdR',m).innerHTML=R.map((r,i)=>`<div data-cr="${i}" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;padding:6px 0;border-top:1px dashed var(--line,#dde3ea)"><input data-cf="n" placeholder="שם" value="${esc(r.n||'')}"><input data-cf="r" placeholder="תפקיד" value="${esc(r.r||'')}"><input data-cf="t" placeholder="טלפון" dir="ltr" inputmode="tel" value="${esc(r.t||'')}" style="text-align:right"><div style="display:flex;gap:6px"><input data-cf="x" placeholder="הערה" value="${esc(r.x||'')}" style="flex:1;min-width:0"><button class="btn sm bad" data-crx="${i}" title="הסר שורה" aria-label="הסר שורה">✕</button></div></div>`).join('')};
@@ -2605,7 +2608,7 @@ ACT.tdEdit=()=>{const T=curTrip();if(!T||!canTripW())return;const d=tdGet(T);let
   draw();m.addEventListener('click',async e=>{const x=e.target.closest('[data-crx]');if(x){sync();R.splice(+x.dataset.crx,1);draw();return}
     if(e.target.id==='tdAdd'){sync();R.push({n:'',r:'',t:'',x:''});draw();const L=m.querySelectorAll('[data-cr]');L[L.length-1].querySelector('input').focus();return}
     if(e.target.id==='tdAuto'){const r=await ask('מילוי מחדש','להחליף את הטבלה ברשימה שנבנית מפרטי האוטובוסים? מה שהוקלד בטבלה יימחק.',[{t:'לא',v:0},{t:'כן',v:1,c:'bad'}]);if(r.v===1){R=tdCtlAuto(T);draw()}return}
-    if(e.target.id==='tdSv'){sync();NEXTLOG='עודכנו פרטי המסמכים ליציאה של '+hS(T.date);if(await W(upd('trips',T.id,{place:$('#tdP',m).value.trim(),sched:tdLines($('#tdS',m).value).join('\n'),ctl:R.filter(r=>r.n||r.r||r.t||r.x)}),'נשמר ✓'))closeEl(m)}})};
+    if(e.target.id==='tdSv'){sync();NEXTLOG='עודכנו פרטי המסמכים ליציאה של '+hS(T.date);const U={};if(pt!=='c'){U.place=$('#tdP',m).value.trim();U.sched=tdLines($('#tdS',m).value).join('\n')}if(pt!=='a')U.ctl=R.filter(r=>r.n||r.r||r.t||r.x);if(await W(upd('trips',T.id,U),'נשמר ✓'))closeEl(m)}})};
 ACT.tdText=()=>{if(!canTripW())return;const c=tdCfg();
   const m=modal(`<h3>הנוסח הקבוע של המסמכים</h3><p class="small muted">הנוסח הזה משמש בכל היציאות. במקום שכתוב {בריכה} ייכנס שם הבריכה של אותה יציאה.</p>
   <label class="fld full"><span>תדריך: פתיחה (שורה לכל פסקה)</span><textarea id="tdI" rows="6">${esc(c.intro)}</textarea></label>
@@ -8577,8 +8580,14 @@ let _stIv=0,_stUse=Date.now(),_stBusy=false,_stWait=0,_stTry=0;
 /* ---------- the server is silent ----------
    the device says it is online, but the server sends nothing (a quota that ran out, a block on the way, a connection that hangs): the screen says so,
    because what it shows may be old. marks go on being kept on the device and are sent when the server answers again.
-   a short break (a phone that wakes up, a network that changes) says nothing: the sign waits twenty seconds */
-function srvBar(){const F=window.__FB||{},L=F.lost||{},G=location.hostname==='t.test'&&window.__SRVGRACE!=null?+window.__SRVGRACE:20000,K=Object.keys(L).filter(k=>Date.now()-L[k]>=G),slow=!!F.live&&!liveOk(...LIVE_CORE)&&performance.now()>((location.hostname==='t.test'&&window.__SRVSLOW)||120000);let b=document.getElementById('srvBar');
+   a short break (a network that changes) says nothing: the sign waits forty-five seconds.
+   the time the device was away from the app (another app in front, a screen that slept, no network) is not silence of the server either:
+   the wait starts again when the app is back in front, when the network is back, and when the page wakes up after its clock stood still */
+let _srvUp=Date.now(),_srvBeat=Date.now();
+const srvWake=()=>{_srvUp=_srvBeat=Date.now()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')srvWake()});window.addEventListener('pageshow',srvWake);window.addEventListener('online',srvWake);window.addEventListener('focus',srvWake);
+function srvBar(){const F=window.__FB||{},L=F.lost||{},now=Date.now(),G=location.hostname==='t.test'&&window.__SRVGRACE!=null?+window.__SRVGRACE:45000;if(now-_srvBeat>15000)_srvUp=now;_srvBeat=now;
+  const K=Object.keys(L).filter(k=>now-Math.max(L[k],_srvUp)>=G),slow=!!F.live&&!liveOk(...LIVE_CORE)&&performance.now()>((location.hostname==='t.test'&&window.__SRVSLOW)||120000)&&now-_srvUp>=G;let b=document.getElementById('srvBar');
   if(!navigator.onLine||(!K.length&&!slow)||document.getElementById('lerr')){if(b){b.remove();document.body.style.paddingTop=''}return}
   const t0=K.length?Math.min(...K.map(k=>L[k])):0,d=new Date(t0),tx=K.length?'אין תשובה מהשרת מאז '+pad(d.getHours())+':'+pad(d.getMinutes())+'. המוצג אולי לא מעודכן. מה שמסמנים נשמר במכשיר, ויישלח כשהשרת יענה.':'השרת עוד לא ענה מאז שהמערכת נפתחה. מוצג העותק ששמור במכשיר, אולי לא מעודכן.';
   if(!b){b=document.createElement('div');b.id='srvBar';b.setAttribute('role','status');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:94;background:#8a5a00;color:#fff;padding:7px 12px;font-weight:600;text-align:center;font-size:13.5px;line-height:1.35';document.body.appendChild(b)}
