@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 20:40">
+<head><meta name="app-build" content="31.12 20:55">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1490,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 20:40</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 20:55</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1796,7 +1796,7 @@ ACT.snapRestore=async el=>{const x=(S.bk||[]).find(z=>z.id===el.dataset.id);if(!
 
 /* --- connection state and unsaved changes --- */
 function netBar(off){let b=document.getElementById('netBar');if(!b){b=document.createElement('div');b.id='netBar';b.setAttribute('role','status');document.body.appendChild(b)}
-  if(off){b.textContent='אין חיבור לאינטרנט. מה שתזינו נשמר בינתיים במכשיר הזה, ויעלה לשרת לבד כשהחיבור יחזור.';b.className='on'}
+  if(off){const n=typeof dqN==='function'?dqN():0;b.textContent='אין חיבור לאינטרנט. '+(n?(n===1?'סימון אחד עוד לא נשלח. ':n+' סימונים עוד לא נשלחו. '):'')+'מה שתזינו נשמר בינתיים במכשיר הזה, ויעלה לשרת לבד כשהחיבור יחזור. עד אז אחרים לא רואים אותו.';b.className='on'}
   else if(b.className){b.textContent='החיבור חזר ✓ השינויים עולים לשרת';b.className='on ok';setTimeout(()=>{if(navigator.onLine)b.className=''},3500)}}
 window.addEventListener('offline',()=>netBar(true));window.addEventListener('online',()=>netBar(false));if(navigator.onLine===false)setTimeout(()=>netBar(true),0);
 window.addEventListener('beforeunload',e=>{if(busyN>0){e.preventDefault();e.returnValue=''}});
@@ -7113,7 +7113,9 @@ const dtOn=d=>{const f=dCF().from;return !!f&&d>=f};
 const DPL_DEF=['יש בשכונה','פיצה','בום','ישיבה גדולה','מלניק','ממתקי בבני','שדירת הממתקים','גן התשעה'],DMK_DEF=['דיבורים','אוכל','איחור מלמטה','איחור','צעקות','יציאות מרובות','איחורון'];
 const dPlaces=()=>dCF().places||DPL_DEF,dMarks=()=>dCF().marks||DMK_DEF,dLoDef=()=>dCF().lo||'22:30',dLoDays=()=>dCF().loDays||[0,1,2,3,4,6];
 const dTS=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-const loT=d=>{const x=dormDoc(d+'_lo');return (x&&x.a)||dLoDef()};
+/* the regular hour of lights-out of a night: a night of the week may have an hour of its own (cfg.loD[day of the week]), as the night of Shabbat and the night after it */
+const loReg=d=>((dCF().loD||{})[pd(d).getDay()])||dLoDef();
+const loT=d=>{const x=dormDoc(d+'_lo');return (x&&x.a)||loReg(d)};
 const dtA=(t,d)=>t.a==='ms'?(typeof sunsetMin==='function'?dTS(sunsetMin(d)+105):''):(t.a||'');
 const dtB=(t,d)=>t.e==='sh'?(typeof sunsetMin==='function'?dTS(sunsetMin(d)-78):''):t.e==='lo'?loT(d):(t.b||'');
 /* before four in the morning the night still belongs to the day before */
@@ -7160,10 +7162,19 @@ const dNight=a=>{const v=tMin(a);return v!=null&&v<240};
 const dMom=(s,dflt)=>(s.a&&dNight(s.a)?addDays(s.d,1):s.d)+'T'+(s.a||dflt);
 function dormExit(sid,s){if(typeof exCalc!=='function')return null;const L=exCalc().by.get(sid)||[];if(!L.length)return null;
   const a=dMom(s,'00:00'),b=dMom(s,'23:59');return L.find(x=>(x.a||'')<=b&&(!x.b||x.b>=a))||null}
+/* the marks of this device that the server did not confirm yet. with no connection every such mark counts; with a connection, only one that waits more than six seconds */
+const _dq=new Map();let _dqK=0,_dqT=null;
+const dqN=()=>{const now=Date.now(),off=navigator.onLine===false;let n=0;_dq.forEach(t=>{if(off||now-t>6000)n++});return n};
+const dqTick=()=>{try{if(navigator.onLine===false&&typeof netBar==='function')netBar(true)}catch(e){}clearTimeout(_dqT);if(_dq.size)_dqT=setTimeout(()=>{try{if(V.mod==='dorm'&&dqN()&&!document.getElementById('dqNote'))render()}catch(e){}dqTick()},6500)};
+const dqNote=()=>{const n=dqN(),off=navigator.onLine===false;if(!n&&!off)return '';
+  return `<div id="dqNote" role="status" style="margin:8px 0;padding:8px 10px;border-radius:10px;background:#fde2df;color:#8f1d12;font-weight:700;line-height:1.45">⚠ ${off?'אין חיבור לאינטרנט. ':''}${n?(n===1?'סימון אחד מהמכשיר הזה עוד לא נשלח':n+' סימונים מהמכשיר הזה עוד לא נשלחו'):'מה שמסמנים עכשיו נשמר רק במכשיר הזה'}. אחרים לא רואים זאת עד שיהיה חיבור. לא לסגור את האפליקציה.</div>`};
+window.addEventListener('offline',()=>{try{if(V.mod==='dorm')render()}catch(e){}});window.addEventListener('online',()=>{try{if(V.mod==='dorm')render()}catch(e){}});
 async function dormSet(s,k,sid,o){if(!dormCanW(s)||!dormOpen(s)){toast(dormShab()?'בשבת אין הזנה':'אי אפשר לסמן ברשימה הזו עכשיו','err');return false}
   const base={d:s.d,src:s.src,name:s.name,a:s.a||''};if(s.src!=='pool'&&s.x&&s.x.length)base.x=s.x;
   const d=Object.assign(base,{m:{[k]:{[sid]:o}}});
-  try{await FBX().batch([{c:'dorm',id:s.id,d,merge:true}]);return true}catch(e){toast('לא נשמר: '+((e&&e.message)||''),'err');return false}}
+  const qk=++_dqK;_dq.set(qk,Date.now());dqTick();
+  try{await FBX().batch([{c:'dorm',id:s.id,d,merge:true}]);return true}catch(e){toast('לא נשמר: '+((e&&e.message)||''),'err');return false}
+  finally{const had=dqN()>0||!!document.getElementById('dqNote');_dq.delete(qk);if(had&&!dqN()){try{if(V.mod==='dorm')render()}catch(e){}}}}
 /* taking a mark back: in the lights-out list the personal time and the remarks stay */
 const dormMark=(s,k,sid,v,ex)=>dormSet(s,k,sid,v?Object.assign({s:v,by:myName()||'',at:Date.now()},ex||{}):s.src==='lo'?{s:null,m:null,t:null}:null);
 const dormCnt=(s,doc)=>{if(!doc||doc.id==='cfg')return 0;let n=0;Object.values((doc&&doc.m)||{}).forEach(o=>Object.values(o||{}).forEach(v=>{if(v&&v.s&&v.s!=='p')n++}));return n};
@@ -7172,7 +7183,9 @@ function dormNear(SS,isT){if(!SS.length)return null;if(!isT)return SS[0];const n
 MS.dcl=msCls('',true);
 function vDorm(){dormSub();const t=today(),d=V.dD||dDay0(),SS=dormSess(d).filter(dormSeen);let cur=SS.find(s=>s.id===V.dS)||(d===t?dormNear(SS,true):!V.dD&&SS.length?SS[SS.length-1]:SS[0]);V.dS=cur?cur.id:'';
   const nav=`<div class="bar dnav"><button class="btn sm" data-act="dDay" data-n="-1" title="יום קודם">▶</button>${dIn('dDd',d,'data-ch="dD"')}<button class="btn sm" data-act="dDay" data-n="1" title="יום הבא">◀</button>${d!==t?'<button class="btn sm" data-act="dDay" data-n="0">היום</button>':''}</div>`;
-  const chips=SS.length?`<div class="lchips">${SS.map(s=>{const n=dormCnt(s,dormDoc(s.id));return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${n?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small>${DSRC[s.src]||''}${n?' · ✓ '+n:''}${s.old?' · כבר לא בזמנים הקבועים':''}</small></button>`}).join('')}</div>`
+  const chips=SS.length?`<div class="lchips">${SS.map(s=>{const n=dormCnt(s,dormDoc(s.id)),ps=s.src==='pool'?dPoolSt(dormDoc(s.id)||s).last:null;
+      if(s.src==='pool')return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${ps&&!ps.x.length&&ps.todo<=0?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small${ps&&ps.x.length?' style="color:var(--bad);font-weight:700"':''}>${ps?esc(dPoolTx(ps)):'עוד לא סומן'}</small></button>`;
+      return `<button class="lchip ${cur&&cur.id===s.id?'on':''} ${n?'ok':''}" data-act="dSel" data-id="${esc(s.id)}"><b>${esc(s.a||s.tm||'')}</b> ${esc(s.name)}<small>${DSRC[s.src]||''}${n?' · ✓ '+n:''}${s.old?' · כבר לא בזמנים הקבועים':''}</small></button>`}).join('')}</div>`
     :`<div class="muted small">אין ביום הזה זמנים של צוות הפנימיה.${dormLv()>=3?' את הזמנים הקבועים קובעים בלשונית "הגדרות".':''}</div>`;
   return `${dormShab()?'<div class="card dlyb"><b>🕯 שבת</b> · אין הזנה עד מוצאי שבת.</div>':''}<div class="card"><div class="bar" style="justify-content:space-between;align-items:center"><h3 style="margin:0">נוכחות צוות הפנימיה</h3>${nav}</div>
    <div class="small muted" style="margin:4px 0 8px">${esc(hW(d))}</div>${dCtlBtn(d,'pri big')?`<div style="margin:0 0 10px">${dCtlBtn(d,'pri big')}</div>`:''}${chips}${d===t&&db&&dormLv()>=2&&!dormShab()&&!(typeof yearRO==='function'&&yearRO())?'<div class="btnrow" style="justify-content:flex-start;margin-top:8px"><button class="btn sm" data-act="dAdd">＋ הוסף בדיקת נוכחות</button></div>':''}</div>${cur?dormPanel(cur):''}${dormLv()>=3?dormSumCard()+(location.hostname==='t.test'&&window.__NODMIG&&!dCF().from?dormInfo():''):''}`}
@@ -7293,6 +7306,8 @@ function dormPanel(s){const doc=dormDoc(s.id)||{},LS=dormLists(s);if(!LS.length)
    <div class="dml">${trows()||(todo.length?'<div class="muted small">אין בחור בשם הזה ברשימה שנשארה.</div>':'<div class="dok">✓ כל הרשימה סומנה</div>')}</div>`;
   return `<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">${esc(s.name)} ${s.a?'· '+esc(s.a)+(s.b&&s.src==='dt'?'–'+esc(s.b):''):s.tm?'· '+esc(s.tm):''}</h3><span class="bar" style="gap:6px">${s.src==='adhoc'&&W?'<button class="btn sm" data-act="dAx">הסרת הבדיקה</button>':''}${mselBtn('dcl')}</span></div>
    ${lo?loHead:s.dl?`<div class="small muted">עד ${esc(s.dl)} זה בזמן. אחרי ${esc(s.dl)} נפתח פס שעות לרישום האיחור.</div>`:''}
+   ${s.src==='pool'?`<div class="small" id="dPst" style="margin:6px 0 0">${dPoolSt(dormDoc(s.id)||s).S3.map(z=>`<span style="white-space:nowrap;${z.x.length?'color:var(--bad);font-weight:700':z.on&&z.todo<=0?'color:var(--done)':z.on?'':'color:var(--muted)'}">${esc(dPoolTx(z))}</span>`).join(' · ')}</div>`:''}
+   ${dqNote()}
    ${LS.length>1?`<div class="seg" style="margin:8px 0">${LS.map(l=>`<button class="${l.k===lk?'on':''}" data-act="dLs" data-k="${l.k}">${esc(l.t)}<span class="c" style="margin-inline-start:8px">(${l.L.length})</span></button>`).join('')}</div>`:''}
    ${s.src==='pool'&&!LS.some(l=>l.k.startsWith('go_'))?'<div class="small muted" style="margin:6px 0">לא שובצת לאוטובוס, ולכן מופיעה רק הרשימה בבריכה.</div>':''}
    ${SWM?swCard(dSwItems(s),W,'dSwP','data-sid'):''}${sum}${note}${body}</div>`}
@@ -7366,10 +7381,14 @@ ACT.dCtl=el=>{const p=dormDoc(el.dataset.id);if(!p||!(p.ctl||[]).length)return;c
     try{await navigator.clipboard.writeText(v);toast('המספר הועתק ✓')}catch(_){try{const i=document.createElement('textarea');i.value=v;i.style.cssText='position:fixed;opacity:0';document.body.appendChild(i);i.select();const ok=document.execCommand('copy');i.remove();toast(ok?'המספר הועתק ✓':'ההעתקה לא הצליחה',ok?'':'err')}catch(e2){toast('ההעתקה לא הצליחה','err')}}})};
 /* a pool outing that is on now (from half an hour before the buses leave until half an hour after they are back; with no hours, the whole day):
    one short line for "right now" in the overview, from what the staff marked in the lists of the outing: marked of all in each stage that was started, who is missing, how many were not marked yet */
+/* the three stages of a pool outing, each over all its lists: marked here of all, who was marked missing, how many were not marked yet. last: the latest stage that was started */
+function dPoolSt(p){const B=p.B||[],M=p.m||{},live=id=>!!stuById(id),mk=(k,ids)=>{const m=M[k]||{};return{n:ids.length,v:ids.filter(i=>m[i]&&m[i].s==='v').length,x:ids.filter(i=>m[i]&&m[i].s==='x')}};
+  const stage=(nm,sh,L)=>{const N=L.reduce((s,l)=>s+l.n,0),v=L.reduce((s,l)=>s+l.v,0),x=[...new Set(L.flatMap(l=>l.x))];return{nm,sh,N,v,x,todo:N-v-x.length,on:v+x.length>0}};
+  const S3=[stage('עלייה לאוטובוס','עלייה',B.map(z=>mk('go_'+z.k,(z.s||[]).filter(live)))),stage('בבריכה','בבריכה',[mk('pool',(p.all||[]).filter(live))]),stage('חזרה לאוטובוס','חזרה',B.map(z=>mk('back_'+z.k,(z.r||[]).filter(live))))].filter(s=>s.N),on=S3.filter(s=>s.on);
+  return{S3,on,last:on[on.length-1]}}
+const dPoolTx=s=>s.sh+' '+s.v+'/'+s.N+(s.x.length?' · '+s.x.length+' חסרים':s.todo<=0?' ✓':'');
 function dshPool(t,n){const p=(S.dormAll||[]).find(x=>x.src==='pool'&&x.d===t&&!x.gone);if(!p)return '';const a=tMin(p.a),b=tMin(p.b);if(a!=null&&b!=null&&(n<a-30||n>b+30))return '';
-  const B=p.B||[],M=p.m||{},live=id=>!!stuById(id),mk=(k,ids)=>{const m=M[k]||{};return{n:ids.length,v:ids.filter(i=>m[i]&&m[i].s==='v').length,x:ids.filter(i=>m[i]&&m[i].s==='x')}};
-  const stage=(nm,L)=>{const N=L.reduce((s,l)=>s+l.n,0),v=L.reduce((s,l)=>s+l.v,0),x=[...new Set(L.flatMap(l=>l.x))];return{nm,N,v,x,todo:N-v-x.length,on:v+x.length>0}};
-  const S3=[stage('עלייה לאוטובוס',B.map(z=>mk('go_'+z.k,(z.s||[]).filter(live)))),stage('בבריכה',[mk('pool',(p.all||[]).filter(live))]),stage('חזרה לאוטובוס',B.map(z=>mk('back_'+z.k,(z.r||[]).filter(live))))].filter(s=>s.N),on=S3.filter(s=>s.on),last=on[on.length-1];
+  const {on,last}=dPoolSt(p);
   const nmL=L=>L.slice(0,6).map(stuName).join(', ')+(L.length>6?' ועוד '+(L.length-6):''),cb=dCtlBtn(t,'sm');
   const line=s=>`<div class="small"${s===last?'':' style="color:var(--muted)"'}>${esc(s.nm)}: <b>${s.v}/${s.N}</b>${s.x.length?' · חסרים: '+esc(nmL(s.x)):''}${s.todo>0?' · לא סומנו '+s.todo:''}</div>`;
   return `<div class="drow"><span><b>🏊 יציאה לבריכה</b> <span class="small muted">${p.a&&p.b?esc(p.a)+'–'+esc(p.b):''}${p.pl?(p.a&&p.b?' · ':'')+esc(p.pl):''}</span>${on.map(line).join('')}${cb?`<div style="margin-top:6px">${cb}</div>`:''}</span>
@@ -7420,7 +7439,7 @@ function vDormSet(){dormSub();const C=dCF(),w3=dSetW(2),w2=dSetW(2),T=C.times||[
     <div class="bar" style="margin-top:6px;gap:10px;align-items:center">${days(t.days||[],'dTd',i)}${t.a?'':'<span class="small" style="color:var(--wait)">חסרה שעה, ולכן הרשימה עוד לא נפתחת</span>'}${t.e==='sh'?'<span class="small muted">עד שעה לפני כניסת השבת</span>':t.e==='lo'?'<span class="small muted">עד כיבוי האורות</span>':''}${w3?`<button class="lnk" data-act="dTx" data-i="${i}">הסרה</button>`:''}</div></div>`;
   return `<div class="card"><h3>הזמנים הקבועים</h3><div class="small muted">בכל זמן נפתחת לצוות הפנימיה רשימת "נמצא / לא נמצא" משותפת, בימים שנבחרו. בכל רשימה אפשר לתת אישור יציאה.${C.from?'':' הזמנים ייכנסו לתוקף בכניסה הראשונה של מנהל הפנימיה.'}</div>
     ${T.map(trow).join('')||'<div class="muted small" style="margin-top:6px">עדיין אין זמנים.</div>'}${w3?'<div class="btnrow" style="justify-content:flex-start;margin-top:10px"><button class="btn sm" data-act="dTn">＋ זמן חדש</button></div>':''}</div>
-   <div class="card"><h3>כיבוי אורות</h3><div class="frm"><label class="fld"><span>השעה הרגילה</span><input type="time" data-ch="dLo" value="${esc(dLoDef())}" ${dis}></label></div>
+   <div class="card"><h3>כיבוי אורות</h3><div class="frm"><label class="fld"><span>השעה הרגילה</span><input type="time" data-ch="dLo" value="${esc(dLoDef())}" ${dis}></label><label class="fld"><span>בליל שבת (יום שישי)</span><input type="time" data-ch="dLoD" data-d="5" value="${esc((dCF().loD||{})[5]||'')}" ${dis}></label><label class="fld"><span>במוצאי שבת</span><input type="time" data-ch="dLoD" data-d="6" value="${esc((dCF().loD||{})[6]||'')}" ${dis}></label></div><div class="small muted" style="margin-top:4px">בליל שבת ובמוצאי שבת אפשר לקבוע שעה אחרת. שעה ריקה: כמו השעה הרגילה.</div>
     <div class="bar" style="margin-top:6px;gap:10px;align-items:center"><span class="small muted">בלילות של</span>${days(dLoDays(),'dLd',0)}</div>
     <div class="small muted" style="margin-top:6px">שעה אחרת ליום מסוים, ושעה אישית לכל בחור בליל התוועדות, קובעים ברשימה עצמה.</div></div>
    <div class="card"><h3>רשימות לבחירה</h3><div class="frm"><label class="fld"><span>לאן יוצאים באישור (שורה לכל מקום)</span><textarea rows="8" data-ch="dLs" data-k="places" ${w2?'':'disabled'}>${esc(dPlaces().join('\n'))}</textarea></label>
@@ -7433,6 +7452,8 @@ CHG.dT=v=>{if(!dSetW(2))return;const T=dTimes(),t=T[+v.dataset.i];if(!t)return;c
 ACT.dTd=el=>{if(!dSetW(2))return;const T=dTimes(),t=T[+el.dataset.i],d=+el.dataset.d;if(!t)return;t.days=t.days.includes(d)?t.days.filter(x=>x!==d):[...t.days,d].sort();dCfgPut({times:T},'עודכנו הזמנים הקבועים של הפנימיה')};
 ACT.dTn=()=>{if(!dSetW(2))return;const T=dTimes();T.push({id:'t'+uid(),n:'בדיקת נוכחות',days:[0,1,2,3,4],a:''});dCfgPut({times:T,from:dCF().from||today()},'נוסף זמן קבוע לפנימיה')};
 ACT.dTx=async el=>{if(!dSetW(2))return;const T=dTimes(),i=+el.dataset.i,t=T[i];if(!t)return;const r=await ask('להסיר את הזמן הזה?','הרשימה "'+esc(t.n)+'" לא תיפתח יותר. רשימות שכבר סומנו נשארות.',[{t:'הסרה',v:1,c:'pri'},{t:'ביטול',v:0}]);if(r.v!==1)return;T.splice(i,1);dCfgPut({times:T},'הוסר זמן קבוע של הפנימיה')};
+CHG.dLoD=v=>{if(!dSetW(2))return;const d=+v.dataset.d,val=String(v.value||'').trim();if(val&&!/^\d{1,2}:\d{2}$/.test(val)){toast('שעה לא תקינה','err');render();return}
+  dCfgPut({loD:{[d]:val||null}},'כיבוי אורות '+(d===5?'בליל שבת':'במוצאי שבת')+': '+(val||'כמו השעה הרגילה'))};
 CHG.dLo=v=>{if(!dSetW(2))return;const val=String(v.value||'').trim();if(!/^\d{1,2}:\d{2}$/.test(val)){toast('שעה לא תקינה','err');render();return}dCfgPut({lo:val},'שעת כיבוי האורות הרגילה: '+val)};
 ACT.dLd=el=>{if(!dSetW(2))return;const d=+el.dataset.d,L=dLoDays();dCfgPut({loDays:L.includes(d)?L.filter(x=>x!==d):[...L,d].sort()},'עודכנו הלילות של כיבוי האורות')};
 CHG.dLs=v=>{if(!dSetW(2))return;const k=v.dataset.k==='marks'?'marks':'places',L=[...new Set(String(v.value||'').split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);if(!L.length){toast('הרשימה ריקה','err');render();return}dCfgPut({[k]:L},k==='marks'?'עודכנה רשימת ההערות של כיבוי האורות':'עודכנה רשימת המקומות לאישורי יציאה')};
@@ -7466,7 +7487,7 @@ ACT.dIt=el=>{const s=dCur();if(!s||s.src!=='lo')return;const sid=el.dataset.sid,
 ACT.dLt=el=>{const s=dCur();if(s&&s.src==='lo')dormStrip(el,s,el.dataset.sid)};
 const dDocPut=(s,o)=>FBX().batch([{c:'dorm',id:s.id,d:Object.assign({d:s.d,src:s.src,name:s.name,a:s.a||''},o),merge:true}]).then(()=>true,e=>{toast('לא נשמר: '+((e&&e.message)||''),'err');return false});
 ACT.dLoT=()=>{const s=dCur();if(!s||s.src!=='lo'||!dormCanW(s))return;
-  const b=modal(`<h3>כיבוי אורות ב${esc(hW(s.d))}</h3><div class="small muted">השעה משתנה רק ללילה הזה. השעה הרגילה: ${esc(dLoDef())}.</div><div class="frm" style="margin-top:8px"><label class="fld"><span>שעה</span><input type="time" id="dLoI" value="${esc(s.a)}"></label></div><div class="btnrow"><button class="btn pri" id="dLoS">שמור</button></div>`,'sm');
+  const b=modal(`<h3>כיבוי אורות ב${esc(hW(s.d))}</h3><div class="small muted">השעה משתנה רק ללילה הזה. השעה הרגילה של הלילה הזה: ${esc(loReg(s.d))}.</div><div class="frm" style="margin-top:8px"><label class="fld"><span>שעה</span><input type="time" id="dLoI" value="${esc(s.a)}"></label></div><div class="btnrow"><button class="btn pri" id="dLoS">שמור</button></div>`,'sm');
   b.querySelector('#dLoS').onclick=async()=>{const val=b.querySelector('#dLoI').value;if(!/^\d{1,2}:\d{2}$/.test(val)){toast('חסרה שעה','err');return}closeEl(b);NEXTLOG='כיבוי אורות ב'+hW(s.d)+': '+val;if(await dDocPut(s,{a:val}))toast('נשמר ✓')}};
 CHG.dInd=async v=>{const s=dCur();if(!s||s.src!=='lo'||!dormCanW(s)){render();return}await dDocPut(s,{ind:v.checked?1:0})};
 ACT.dAdd=()=>{if(!db||dormLv()<2||dormShab())return;
