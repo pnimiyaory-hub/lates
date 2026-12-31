@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 08:36">
+<head><meta name="app-build" content="31.12 11:14">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -162,7 +162,7 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     started=true;curEmail=email;gate('');
     /* a demo that was on stays on when this tab reloads (a phone reloads a tab by itself), until it is ended: otherwise what is tried next would be saved for real */
     try{DEMO=sessionStorage.getItem('yDemo')===email}catch(e){}
-    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,setDemo:b=>setDemo(b),isDemo:()=>DEMO,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
+    window.__FB={email,role,signOut,importAll,owners:OWNERS.slice(),pid:FB_CONFIG.projectId,pw,un:td.un||'',intDom:INT_DOM,apiKey:FB_CONFIG.apiKey,unNorm,acct,batch,getOne,live:LIVE,setDemo:b=>setDemo(b),isDemo:()=>DEMO,setRO:(b,ok)=>{RO=!!b;ROok=new Set(b?(ok||[]):[])},token:()=>auth.currentUser?auth.currentUser.getIdToken():Promise.resolve('')};
     resolveReady({db:makeDb(),user:makeUser(u,email,role,name,td),dl:{save:saveFile}});
   });
 
@@ -189,6 +189,12 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
   /* viewing the system as another user: nothing is written */
   let RO=false,ROok=new Set();const roB=n=>RO&&!ROok.has(n);const roErr=()=>Object.assign(new Error('במצב צפייה כמשתמש אחר לא שומרים שינויים'),{code:'view-as'});const roP=()=>Promise.reject(roErr());
   const IDX={},CUR={};               // bundle collections: id -> bundle doc id, id -> current data
+  /* LIVE[name]: the data of this collection (or 'collection/doc' for one document) reached this tab from the server in this session.
+     the first picture can come from the copy kept on the device, which may be hours old; whatever the app writes by itself waits for the server's picture.
+     the listeners also hear when only that changes (no new data): such a call does not go on to the app, so nothing is drawn again for it */
+  const LIVE={},MD={includeMetadataChanges:true};
+  const liveSet=n=>{if(LIVE[n])return;LIVE[n]=true;try{if(window.__FB&&window.__FB.onLive)window.__FB.onLive(n)}catch(e){}};
+  const fromSrv=s=>!(s&&s.metadata&&s.metadata.fromCache);
   /* demo: a sandbox. every write lands on a local layer over the real data and shows at once, and nothing is sent to the server.
      OV[name]: id -> the local data (null = deleted here). SUBS / DSUB: the listeners of a collection / of one document, with the last real data each one got */
   let DEMO=false;const OV={},SUBS={},DSUB={};
@@ -235,6 +241,15 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     if(!args.length)return;
     await Fs.updateDoc(bref(b,k),...args);
     CUR[name].set(id,merged)}
+  /* a record created by a device that has not seen it yet (the first mark in a lesson): written as a merge. if another device created it a moment before,
+     whatever is already in it stays, and only what this device wrote is added. an empty map is left out: in a merge an empty map would replace the one that exists */
+  const noEmpty=o=>{if(!o||typeof o!=='object'||Array.isArray(o))return o;const r={};Object.keys(o).forEach(k=>{const v=o[k];if(v&&typeof v==='object'&&!Array.isArray(v)){const w=noEmpty(v);if(Object.keys(w).length)r[k]=w}else r[k]=v});return r};
+  async function bMerge(name,id,d){if(DEMO){dSet(name,id,d,true);return}if(roB(name))throw roErr();
+    const b=BUN[name],k=b.key(d),old=IDX[name]&&IDX[name].get(id),cur=CUR[name]&&CUR[name].get(id);
+    if(old&&old!==k)return bSet(name,id,dMerge(cur,d));
+    await Fs.setDoc(bref(b,k),{k,m:{[id]:noEmpty(d)}},{merge:true});
+    if(!IDX[name])IDX[name]=new Map(),CUR[name]=new Map();
+    IDX[name].set(id,k);CUR[name].set(id,dMerge(cur,d))}
   async function bDelete(name,id){if(DEMO){dDel(name,id);return}if(roB(name))throw roErr();
     const b=BUN[name],k=IDX[name]&&IDX[name].get(id);if(!k)return;
     await Fs.updateDoc(bref(b,k),FP('m',id),Fs.deleteField());
@@ -244,21 +259,23 @@ const BTN='display:inline-flex;align-items:center;gap:10px;justify-content:cente
     if(b)return{
       get:async()=>dDocSnap(name,id,CUR[name]&&CUR[name].get(id)),
       onSnapshot:(cb)=>{cb(dDocSnap(name,id,CUR[name]&&CUR[name].get(id)));return()=>{}},
-      set:d=>bSet(name,id,d),update:d=>bUpdate(name,id,d),delete:()=>bDelete(name,id)};
+      set:d=>bSet(name,id,d),merge:d=>bMerge(name,id,d),update:d=>bUpdate(name,id,d),delete:()=>bDelete(name,id)};
     const r=Fs.doc(fs,name,id);
     return{
       get:async()=>{const w=wrapDoc(await Fs.getDoc(r));return DEMO?dDocSnap(name,id,w.exists?w.data():null):w},
-      onSnapshot:(cb,eb)=>{const k=name+'/'+id,x={cb,last:null,got:false};(DSUB[k]=DSUB[k]||[]).push(x);const un=Fs.onSnapshot(r,s=>{x.got=true;x.last=s.exists()?s.data():null;cb(DEMO?dDocSnap(name,id,x.last):wrapDoc(s))},e=>{if(eb)eb(e)});return()=>{DSUB[k]=(DSUB[k]||[]).filter(z=>z!==x);un()}},
-      set:async d=>{if(DEMO){dSet(name,id,d);return}return roB(name)?roP():Fs.setDoc(r,d)},update:async d=>{if(DEMO){await dNeed(name,id);dUpd(name,id,d);return}return roB(name)?roP():Fs.updateDoc(r,d)},delete:async()=>{if(DEMO){dDel(name,id);return}return roB(name)?roP():Fs.deleteDoc(r)}}}
+      onSnapshot:(cb,eb)=>{const k=name+'/'+id,x={cb,last:null,got:false};(DSUB[k]=DSUB[k]||[]).push(x);const un=Fs.onSnapshot(r,MD,s=>{const d=s.exists()?s.data():null,sv=fromSrv(s);let j='';try{j=JSON.stringify(d)}catch(e){j=String(Math.random())}
+        if(x.got&&j===x.j){if(sv)liveSet(k);return}x.got=true;x.j=j;x.last=d;cb(DEMO?dDocSnap(name,id,x.last):wrapDoc(s));if(sv)liveSet(k)},e=>{if(eb)eb(e)});return()=>{DSUB[k]=(DSUB[k]||[]).filter(z=>z!==x);un()}},
+      set:async d=>{if(DEMO){dSet(name,id,d);return}return roB(name)?roP():Fs.setDoc(r,d)},merge:async d=>{if(DEMO){await dNeed(name,id);dSet(name,id,d,true);return}return roB(name)?roP():Fs.setDoc(r,noEmpty(d),{merge:true})},update:async d=>{if(DEMO){await dNeed(name,id);dUpd(name,id,d);return}return roB(name)?roP():Fs.updateDoc(r,d)},delete:async()=>{if(DEMO){dDel(name,id);return}return roB(name)?roP():Fs.deleteDoc(r)}}}
   function collection(name){
     const b=BUN[name];
     const q={
       orderBy:()=>q,limit:()=>q,where:()=>q,
       doc:id=>docRef(name,id),
       onSnapshot:(cb,eb)=>{const x={cb,last:null};(SUBS[name]=SUBS[name]||[]).push(x);const got=list=>{x.last=list;cb(snapList(dList(name,list)))};let un;
+        const on=(s,mk)=>{const sv=fromSrv(s);if(x.seen&&s.docChanges&&!s.docChanges().length){if(sv)liveSet(name);return}x.seen=1;got(mk());if(sv)liveSet(name)};
         if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;
-          un=Fs.onSnapshot(qq,s=>got(flatten(name,s.docs)),e=>{if(eb)eb(e)})}
-        else un=Fs.onSnapshot(Fs.collection(fs,name),s=>got(s.docs.map(d=>[d.id,d.data()])),e=>{if(eb)eb(e)});
+          un=Fs.onSnapshot(qq,MD,s=>on(s,()=>flatten(name,s.docs)),e=>{if(eb)eb(e)})}
+        else un=Fs.onSnapshot(Fs.collection(fs,name),MD,s=>on(s,()=>s.docs.map(d=>[d.id,d.data()])),e=>{if(eb)eb(e)});
         return()=>{SUBS[name]=(SUBS[name]||[]).filter(z=>z!==x);un()}},
       get:async()=>{
         if(b){const ref=Fs.collection(fs,b.c),qq=b.recent?Fs.query(ref,Fs.orderBy('k','desc'),Fs.limit(b.recent)):ref;return snapList(dList(name,flatten(name,(await Fs.getDocs(qq)).docs)))}
@@ -852,11 +869,23 @@ function busy(d){busyN=Math.max(0,busyN+d);$('#busy').style.display=busyN?'block
 let tT;function toast(m,k){const t=$('#toast');t.textContent=m;t.className='on'+(k==='err'?' err':'');clearTimeout(tT);tT=setTimeout(()=>t.className='',k==='err'?4200:2200)}
 async function W(p,msg){const col=LASTCOL,lm=NEXTLOG;NEXTLOG='';busy(1);try{await p;if(msg!==false)toast(msg||'נשמר ✓');logIt(lm||msg,col);return true}catch(e){const tx=String((e&&e.code)||'')+' '+String((e&&e.message)||'');const perm=/permission|denied|forbidden|not.?found|unauthori|403|404|read.?only/i.test(tx);if(perm&&!IS_OWNER&&PLAT.edit!==true&&ADMIN_COLS.includes((e&&e.__col)||col)){toast('אין לך הרשאה לשנות את ההגדרה הזו.','err')}else if(!IS_OWNER&&PLAT.edit!==true&&perm){PLAT.w=false;toast('אין לך הרשאה לשמור. אם צריך, בקש מהבעלים לשנות את סוג המשתמש שלך.','err');render()}else toast('השמירה נכשלה: '+((e&&(e.message||e.code))||'שגיאה'),'err');return false}finally{busy(-1)}}
 const tagC=c=>e=>{try{e.__col=c}catch(_){}throw e};
-const put=(c,id,d)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assign(new Error('שנה קודמת: לקריאה בלבד'),{code:'ro'}));LASTCOL=c;return db.collection(c).doc(id).set(clean(d)).catch(tagC(c))};
+/* a settings document is never written whole by a tab that has not seen it: before the settings arrive, such a write would put one field in place of all of them.
+   when the tab has no copy of the document, it is created only after the server itself said that it does not exist */
+const CFGD={config:()=>S.cfg,studycfg:()=>S.scfg&&!S.scfg.__local?S.scfg:null,tripcfg:()=>S.tcfg};
+const cfgBlind=(c,id)=>id==='main'&&!!CFGD[c]&&!CFGD[c]()&&!liveOk(c==='config'?'config/main':c);
+const put=(c,id,d)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assign(new Error('שנה קודמת: לקריאה בלבד'),{code:'ro'}));if(cfgBlind(c,id))return Promise.reject(Object.assign(new Error('ההגדרות עוד לא הגיעו מהשרת. בודקים את החיבור ומנסים שוב'),{code:'cfg-wait'}));LASTCOL=c;return db.collection(c).doc(id).set(clean(d)).catch(tagC(c))};
+/* a record that this device has not seen yet (the first mark in a lesson): created as a merge. if another device created it a moment before, its marks stay */
+const mrg=(c,id,d)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assign(new Error('שנה קודמת: לקריאה בלבד'),{code:'ro'}));LASTCOL=c;return db.collection(c).doc(id).merge(clean(d)).catch(tagC(c))};
 const upd=(c,id,d)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assign(new Error('שנה קודמת: לקריאה בלבד'),{code:'ro'}));LASTCOL=c;return db.collection(c).doc(id).update(clean(d)).catch(tagC(c))};
 const del=(c,id)=>{if(yearRO()&&c!=='visitors')return Promise.reject(Object.assign(new Error('שנה קודמת: לקריאה בלבד'),{code:'ro'}));LASTCOL=c;return db.collection(c).doc(id).delete().catch(tagC(c))};
+let LOGQ=[];const LOGL=new Map(),LOGX={drop:0,fail:0};
 function logIt(msg,col){try{if(!db||msg===false)return;let t=String(msg||'נשמר').replace(/[✓✗✉⋯]/g,'').replace(/\s+/g,' ').trim();if(!t||t==='נשמר'||t==='נשמרה'||t==='ההגדרה נשמרה')t='שינוי'+(COLN[col]?' ב'+COLN[col]:'');else if(COLN[col]&&col!=='lates')t+=' ('+COLN[col]+')';
-  db.collection('log').doc(uid()).set(clean({ts:Date.now(),by:MYID||'',who:myName()||'',text:t,col:col||''})).catch(()=>{})}catch(e){}}
+  /* a flood guard, against anything that would write to the log in a loop: the very same line is written at most 3 times a minute and 30 times an hour,
+     and one device writes at most 90 lines a minute and 500 an hour. a line that was not written (held back here, or not taken by the server) is counted, and the log screen says so */
+  const now=Date.now();LOGQ=LOGQ.filter(x=>now-x<3600000);const la=(LOGL.get(t)||[]).filter(x=>now-x<3600000);
+  if(la.length>=30||la.filter(x=>now-x<60000).length>=3||LOGQ.length>=500||LOGQ.filter(x=>now-x<60000).length>=90){LOGX.drop++;return}
+  la.push(now);LOGL.delete(t);LOGL.set(t,la);if(LOGL.size>80)LOGL.delete(LOGL.keys().next().value);LOGQ.push(now);
+  db.collection('log').doc(uid()).set(clean({ts:now,by:MYID||'',who:myName()||'',text:t,col:col||''})).catch(e=>{LOGX.fail++;console.warn('log',e)})}catch(e){}}
 function modal(html,cls=''){
   if(typeof V!=='undefined'&&V.drawer){V.drawer=false;try{render()}catch(e){}}   /* a window opened from the side menu: the menu closes, or it would stay above the window and hide it */
   const b=document.createElement('div');b.className='mb';
@@ -1020,7 +1049,9 @@ function vArchive(){const q=norm(V.aq||''),ws=q.split(' ').filter(Boolean);let L
   return `<div class="small muted" style="margin:4px 0 10px">כל מכתב שסומן כנשלח נשמר כאן עם הפרטים שהיו בו. הארכיון לקריאה בלבד. אפשר לפתוח מחדש את המכתב כל עוד האיחור קיים ביומן.</div>
   <div class="bar"><input type="search" id="aq" data-in="aq" placeholder="חיפוש בחור…" value="${esc(V.aq||'')}" autocomplete="off"><span class="muted small">${L.length} מכתבים</span></div>
   ${L.length?`<div class="tw"><table><thead><tr><th>נשלח</th><th>בחור</th><th>שיעור</th><th>איחור מס׳</th><th>חזרה שבה איחר</th><th>להחזיר חתום ב</th><th>נשלח ע״י</th><th></th></tr></thead><tbody>${L.map(a=>`<tr><td>${a.sent?esc(hWF(a.sent)):''}</td><td><b>${esc(a.student)}</b></td><td>${esc(a.cls)}</td><td class="n">${a.level||''}</td><td>${a.retDate?esc(hWF(a.retDate)):''}${a.retName?' · '+esc(a.retName):''}</td><td>${esc(a.next)}${a.old?'<span class="muted small">לפני הארכיון</span>':''}</td><td>${esc(a.who)}</td><td>${lateById(a.lateId)?`<button class="btn sm" data-act="letter1" data-id="${esc(a.lateId)}">פתח מכתב</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">עדיין לא נשלחו מכתבים.</div>'}`}
-function vLog(){const L=S.log.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,500);const p=n=>String(n).padStart(2,'0');const f=ts=>{const d=new Date(ts);return iso(d)};const tm=ts=>{const d=new Date(ts);return p(d.getHours())+':'+p(d.getMinutes())};
+const logWarn=()=>LOGX.fail||LOGX.drop?`<div class="lwarn" style="margin:0 0 10px">במכשיר הזה, מאז שהמערכת נפתחה, ${LOGX.fail+LOGX.drop} שורות לא נכתבו ביומן${LOGX.fail?' ('+LOGX.fail+' שהשרת לא קיבל)':''}.</div>`:'';
+function vLog(){return logWarn()+vLog0()}
+function vLog0(){const L=S.log.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,500);const p=n=>String(n).padStart(2,'0');const f=ts=>{const d=new Date(ts);return iso(d)};const tm=ts=>{const d=new Date(ts);return p(d.getHours())+':'+p(d.getMinutes())};
   return `<div class="small muted" style="margin:4px 0 10px">מי עשה מה ומתי. מוצגות 500 הפעולות האחרונות. בייצוא לאקסל נכללות כל הפעולות שנטענו.</div>${L.length?`<div class="tw"><table><thead><tr><th>תאריך</th><th class="n">שעה</th><th>מי</th><th>פעולה</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(hWF(f(x.ts)))}</td><td class="n">${tm(x.ts)}</td><td>${esc(x.who||'')}</td><td>${esc(x.text||'')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">עדיין אין פעולות ביומן.</div>'}`}
 
 /* ================= actions ================= */
@@ -1053,7 +1084,8 @@ const CHG={ret:v=>{V.ret=v.value;render()},cls:v=>{V.cls=v.value;render()},scls:
   cfgRem:v=>{const n=Math.max(1,+v.value||5);W(putCfg({remind:n}))},
   ladText:v=>{const L=CFG().ladder.map(x=>Object.assign({},x));L[+v.dataset.i].text=v.value.trim();W(putCfg({ladder:L}))},
   ladTask:v=>{const L=CFG().ladder.map(x=>Object.assign({},x));L[+v.dataset.i].task=v.value;W(putCfg({ladder:L}))}};
-function putCfg(p){return put('config','main',Object.assign({},DEF,S.cfg||{},p))}
+/* only the fields that were changed are written (it used to write the whole document from this device's copy, and an old copy put back what others had changed) */
+function putCfg(p){return S.cfg?upd('config','main',p):put('config','main',Object.assign({},DEF,p))}
 
 function archLetter(x,date){try{let vals={};try{vals=letterVals(x,ropts(x))}catch(e){}
   return db.collection('letters').doc(uid()).set(clean({ts:Date.now(),sentDate:date||today(),lateId:x.id,studentId:x.l.studentId||'',student:stName(x),cls:x.s?x.s.cls||'':'',level:x.level||null,retDate:x.r.date||'',retName:x.r.name||'',tpl:tplName(),by:MYID||'',who:myName()||'',vals})).catch(()=>{})}catch(e){}}
@@ -1111,7 +1143,7 @@ ACT.openLate=(el)=>{
     if(x.counted||$('#eL',m)){d.letter=eL?eL.value||null:l.letter;d.letterDate=eL&&eL.value==='yes'?($('#eLD',m).value||today()):null;if($('#eT',m))Object.assign(d,taskPatch(l,$('#eT',m).value));
       d.done=eD?eD.value||null:l.done;d.doneDate=eD&&eD.value==='yes'?($('#eDD',m).value||today()):null;if(eD){if(d.done==='yes'&&d.doneDate===today()){if(!(l.done==='yes'&&l.doneDate===today())){d.doneAt=Date.now();d.doneFrom=null}}else{d.doneAt=null;d.doneFrom=null}}d.who=$('#eW',m)?$('#eW',m).value.trim()||myName():l.who;if(d.done==='yes'&&(l.sig==='mid'||l.sig==='no'))d.sig='ok'}
     if(await W(upd('lates',x.id,d)))closeEl(m)};
-  $('#eDel',m).onclick=async()=>{const r=await ask('מחיקת איחור','למחוק את האיחור של '+esc(stName(x))+' מ-'+esc(hF(x.r.date))+'? אי אפשר לשחזר.',[{t:'לא',v:0},{t:'כן, למחוק',v:1,c:'bad'}]);if(r.v!==1)return;if(x.l.src==='att'){try{await upd('returns',x.r.id,{['hx.'+x.l.studentId]:1})}catch(e){}}if(await W(del('lates',x.id),'האיחור נמחק'))closeEl(m)}};
+  $('#eDel',m).onclick=async()=>{const r=await ask('מחיקת איחור','למחוק את האיחור של '+esc(stName(x))+' מ-'+esc(hF(x.r.date))+'? אי אפשר לשחזר.',[{t:'לא',v:0},{t:'כן, למחוק',v:1,c:'bad'}]);if(r.v!==1)return;if(x.l.src==='att'||x.l.src==='at2'){try{await upd('returns',x.r.id,{['hx.'+x.l.studentId]:1})}catch(e){}}if(await W(del('lates',x.id),'האיחור נמחק'))closeEl(m)}};
 
 /* --- students --- */
 ACT.openStu=el=>{
@@ -1423,7 +1455,7 @@ function doRender(){
   if(typeof v7Sub==='function')v7Sub();
   /* the link of the self entry (#v07): straight to that screen, once the data is here */
   if(!V.v7hc){V.v7hc=Date.now();try{V.v7go=/^#v07/.test(location.hash)}catch(e){}}if(V.v7go&&Date.now()-V.v7hc>40000)V.v7go=0;if(V.v7go&&typeof v7Can==='function'&&(v7Can()||v7MeOpen())){V.v7go=0;V.mod='moe';V.tab=v7Can()?'v07':'v07me';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}const app=$('#app');const a=document.activeElement;const fid=a&&a.id&&app.contains(a)?a.id:null,ss=fid?a.selectionStart:null,se=fid?a.selectionEnd:null,fv=fid&&a.matches&&a.matches('.gi')?a.value:null;
-  calcRole();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();if(typeof hlSync==='function')hlSync();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
+  calcRole();migMods();ensureOwner();binPurge();contactPurge();autoSnap();ensureDir();if(typeof ytSync==='function')ytSync();if(typeof exPurge==='function')setTimeout(exPurge,0);tripSub();if(typeof dormSub==='function')dormSub();subjMigrate();gMigrate();if(typeof dormMigrate==='function')dormMigrate();if(typeof isDemo==='function'&&isDemo()&&!document.getElementById('asBar'))asBarDraw();if(typeof hlSync==='function')hlSync();teachJump();if(typeof dlySync==='function')setTimeout(dlySync,0);
   if(V.tab==='care')V.tab='home';
   if(TABMOD[V.tab])V.mod=TABMOD[V.tab];
   const okm=MODS.filter(m=>modOk(m.k));
@@ -1449,7 +1481,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 08:36</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 11:14</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -1520,7 +1552,7 @@ ACT.stuXlsx=()=>xlsxSave([{name:'בחורים והורים',rows:[['שם','שי�
   ...S.students.slice().sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he')).map(s=>[s.name,s.cls||'',s.father||'',s.phone||'',s.mother||'',s.phone2||'',s.email||'',s.email2||'',s.active===false?'לא':'כן',s.active!==false?'פעיל':stuFrz(s)?'מוקפא':s.grad?'בוגר':'עזב',s.active!==false?'':stuFrz(s)?hF(s.frz.d):(s.lft&&s.lft.d)||s.offD?hF((s.lft&&s.lft.d)||s.offD):'',s.active!==false?'':stuFrz(s)?s.frz.n||'':(s.lft&&s.lft.n)||''])]}],'בחורים והורים - '+today()+'.xlsx');
 
 const BIN_DAYS=45,binLeft=s=>Math.max(0,BIN_DAYS-Math.floor((Date.now()-((s.deleted&&s.deleted.at)||0))/864e5));
-let _purged=false;function binPurge(){if(_purged||!S.bin.length||!READY)return;if(!(IS_OWNER||(S.team.length&&canCoreW())))return;_purged=true;
+let _purged=false;function binPurge(){if(_purged||!S.bin.length||!READY)return;if(!(IS_OWNER||(S.team.length&&canCoreW())))return;if(!autoOn())return;_purged=true;
   S.bin.filter(s=>binLeft(s)<=0).forEach(s=>{if(!S.lates.some(l=>l.studentId===s.id))del('students',s.id).catch(()=>{})})}
 ACT.binOpen=()=>{const L=S.bin.slice().sort((a,b)=>((b.deleted||{}).at||0)-((a.deleted||{}).at||0));
   const iso_=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1605,7 +1637,7 @@ function modSelects(t,canE){const m=tMods(t);
 CHG.tmMod=v=>{if(!canTeamW())return;const t=S.team.find(z=>z.id===v.dataset.id);if(!t)return;
   const m=Object.assign(tMods(t),{[v.dataset.m]:+v.value}),role=m.late>=3?'manager':m.late>=2?'staff':'viewer';
   NEXTLOG='הרשאה של '+(t.name||t.id)+': '+({late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',dorm:'פנימיה',core:'נתוני בסיס'})[v.dataset.m]+' ← '+((MLV[v.dataset.m].find(x=>x[0]===+v.value)||[])[1]||'');W(upd('team',t.id,{mods:m,role}),'ההרשאה עודכנה ✓')};
-let _mig=false;function migMods(){if(_mig||!IS_OWNER||!S.team.length)return;_mig=true;S.team.filter(t=>t.role!=='owner'&&!t.mods).forEach(t=>{upd('team',t.id,{mods:tMods(t)}).catch(()=>{})})}
+let _mig=false;function migMods(){if(_mig||!IS_OWNER||!S.team.length)return;if(!autoOn())return;_mig=true;S.team.filter(t=>t.role!=='owner'&&!t.mods).forEach(t=>{upd('team',t.id,{mods:tMods(t)}).catch(()=>{})})}
 
 /* ================= school years ================= */
 const HYN=new Intl.DateTimeFormat('en-u-ca-hebrew',{year:'numeric',month:'long',day:'numeric'});
@@ -1661,7 +1693,7 @@ ACT.rollUndo=async()=>{const lr=S.cfg&&S.cfg.lastRoll;if(!lr)return;
   if(await W(putCfg({year:lr.from,lastRoll:null}),'המעבר בוטל ✓')){V.year=lr.from;V.yearSet=false;applyYear();render()}};
 
 /* --- contact details of graduates / leavers are erased one year after the move --- */
-let _cPurged=false;function contactPurge(){if(_cPurged||!IS_OWNER||!READY||!S.stuAll.length)return;_cPurged=true;
+let _cPurged=false;function contactPurge(){if(_cPurged||!IS_OWNER||!READY||!S.stuAll.length)return;if(!autoOn())return;_cPurged=true;
   const list=S.stuAll.filter(s=>(s.grad||s.left)&&s.gAt&&Date.now()-s.gAt>365*864e5&&(s.phone||s.phone2||s.email||s.email2))
     .map(s=>({id:s.id,d:{phone:null,phone2:null,email:null,email2:null,contactCleared:Date.now()}}));
   if(list.length)W(bulkUpd('students',list),'נמחקו פרטי הקשר של '+list.length+' בוגרים ועוזבים (שנה אחרי המעבר)')}
@@ -1733,7 +1765,7 @@ async function snapMake(auto){await bkReady();const o=backupObj();if(!o.students
   for(const x of L.slice(SNAP_KEEP)){for(let i=0;i<(x.parts||0);i++)await db.collection('bkp').doc(x.id+'_'+i).delete().catch(()=>{});await db.collection('bk').doc(x.id).delete().catch(()=>{})}
   S.bk=L.slice(0,SNAP_KEEP);return true}
 async function snapGet(x){let js='';for(let i=0;i<(x.parts||0);i++){const r=await db.collection('bkp').doc(x.id+'_'+i).get();if(!r.exists)throw new Error('חלק מתמונת המצב חסר');js+=r.data().d}return JSON.parse(js)}
-function autoSnap(){if(_snapChecked||!IS_OWNER||!window.__FB||!READY||(typeof isDemo==='function'&&isDemo()))return;_snapChecked=true;
+function autoSnap(){if(_snapChecked||!IS_OWNER||!window.__FB||!READY||(typeof isDemo==='function'&&isDemo()))return;if(!autoOn())return;_snapChecked=true;
   setTimeout(async()=>{try{const L=await snapsLoad();if(L.length&&Date.now()-L[0].at<SNAP_DAYS*864e5)return;
     if(await snapMake(true)){toast('נשמרה תמונת מצב חודשית של כל הנתונים ✓');if(V.tab==='bak')render()}}catch(e){console.warn('snap',e)}},8000)}
 const snapWhen=x=>{const d=new Date(x.at);return hF(iso(d))+' · '+pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -1782,14 +1814,16 @@ function vStudySet(){return (typeof dlyCard==='function'?dlyCard():'')+(typeof o
 const canStudySet=()=>canStudyA();
 /* the timetable with a subject under its new name: today's days, the kept versions of days that passed, and the subject an activity belongs to */
 function sjRenTT(o,n){const tt=JSON.parse(JSON.stringify((S.scfg&&S.scfg.tt)||{})),walk=x=>{if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object'){if(x.c&&typeof x.c==='object'&&!Array.isArray(x.c))Object.keys(x.c).forEach(k=>{if(x.c[k]===o)x.c[k]=n});if(x.sj===o)x.sj=n;Object.keys(x).forEach(k=>{if(k!=='c')walk(x[k])})}};walk(tt);return tt}
-const putScfg=(list,tt)=>put('studycfg','main',Object.assign({},S.scfg||{},tt?{tt}:{},{id:undefined,subjects:list.map(s=>({n:s.n,a:(s.a||[]).filter(Boolean),t:s.t||{},k:s.k||sjGuess(s.n)}))}));
+const scfgHas=()=>!!S.scfg&&!S.scfg.__local;
+const putScfg=(list,tt)=>{const subjects=list.map(s=>({n:s.n,a:(s.a||[]).filter(Boolean),t:s.t||{},k:s.k||sjGuess(s.n)}));
+  return scfgHas()?upd('studycfg','main',Object.assign({subjects},tt?{tt}:{})):put('studycfg','main',Object.assign({},S.scfg||{},tt?{tt}:{},{id:undefined,__local:undefined,subjects}))};
 /* "also enters grades" of a timetable row moved to "who enters grades" of the subject, per class (once) */
-let _gMig=false;function gMigrate(){if(_gMig||!db||!S.scfg||S.scfg.gMig||!canStudyA()||typeof ttRows!=='function'||(typeof yearRO==='function'&&yearRO()))return;_gMig=true;
+let _gMig=false;function gMigrate(){if(!autoOn())return;if(_gMig||!db||!S.scfg||S.scfg.gMig||!canStudyA()||typeof ttRows!=='function'||(typeof yearRO==='function'&&yearRO()))return;_gMig=true;
   const out=subjList().map(s=>({n:s.n,a:s.a||[],t:Object.assign({},s.t||{}),k:s.k}));let n=0;
   for(let d=0;d<7;d++)ttRows(d).forEach(r=>{if(!r.g||!r.m)return;Object.entries(r.c||{}).forEach(([c,v])=>{const sj=v&&out.find(s=>s.n===v);if(sj&&!sj.t[c]){sj.t[c]=r.m;n++}})});
   if(n)NEXTLOG='הזנת הציונים של משגיחים עברה ממערכת השעות ללשונית המקצועות';
-  W(put('studycfg','main',Object.assign({},S.scfg,{id:undefined,gMig:1,subjects:out.map(s=>({n:s.n,a:(s.a||[]).filter(Boolean),t:s.t||{},k:s.k||sjGuess(s.n)}))})),false)}
-let _sjMig=false;function subjMigrate(){if(_sjMig||!S.scfg||!(S.scfg.subjects||[]).length||!canStudyA())return;const L=S.scfg.subjects;if(!L.some(s=>SUBJ_OLD[s.n]))return;_sjMig=true;
+  W(upd('studycfg','main',{gMig:1,subjects:out.map(s=>({n:s.n,a:(s.a||[]).filter(Boolean),t:s.t||{},k:s.k||sjGuess(s.n)}))}),false)}
+let _sjMig=false;function subjMigrate(){if(_sjMig||!S.scfg||!(S.scfg.subjects||[]).length||!canStudyA())return;if(!autoOn())return;const L=S.scfg.subjects;if(!L.some(s=>SUBJ_OLD[s.n]))return;_sjMig=true;
   const out=SUBJ_DEF.map(d=>{const ex=L.find(s=>s.n===d.n||SUBJ_OLD[s.n]===d.n);const a=[...new Set([...(ex?ex.a||[]:[]),...d.a,...(ex&&ex.n!==d.n?[ex.n]:[])])];return{n:d.n,a,t:(ex&&ex.t)||{}}});
   L.forEach(s=>{if(!SUBJ_OLD[s.n]&&!out.some(o=>o.n===s.n))out.push(s)});NEXTLOG='שמות המקצועות עודכנו לשמות שבגיליון ההערכה';
   W(putScfg(out),false).then(ok=>{const ex=(S.examAll||[]).filter(e=>SUBJ_OLD[e.subj]);if(ok&&ex.length)W(bulkUpd('exams',ex.map(e=>({id:e.id,d:{subj:SUBJ_OLD[e.subj]}}))),false)})}
@@ -1890,7 +1924,9 @@ ACT.exEdit=el=>{if(!canStudyW())return;const x=el.dataset.id?S.exams.find(z=>z.i
     const F={subj:'מקצוע',book:'ספר',date:'תאריך',time:'שעה',scope:'הספק',note:'הערה',cls:'שיעור',lbl:'פירוט לגיליון'},ch=x?Object.keys(F).filter(k=>JSON.stringify(x[k]||'')!==JSON.stringify(d[k]||'')):[];
     if(x&&!ch.length){closeEl(m);return}
     NEXTLOG=x?'עודכן מבחן '+d.subj+' ('+(x.date?hS(x.date):x.lbl||'בלי תאריך')+'): '+ch.map(k=>k==='date'?(d.date?'הוזז ל'+hS(d.date):'תאריך'):F[k]).join(', '):'נוסף מבחן: '+d.subj+', '+(d.date?hS(d.date):'בלי תאריך')+', '+exClsTxt(d);
-    m._sv=1;const nid=x?x.id:uid(),ok=await W(put('exams',nid,Object.assign({},x||{},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓');m._sv=0;
+    /* an exam that exists: only what was edited here is written. the grades and all the rest stay as they are on the server, also what someone typed while this window was open */
+    m._sv=1;const nid=x?x.id:uid(),xu=x?(()=>{const U={};ch.forEach(k=>{U[k]=d[k]==null?null:d[k]});if(d.y!==x.y)U.y=d.y;if(G&&x.gid!==G.id)U.gid=G.id;if(d.moved)U.moved=d.moved;return U})():null,
+      ok=await W(x?upd('exams',nid,xu):put('exams',nid,Object.assign({},d,{id:undefined})),d.y!==V.year?'נשמר בשנת '+yLabel(d.y)+' ✓':'נשמר ✓');m._sv=0;
     if(ok){closeEl(m);if(!x&&fromG&&!gAll()){V.gEx={id:nid,c:el.dataset.c};render()}}};   /* a teacher who made an exam goes straight to typing its grades */
   if(x&&$('#eDl',m))$('#eDl',m).onclick=async()=>{if(!exCanDel(x))return;const ng=Object.values(x.g||{}).filter(v=>v!=null).length;const r=await ask('מחיקת מבחן','למחוק את המבחן ב'+esc(x.subj)+(x.date?' של '+esc(hWF(x.date)):'')+'?'+(ng?'<br><b>יש בו '+ng+' ציונים'+esc(exWhose(x))+'.</b> המבחן והציונים יעברו ל"מבחנים שנמחקו", ואפשר יהיה לשחזר אותם במשך '+EX_KEEP+' יום. אחר כך הם נמחקים לצמיתות.':''),[{t:'לא',v:0},{t:'כן, מחק',v:1,c:'bad'}]);
     if(r.v===1){NEXTLOG='נמחק מבחן: '+x.subj+', '+(x.date?hS(x.date):x.lbl||'בלי תאריך')+', '+exClsTxt(x)+(ng?' ('+ng+' ציונים, אפשר לשחזר '+EX_KEEP+' יום)':'');
@@ -1912,7 +1948,7 @@ ACT.exDelList=()=>{const L=exDelSee();if(!L.length){toast('אין מבחנים �
     if(clash){const a=await ask('כבר קיים מבחן','בינתיים נוסף מבחן אחר ב'+esc(e.subj)+' באותו יום ל'+esc(exClsTxt(clash))+'. אחרי השחזור יהיו שני מבחנים, ואפשר יהיה למחוק אחד מהם. לשחזר?',[{t:'לא',v:0,c:'pri'},{t:'לשחזר',v:1}]);if(a.v!==1)return}
     NEXTLOG='שוחזר מבחן שנמחק: '+e.subj+', '+(e.date?hS(e.date):e.lbl||'בלי תאריך')+', '+exClsTxt(e);if(await W(upd('exams',e.id,{del:null,delBy:null}),'המבחן שוחזר עם הציונים שלו ✓')){closeEl(m);render()}})};
 /* after the keeping time the deleted exams go for good: done quietly by a full editor's device */
-let _exPg=false;function exPurge(){if(_exPg||!S.examAll||!S.examAll.length)return;if(!canStudyA())return;_exPg=true;const lim=Date.now()-EX_KEEP*864e5,L=S.examAll.filter(e=>e.del&&e.del<lim);
+let _exPg=false;function exPurge(){if(_exPg||!S.examAll||!S.examAll.length)return;if(!canStudyA())return;if(!autoOn())return;_exPg=true;const lim=Date.now()-EX_KEEP*864e5,L=S.examAll.filter(e=>e.del&&e.del<lim);
   L.forEach(e=>{NEXTLOG='נמחק לצמיתות מבחן שנמחק לפני '+EX_KEEP+' יום: '+e.subj+', '+(e.date?hS(e.date):e.lbl||'בלי תאריך');W(del('exams',e.id),false)})}
 
 /* --- print, PDF, Excel --- */
@@ -2056,6 +2092,7 @@ ACT.sjEd=el=>{if(!canStudySet())return;const i=el.dataset.i!=null?+el.dataset.i:
 /* ================= pool outings: attendance, buses, parents' approvals ================= */
 const canTripW=()=>(IS_OWNER||modLv('trip')>=2)&&platW()&&!yearRO();
 let _tripSub=false;
+const tcfgPut=p=>S.tcfg?upd('tripcfg','main',p):put('tripcfg','main',p);
 function tripSub(){if(_tripSub||!db||!(IS_OWNER||modLv('trip')>=1))return;_tripSub=true;
   sub('trips',a=>{S.tripAll=a;S.tripOk=true;applyYear()});sub('tripcfg',a=>{S.tcfg=a.find(x=>x.id==='main')||null})}
 const TBUS_DEF=[{id:'b1',name:'אוטובוס 1',cls:['א'],seats:0,driver:'',staff:''},{id:'b2',name:'אוטובוס 2',cls:['ב','ג'],seats:0,driver:'',staff:''}];
@@ -2272,12 +2309,12 @@ CHG.tAprImp=async v=>{const f=v.files&&v.files[0];v.value='';const T=curTrip();i
   $('#aSv',m).onclick=async()=>{const map={},aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});let akaCh=false;
     items.forEach(x=>{const sel=m.querySelector(`[data-pi="${x.k}"]`);if(sel&&sel.value){x.sid=sel.value;x.how='manual';const rm=m.querySelector(`[data-rem="${x.k}"]`);if(rm&&rm.checked){aka[tcl(x.first)+'|'+tcl(x.last)]=x.sid;akaCh=true}}
       const o={};['ts','em','first','last','cls','ok','swim','med','sign','notes','sid','how'].forEach(q=>{if(x[q]!=null&&x[q]!=='')o[q]=x[q]});map[x.k]=o});
-    busy(1);try{if(akaCh)await put('tripcfg','main',Object.assign({},S.tcfg||{},{aka,id:undefined}));NEXTLOG='הועלו אישורי הורים ליציאה של '+hS(T.date)+': '+items.length+' תשובות'+(added.length&&Object.keys(old).length?', '+added.length+' חדשות':'');
+    busy(1);try{if(akaCh)await tcfgPut({aka});NEXTLOG='הועלו אישורי הורים ליציאה של '+hS(T.date)+': '+items.length+' תשובות'+(added.length&&Object.keys(old).length?', '+added.length+' חדשות':'');
       if(await W(upd('trips',T.id,{apr:map}),'האישורים נשמרו ✓'))closeEl(m)}finally{busy(-1)}}};
 CHG.tAprSel=async v=>{const T=curTrip();if(!T||!canTripW()||!v.value)return;const r=(T.apr||{})[v.dataset.k];if(!r)return;const aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});aka[tcl(r.first)+'|'+tcl(r.last)]=v.value;
   const s=S.students.find(x=>x.id===v.value);NEXTLOG='התאמת אישור "'+tAprWho(r)+'" ל'+(s?s.name:'');
-  if(await W(upd('trips',T.id,{['apr.'+v.dataset.k+'.sid']:v.value,['apr.'+v.dataset.k+'.how']:'manual'}),'הותאם ✓'))put('tripcfg','main',Object.assign({},S.tcfg||{},{aka,id:undefined})).catch(()=>{})};
-CHG.tForm=v=>{if(!canTripW())return;const u=v.value.trim();W(put('tripcfg','main',Object.assign({},S.tcfg||{},{form:u,id:undefined})),'הקישור נשמר ✓')};
+  if(await W(upd('trips',T.id,{['apr.'+v.dataset.k+'.sid']:v.value,['apr.'+v.dataset.k+'.how']:'manual'}),'הותאם ✓'))tcfgPut({aka}).catch(()=>{})};
+CHG.tForm=v=>{if(!canTripW())return;const u=v.value.trim();W(tcfgPut({form:u}),'הקישור נשמר ✓')};
 ACT.tOutMark=el=>{const T=curTrip();if(!T||!canTripW())return;const s=S.students.find(x=>x.id===el.dataset.id);NEXTLOG=(s?s.name:'')+': לא נמצא (ההורים לא אישרו, יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['st.'+el.dataset.id]:'out'}),'סומן "לא נמצא"')};
 function vTripApr(){const T=curTrip();if(!T)return vTripSum();const w=canTripW(),A=tApr(T),cl=CFG().classes,form=(S.tcfg&&S.tcfg.form)||'';
   const byC=(L,fn)=>cl.map(c=>{const X=L.filter(s=>s.cls===c);return X.length?`<div class="small" style="line-height:2"><b>שיעור ${esc(c)} (${X.length}):</b> ${X.map(fn).join(' · ')}</div>`:''}).join('');
@@ -2500,7 +2537,7 @@ ACT.tdText=()=>{if(!canTripW())return;const c=tdCfg();
   <div class="btnrow"><button class="btn pri" id="txSv">שמור</button><button class="btn" id="txDef">חזרה לנוסח ההתחלתי</button><button class="btn" data-close>ביטול</button></div>`,'wide');
   $('#txDef',m).onclick=()=>{$('#tdI',m).value=TD_DEF.intro;$('#tdPt',m).value=TD_DEF.pts;$('#tdQ',m).value=TD_DEF.qs;$('#tdN',m).value=TD_DEF.noapr;toast('הנוסח ההתחלתי הוחזר לתיבות. לוחצים "שמור" כדי לקבע')};
   $('#txSv',m).onclick=async()=>{const v=id=>tdLines($(id,m).value).join('\n'),doc={intro:v('#tdI'),pts:v('#tdPt'),qs:v('#tdQ'),noapr:v('#tdN')};
-    if(await W(put('tripcfg','main',Object.assign({},S.tcfg||{},{doc,id:undefined})),'הנוסח נשמר ✓'))closeEl(m)}};
+    if(await W(tcfgPut({doc}),'הנוסח נשמר ✓'))closeEl(m)}};
 
 /* reading an uploaded table. an Excel file is read as it is; a text file (CSV) is decoded here and handed over as text */
 function xlsxRead(buf){const u=new Uint8Array(buf);if((u[0]===0x50&&u[1]===0x4B)||(u[0]===0xD0&&u[1]===0xCF))return XLSX.read(u,{type:'array'});
@@ -2594,7 +2631,7 @@ const shCfg=()=>Object.assign({},SH_DEF,(S.scfg&&S.scfg.sheet)||{});
 /* a subject taken out of the sheets of one study group, for one period (the group did not have exams in it) */
 const shHidL=()=>((S.scfg&&S.scfg.sheet&&S.scfg.sheet.hide)||[]).slice(),shHid=()=>{const m=shCfg().months;return new Set(shHidL().filter(h=>h.pr===m).map(h=>h.g))};
 function shSubjOff(s,sj){const H=shHid();if(!H.size)return false;for(const id of H){const g=typeof gpById==='function'?gpById(id):null;if(g&&gxSn(g.subj)===gxSn(sj.n)&&(g.virt?(g.cls||[]).includes(s.cls):gMem(g).includes(s.id)))return true}return false}
-const shHidPut=L=>W(put('studycfg','main',Object.assign({},S.scfg||{},{id:undefined,subjects:subjList(),sheet:Object.assign({},(S.scfg&&S.scfg.sheet)||{},{hide:L})})),false);
+const shHidPut=L=>W(S.scfg&&!S.scfg.__local?upd('studycfg','main',{'sheet.hide':L}):put('studycfg','main',{subjects:subjList(),sheet:{hide:L}}),false);
 const asc=s=>String(s||'').replace(/״/g,'"').replace(/׳/g,"'");
 const shDay=d=>{const o=hp(d);return o?asc(o.day)+' '+o.month.replace('כסליו','כסלו'):''};
 const shDate=d=>{const o=hp(d);return o?shDay(d)+" ה'"+asc(o.year):''};
@@ -3094,7 +3131,7 @@ function vSheets(){const w=canStudyA(),P=shCfg(),cl=CFG().classes,SB=subjList();
 CHG.shc=v=>{V.shc=v.value;render()};
 ACT.shEdT=()=>{V.shEd=!V.shEd;render()};
 ACT.shSave=()=>{if(!canStudyA())return;const P=shCfg(),d={};document.querySelectorAll('[data-sh]').forEach(x=>d[x.dataset.sh]=x.tagName==='TEXTAREA'?x.value.replace(/\s+$/,''):x.value.trim());const sheet=Object.assign({},(S.scfg&&S.scfg.sheet)||{},d);
-  NEXTLOG='עודכנו פרטי גיליון ההערכה ('+(d.months||P.months)+')';W(put('studycfg','main',Object.assign({},S.scfg||{},{id:undefined,subjects:subjList(),sheet})),'נשמר ✓').then(ok=>{if(ok){V.shEd=false;render()}})};
+  NEXTLOG='עודכנו פרטי גיליון ההערכה ('+(d.months||P.months)+')';W(S.scfg&&!S.scfg.__local?upd('studycfg','main',Object.keys(d).reduce((U,k)=>{U['sheet.'+k]=d[k];return U},{})):put('studycfg','main',{subjects:subjList(),sheet}),'נשמר ✓').then(ok=>{if(ok){V.shEd=false;render()}})};
 ACT.shHidX=async el=>{if(!canStudyA())return;const m=shCfg().months,id=el.dataset.id;NEXTLOG='גיליונות הערכה: המקצוע חזר לגיליונות של הקבוצה';if(await shHidPut(shHidL().filter(h=>!(h.g===id&&h.pr===m)))){toast('המקצוע חזר לגיליונות ✓');render()}};
 ACT.shOut=el=>{const L=shAll();if(!L.length)return;if(el.dataset.f==='print')return shPrint(L);shPdf(L,'גיליונות הערכה - '+shScN()+' - '+shCfg().months)};
 const PVCSS=sc=>`<style>${SHCSS}.pv{width:${Math.round(794*sc)}px;height:${Math.round(1123*sc)}px;overflow:hidden;border:1px solid var(--line);box-shadow:0 2px 8px #0002;flex:0 0 auto;background:#fff}.pv>.shp{transform:scale(${sc});transform-origin:top right}.pvr{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}</style>`;
@@ -3502,7 +3539,7 @@ const shabOnly=d=>{const t=ilNow(d);return(t.wd===5&&t.h>=13)||t.wd===6||(t.wd==
 function holyOver(d){try{const t=ilNow(d),s=ilDate(d);if(holyDay(s))return !holyDay(addDays(s,1))&&typeof sunsetMin==='function'&&t.h*60+t.mi>=sunsetMin(s)+45;return t.h<6&&holyDay(addDays(s,-1))}catch(e){return false}}
 function shabLock(d){return (shabOnly(d)||!!ytNow(d))&&!holyOver(d)}
 /* the server keeps the same lock by the dates in config/yt, written here a year ahead (1 = the eve, 2 = a holy day before another one, 4 = the last day, 3 = the morning after) */
-let _ytS=false;function ytSync(){if(_ytS||!IS_OWNER||!db||!window.__FB)return;_ytS=true;setTimeout(async()=>{try{const t=ilDate(),m={},K=s=>s.replace(/-/g,'');
+let _ytS=false;function ytSync(){if(_ytS||!IS_OWNER||!db||!window.__FB)return;if(!autoOn())return;_ytS=true;setTimeout(async()=>{try{const t=ilDate(),m={},K=s=>s.replace(/-/g,'');
   for(let i=-3;i<400;i++){const s=addDays(t,i);if(!isYT(s))continue;const nx=addDays(s,1),pv=addDays(s,-1);m[K(s)]=holyDay(nx)?2:4;if(!holyDay(pv))m[K(pv)]=1;if(!holyDay(nx))m[K(nx)]=3}
   const sig=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]])),r=await db.collection('config').doc('yt').get();if(r.exists&&sig(r.data().d||{})===sig(m))return;
   await db.collection('config').doc('yt').set({d:m,at:Date.now()})}catch(e){console.warn('yt',e)}},9000)}
@@ -4036,13 +4073,13 @@ function lEntry(l,ids){const d={d:l.d,r:l.rid||'',a:l.a,b:l.b,g:l.g||'',act:l.ac
 async function lSet(l,sid,fn){if(!lCanEdit(l))return false;const e=ATT(l.key),cur=JSON.parse(JSON.stringify((e&&e.s&&e.s[sid])||{})),k0=cur.k,nx=fn(cur)||{};
   Object.keys(nx).forEach(k=>{if(nx[k]==null||nx[k]==='')delete nx[k]});const hb=hdBlk(l,sid);if(hb&&nx.k!=='a')return hdNo(sid,hb);if(hb&&k0!=='a')nx.nh=1;const keep=!!(nx.k||nx.p||nx.e);if(keep)nx.u=myName()||'';else{delete nx.x;delete nx.ap;delete nx.why;delete nx.f}
   const ids=lIds(l),now=Date.now();V.flash={key:l.key,sid,ts:now};LASTCOL='attend';
-  if(!e){const d=lEntry(l,ids);d.s=Object.assign(hdFill(l,null,sid),keep?{[sid]:nx}:{});d.c={[sid]:now};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
+  if(!e){const d=lEntry(l,ids);d.s=Object.assign(hdFill(l,null,sid),keep?{[sid]:nx}:{});d.c={[sid]:now};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(mrg('attend',l.key,d),false)}
   return W(upd('attend',l.key,Object.assign(hdFillU(l,e,sid),{['s.'+sid]:keep?nx:null,['c.'+sid]:now,L:ids})),false)}
 ACT.lAll=async()=>{const l=lByKey(V.myL);if(!l||!lCanEdit(l)||ATT(l.key))return;V.flash={key:l.key,sid:'*',ts:Date.now()};LASTCOL='attend';
   /* a class that already came in is in what he sees, so "everyone is here" says it was looked at too */
   const HF=hdFill(l,null),hn=Object.keys(HF);if(hn.length){const a=await ask('לא נכנסים בלי המטלה',`${hn.length===1?'בחור אחד לא נכנס בלי המטלה, והוא יסומן כחסר':hn.length+' בחורים לא נכנסים בלי המטלה, והם יסומנו כחסרים'}:<div class="small" style="margin:8px 0">${hn.map(id=>esc(stuName(id))+' ('+esc(hdBlk(l,id).treat)+')').join(' · ')}</div>כל השאר יירשמו כנמצאים.`,[{t:'ביטול',v:0},{t:'אישור',v:1,c:'pri'}]);if(a.v!==1)return;V.flash={key:l.key,sid:'*',ts:Date.now()}}
   const d=Object.assign(lEntry(l,lStu(l).map(s=>s.id)),{s:HF});if(l.jc){const soon=lJcSoon(l),jk={};Object.keys(l.jc).forEach(c=>{if(!soon.includes(c)&&(l.d<today()||(l.d===today()&&nowMin()>=tMin(l.jc[c])-L_LEAD)))jk[c]=Date.now()});if(Object.keys(jk).length)d.jok=jk}
-  if(V.myX&&V.myX.key===l.key)V.myX=null;W(put('attend',l.key,d),'✓ נרשם: כולם בשיעור')};
+  if(V.myX&&V.myX.key===l.key)V.myX=null;W(mrg('attend',l.key,d),'✓ נרשם: כולם בשיעור')};
 /* an entry with nothing in it (only "everyone is here"): can be taken back, and the lesson waits for attendance again */
 const lBare=e=>!Object.values(e.s||{}).some(Boolean)&&!Object.values(e.v||{}).some(Boolean)&&!Object.values(e.in||{}).some(Boolean)&&!(e.xc||[]).length&&!e.ex;
 ACT.lAllX=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;const e=ATT(l.key);if(!e||!lBare(e))return;LASTCOL='attend';NEXTLOG='בוטל "כולם כאן": '+l.subj+' '+l.a+'–'+l.b+' ב'+hS(l.d);W(del('attend',l.key),'הרישום בוטל')};
@@ -4210,7 +4247,7 @@ ACT.lCyc=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCan
   const now=Date.now();V.flash={key:l.key,sid,ts:now};LASTCOL='attend';return W(upd('attend',l.key,{['s.'+sid]:v.p?{p:1,u:v.u||myName()||''}:v.e?{e:1,u:v.u||myName()||''}:null,['v.'+sid]:null,['c.'+sid]:now,L:lIds(l)}),false)};
 ACT.lSeen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
   const hb=hdBlk(l,sid);if(hb){const was=((e&&e.s&&e.s[sid])||{}).k==='a';if(!was)lSet(l,sid,x=>{x.k='a';delete x.m;delete x.at;delete x.f;return x});hdNo(sid,hb,!was);return}
-  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false)}
+  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.v={[sid]:1};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(mrg('attend',l.key,d),false)}
   return W(upd('attend',l.key,Object.assign(hdFillU(l,e,sid),{['v.'+sid]:1})),false)};
 /* the choices for one student, big and in the colours of the squares. every choice is one of the marks that already exist */
 function lOptOpen(l,sid){if(!l||!lCanEdit(l))return;const e=ATT(l.key),v=((e&&e.s)||{})[sid]||{},seen=!!(e&&e.v&&e.v[sid]),xs0=exState(l,sid)||{},xa=!!xs0.away,pl=pullFor(l,sid),aw=plOn(pl,l),inn=lIn(l,sid)&&!!exRaw(l,sid),apy=v.k==='a'&&v.x&&v.ap==='y';
@@ -4246,7 +4283,7 @@ ACT.lRest=async el=>{const l=lByKey(el.dataset.k);if(!l||!lCanEdit(l))return;con
 ACT.lHere=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l))return;const e=ATT(l.key);LASTCOL='attend';
   {const hb=hdBlk(l,sid);if(hb&&!(e&&e.in&&e.in[sid])){hdNo(sid,hb);return}}
   const xr=exRaw(l,sid),perm=!!(xr&&!xr.std),on=!(e&&e.in&&e.in[sid]),say=()=>{if(perm)toast(on?'סומן נמצא ✓ היציאה באישור נסגרה. אם הוא עוד לא יצא, מחזירים את האישור ברשימת היציאות':'הסימון בוטל · הוא חזר לרשימת היציאות באישור')};
-  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.in={[sid]:1};d.ib={[sid]:myName()||''};d.it={[sid]:Date.now()};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(put('attend',l.key,d),false).then(r=>{say();return r})}
+  if(!e){const d=lEntry(l,lIds(l));d.s=hdFill(l,null,sid);d.in={[sid]:1};d.ib={[sid]:myName()||''};d.it={[sid]:Date.now()};if(V.myX&&V.myX.key===l.key)V.myX=null;return W(mrg('attend',l.key,d),false).then(r=>{say();return r})}
   return W(upd('attend',l.key,{['in.'+sid]:on?1:null,['ib.'+sid]:on?(myName()||''):null,['it.'+sid]:on?Date.now():null,['ik.'+sid]:null}),false).then(r=>{say();return r})};
 ACT.lUnseen=el=>{const l=lByKey(el.dataset.k),sid=el.dataset.sid;if(!l||!sid||!lCanEdit(l)||!ATT(l.key))return;LASTCOL='attend';return W(upd('attend',l.key,{['v.'+sid]:null}),false)};
 /* one quiet row over the list: the classes to show (used all the time), and one button for what is chosen once (how to mark, the order) */
@@ -4273,7 +4310,7 @@ ACT.lJoin=el=>{const l=lByKey(el.dataset.k);if(!l||!l.act||!lCanEdit(l))return;c
   $('#ljGo',m).onclick=async()=>{const pick=[...m.querySelectorAll('#ljL input:checked')].map(x=>x.value);if(!pick.length){toast('לא נבחר שיעור','err');return}
     const xc=[...new Set([...(l.xc||[]),...pick])],l2=Object.assign({},l,{xc,cls:l.g?(l.cls||[]):[...new Set([...(l.cls||[]),...pick])]}),ids=lIds(l2),e=ATT(l.key);LASTCOL='attend';
     NEXTLOG='שיעור '+pick.join(', ')+' הצטרף ל'+l.subj+' '+l.a+'–'+l.b+' ב'+hS(l.d);
-    if(await W(e?upd('attend',l.key,{xc,cls:l2.cls,L:ids}):put('attend',l.key,Object.assign(lEntry(l2,ids),{s:{},xc})),'שיעור '+pick.join(', ')+' ברשימה ✓')){if(V.myX&&V.myX.key===l.key)V.myX=null;closeEl(m)}}};
+    if(await W(e?upd('attend',l.key,{xc,cls:l2.cls,L:ids}):mrg('attend',l.key,Object.assign(lEntry(l2,ids),{s:{},xc})),'שיעור '+pick.join(', ')+' ברשימה ✓')){if(V.myX&&V.myX.key===l.key)V.myX=null;closeEl(m)}}};
 ACT.lUnjoin=async el=>{const l=lByKey(el.dataset.k),c=el.dataset.c;if(!l||!lCanEdit(l)||!(l.xc||[]).includes(c))return;const e=ATT(l.key);if(!e)return;
   const out=S.students.filter(s=>s.cls===c).map(s=>s.id),mk=out.filter(id=>e.s&&e.s[id]).length;
   const a=await ask('ביטול הצירוף','להוציא את שיעור '+esc(c)+' מהרשימה של היום?'+(mk?'<br>'+(mk===1?'סימון אחד שנרשם כאן לבחור מהשיעור הזה יימחק.':mk+' סימונים שנרשמו כאן לבחורים מהשיעור הזה יימחקו.'):'')+'<br><span class="small muted">השיעור שלהם באותה שעה יחזור למערכת של היום.</span>',[{t:'לא',v:0},{t:'כן, להוציא',v:1,c:'pri'}]);if(a.v!==1)return;
@@ -5150,7 +5187,7 @@ function v7Absorb(){if(_v7ab||!v7Can()||!S.v7||!S.v7in||yearRO())return;const y=
   const ids=Object.keys(by);if(!ids.length)return;_v7ab=1;(async()=>{try{for(const sid of ids)await v7Put('v07',v7Id(sid),!!v7Rec(sid),{k:'v07',sid},by[sid])}catch(e){console.warn('v07 absorb',e)}setTimeout(()=>{_v7ab=0},1500)})()}
 /* once: what was kept inside "tasks" until now moves to the locked collections, and is removed from there (the owner's side only) */
 let _v7mg=0;
-async function v7Migrate(){if(_v7mg||!IS_OWNER||!S.v7||!S.v7in||!S.v7cfg||yearRO()||V.year&&V.year!==activeY())return;const y=String(activeY()),old=taskAll().filter(t=>/^v07c?$/.test(t.k||'')&&String(t.y)===y);if(!old.length)return;_v7mg=1;
+async function v7Migrate(){if(!autoOn())return;if(_v7mg||!IS_OWNER||!S.v7||!S.v7in||!S.v7cfg||yearRO()||V.year&&V.year!==activeY())return;const y=String(activeY()),old=taskAll().filter(t=>/^v07c?$/.test(t.k||'')&&String(t.y)===y);if(!old.length)return;_v7mg=1;
   try{const strip=t=>{const d=Object.assign({},t);delete d.id;return d};
     for(const t of old.filter(t=>t.k==='v07c')){const c=strip(t),fin=c.fin||{};delete c.fin;
       if(!(S.v7cfg&&S.v7cfg.k)){c.invE=Object.keys(c.inv||{}).filter(k=>c.inv[k]).map(k=>(v7UserOf(k)||{}).id).filter(Boolean);await put('v07in','_cfg',c)}
@@ -5620,7 +5657,7 @@ ACT.exBub=el=>{const sx=exCalc().stdAll.find(z=>z.id===el.dataset.id);
    double it), fills in the hour, and takes the record back as long as nobody touched it. a record that was deleted in the lates area stays deleted
    (hx on the return). days before HL_FROM are left alone, so nothing is added for attendance that was marked before this existed ---------- */
 const HL_FROM='2026-12-14',HL_N=3,HL_DAYS=3;
-const hlId=(r,sid)=>'ha_'+r.id+'_'+sid;
+const hlId=(r,sid)=>'hb_'+r.id+'_'+sid,hlSrc=x=>!!x&&(x.src==='att'||x.src==='at2');
 function hlRet(d){return d>=HL_FROM?((S.returns||[]).find(r=>r.date===d)||null):null}
 function hlSlots(d,r){const t0=tMin(r.time)!=null?tMin(r.time)-15:-1;return [...new Set(dayLessons(d).filter(l=>tMin(l.a)!=null&&tMin(l.a)>=t0).map(l=>l.a))].sort((a,b)=>tMin(a)-tMin(b)).slice(0,HL_N)}
 let _hl=null;
@@ -5646,19 +5683,22 @@ function hlChip(l,sid,v,w){if(!v||!v.k||(v.k==='a'&&v.x&&v.ap==='y'))return '';c
 ACT.lHome=el=>{const l=lByKey(el.dataset.k);if(l)lSet(l,el.dataset.sid,v=>{if(v.nh)delete v.nh;else v.nh=1;return v})};
 const hlNote=c=>{const l=lByKey(c.key);return 'נרשם מהנוכחות'+(l?' · '+l.subj:'')+(c.t?(c.est?' · השעה לפי תחילת השיעור שבו כבר היה':''):' · עוד לא הגיע')};
 function hlDoc(r,sid,c){const lv=levelFor(sid,r.date);
-  return{studentId:sid,returnId:r.id,arrDate:r.date,arrTime:c.t||null,manMin:null,letter:null,letterDate:null,task:lv?((CFG().ladder[Math.min(lv,4)-1]||{}).task||null):null,done:null,doneDate:null,notes:hlNote(c),who:c.by||myName()||'',ts:Date.now(),createdBy:(typeof me!=='undefined'&&me&&me.id)||null,src:'att',at0:c.t||null}}
+  return{studentId:sid,returnId:r.id,arrDate:r.date,arrTime:c.t||null,manMin:null,letter:null,letterDate:null,task:lv?((CFG().ladder[Math.min(lv,4)-1]||{}).task||null):null,done:null,doneDate:null,notes:hlNote(c),who:c.by||myName()||'',ts:Date.now(),createdBy:(typeof me!=='undefined'&&me&&me.id)||null,src:'at2',at0:c.t||null}}
 /* still as the attendance wrote it: nothing was done with it in the lates area */
 const hlAuto=x=>x.letter==null&&x.done==null&&!x.sig&&!x.waive&&(x.manMin==null||x.manMin==='')&&(x.arrTime||null)===(x.at0||null);
 let _hlBusy=false,_hlSeen=null;
 function hlSync(){if(_hlBusy||!READY||!db||!S.returns||!S.lates||!S.attMap||!S.scfg)return;if(typeof AS!=='undefined'&&AS.id)return;if(typeof canW!=='function'||!canW()||shabLock())return;
-  const X=exCalc(),sig=[S.attMap,S.lates,S.returns,X,S.scfg,S.students,today()];if(_hlSeen&&sig.every((x,i)=>x===_hlSeen[i]))return;_hlSeen=sig;
+if(!autoOn())return;  const X=exCalc(),sig=[S.attMap,S.lates,S.returns,X,S.scfg,S.students,today()];if(_hlSeen&&sig.every((x,i)=>x===_hlSeen[i]))return;_hlSeen=sig;
   const t=today(),lo=addDays(t,-HL_DAYS),R=S.returns.filter(r=>r.date>=HL_FROM&&r.date<=t&&r.date>=lo);if(!R.length)return;
   const ops=[];
   R.forEach(r=>{const C=hlCalc(r.date);if(!C)return;const by=new Map();S.lates.forEach(x=>{if(x.returnId===r.id&&!by.has(x.studentId))by.set(x.studentId,x)});const hx=r.hx||{};
     C.forEach((c,sid)=>{const ex=by.get(sid);
-      if(!ex){if(hx[sid])return;const s=stuById(sid);if(!s||s.active===false)return;ops.push(()=>put('lates',hlId(r,sid),hlDoc(r,sid,c)).then(()=>logIt('איחור מהבית נרשם מהנוכחות: '+s.name+(c.t?' · '+c.t:''),'lates')));return}
-      if(ex.src==='att'&&hlAuto(ex)&&(ex.arrTime||null)!==(c.t||null)){const d={arrTime:c.t||null,at0:c.t||null};if(String(ex.notes||'').indexOf('נרשם מהנוכחות')===0)d.notes=hlNote(c);ops.push(()=>upd('lates',ex.id,d))}});
-    by.forEach((ex,sid)=>{if(ex.src==='att'&&ex.id===hlId(r,sid)&&!C.has(sid)&&hlAuto(ex))ops.push(()=>del('lates',ex.id).then(()=>logIt('איחור מהבית שנרשם מהנוכחות הוסר, אחרי שהסימון השתנה: '+stuName(sid),'lates')))})});
+      if(!ex){if(hx[sid])return;const s=stuById(sid);if(!s||s.active===false)return;if(!autoN('hl+'+hlId(r,sid)))return;
+        /* never over a record that is already on the server: the list on this device may be behind, and writing anew would wipe what a mashgiach did with it. one small read, only when a record is about to be created */
+        ops.push(async()=>{const id=hlId(r,sid);try{const B=await FBX().getOne('lb',String(r.id));if(B&&B.m&&(B.m[id]||B.m['ha_'+r.id+'_'+sid]))return}catch(e){return}
+          await put('lates',id,hlDoc(r,sid,c));logIt('איחור מהבית נרשם מהנוכחות: '+s.name+(c.t?' · '+c.t:''),'lates')});return}
+      if(hlSrc(ex)&&hlAuto(ex)&&(ex.arrTime||null)!==(c.t||null)&&autoN('hl~'+ex.id,8)){const d={arrTime:c.t||null,at0:c.t||null};if(String(ex.notes||'').indexOf('נרשם מהנוכחות')===0)d.notes=hlNote(c);ops.push(()=>upd('lates',ex.id,d))}});
+    by.forEach((ex,sid)=>{if(hlSrc(ex)&&(ex.id===hlId(r,sid)||ex.id==='ha_'+r.id+'_'+sid)&&!C.has(sid)&&hlAuto(ex)&&autoN('hl-'+ex.id))ops.push(()=>del('lates',ex.id).then(()=>logIt('איחור מהבית שנרשם מהנוכחות הוסר, אחרי שהסימון השתנה: '+stuName(sid),'lates')))})});
   if(!ops.length)return;_hlBusy=true;
   (async()=>{try{for(const f of ops)await f()}catch(e){console.warn('hl',e)}finally{_hlBusy=false;_hlSeen=null;if(typeof render==='function')render()}})()}
 function exitCard(){const now=today()+'T'+tStr(nowMin()),L=exitAll().filter(x=>(x.b||'9999')>=now).sort((a,b)=>(a.a<b.a?-1:1)),out=L.filter(x=>x.a<=now),soon=L.filter(x=>x.a>now),RT=exRetList(now);
@@ -6404,10 +6444,10 @@ ACT.dlySet=()=>{if(!dlyW())return;const c=dlyCfg(),tp=dlyTpl(),D0=c.D;let D=c.D,
 
 /* the people who see the pool outings write the morning after each one into the settings, so that teachers (who do not see the outings) get it too.
    Runs whenever the outings or the settings change: adding, moving or deleting an outing in its tab updates the late morning at once */
-const _dlyP={},_dlyN={};function dlySync(){if(!studyAdm()||!dlyW()||!S.scfg||!S.tripOk||!(IS_OWNER||modLv('trip')>=1))return;const c=dlyCfg();if(!c.trip)return;
+const _dlyP={},_dlyN={};function dlySync(){if(!autoOn('trips'))return;if(!studyAdm()||!dlyW()||!S.scfg||!S.tripOk||!(IS_OWNER||modLv('trip')>=1))return;const c=dlyCfg();if(!c.trip)return;
   const t=today(),U={},now=Date.now(),fresh=k=>_dlyP[k]&&now-_dlyP[k]<30000;
-  S.tripAll.forEach(T=>{if(!T.date)return;const nd=addDays(T.date,1);if(nd<t||pd(nd).getDay()===6||c.days[nd]||fresh('+'+nd))return;U['dly.days.'+nd]={D:0,why:'אחרי יציאה לבריכה',src:'trip',by:'',at:now}});
-  Object.entries(c.days).forEach(([d,x])=>{if(x&&x.src==='trip'&&!x.by&&d>=t&&!fresh('-'+d)&&!S.tripAll.some(T=>T.date===addDays(d,-1)))U['dly.days.'+d]=null});
+  S.tripAll.forEach(T=>{if(!T.date)return;const nd=addDays(T.date,1);if(nd<t||pd(nd).getDay()===6||c.days[nd]||fresh('+'+nd))return;U['dly.days.'+nd]={D:0,why:'אחרי יציאה לבריכה',src:'trip',by:'אוטומטי',au:1,at:now}});
+  Object.entries(c.days).forEach(([d,x])=>{if(x&&x.src==='trip'&&(x.au||!x.by)&&d>=t&&!fresh('-'+d)&&!S.tripAll.some(T=>T.date===addDays(d,-1)))U['dly.days.'+d]=null});
   Object.keys(U).forEach(k=>{if((_dlyN[k]||0)>=3){delete U[k];return}_dlyN[k]=(_dlyN[k]||0)+1});const K=Object.keys(U);if(!K.length)return;K.forEach(k=>_dlyP[(U[k]?'+':'-')+k.slice(9)]=now);upd('studycfg','main',U).catch(e=>console.warn(e))}
 try{if(location.hostname==='t.test')window.__EV=s=>eval(s)}catch(e){}
 
@@ -6932,12 +6972,12 @@ function dormStrip(btn,s,sid){lStripClose();const cur=(((dormDoc(s.id)||{}).m||{
 
 /* ---- the pool: who goes on each bus and who comes back, copied for the dormitory staff by whoever edits the outing ---- */
 const _dpH={};
-function dormPoolSync(T){if(!T||!T.date||!canTripW()||typeof tModel!=='function')return;const M=tModel(T);
+function dormPoolSync(T){if(!autoOn('trips','dorm'))return;if(!T||!T.date||!canTripW()||typeof tModel!=='function')return;const M=tModel(T);
   const B=M.B.map(b=>({k:b.id,n:b.name,st:(b.st||[]).slice(),s:b.L.filter(s=>tSt(T,s.id)!=='out').map(s=>s.id),r:b.L.filter(s=>!['out','noret'].includes(tSt(T,s.id))).map(s=>s.id)}));
   const AP=tApr(T),PV=tSwT(T,true),sq=tSwL(AP,M.ST.filter(s=>tSt(T,s.id)!=='out')).map(s=>s.id).sort(),lg={};sq.forEach(i=>{if(PV[i])lg[i]={v:PV[i].v,d:PV[i].d,by:PV[i].by||''}});
   const all=[...new Set(B.flatMap(b=>b.s))],x=[...new Set(B.flatMap(b=>b.st))],d={d:T.date,src:'pool',name:'יציאה לבריכה',B,all,x,a:T.tO||'',b:T.tB||'',gone:0,sq,lg},h=JSON.stringify(d),id='pool_'+T.id,cur=dormDoc(id);
   if(_dpH[id]===h)return;if(cur&&JSON.stringify({d:cur.d,src:cur.src,name:cur.name,B:cur.B,all:cur.all,x:cur.x,a:cur.a||'',b:cur.b||'',gone:cur.gone||0,sq:cur.sq||[],lg:cur.lg||{}})===h){_dpH[id]=h;return}
-  _dpH[id]=h;FBX().batch([{c:'dorm',id,d,merge:true}]).catch(e=>{delete _dpH[id];console.warn('dorm pool',e)})}
+  _dpH[id]=h;if(!autoN('dp'+id,40))return;FBX().batch([{c:'dorm',id,d,merge:true}]).catch(e=>{delete _dpH[id];console.warn('dorm pool',e)})}
 /* an outing that was deleted: its list closes, and its hours no longer cancel lessons */
 function dormPoolGone(tid){const id='pool_'+tid;if(!dormDoc(id))return;delete _dpH[id];FBX().batch([{c:'dorm',id,d:{gone:1,a:'',b:''},merge:true}]).catch(e=>console.warn('dorm pool',e))}
 /* lessons of the timetable are off between the hours of a pool outing. The hours are kept on its shared list, which every user can read */
@@ -6971,7 +7011,7 @@ const dSetW=n=>dormLv()>=n&&!!db&&!(typeof yearRO==='function'&&yearRO());
 const dTimes=()=>(dCF().times||[]).map(t=>Object.assign({},t,{days:(t.days||[]).slice()}));
 const dRooms=()=>{const R=dCF().rooms;return (R&&R.length?R:Array.from({length:17},(_,i)=>({n:String(i+1),k:6,b:[]}))).map(r=>({n:r.n,k:r.k||6,b:Array.from({length:r.k||6},(_,j)=>(r.b||[])[j]||'')}))};
 /* the times moved out of the timetable (once, by the dormitory manager): rows that were marked there keep their id, so their past lists stay connected */
-let _dMg=false;function dormMigrate(){if(location.hostname==='t.test'&&window.__NODMIG)return;if(_dMg||!db||!S.dormAll||!S.scfg||typeof ttRows!=='function'||dormLv()<3||(typeof yearRO==='function'&&yearRO())||dormShab())return;const C=dCF();if(C.from)return;_dMg=true;
+let _dMg=false;function dormMigrate(){if(location.hostname==='t.test'&&window.__NODMIG)return;if(!autoOn('dorm'))return;if(_dMg||!db||!S.dormAll||!S.scfg||typeof ttRows!=='function'||dormLv()<3||(typeof yearRO==='function'&&yearRO())||dormShab())return;const C=dCF();if(C.from)return;_dMg=true;
   const T=[],seen={};for(let k=0;k<7;k++)ttRows(k).forEach(r=>{if(!r.dorm)return;if(seen[r.id]){seen[r.id].days.push(k);return}const c=(C.tt||{})[r.id]||{},t={id:r.id,n:c.n||(typeof dlyNm==='function'?dlyNm(r):r.n)||'פעילות',days:[k],a:c.o||r.a||''};if(r.b&&!c.o)t.b=r.b;if(c.l)t.l=c.l;seen[r.id]=t;T.push(t)});
   const has=k=>T.some(t=>t.days.includes(k));
   T.push({id:'lunch',n:'הפסקת צהריים',days:[0,1,2,3,4],a:''},{id:'night',n:'אחרי ערבית · התארגנות לשינה',days:[0,1,2,3,4],a:''});
@@ -7716,7 +7756,7 @@ ACT.apprBack=async el=>{const x=rowById(el.dataset.id);if(!x||!canAppr())return;
 let _ownEnsured=false;
 function ensureOwner(){
   if(_ownEnsured||!IS_OWNER||!MYID||!db)return;
-  _ownEnsured=true;((window.__FB&&window.__FB.owners)||[MYID]).forEach(e=>{if(!S.team.find(z=>z.id===e))put('team',e,{role:'owner',name:'ישראל חייבי',ts:Date.now()}).catch(()=>{})})}
+if(!autoOn())return;  _ownEnsured=true;((window.__FB&&window.__FB.owners)||[MYID]).forEach(e=>{if(!S.team.find(z=>z.id===e))put('team',e,{role:'owner',name:'ישראל חייבי',ts:Date.now()}).catch(()=>{})})}
 const TROLES=[['manager','מנהל · גישה מלאה כולל הגדרות ליבה'],['staff','צוות · הכול חוץ מהגדרות ליבה'],['viewer','צופה בלבד']];
 function vRoleInfo(){const t=TROLES.find(r=>r[0]===ROLE);
   return `<div class="card"><h3>ההרשאה שלך</h3><p class="small">${esc(myName())} · <b>${esc(ROLE==='owner'?'בעלים':t?t[1]:'')}</b></p><p class="small muted">הגדרות ההרשאות מנוהלות על ידי הבעלים והמנהל.</p></div>`}
@@ -7784,7 +7824,7 @@ function pwSubStart(){if(_pwSub||!FBX()||!db)return;_pwSub=true;db.collection('p
 
 /* the study director: Google login, manages users and sees passwords */
 const DIR_MAIL='nihulory@gmail.com';let _dirBusy=false,_dirTeam=false,_dirTea=false;
-function ensureDir(){studyMig();if(_dirBusy||(_dirTeam&&_dirTea)||!IS_OWNER||!FBX()||!db||!S.team.length||!S.teaOk)return;
+function ensureDir(){if(!autoOn())return;studyMig();if(_dirBusy||(_dirTeam&&_dirTea)||!IS_OWNER||!FBX()||!db||!S.team.length||!S.teaOk)return;
   const t=S.team.find(z=>z.id===DIR_MAIL),T=S.teachers||[],tea=T.find(x=>x.email===DIR_MAIL)||T.find(x=>!x.email&&nmKey(x.name)===nmKey('שלום מרכוס'));const ops=[];
   if(!_dirTeam){if(!t)ops.push({t:'set',c:'team',id:DIR_MAIL,d:Object.assign({name:'שלום מרכוס',role:'manager',mods:{late:3,core:2,study:4,trip:2},adm:true,admSet:true,sv:2,ts:Date.now()},tea?{tid:tea.id}:{})});
     else if(!t.admSet||(tea&&!t.tid))ops.push({t:'upd',c:'team',id:DIR_MAIL,d:Object.assign({adm:t.admSet?!!t.adm:true,admSet:true},tea&&!t.tid?{tid:tea.id}:{})});
@@ -8261,25 +8301,63 @@ function msgNew(){if(!(IS_OWNER||isAdmU())||!FBX())return;const U=S.team.filter(
     if(await uRun(()=>FBX().batch(ops),'נשלח ✓','הודעה נשלחה ל'+(A.checked?'כולם':to.length+' משתמשים')+(ti?': '+ti:'')))closeEl(m)}}
 
 /* ---------- a new version of the app: noticed by itself; right after opening it refreshes at once, later it offers a refresh button ---------- */
+/* ---------- what the app writes by itself, with no press (an automatic record, a migration, a clean-up) ----------
+   only in a tab that runs the current version (STALE is empty), and only once all the data it looks at has really come from the server in this session:
+   the first picture may come from the copy kept on the device, and acting on an old picture is how a record that someone handled was written anew.
+   and a brake: the same automatic write at most a few times a day from one device, so two devices that disagree can never go on undoing each other */
+let STALE='';
+const LIVE_CORE=['students','returns','teachers','exams','groups','attend','evals','pulls','events','tasks','exits','pgin','cal','studycfg','letters','lates','team'];
+const liveOk=(...c)=>{const L=window.__FB&&window.__FB.live;return !L||c.every(n=>L[n])};
+const autoOn=(...c)=>!STALE&&liveOk(...LIVE_CORE,...c);
+const _auM={};
+function autoN(key,max){max=max||3;const d=today(),mk=d+'|'+key;let o=null;try{o=JSON.parse(localStorage.getItem('yAutoN')||'null')}catch(e){}if(!o||o.d!==d||!o.n)o={d,n:{}};
+  const n=Math.max(+o.n[key]||0,_auM[mk]||0);if(n>=max){if(!_auM['!'+mk]){_auM['!'+mk]=1;console.warn('auto brake: '+key)}return false}
+  o.n[key]=_auM[mk]=n+1;try{localStorage.setItem('yAutoN',JSON.stringify(o))}catch(e){}return true}
 const myBuild=()=>{const m=document.querySelector('meta[name=app-build]');return m?m.content:''};
 let _verT=0,_verNew='';const _ver0=Date.now();
 function verIdle(){const a=document.activeElement;return !document.querySelector('.mb,.fsv')&&!(a&&a.matches&&a.matches('input,textarea,select'))}
 function verGo(){location.replace(location.pathname+'?v='+encodeURIComponent(_verNew||String(Date.now()))+location.hash)}
-function verShow(){if(document.getElementById('verBar'))return;const b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');
-  b.innerHTML='<span>✨ יש גרסה חדשה של המערכת</span><button class="btn sm pri" type="button">רענון</button><button class="x" type="button" aria-label="אחר כך" title="אחר כך">✕</button>';
-  b.querySelector('.btn').onclick=verGo;b.querySelector('.x').onclick=()=>b.remove();document.body.appendChild(b)}
+/* the bar of a new version. it cannot be closed: the tab loads the new version by itself the moment nothing is open, and the button does it at once */
+function verShow(){let b=document.getElementById('verBar');const t=verIdle()?'✨ יש גרסה חדשה של המערכת':'✨ יש גרסה חדשה. היא תיטען כשהחלון ייסגר';
+  if(b){const s=b.querySelector('span');if(s&&s.textContent!==t)s.textContent=t;return}b=document.createElement('div');b.id='verBar';b.setAttribute('role','status');
+  b.innerHTML='<span></span><button class="btn sm pri" type="button">רענון</button>';b.querySelector('span').textContent=t;
+  b.querySelector('.btn').onclick=async()=>{if(!(await stGo(_verNew,true)))toast('הגרסה החדשה עוד לא הגיעה למכשיר הזה. בודקים את החיבור ומנסים שוב בעוד רגע','err')};document.body.appendChild(b)}
+/* ---------- an outdated tab ----------
+   a tab that learns that the site has a newer version:
+   1. stops at once everything it writes by itself (autoOn), so two versions never undo each other;
+   2. loads the new version by itself when nothing is open and nothing is being typed or saved, or the moment the open window closes
+      (and after twenty minutes without a touch in any case);
+   3. until then shows a bar that cannot be closed, with a refresh button.
+   the tab leaves the page only after the new page itself was fetched and found to be newer (stGo): with no connection, or when a filter or a cache on the way
+   answers with the old copy, it stays where it is - usable by hand, with the bar, writing nothing by itself - and tries again in a few minutes.
+   and one reload by itself for each version, so a tab can never load itself again and again */
+let _stIv=0,_stUse=Date.now(),_stBusy=false,_stWait=0,_stTry=0;
+async function stGo(b,byHand){if(_stBusy||!b)return false;_stBusy=true;const url=location.pathname+'?v='+encodeURIComponent(b);
+  try{const r=await fetch(url,{cache:'reload'}),m=r.ok?VER_META.exec(await r.text()):null;
+    if(m&&verNewer(m[1],myBuild())){try{sessionStorage.setItem('yVerGo',b)}catch(e){}location.replace(url+location.hash);return true}}catch(e){}
+  _stBusy=false;if(!byHand){_stTry++;_stWait=Date.now()+(_stTry<2?4:_stTry<4?15:60)*60000}return false}
+['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{_stUse=Date.now()},true));
+const verTried=b=>{try{return sessionStorage.getItem('yVerGo')===b}catch(e){return false}};
+function verStale(nb){if(!nb||!verNewer(nb,myBuild()))return;const first=!STALE;if(first||verNewer(nb,STALE)){STALE=nb;_verNew=nb}
+  if(first){console.warn('new version '+nb+': this tab stops its automatic writes');if(!_stIv)_stIv=setInterval(stPump,1500)}stPump()}
+function stPump(){if(!STALE)return;const b=STALE;
+  if(!_stBusy&&!verTried(b)&&Date.now()>=_stWait&&navigator.onLine&&((verIdle()&&busyN===0)||Date.now()-_stUse>20*60000))stGo(b);
+  verShow()}
 /* a build is "DD.MM HH:MM". newer = later, also over the turn of the year. when a copy on the way (a filter, a proxy, a cache) answers with an older build
    than the page itself, nothing is done: reloading for any difference made a page reload itself again and again, and every reload reads the whole data */
 const verNum=b=>{const m=/^(\d{1,2})\.(\d{1,2}) (\d{1,2}):(\d{2})$/.exec(String(b||''));return m?(((+m[2])*31+(+m[1]))*24+(+m[3]))*60+(+m[4]):null};
 const verNewer=(a,b)=>{const x=verNum(a),y=verNum(b);if(x==null||y==null)return false;const d=x-y,H=267840;return d>0?d<H:d<-H};
+/* the version of the site: read from the small build file that is uploaded beside the page (a few bytes); only if it is not there, from the page itself */
+const VER_RE=/^\s*(\d{1,2}\.\d{1,2} \d{1,2}:\d{2})\s*$/,VER_META=/<meta name="app-build" content="([^"]+)"/;
+let _verPg=0;
+async function verFetch(){
+  try{const r=await fetch(location.pathname.replace(/[^\/]*$/,'')+'build.txt?t='+Date.now(),{cache:'no-store'});if(r.ok){const t=await r.text(),m=VER_RE.exec(t.slice(0,60))||VER_META.exec(t);if(m)return m[1]}}catch(e){}
+  if(Date.now()-_verPg<10*60000)return '';_verPg=Date.now();   /* the whole page is heavy: when the small file is missing, at most once in ten minutes */
+  try{const r=await fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return '';const m=VER_META.exec(await r.text());return m?m[1]:''}catch(e){return ''}}
 async function verCheck(force){const me=myBuild();if(!me||!navigator.onLine||(!force&&Date.now()-_verT<60000))return;_verT=Date.now();
-  try{const r=await fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/<meta name="app-build" content="([^"]+)"/);
-    if(!m||m[1]===me||!verNewer(m[1],me))return;_verNew=m[1];
-    /* just opened and nothing was touched yet: the browser showed an old copy, so load the new one right away. once for each build: if the old copy comes back, a button is offered */
-    let tried='';try{tried=sessionStorage.getItem('yVerGo')||''}catch(e){}
-    if(Date.now()-_ver0<15000&&verIdle()&&tried!==m[1]){try{sessionStorage.setItem('yVerGo',m[1])}catch(e){}verGo();return}verShow()}catch(e){}}
+  const nb=(location.hostname==='t.test'&&window.__VERFAKE)||await verFetch();if(nb&&nb!==me&&verNewer(nb,me))verStale(nb)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
-window.addEventListener('focus',()=>verCheck());setInterval(()=>verCheck(),5*60000);setTimeout(()=>verCheck(true),2500);
+window.addEventListener('focus',()=>verCheck());setInterval(()=>verCheck(),3*60000);setTimeout(()=>verCheck(true),2500);
 try{if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 
 /* ---------- a shared tablet: half an hour without use signs the account out (the mark and the check at the login are in the connection layer) ---------- */
@@ -8520,6 +8598,7 @@ async function init(){
   try{PLAT.w=await user.can('data.write')}catch(e){}try{PLAT.edit=(await user.canEdit())===true}catch(e){}
   try{MYID=await user.id()}catch(e){}if(!MYID&&me)MYID=me.id;
   bind();
+  try{if(window.__FB)window.__FB.onLive=()=>render()}catch(e){}   /* the data of a collection has just come from the server: what waited for it can run */
   const hd=e=>{const t=e.target;if(t&&t.type==='date'&&t.id){const l=document.querySelector('[data-hdf="'+t.id+'"]');if(l)l.textContent=t.value?withP(hWF(t.value),t.value):'בחר תאריך';const g=document.querySelector('[data-gdf="'+t.id+'"]');if(g)g.textContent=t.value?gFmt(t.value):''}};document.addEventListener('input',hd);document.addEventListener('change',hd);
   sub('students',a=>{S.stuAll=a;applyYear();binPurge();contactPurge()});sub('returns',a=>{S.retAll=a;applyYear()});sub('teachers',a=>{S.teachers=a;S.teaOk=1});sub('exams',a=>{S.examAll=a;applyYear()});sub('groups',a=>{S.grpAll=a;applyYear()});sub('attend',a=>{S.attAll=a;attIdx(a)});sub('evals',a=>{S.evAll=a;evIdx(a)});sub('pulls',a=>{S.pullAll=a;pullIdx(a)});sub('events',a=>{S.evtAll=a});sub('tasks',a=>{S.taskAll=a});sub('exits',a=>{S.exitAll=a;exitIdx()});sub('pgin',a=>{S.pgAll=a;exitIdx()});sub('cal',a=>{S.calAll=a});sub('studycfg',a=>{S.scfg=a.find(x=>x.id==='main')||null});sub('letters',a=>{S.letAll=a;applyYear()});
   try{db.collection('log').orderBy('ts','desc').limit(1500).onSnapshot(snap=>{S.log=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(V.tab==='alog')render()},e=>console.warn('log',e))}catch(e){}
