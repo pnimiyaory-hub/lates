@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 11:47">
+<head><meta name="app-build" content="31.12 13:02">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1487,7 +1487,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 11:47</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 13:02</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -6701,16 +6701,20 @@ setTimeout(()=>{try{fontsReady()}catch(e){}},3000);
    A teacher opens on his own students, with one tap for the whole yeshiva */
 MS.pdc=msCls('',true);
 function pdMine(){const t=myTid(),M=new Set();if(t&&typeof grpList==='function')grpList().filter(g=>g.t===t).forEach(g=>gMem(g).forEach(id=>M.add(id)));return M}
-function vParDir(){const M=pdMine(),only=V.pdM==null?(M.size>0&&!studyAll()):(V.pdM&&M.size>0);
+/* the list of the directory, as the screen shows it now: used by the screen and by its Excel file */
+function pdList(){const M=pdMine(),only=V.pdM==null?(M.size>0&&!studyAll()):(V.pdM&&M.size>0);
   let L=S.students.filter(s=>s.active!==false);if(only)L=L.filter(s=>M.has(s.id));
   {const f=mvF('pdc');if(f)L=L.filter(s=>f.has(s.cls))}
   if(V.pdq){const ws=norm(V.pdq).split(' ').filter(Boolean);L=L.filter(s=>{const h=norm([s.name,s.father,s.mother,s.city].join(' '));return ws.every(x=>h.includes(x))})}
-  L.sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'));
+  L.sort((a,b)=>String(a.cls||'').localeCompare(String(b.cls||''),'he')||String(a.name).localeCompare(String(b.name),'he'));return{M,only,L}}
+ACT.pdX=()=>{const{L,only}=pdList();if(!L.length){toast('אין מה לייצא','err');return}
+  xlsxSave([{name:'אלפון הורים',rows:[['שיעור','בחור','עיר','שם האב','טלפון האב','שם האם','טלפון האם','מייל','מייל נוסף'],...L.map(s=>[s.cls||'',s.name||'',s.city||'',s.father||'',s.phone||'',s.mother||'',s.phone2||'',s.email||'',s.email2&&s.email2!==s.email?s.email2:''])]}],fname('אלפון הורים'+(only?' - הבחורים שלי':'')+' - '+today())+'.xlsx')};
+function vParDir(){const{M,only,L}=pdList();
   const tel=v=>v?(telOk(v)?`<a class="pdt" href="tel:${esc(telDial(v))}" dir="ltr">📞 ${esc(v)}</a>`:`<span class="pdt muted" dir="ltr">${esc(v)}</span>`):'';
   const mail=v=>v?`<a class="pdt" ${mailA(v)} dir="ltr">✉ ${esc(v)}</a>`:'';
   const par=(who,nm,ph)=>nm||ph?`<div class="pdp"><span class="muted small">${who}</span> <b>${esc(nm||'')}</b> ${tel(ph)}</div>`:'';
   return `<div class="bar"><input type="search" data-in="pdq" placeholder="חיפוש בחור, הורה או עיר…" value="${esc(V.pdq||'')}" autocomplete="off">${mselBtn('pdc')}
-   ${M.size?`<button class="btn ${only?'pri':''}" data-act="pdM" data-v="1">הבחורים שלי (${M.size})</button><button class="btn ${only?'':'pri'}" data-act="pdM" data-v="0">כל הישיבה</button>`:''}</div>
+   ${M.size?`<button class="btn ${only?'pri':''}" data-act="pdM" data-v="1">הבחורים שלי (${M.size})</button><button class="btn ${only?'':'pri'}" data-act="pdM" data-v="0">כל הישיבה</button>`:''}<button class="btn" data-act="pdX"${L.length?'':' disabled'}>⬇ אקסל</button></div>
    <div class="small muted" style="margin:-4px 0 10px">${L.length} בחורים. לחיצה על טלפון מחייגת, ולחיצה על מייל פותחת מייל חדש.</div>
    ${L.length?`<div class="pdg">${L.map(s=>`<div class="pdc"><div class="pdh"><b>${esc(s.name)}</b> <span class="muted small">שיעור ${esc(s.cls||'—')}</span>${s.city?`<span class="pdcity">📍 ${esc(s.city)}</span>`:''}</div>
      ${par('אב:',s.father,s.phone)}${par('אם:',s.mother,s.phone2)}${s.email||s.email2?`<div class="pdp">${mail(s.email)} ${s.email2&&s.email2!==s.email?mail(s.email2):''}</div>`:''}
@@ -7296,7 +7300,7 @@ const SROLES={ram:'ר"מ',ramp:'ר"מ פרטני',mashpia:'משפיע',mash:'מ�
 const roleTxt=x=>(x.roles||[]).map(r=>SROLES[r]).filter(Boolean).join(' · ');
 function vCoreTea(){
   const w=canCoreW(),A=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),F=chipL(V.teaR),L=F.length?A.filter(x=>(x.roles||[]).some(r=>F.includes(r))):A;
-  return `<div class="bar">${w?'<button class="btn pri" data-act="teaEdit">＋ איש צוות</button><label class="btn" style="cursor:pointer">⬆ ייבוא מורים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="teaImp" hidden></label>':''}</div>
+  return `<div class="bar">${w?'<button class="btn pri" data-act="teaEdit">＋ איש צוות</button><label class="btn" style="cursor:pointer">⬆ ייבוא מורים מאקסל<input type="file" accept=".xlsx,.xls,.csv" data-ch="teaImp" hidden></label>':''}<button class="btn" data-act="teaX"${L.length?'':' disabled'}>⬇ אלפון הצוות לאקסל</button></div>
   <div class="bar" style="margin-bottom:8px">${[['','הכל',A.length],...Object.entries(SROLES).map(([k,t])=>[k,t,A.filter(x=>(x.roles||[]).includes(k)).length])].map(([k,t,n])=>`<button class="btn sm ${(k?F.includes(k):!F.length)?'pri':''}" data-act="teaR" data-v="${k}">${t} (${n})</button>`).join('')}</div>
   <div class="small muted" style="margin:-4px 0 10px">${L.length} ${F.length===1?esc(SROLES[F[0]]):'אנשי צוות'}${F.length>1?' ('+F.map(k=>esc(SROLES[k])).join(', ')+')':''}. אפשר לסמן כמה תפקידים יחד. את הכניסה למערכת (שם משתמש וסיסמה, או גוגל) נותנים במסך משתמשים והרשאות.</div>
   ${L.length?`<div class="tw"><table><thead><tr><th>שם</th><th>תפקיד</th><th>טלפון</th><th>מייל</th><th>מקצועות ושיעורים</th><th>גישה למערכת</th></tr></thead><tbody>${L.map(x=>`<tr class="${w?'clk':''}" ${w?`data-act="teaEdit" data-id="${x.id}"`:''}><td><b>${esc(x.name)}</b></td><td class="small">${esc(roleTxt(x))||'<span class="muted">—</span>'}</td>${teaTelCell(x)}${mailCell(x.email)}<td>${esc(x.subj||'')}</td><td>${teaAcc(x)}</td></tr>`).join('')}</tbody></table></div>`:(F.length?'<div class="empty">אין אנשי צוות בתפקיד הזה. מסמנים תפקיד בכרטיס של איש הצוות.</div>':'<div class="empty">עדיין לא הוזנו אנשי צוות.</div>')}`}
@@ -7304,6 +7308,10 @@ function vCoreTea(){
 function chipL(v){return Array.isArray(v)?v:(v?[v]:[])}
 function chipTog(v,k){if(!k)return[];const L=chipL(v).slice(),i=L.indexOf(k);if(i<0)L.push(k);else L.splice(i,1);return L}
 ACT.teaR=el=>{V.teaR=chipTog(V.teaR,el.dataset.v);render()};
+/* the staff directory as an Excel file: the people the screen shows now (all of them, or those of the roles that are marked) */
+ACT.teaX=()=>{const A=(S.teachers||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),F=chipL(V.teaR),L=F.length?A.filter(x=>(x.roles||[]).some(r=>F.includes(r))):A;if(!L.length){toast('אין מה לייצא','err');return}
+  const wa=x=>x.wa&&(!x.phone||telDial(x.wa)!==telDial(x.phone))?x.wa:'';
+  xlsxSave([{name:'אלפון הצוות',rows:[['שם','תפקיד','טלפון','וואטסאפ (אם שונה)','מייל','מקצועות ושיעורים'],...L.map(x=>[x.name||'',roleTxt(x),x.phone||'',wa(x),x.email||'',x.subj||''])]}],fname('אלפון הצוות'+(F.length?' - '+F.map(k=>SROLES[k]).join(', '):'')+' - '+today())+'.xlsx')};
 ACT.teaEdit=el=>{const x=el.dataset.id?(S.teachers||[]).find(z=>z.id===el.dataset.id):null;
   const m=modal(`<h3>${x?'עריכת איש צוות':'איש צוות חדש'}</h3><div class="frm"><label class="fld full"><span>שם</span><input id="tN" value="${esc(x?x.name:'')}"></label>
   <label class="fld"><span>טלפון רגיל</span><input id="tP" inputmode="tel" dir="ltr" value="${esc(x?x.phone||'':'')}"></label><label class="fld"><span>מספר וואטסאפ</span><input id="tW" inputmode="tel" dir="ltr" value="${esc(x?x.wa||'':'')}" placeholder="רק אם שונה מהרגיל"></label><div class="small muted" style="grid-column:1/-1;margin-top:-4px">הודעות וואטסאפ נשלחות למספר הוואטסאפ. כשהוא ריק, הן נשלחות לטלפון הרגיל.</div><label class="fld full"><span>מייל</span><input id="tE" type="email" dir="ltr" value="${esc(x?x.email||'':'')}"></label>
