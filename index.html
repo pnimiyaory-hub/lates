@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="31.12 19:00">
+<head><meta name="app-build" content="31.12 19:50">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1364,7 +1364,7 @@ async function rPrint(m){await fontsReady();
 
 /* --- PDF (A4 pages rendered as images) --- */
 async function rPdf(m){await fontsReady();try{await Promise.all([document.fonts.load('400 12px LetterFont'),document.fonts.load('700 12px LetterFont')])}catch(e){}
-  const PW=794,PH=1123,M=40,FOOT=24,W=PW-2*M,AV=PH-2*M-FOOT-8;
+  const LD=!!m.land,PW=LD?1123:794,PH=LD?794:1123,M=40,FOOT=24,W=PW-2*M,AV=PH-2*M-FOOT-8;
   const B=rBlocks(m);
   const host=document.createElement('div');host.style.cssText='all:initial;display:block;position:fixed;left:-30000px;top:0;width:'+W+'px;background:#fff';
   const sh=host.attachShadow({mode:'open'});
@@ -1387,7 +1387,7 @@ async function rPdf(m){await fontsReady();try{await Promise.all([document.fonts.
   const jpgs=[];
   for(let i=0;i<pages.length;i++){
     const html=`<div xmlns="http://www.w3.org/1999/xhtml" style="width:${PW}px;height:${PH}px;background:#fff;position:relative;box-sizing:border-box;padding:${M}px ${M}px 0 ${M}px"><style>${FONT_CSS}${RCSS}</style><div class="rp">${pages[i].join('')}</div><div style="position:absolute;bottom:${M-14}px;left:${M}px;right:${M}px;display:flex;justify-content:space-between;direction:rtl;font-family:LetterFont,Arial;font-size:10px;color:#7b8794;border-top:1px solid #dce3ec;padding-top:4px"><span>${rCell(m.title)}</span><span>עמוד ${i+1} מתוך ${pages.length}</span></div></div>`;
-    jpgs.push(await rJpeg(html,PW,PH,2))}
+    {const j=await rJpeg(html,PW,PH,2);j.land=LD;jpgs.push(j)}}
   return rPdfBytes(jpgs)}
 async function rJpeg(html,PW,PH,sc){
   const xml=new XMLSerializer().serializeToString(new DOMParser().parseFromString(html,'application/xhtml+xml').documentElement);
@@ -1490,7 +1490,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 19:00</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 31.12 19:50</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -2145,6 +2145,11 @@ const tStu=()=>S.students.filter(s=>s.active!==false).slice().sort((a,b)=>String
    'in' is kept when someone says he is here in spite of the permit */
 function tAway(T,sid){if(typeof exCalc!=='function')return null;const L=exCalc().by.get(sid)||[];if(!L.length)return null;const a=T.date+'T'+(T.tO||'08:00'),b=T.date+'T'+(T.tB||'20:00');
   return L.find(x=>(x.a||'')<=a&&(x.b||'9999-12-31T23:59')>=b)||null}
+/* a permit that holds when the buses leave and for an hour after, but not for the whole outing: the boy is most likely not riding. he is not marked "not present" by itself
+   (he may be back before the others return), yet he is not counted among those who ride with no approval of the parents. a boy someone marked by hand is left as marked */
+function tHome(T,sid){if((T.st||{})[sid]||typeof exCalc!=='function'||tAway(T,sid))return null;const L=exCalc().by.get(sid)||[];if(!L.length)return null;
+  const a=T.date+'T'+(T.tO||'08:00'),d=new Date(a);if(isNaN(d))return null;d.setMinutes(d.getMinutes()+60);const b=iso(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+  return L.find(x=>(x.a||'')<=a&&(x.b||'9999-12-31T23:59')>=b)||null}
 const tSt=(T,sid)=>{const v=(T.st||{})[sid];return v==='in'?'':v||(tAway(T,sid)?'out':'')};
 const tAuto=(T,sid)=>!(T.st||{})[sid]&&!!tAway(T,sid);
 ACT.tHours=()=>{const T=curTrip();if(!T||!canTripW())return;
@@ -2184,8 +2189,9 @@ function tApr(T){const SW=tSwT(T),rows=Object.entries(T.apr||{}).map(([k,r])=>Ob
   rows.forEach(r=>{if(r.sid&&ids.has(r.sid))(by[r.sid]=by[r.sid]||[]).push(r)});
   const I={};ST.forEach(s=>{const R=by[s.id]||[],ok=R.map(r=>r.ok).filter(v=>v!=null),sw=R.map(r=>r.swim).filter(v=>v!=null);
     const lg=SW[s.id]||null,pn=sw.includes(false),sq=pn||(!sw.length&&!!lg);I[s.id]={n:R.length,R,no:ok.includes(false),okC:ok.includes(true)&&ok.includes(false),pNo:pn,lg,sq,lgPass:sq&&!!lg&&lg.v==='p',noSwim:sq&&!(lg&&lg.v==='p'),swC:sw.includes(true)&&sw.includes(false)}});
-  const act=ST.filter(s=>tSt(T,s.id)!=='out');
-  return{rows,I,has:rows.length>0,act,got:act.filter(s=>I[s.id].n).length,miss:act.filter(s=>!I[s.id].n),no:act.filter(s=>I[s.id].no),noSwim:act.filter(s=>I[s.id].noSwim),
+  /* home: at home when the buses leave (tHome). away: do not ride at all. boys: how many boys the answers are of (a boy may have two) */
+  const act=ST.filter(s=>tSt(T,s.id)!=='out'),home=act.filter(s=>tHome(T,s.id)),hs=new Set(home.map(s=>s.id)),away=ST.filter(s=>tSt(T,s.id)==='out');
+  return{rows,I,has:rows.length>0,act,home,away,boys:Object.keys(by).length,got:act.filter(s=>I[s.id].n).length,miss:act.filter(s=>!I[s.id].n&&!hs.has(s.id)),no:act.filter(s=>I[s.id].no),noSwim:act.filter(s=>I[s.id].noSwim),
     conf:act.filter(s=>I[s.id].okC||I[s.id].swC),unm:rows.filter(r=>!r.sid||!ids.has(r.sid)),outR:rows.filter(r=>r.sid&&tSt(T,r.sid)==='out')}}
 const tMade=T=>{if(!T||!T.created)return '';const d=new Date(T.created);return hS(iso(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 const tDup=T=>(S.tripAll||[]).filter(x=>x.id!==T.id&&x.date===T.date);
@@ -2353,44 +2359,70 @@ CHG.tAprImp=async v=>{const f=v.files&&v.files[0];v.value='';const T=curTrip();i
   let rows;try{const wb=xlsxRead(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}catch(e){toast('לא ניתן לקרוא את הקובץ','err');return}
   rows=rows.map(r=>r.map(c=>String(c==null?'':c)));const hi=rows.findIndex(r=>r.filter(c=>/משפחה|חותמת|שחי|נסיע|תלמיד/.test(tcl(c))).length>=2);if(hi<0){toast('לא נמצאה שורת הכותרות של הטופס','err');return}
   const H=rows[hi].map(tcl),col=re=>H.findIndex(h=>re.test(h));
-  const ci={ts:col(/חותמת|זמן/),em:col(/מייל|אימייל|דואל/),first:col(/שם התלמיד|שם הבחור|שם פרטי|^שם$/),last:col(/משפחה/),id:col(/זהות/),ok:col(/נסיע|יציאה|השתתפ/),cls:col(/^שיעור|^כיתה/),swim:col(/שחי/),med:col(/רפוא/),sign:col(/חתימ/),notes:col(/הער/)};
+  const ci={ts:col(/חותמת|זמן/),em:col(/מייל|אימייל|דואל/),first:col(/שם התלמיד|שם הבחור|שם פרטי|^שם$/),last:col(/משפחה/),id:col(/זהות/),hmo:col(/קופ/),ok:col(/נסיע|יציאה|השתתפ/),cls:col(/^שיעור|^כיתה/),swim:col(/שחי/),med:col(/רפוא/),sign:col(/חתימ/),notes:col(/הער/)};
   if(ci.last<0&&ci.first<0){toast('חסרות בקובץ עמודות של שם הבחור','err');return}
-  const cell=(r,k)=>ci[k]>=0?tcl(r[ci[k]]):'',old=T.apr||{},idw={};
+  /* aprX: the answers that were deleted as doubles. the file of the form still holds them, so at the next upload they come unmarked again */
+  const cell=(r,k)=>ci[k]>=0?tcl(r[ci[k]]):'',old=T.apr||{},X0=T.aprX||{},idw={};
+  /* the number of the identity card and the health fund of the boy are kept with the answer, for the full report of the approvals (asked for by the user, 31.12) */
   const items=rows.slice(hi+1).filter(r=>r.some(c=>tcl(c))).map(r=>{const o={ts:cell(r,'ts'),em:cell(r,'em').toLowerCase(),first:cell(r,'first'),last:cell(r,'last'),cls:(anyCls(cell(r,'cls')).cls||[])[0]||'',
-      ok:yesNo(r[ci.ok],/אינ|לא מאשר|^לא(\s|$)/,/מאשר|כן/),swim:yesNo(r[ci.swim],/לא יודע|אינו יודע|לא שוחה/,/יודע|שוחה|כן/),med:yesNo(r[ci.med],/יש מגבל|לא מאשר/,/.+/),sign:cell(r,'sign'),notes:cell(r,'notes')};
+      ok:yesNo(r[ci.ok],/אינ|לא מאשר|^לא(\s|$)/,/מאשר|כן/),swim:yesNo(r[ci.swim],/לא יודע|אינו יודע|לא שוחה/,/יודע|שוחה|כן/),med:yesNo(r[ci.med],/יש מגבל|לא מאשר/,/.+/),sign:cell(r,'sign'),notes:cell(r,'notes'),idn:cell(r,'id'),hmo:cell(r,'hmo')};
     o.k=tHash([o.ts,o.em,o.first,o.last].join('|'));const prev=old[o.k];
     if(prev&&prev.sid&&prev.how!=='auto'){o.sid=prev.sid;o.how=prev.how;o.st='ok'}else{const mt=tMatch(o.first,o.last,o.cls);o.st=mt.st;o.cand=mt.c;if(mt.sid){o.sid=mt.sid;o.how=mt.how}}
-    const idv=cell(r,'id').replace(/\D/g,'');if(o.sid&&idv.length>=5)(idw[o.sid]=idw[o.sid]||new Set()).add(idv);return o});
+    const idv=o.idn.replace(/\D/g,'');if(o.sid&&idv.length>=5)(idw[o.sid]=idw[o.sid]||new Set()).add(idv);return o});
   if(!items.length){toast('לא נמצאו תשובות בקובץ','err');return}
-  const keys=new Set(items.map(x=>x.k)),added=items.filter(x=>!old[x.k]),gone=Object.keys(old).filter(k=>!keys.has(k)).length,sn=id=>(S.students.find(s=>s.id===id)||{}).name||'';
+  const keys=new Set(items.map(x=>x.k)),added=items.filter(x=>!old[x.k]&&!X0[x.k]),gone=Object.keys(old).filter(k=>!keys.has(k)).length,sn=id=>(S.students.find(s=>s.id===id)||{}).name||'';
   const idDiff=Object.keys(idw).filter(id=>idw[id].size>1),need=items.filter(x=>x.st!=='ok');
+  /* the same boy twice in the file: the user chooses which answers stay. answers that say the same: the last one stays; answers that differ all stay, until he decides */
+  const G={};items.forEach(x=>{if(x.sid&&x.st==='ok')(G[x.sid]=G[x.sid]||[]).push(x)});const DG=Object.keys(G).filter(id=>G[id].length>1).map(id=>({id,L:G[id],dif:new Set(G[id].map(x=>[x.ok,x.swim,x.med].join('|'))).size>1}));
+  DG.forEach(g=>{const anyX=g.L.some(x=>X0[x.k]);g.L.forEach((x,i)=>{x.keep=anyX?!X0[x.k]:g.dif?true:i===g.L.length-1});if(!g.L.some(x=>x.keep))g.L[g.L.length-1].keep=true});
+  const yn=(v,y,n)=>v===true?y:v===false?n:'—',boys=new Set(items.filter(x=>x.sid).map(x=>x.sid)).size;
   const m=modal(`<h3>אישורי הורים · יציאה ${esc(hS(T.date))}</h3>
-  <p class="small"><b>${items.length}</b> תשובות בקובץ · הותאמו לבד <b>${items.length-need.length}</b>${need.length?' · <span style="color:var(--bad)">צריך לבחור <b>'+need.length+'</b></span>':''}</p>
+  <p class="small"><b>${items.length}</b> תשובות בקובץ${boys?' של <b>'+boys+'</b> בחורים':''} · הותאמו לבד <b>${items.length-need.length}</b>${need.length?' · <span style="color:var(--bad)">צריך לבחור <b>'+need.length+'</b></span>':''}</p>
   ${Object.keys(old).length?`<p class="small">מאז ההעלאה הקודמת: ${added.length?'נוספו <b>'+added.length+'</b> תשובות חדשות ('+esc(added.map(x=>tAprWho(x)).join(' · '))+')':'אין תשובות חדשות'}${gone?' · '+gone+' תשובות כבר לא מופיעות בקובץ':''}.</p>`:''}
-  ${idDiff.length?`<p class="small" style="color:var(--wait)">לבדיקה: אצל ${esc(idDiff.map(sn).join(', '))} מספרי הזהות באישורים שונים זה מזה. ייתכן שאחד מהם שגוי. מספרי הזהות לא נשמרים במערכת.</p>`:''}
+  ${idDiff.length?`<p class="small" style="color:var(--wait)">לבדיקה: אצל ${esc(idDiff.map(sn).join(', '))} מספרי הזהות באישורים שונים זה מזה. ייתכן שאחד מהם שגוי.</p>`:''}
+  ${DG.length?`<div class="small" style="font-weight:700;margin-top:10px">אותו בחור פעמיים בקובץ (${DG.length})</div><p class="small muted" style="margin:2px 0 6px">מסמנים איזו תשובה נשארת. תשובה שלא מסומנת נמחקת מהאישורים, וגם בהעלאה הבאה היא תבוא לא מסומנת.</p>
+   <div class="tl">${DG.map(g=>`<div class="it" data-dg="${g.id}"><div><b>${esc(sn(g.id))}</b>${g.dif?' <span class="tag hot">התשובות שונות זו מזו</span>':''}</div>${g.L.map(x=>`<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-top:5px;line-height:1.5"><input type="checkbox" data-keep="${x.k}" ${x.keep?'checked':''} style="margin-top:3px"><span>${esc(x.ts||'בלי תאריך')} · ${esc(tAprWho(x))} · ${yn(x.ok,'מאשר','<b style="color:var(--bad)">לא מאשר</b>')} · ${yn(x.swim,'יודע לשחות','<b>לא יודע לשחות</b>')}${x.sign?' · חתימה: '+esc(x.sign):''}${x.notes?' · '+esc(x.notes):''}</span></label>`).join('')}</div>`).join('')}</div>`:''}
   ${need.length?`<div class="tl">${need.map(x=>`<div class="it"><div><b>${esc(tAprWho(x)||'(בלי שם)')}</b> <span class="small muted">${esc(x.ts)}</span></div><div class="small muted">${x.st==='none'?'לא נמצא בחור מתאים':'יש כמה אפשרויות'}</div>${tStuSel(x,x.cand).replace('data-ch="tAprSel"','data-pi="'+x.k+'"')}<label class="small" style="display:block;margin-top:4px"><input type="checkbox" data-rem="${x.k}" checked> לזכור את ההתאמה לפעם הבאה</label></div>`).join('')}</div>`:''}
   <div class="btnrow"><button class="btn pri big" id="aSv">שמור את האישורים</button><button class="btn" data-close>ביטול</button></div>`,'wide');
-  $('#aSv',m).onclick=async()=>{const map={},aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});let akaCh=false;
-    items.forEach(x=>{const sel=m.querySelector(`[data-pi="${x.k}"]`);if(sel&&sel.value){x.sid=sel.value;x.how='manual';const rm=m.querySelector(`[data-rem="${x.k}"]`);if(rm&&rm.checked){aka[tcl(x.first)+'|'+tcl(x.last)]=x.sid;akaCh=true}}
-      const o={};['ts','em','first','last','cls','ok','swim','med','sign','notes','sid','how'].forEach(q=>{if(x[q]!=null&&x[q]!=='')o[q]=x[q]});map[x.k]=o});
-    busy(1);try{if(akaCh)await tcfgPut({aka});NEXTLOG='הועלו אישורי הורים ליציאה של '+hS(T.date)+': '+items.length+' תשובות'+(added.length&&Object.keys(old).length?', '+added.length+' חדשות':'');
+  $('#aSv',m).onclick=async()=>{const map={},X={},aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});let akaCh=false;
+    const bad=DG.find(g=>!g.L.some(x=>{const c=m.querySelector(`[data-keep="${x.k}"]`);return !c||c.checked}));if(bad){toast('צריך להשאיר לפחות תשובה אחת של '+sn(bad.id),'err');return}
+    items.forEach(x=>{const kp=m.querySelector(`[data-keep="${x.k}"]`);if(kp&&!kp.checked){X[x.k]=1;return}
+      const sel=m.querySelector(`[data-pi="${x.k}"]`);if(sel&&sel.value){x.sid=sel.value;x.how='manual';const rm=m.querySelector(`[data-rem="${x.k}"]`);if(rm&&rm.checked){aka[tcl(x.first)+'|'+tcl(x.last)]=x.sid;akaCh=true}}
+      const o={};['ts','em','first','last','cls','ok','swim','med','sign','notes','idn','hmo','sid','how'].forEach(q=>{if(x[q]!=null&&x[q]!=='')o[q]=x[q]});map[x.k]=o});
+    const nk=Object.keys(map).length,nx=Object.keys(X).length;
+    busy(1);try{if(akaCh)await tcfgPut({aka});NEXTLOG='הועלו אישורי הורים ליציאה של '+hS(T.date)+': '+nk+' תשובות'+(added.length&&Object.keys(old).length?', '+added.length+' חדשות':'')+(nx?', '+nx+' כפולות נמחקו':'');
       /* a match that someone made by hand while this window was open is kept */
       {const live=((S.trips||[]).find(z=>z.id===T.id)||T).apr||{};Object.keys(map).forEach(k=>{const Lv=live[k];if(Lv&&Lv.how==='manual'&&Lv.sid&&map[k]&&map[k].how!=='manual')Object.assign(map[k],{sid:Lv.sid,how:'manual'})})}
-      if(await W(upd('trips',T.id,{apr:map}),'האישורים נשמרו ✓'))closeEl(m)}finally{busy(-1)}}};
+      if(await W(upd('trips',T.id,{apr:map,aprX:X}),'האישורים נשמרו ✓'))closeEl(m)}finally{busy(-1)}}};
+/* a double answer is deleted from the table of the answers too. it is remembered (aprX), so the next upload of the file of the form does not bring it back */
+ACT.tAprDel=async el=>{const T=curTrip();if(!T||!canTripW())return;const k=el.dataset.k,r=(T.apr||{})[k];if(!r)return;
+  const q=await ask('מחיקת תשובה כפולה','למחוק את התשובה של <b>'+esc(tAprWho(r))+'</b>'+(r.ts?' מ־'+esc(r.ts):'')+'? התשובה האחרת של הבחור נשארת.',[{t:'לא',v:0},{t:'מחיקה',v:1,c:'bad'}]);if(q.v!==1)return;
+  const live=(S.trips||[]).find(z=>z.id===T.id)||T,map=Object.assign({},live.apr||{}),X=Object.assign({},live.aprX||{});if(!map[k])return;delete map[k];X[k]=1;
+  NEXTLOG='נמחקה תשובה כפולה באישורי ההורים: '+tAprWho(r)+' (יציאה '+hS(T.date)+')';W(upd('trips',T.id,{apr:map,aprX:X}),'נמחקה ✓')};
+/* the full report of the approvals, as the paper that is kept for an outing: every answer with the identity number, the health fund, the three approvals, the signature and the remarks.
+   a page that lies on its side */
+ACT.tAprRep=async()=>{const T=curTrip();if(!T||!canTripW())return;const A=tApr(T);if(!A.has){toast('עוד לא הועלו אישורי ההורים ליציאה הזו','err');return}
+  const cl=CFG().classes,cx=c=>{const i=cl.indexOf(c);return i<0?99:i},cls=r=>{const s=r.sid&&S.students.find(z=>z.id===r.sid);return (s&&s.cls)||r.cls||''},yn=(v,y,n)=>v===true?y:v===false?n:'',he=(a,b)=>String(a||'').localeCompare(String(b||''),'he');
+  const R=A.rows.slice().sort((a,b)=>cx(cls(a))-cx(cls(b))||he(a.last,b.last)||he(a.first,b.first)),pl=tdGet(T).place;
+  if(!R.some(r=>r.idn||r.hmo))toast('מספר הזהות וקופת החולים יופיעו בדוח אחרי שמעלים שוב את קובץ התשובות');
+  const m={title:'אישורי הורים · יציאה לבריכה',sub:hWF(T.date)+(pl?' · '+pl:''),meta:'הופק '+hWF(today())+' · '+(myName()||'')+' · '+R.length+' אישורים',land:1,
+    secs:[{table:{cols:['#','שם התלמיד','משפחה','מספר זהות','קופת חולים','אישור הנסיעה','שיעור','אישור שחייה','אישור רפואי','חתימת הורים','הערות'],
+      rows:R.map((r,i)=>[i+1,r.first||'',r.last||'',r.idn||'',r.hmo||'',yn(r.ok,'מאשרים','לא מאשרים'),cls(r),yn(r.swim,'יודע לשחות','לא יודע לשחות'),yn(r.med,'אין מגבלה רפואית','יש מגבלה'),r.sign||'',r.notes||'']),cls:R.map(r=>r.ok===false?'bk':'')}}]};
+  busy(1);try{const pdf=await rPdf(m);await saveOut(fname('אישורי הורים · בריכה '+hS(T.date))+'.pdf',pdf,'pdf')}catch(e){console.error(e);toast('יצירת ה-PDF נכשלה: '+((e&&e.message)||''),'err')}finally{busy(-1)}};
 CHG.tAprSel=async v=>{const T=curTrip();if(!T||!canTripW()||!v.value)return;const r=(T.apr||{})[v.dataset.k];if(!r)return;const aka=Object.assign({},(S.tcfg&&S.tcfg.aka)||{});aka[tcl(r.first)+'|'+tcl(r.last)]=v.value;
   const s=S.students.find(x=>x.id===v.value);NEXTLOG='התאמת אישור "'+tAprWho(r)+'" ל'+(s?s.name:'');
   if(await W(upd('trips',T.id,{['apr.'+v.dataset.k+'.sid']:v.value,['apr.'+v.dataset.k+'.how']:'manual'}),'הותאם ✓'))tcfgPut({aka}).catch(()=>{})};
 CHG.tForm=v=>{if(!canTripW())return;const u=v.value.trim();W(tcfgPut({form:u}),'הקישור נשמר ✓')};
-ACT.tOutMark=el=>{const T=curTrip();if(!T||!canTripW())return;const s=S.students.find(x=>x.id===el.dataset.id);NEXTLOG=(s?s.name:'')+': לא נמצא (ההורים לא אישרו, יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['st.'+el.dataset.id]:'out'}),'סומן "לא נמצא"')};
+ACT.tOutMark=el=>{const T=curTrip();if(!T||!canTripW())return;const s=S.students.find(x=>x.id===el.dataset.id);NEXTLOG=(s?s.name:'')+': לא נמצא ('+(el.dataset.h?'יש לו אישור יציאה':'ההורים לא אישרו')+', יציאה '+hS(T.date)+')';W(upd('trips',T.id,{['st.'+el.dataset.id]:'out'}),'סומן "לא נמצא"')};
 function vTripApr(){const T=curTrip();if(!T)return vTripSum();const w=canTripW(),A=tApr(T),cl=CFG().classes,form=(S.tcfg&&S.tcfg.form)||'';
   const byC=(L,fn)=>cl.map(c=>{const X=L.filter(s=>s.cls===c);return X.length?`<div class="small" style="line-height:2"><b>שיעור ${esc(c)} (${X.length}):</b> ${X.map(fn).join(' · ')}</div>`:''}).join('');
   const sec=(t,n,body,tone)=>`<div class="card" style="${tone==='bad'?'border-color:#f0b4ad':tone==='warn'?'border-color:#f0c36d':''}"><h3>${t} <span class="muted small">(${n})</span></h3>${body}</div>`;
-  const tel=s=>s.phone||s.phone2||'';
+  const tel=s=>s.phone||s.phone2||'',xd=A.rows.length-A.unm.length-A.boys,ao=A.away.filter(s=>A.I[s.id].n).length,till=x=>!x||!x.b?'בלי שעת חזרה':'עד '+(x.b.slice(0,10)===T.date?x.b.slice(11,16):hS(x.b.slice(0,10))+' '+x.b.slice(11,16));
   return `${tBar(T)}<div class="card"><h3>אישורי הורים · יציאה ${esc(hW(T.date))}</h3>
-  <p class="small muted">מורידים מטופס הגוגל את קובץ התשובות (אקסל) ומעלים אותו כאן. אפשר להעלות שוב באמצע השבוע: המערכת מתאימה מחדש, שומרת את ההתאמות הידניות ומראה מה נוסף. מספרי זהות וקופת חולים לא נשמרים.</p>
-  ${w?`<div class="btnrow"><label class="btn pri" style="cursor:pointer">⬆ העלאת קובץ התשובות<input type="file" accept=".xlsx,.xls,.csv" data-ch="tAprImp" hidden></label>${A.has&&A.miss.length?'<button class="btn" data-act="tRemind">📨 תזכורת להורים</button>':''}</div>
+  <p class="small muted">מורידים מטופס הגוגל את קובץ התשובות (אקסל) ומעלים אותו כאן. אפשר להעלות שוב באמצע השבוע: המערכת מתאימה מחדש, שומרת את ההתאמות הידניות ומראה מה נוסף. מספר הזהות וקופת החולים של הבחור נשמרים עם האישור, בשביל דוח האישורים המלא.</p>
+  ${w?`<div class="btnrow"><label class="btn pri" style="cursor:pointer">⬆ העלאת קובץ התשובות<input type="file" accept=".xlsx,.xls,.csv" data-ch="tAprImp" hidden></label>${A.has&&A.miss.length?'<button class="btn" data-act="tRemind">📨 תזכורת להורים</button>':''}${A.has?'<button class="btn" data-act="tAprRep">📄 דוח אישורים מלא</button>':''}</div>
   <label class="fld full" style="margin-top:8px"><span>קישור לטופס (נכנס לתזכורות)</span><input dir="ltr" value="${esc(form)}" data-ch="tForm" placeholder="https://forms.gle/…"></label>`:''}
-  ${A.has?`<div class="kns" style="margin-top:10px"><div class="kn"><b>${A.rows.length}</b><span>תשובות בטופס</span></div><div class="kn"><b>${A.got}/${A.act.length}</b><span>יוצאים עם אישור</span></div></div>`:''}</div>
+  ${A.has?`<div class="kns" style="margin-top:10px"><div class="kn"><b>${A.boys}</b><span>בחורים שלחו אישור</span></div><div class="kn"><b>${A.rows.length}</b><span>תשובות בקובץ${xd>0?' · '+xd+' כפולות':''}</span></div><div class="kn"><b>${A.got}/${A.act.length}</b><span>נוסעים עם אישור</span></div>${ao?`<div class="kn"><b>${ao}</b><span>שלחו אישור ולא נוסעים</span></div>`:''}</div>`:''}</div>
   ${!A.has?'':[
    A.unm.length?sec('תשובות שלא הותאמו לבחור',A.unm.length,`<div class="tl">${A.unm.map(r=>`<div class="it"><b>${esc(tAprWho(r)||'(בלי שם)')}</b> <span class="small muted">${esc(r.ts||'')}</span>${w?tStuSel(r,tMatch(r.first,r.last,r.cls).c):''}</div>`).join('')}</div>`,'bad'):'',
    A.no.length?sec('ההורים לא מאשרים',A.no.length,`<p class="small muted">אסור שהם ייסעו. כדאי לסמן אותם "לא נמצא".</p><div class="tl">${A.no.map(s=>`<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(s.name)} <span class="muted small">(${esc(s.cls||'')})</span></span>${w?`<button class="btn sm bad" data-act="tOutMark" data-id="${s.id}">סמן לא נמצא</button>`:''}</div>`).join('')}</div>`,'bad'):'',
@@ -2398,8 +2430,9 @@ function vTripApr(){const T=curTrip();if(!T)return vTripSum();const w=canTripW()
    sec('יוצאים בלי אישור הורים',A.miss.length,A.miss.length?cl.map(c=>{const X=A.miss.filter(s=>s.cls===c);return X.length?`<div class="gh">שיעור ${esc(c)} (${X.length})</div><div class="tl">${X.map(s=>`<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(s.name)}</span>${tel(s)?`<a class="btn sm" data-stop href="${esc(waLink(tel(s),tRemTxt(T,s)))}" target="_blank" rel="noopener" title="הודעה להורים בוואטסאפ">💬</a>`:'<span class="small muted">אין טלפון</span>'}</div>`).join('')}</div>`:''}).join(''):'<div class="small">לכולם יש אישור ✓</div>',A.miss.length?'warn':''),
    sec('לא יודעים לשחות',A.noSwim.length,A.noSwim.length?byC(A.noSwim,s=>esc(s.name)+(A.I[s.id].lg?' <span class="muted">('+esc(tLgTxt(A.I[s.id].lg))+')</span>':'')):'<div class="small muted">אין</div>'),
    A.act.some(s=>A.I[s.id].lgPass)?sec('עברו מבחן של המציל, ולכן שוחים',A.act.filter(s=>A.I[s.id].lgPass).length,`<p class="small muted">ההורים כתבו שאינם יודעים לשחות, או שלא נכשלו בעבר, והמציל בדק ואישר.</p>`+byC(A.act.filter(s=>A.I[s.id].lgPass),s=>esc(s.name)+' <span class="muted">('+esc(tLgTxt(A.I[s.id].lg))+')</span>')):'',
-   A.outR.length?`<div class="small muted" style="margin:6px 2px">${A.outR.length} אישורים של בחורים שסומנו "לא נמצא" לא נספרים.</div>`:'',
-   `<details class="card"><summary><b>כל התשובות מהטופס (${A.rows.length})</b></summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>בחור</th><th>בטופס</th><th>אישור</th><th>שחייה</th><th>הערות</th><th>חתימה</th></tr></thead><tbody>${A.rows.slice().sort((a,b)=>String(sn2(a)).localeCompare(String(sn2(b)),'he')).map(r=>`<tr><td>${esc(sn2(r)||'—')}</td><td>${esc(tAprWho(r))}</td><td>${r.ok===true?'מאשר':r.ok===false?'<b style="color:var(--bad)">לא מאשר</b>':'—'}</td><td>${r.swim===true?'יודע':r.swim===false?'<b>לא יודע</b>':'—'}</td><td>${esc(r.notes||'')}</td><td>${esc(r.sign||'')}</td></tr>`).join('')}</tbody></table></div></details>`].join('')}`}
+   A.home.length?sec('יש להם אישור יציאה בשעת היציאה לבריכה',A.home.length,`<p class="small muted">כנראה לא נוסעים, ולכן מי מהם שאין לו אישור הורים לא נמצא ברשימת "בלי אישור". הם עדיין רשומים בדפי הנוכחות: מי שלא נוסע, מסמנים "לא נמצא".</p><div class="tl">${A.home.map(s=>`<div class="it" style="display:flex;gap:8px;align-items:center"><span style="flex:1">${esc(s.name)} <span class="muted small">(${esc(s.cls||'')}) · אישור יציאה ${esc(till(tHome(T,s.id)))} · ${A.I[s.id].n?'ההורים שלחו אישור':'בלי אישור הורים'}</span></span>${w?`<button class="btn sm" data-act="tOutMark" data-h="1" data-id="${s.id}">סמן לא נמצא</button>`:''}</div>`).join('')}</div>`):'',
+   A.away.length?sec('לא נוסעים',A.away.length,`<p class="small muted">מסומנים "לא נמצא", או שיש להם אישור יציאה לכל זמן היציאה. הם לא נספרים, גם אם ההורים שלחו אישור (מסומן ✓).</p>`+byC(A.away,s=>esc(s.name)+(A.I[s.id].n?' ✓':''))):'',
+   `<details class="card"><summary><b>כל התשובות מהטופס (${A.rows.length})</b></summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>בחור</th><th>בטופס</th><th>אישור</th><th>שחייה</th><th>הערות</th><th>חתימה</th></tr></thead><tbody>${A.rows.slice().sort((a,b)=>String(sn2(a)).localeCompare(String(sn2(b)),'he')).map(r=>`<tr><td>${esc(sn2(r)||'—')}${r.sid&&A.I[r.sid]&&A.I[r.sid].n>1?` <span class="tag hot">כפולה</span>${w?` <button class="btn sm" data-act="tAprDel" data-k="${r.k}" title="מחיקת התשובה הכפולה הזו" aria-label="מחיקת התשובה הכפולה הזו">🗑</button>`:''}`:''}</td><td>${esc(tAprWho(r))}</td><td>${r.ok===true?'מאשר':r.ok===false?'<b style="color:var(--bad)">לא מאשר</b>':'—'}</td><td>${r.swim===true?'יודע':r.swim===false?'<b>לא יודע</b>':'—'}</td><td>${esc(r.notes||'')}</td><td>${esc(r.sign||'')}</td></tr>`).join('')}</tbody></table></div></details>`].join('')}`}
 const sn2=r=>(S.students.find(s=>s.id===r.sid)||{}).name||'';
 const tRemTxt=(T,s)=>'שלום רב,\nעדיין לא התקבל אישור הורים ליציאה לבריכה ב'+hW(T.date)+(s?' עבור '+(nameParts(s).first||s.name):'')+'.\n'+(((S.tcfg&&S.tcfg.form)||'')?'נא למלא את הטופס:\n'+S.tcfg.form+'\n':'')+'תודה,\n'+(myName()||'');
 ACT.tRemind=()=>{const T=curTrip();if(!T)return;const A=tApr(T),cl=CFG().classes,txt=tRemTxt(T,null),list=cl.map(c=>{const X=A.miss.filter(s=>s.cls===c);return X.length?'שיעור '+c+': '+X.map(s=>s.name).join(', '):''}).filter(Boolean).join('\n');
@@ -2482,7 +2515,7 @@ function tXlsx(T){const M=tModel(T),A=tApr(T),stx=s=>({out:'לא נמצא',noret
   M.pool.forEach(p=>sh.push({name:'בריכה '+p.c,rows:[['#','שם','מצב','יודע לשחות'],...p.L.map((s,i)=>[i+1,s.name,stx(s),sw(s)])]}));
   sh.push({name:'כל הבחורים',rows:[['שם','שיעור','נוכחות','אוטובוס','עבר אוטובוס','אישור הורים','יודע לשחות','אישור רפואי','הערות ההורים','מי מילא'],...M.ST.map(s=>{const i=A.I[s.id]||{R:[]};
     return[s.name,s.cls||'',stx(s),bn(tBus(T,s)),tMoved(T,s)?'כן':'',ap(s),sw(s),(i.R||[]).some(r=>r.med===true)?'כן':(i.R||[]).some(r=>r.med===false)?'יש מגבלה':'',(i.R||[]).map(r=>r.notes).filter(Boolean).join(' | '),(i.R||[]).map(r=>r.sign).filter(Boolean).join(' | ')]})]});
-  if(A.has)sh.push({name:'תשובות הטופס',rows:[['חותמת זמן','שם בטופס','משפחה בטופס','שיעור בטופס','הותאם ל','אישור','שחייה','חתימה','הערות'],...A.rows.map(r=>[r.ts||'',r.first||'',r.last||'',r.cls||'',sn2(r)||'לא הותאם',r.ok===true?'מאשר':r.ok===false?'לא מאשר':'',r.swim===true?'יודע':r.swim===false?'לא יודע':'',r.sign||'',r.notes||''])]});
+  if(A.has){const ed=canTripW(),md=r=>r.med===true?'אין מגבלה':r.med===false?'יש מגבלה':'';sh.push({name:'תשובות הטופס',rows:[['חותמת זמן','שם בטופס','משפחה בטופס',...(ed?['מספר זהות','קופת חולים']:[]),'שיעור בטופס','הותאם ל','אישור','שחייה',...(ed?['אישור רפואי']:[]),'חתימה','הערות'],...A.rows.map(r=>[r.ts||'',r.first||'',r.last||'',...(ed?[r.idn||'',r.hmo||'']:[]),r.cls||'',sn2(r)||'לא הותאם',r.ok===true?'מאשר':r.ok===false?'לא מאשר':'',r.swim===true?'יודע':r.swim===false?'לא יודע':'',...(ed?[md(r)]:[]),r.sign||'',r.notes||''])]})}
   {const C=tdGet(T).ctl.filter(r=>r.n||r.r||r.t||r.x);if(C.length)sh.push({name:'טבלת שליטה',rows:[['שם','תפקיד','טלפון','הערה'],...C.map(r=>[r.n||'',r.r||'',r.t||'',r.x||''])]})}
   return xlsxSave(sh,fname('יציאה לבריכה '+hS(T.date)+' '+yLabel(V.year))+'.xlsx')}
 ACT.tOut=async el=>{const T=curTrip();if(!T)return;const f=el.dataset.f;if(f==='print')return tPrint(T);if(f==='xlsx')return tXlsx(T);
