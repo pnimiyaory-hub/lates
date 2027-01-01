@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="1.1 13:25">
+<head><meta name="app-build" content="1.1 17:00">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1491,7 +1491,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 1.1 13:25</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 1.1 17:00</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -5987,8 +5987,8 @@ const hlLate=(r,sid)=>(S.lates||[]).find(x=>x.returnId===r.id&&x.studentId===sid
 /* what the tile of a marked student says on such a day: from home (a tap says "not from home"), or not from home (a tap takes it back) */
 /* what the dormitory staff wrote at lights-out of the night before (remarks, a late arrival, not there): shown beside the student in the lessons and the sedarim
    of the next morning (those that start before 13:30), for whoever takes the attendance there */
-function dnNote(d,sid){const x=typeof dormDoc==='function'?dormDoc(addDays(d,-1)+'_lo'):null,v=x&&x.m&&x.m.all&&x.m.all[sid];if(!v)return '';const p=(v.r||[]).filter(Boolean).slice();
-  if(v.s==='x')p.push('לא היה בכיבוי אורות');else if(+v.m>0)p.push('איחר '+(+v.m)+' דק׳');return p.join(' · ')}
+function dnNote(d,sid){const x=typeof dormDoc==='function'?dormDoc(addDays(d,-1)+'_lo'):null,v=x&&x.m&&x.m.all&&x.m.all[sid],rm=x&&x.rmk?Object.keys(x.rmk).find(k=>x.rmk[k]&&(x.rmk[k].ids||[]).includes(sid)):null;if(!v&&!rm)return '';const p=((v&&v.r)||[]).filter(Boolean).slice();
+  if(v&&v.rx&&String(v.rx).trim())p.push(String(v.rx).trim().slice(0,60));if(v&&v.s==='x')p.push('לא היה בכיבוי אורות');else if(v&&+v.m>0)p.push('איחר '+(+v.m)+' דק׳'+(v.pk?' מהאישור':''));if(rm)p.push('דיברו בחדר שלו');return p.join(' · ')}
 const dnChip=(l,sid)=>{const a=tMin(l.a);if(a==null||a>=810)return '';const t=dnNote(l.d,sid);return t?`<span class="tdn" title="כך רשם צוות הפנימייה בכיבוי האורות של אתמול">🌙 אתמול בלילה: ${esc(t)}</span> `:''};
 function hlChip(l,sid,v,w){if(!v||!v.k||(v.k==='a'&&v.x&&v.ap==='y'))return '';const r=hlRet(l.d);if(!r)return '';const C=hlCalc(l.d);if(!C||!_hl.sl.includes(l.a))return '';
   const kk=esc(l.key),at=`data-act="lHome" data-k="${kk}" data-sid="${sid}"`;
@@ -7542,7 +7542,13 @@ const DPB_G={new:'n',late:'l',fail:'l',open:'o',done:'d'},dPbWt=th=>{const g=DPB
 const dPbMiss=th=>{const t=today();return ((th&&th.L)||[]).filter(s=>s.st==='no'||(!s.st&&s.due&&s.due<t)).length};
 const dPbGet=id=>dProbs().find(p=>p.id===id)||null;
 const dPbRoomN=p=>p.ids.map(i=>stuName(i)).join(', ');
-function dThPut(p,th){return FBX().batch([{c:'dorm',id:p.doc,d:{tr:{[p.key]:th}},merge:true}]).then(()=>true,e=>{toast('לא נשמר: '+((e&&e.message)||''),'err');return false})}
+/* the window of a thread may have been open while someone else added a step or closed the case: what is saved is what is there NOW, with my own change on top
+   (a step I added, a step I changed, a case I closed or opened). b0 = the thread as it was when the window opened */
+function dThMerge(n,b0,cur){const K=s=>(s.at||0)+'|'+(s.by||'')+'|'+(s.k||''),J=x=>JSON.stringify(x===undefined?null:x),B=new Map((b0.L||[]).map(s=>[K(s),J(s)])),M=new Map((n.L||[]).map(s=>[K(s),s])),seen=new Set(),out=[];
+  (cur.L||[]).forEach(s=>{const k=K(s);seen.add(k);const mine=M.get(k);out.push(mine&&B.has(k)&&J(mine)!==B.get(k)?mine:s)});
+  (n.L||[]).forEach(s=>{const k=K(s);if(!seen.has(k)&&!B.has(k))out.push(s)});out.sort((x,y)=>(x.at||0)-(y.at||0));
+  const f=k=>J(n[k])!==J(b0[k])?n[k]:(cur[k]===undefined?n[k]:cur[k]);return Object.assign({},n,{L:out,done:f('done')||null,dby:f('dby')||'',ld:f('ld')||null})}
+function dThPut(p,th,b0){if(b0){const cur=((dormDoc(p.doc)||{}).tr||{})[p.key];if(cur&&Array.isArray(cur.L))th=dThMerge(th,b0,cur)}return FBX().batch([{c:'dorm',id:p.doc,d:{tr:{[p.key]:th}},merge:true}]).then(()=>true,e=>{toast('לא נשמר: '+((e&&e.message)||''),'err');return false})}
 /* the day-to-day summary at the top of the dormitory area, for the counselor and the manager of the dormitory: a tap on a tile opens its list */
 function dPbBar(){if(!dPbW())return '';const P=dProbs(dYs()),g=k=>P.filter(p=>DPB_G[dThSt(p.th)]===k).length,n=g('n'),l=g('l'),o=g('o'),mine=P.filter(p=>dPbMine(p.th)).length;if(!n&&!l&&!o&&!mine)return '';
   const k=(v,key,lab,cls)=>`<button class="kn ${v&&cls?cls:''}" data-act="dpbGo" data-k="${key}" style="flex:1 1 40%"><b>${v}</b><span class="small">${lab}</span></button>`;
@@ -7604,7 +7610,7 @@ ACT.dpbOpen=el=>{const id=el.dataset.id,p=dPbGet(id);if(!p)return;const W=dPbW()
      <div class="btnrow" style="justify-content:flex-start"><button class="btn pri" id="dpbAdd">＋ הוספת הטיפול</button></div>
      <div class="btnrow" style="justify-content:flex-start;margin-top:6px"><button class="btn sm" id="dpbWv">🤝 ${DPB_WV}</button>${p.sid?`<button class="btn sm ${th.ld?'pri':''}" id="dpbLd">${th.ld?'✓ הבחור טוען '+DPB_LD+' · ביטול':'הבחור טוען '+DPB_LD}</button>`:''}</div></div>`:''}
    <div class="btnrow">${W?(th.done?'<button class="btn" id="dpbRe">לפתוח מחדש</button>':'<button class="btn" id="dpbDone">✓ טופל, לסגור</button>'):''}${p.sid&&pfCanAdd()?'<button class="btn" id="dpbPf">📁 לתיק האישי</button>':''}<button class="btn" data-close>סגירה</button></div>`,'sm');
-  const again=async(n,msg)=>{if(await dThPut(p,n)){closeEl(m);if(msg)toast(msg);render();setTimeout(()=>ACT.dpbOpen({dataset:{id}}),60)}},base=()=>({L:L.map(s=>Object.assign({},s)),done:th.done||null,dby:th.dby||'',ld:th.ld||null});
+  const again=async(n,msg)=>{if(await dThPut(p,n,base())){closeEl(m);if(msg)toast(msg);render();setTimeout(()=>ACT.dpbOpen({dataset:{id}}),60)}},base=()=>({L:L.map(s=>Object.assign({},s)),done:th.done||null,dby:th.dby||'',ld:th.ld||null});
   const KB=m.querySelector('#dpbK');let kk=sug;if(KB)KB.addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(!c)return;kk=c.dataset.k;KB.querySelectorAll('.chip').forEach(z=>z.classList.toggle('on',z===c))});
   const WB=m.querySelector('#dpbWho');let ww=who0;if(WB)WB.addEventListener('click',e=>{const c=e.target.closest('[data-n]');if(!c)return;ww=c.dataset.n;WB.querySelectorAll('.chip').forEach(z=>z.classList.toggle('on',z===c))});
   const add=m.querySelector('#dpbAdd');if(add)add.onclick=()=>{if(!kk){toast('בחרו טיפול','err');return}const n=base();if(kk===DPB_BAR&&!m.querySelector('#dpbD').value){toast('בחרו עד איזה תאריך','err');return}n.L.push({k:kk,who:ww,x:m.querySelector('#dpbX1').value.trim(),due:m.querySelector('#dpbD').value||'',st:kk===DPB_BAR?'ok':'',by:myName()||'',at:Date.now()});NEXTLOG='פנימיה · טיפול ל'+p.nm+' ('+hW(p.d)+'): '+kk;again(n,'הטיפול נוסף ✓')};
@@ -7753,7 +7759,13 @@ INP.dbq=v=>{V.dbq=v.value;render()};
 /* ================= personal files: exceptional things about a boy, written by the staff; the file of each boy =================
    collection 'pfile': a document for each writer and school year, id = <his email>~<year>: {em,y,name,E:{<id>:{sid,d,c,x,sv,h1,mn,tr,src:'dorm'|'day',by,tid,at,ed:{by,at},ref,del:{by,at}}}}; '_cfg' = {cats}.
    whoever has no permission reads only his own document; the permission (team mods.pf): 1 sees all the files, 2 edits, 3 deletes and edits the categories. the owner: everything */
-const PF_DEF=['יציאה משטח הישיבה ללא רשות','היעלמות ארוכה','היעלמות ארוכה בשעת לילה מאוחרת','חוצפה בפומבי','חוצפה','עישון','השחתת רכוש','ניבול פה','משמעת','אחר'],PF_HR=/היעלמות|יציאה משטח/,PF_SRC={dorm:'פנימייה',day:'יום הלימודים',old:'התיק הישן'},PF_OLD='מהתיק הישן';
+/* the categories in their groups: the order of the buttons of a new entry. a category the user added himself comes under "נוספות" */
+const PF_GRP=[['יציאות והיעלמויות',['יציאה משטח הישיבה ללא רשות','היעלמות ארוכה','היעלמות ארוכה בשעת לילה מאוחרת']],['התנהגות',['חוצפה בפומבי','חוצפה','ניבול פה','אלימות','משמעת']],
+  ['פנימייה, סדרים והופעה',['דיבורים והפרעה בכיבוי אורות','היעדרות או הפרעה בסדר ובשיעור','לבוש והופעה']],['חפצים וסיכון',['עישון','טלפון, מוזיקה וחומר לא מתאים','השחתת רכוש','מעשה מסוכן']],['כללי',['הערכה כללית','אחר']]];
+function pfCatGroups(CL){const used=new Set(),G=PF_GRP.map(([t,L])=>[t,L.filter(c=>CL.includes(c)&&!used.has(c)&&!!used.add(c))]).filter(g=>g[1].length),rest=CL.filter(c=>!used.has(c));if(rest.length)G.push(['נוספות',rest]);return G}
+const PF_DEF=PF_GRP.flatMap(g=>g[1]),PF_HR=/היעלמות|יציאה משטח/,PF_SRC={dorm:'פנימייה',day:'יום הלימודים',old:'התיק הישן'},PF_OLD='מהתיק הישן';
+/* came from the old files: by the mark, or by the source of the first import (before every note got a place) */
+const pfOld=e=>!!e&&(e.src==='old'||!!e.old);
 /* the date of an entry as it is shown: none, approximate (the month alone), or the day; an entry of another year carries its year */
 const pfDt=e=>{if(!e.d)return 'ללא תאריך';if(e.dq){const o=hp(e.d);return o?o.month+' '+o.year+' (בערך)':hW(e.d)}return (e.yr&&e.yr!==activeY()?hWF:hW)(e.d)};
 const pfMulti=()=>(S.pfDocs||[]).some(D=>!String(D.id).endsWith('~'+activeY())&&Object.values(D.E||{}).some(e=>e&&!e.del&&e.sid));
@@ -7775,14 +7787,26 @@ const pfCanEd=e=>!pfRO()&&(e.em===MYID||pfLv()>=2),pfCanDel=e=>!pfRO()&&pfLv()>=
 function pfBoys(){const A=S.students.filter(x=>x.active!==false);if(IS_OWNER||pfLv()>=2||(typeof studyAll==='function'&&studyAll())||(typeof dormLv==='function'&&dormLv()>=2))return A;
   const tid=myTid();if(!tid)return [];const ids=new Set(),t=today();(S.grps||[]).forEach(G=>{if(G&&G.t===tid)try{gMem(G,t).forEach(i=>ids.add(i))}catch(e){}});for(let i=-7;i<=7;i++)dayLessons(addDays(t,i)).forEach(l=>{if(l.t===tid||(l.act&&l.m===tid))lIds(l).forEach(x=>ids.add(x))});return A.filter(x=>ids.has(x.id))}
 const pfCanAdd=()=>!pfRO()&&!!window.__FB&&(IS_OWNER||!!myTeam());
-const pfBtn=()=>{if(!pfCanAdd())return '';pfSub();return '<div id="pfBtn" style="margin:0 0 10px"><button class="btn" data-act="pfNew">📁＋ רישום לתיק אישי</button></div>'};
+/* new entries in the personal files, for whoever may see the files: what others wrote since he last pressed "ראיתי" (kept on his own document, so it follows him to every device).
+   the old files that were imported are not news. only the count is shown on the home screens, never the content */
+const pfSeenAt=()=>{const D=(S.pfDocs||[]).find(d=>d.id===pfDoc());return Math.max(+(D&&D.seen)||0,+V.pfSeenL||0)};
+const pfNews=()=>{if(pfLv()<1)return [];const t0=Math.max(pfSeenAt(),Date.now()-30*864e5);return pfAll().filter(e=>!pfOld(e)&&e.em!==MYID&&(+e.at||0)>t0).sort((a,b)=>(b.at||0)-(a.at||0))};
+const pfBtn=()=>{const add=pfCanAdd();if(!add&&pfLv()<1)return '';pfSub();const n=pfNews().length;if(!add&&!n)return '';
+  return `<div id="pfBtn" class="bar" style="margin:0 0 10px;gap:8px;flex-wrap:wrap">${add?'<button class="btn" data-act="pfNew">📁＋ רישום לתיק אישי</button>':''}${n?`<button class="btn" id="pfNw" data-act="pfNewsGo" style="background:#fff4d6;border-color:#e0a800;color:#6b4a00;font-weight:700" title="מה נרשם בתיקים האישיים מאז שראית">🔔 ${n===1?'רישום חדש אחד':n+' רישומים חדשים'} בתיקים האישיים</button>`:''}</div>`};
+ACT.pfNewsGo=()=>{document.querySelectorAll('.mb').forEach(x=>closeEl(x));V.mod='pf';V.tab='pffiles';V.pfS='';V.pfNw=1;render();window.scrollTo(0,0)};
+ACT.pfSeen=async()=>{const now=Date.now();V.pfSeenL=now;V.pfNw=0;render();if(pfRO()||!FBX())return;try{await FBX().batch([{c:'pfile',id:pfDoc(),d:{em:MYID,y:activeY(),name:myName()||'',seen:now},merge:true}])}catch(e){console.warn('pf seen',e)}};
+ACT.pfNwX=()=>{V.pfNw=0;render()};
+function pfNewsCard(){const N=pfNews();if(!N.length||!V.pfNw)return '';
+  return `<div class="card" id="pfNews" style="border:2px solid #e0a800"><div class="bar" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><h3 style="margin:0">🔔 חדש בתיקים האישיים (${N.length})</h3><span class="bar" style="gap:6px"><button class="btn sm pri" data-act="pfSeen">ראיתי הכול ✓</button><button class="btn sm" data-act="pfNwX">סגירה</button></span></div>
+   <div class="small muted" style="margin:4px 0 6px">מה שנרשם על ידי אחרים מאז הפעם האחרונה שסימנת "ראיתי". הסימון בדף הבית נעלם כשמסמנים.</div>
+   <div class="tl">${N.map(e=>pfCard(e)+`<div style="margin:-2px 0 8px"><button class="lnk" data-act="pfOpen" data-sid="${esc(e.sid)}">לתיק המלא של ${esc(stuName(e.sid))} ←</button></div>`).join('')}</div></div>`}
 /* writing an entry, or editing one */
 function pfEdit(pre,cur){if(pfRO()){toast('אי אפשר לכתוב עכשיו','err');return}pre=pre||{};const B=pfBoys().slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')),CL=[...new Set([...pfCats(),...(cur&&cur.c?[cur.c]:[])])],t=today();
   let sid=cur?cur.sid:(pre.sid||''),cat=cur?cur.c:'',sv=cur?(cur.sv||0):(pre.sv||0),src=cur?(cur.src||'day'):(pre.src||(V.mod==='dorm'||(dormLv()>=2&&modLv('study')<2)?'dorm':'day'));
   if(!cur&&!B.length){toast('לא נמצאו בחורים שאתה מלמד','err');return}
   const m=modal(`<h3>${cur?'עריכת רישום':'📁 רישום לתיק אישי'}</h3>
    ${cur||pre.sid?'':'<input type="search" id="pfQ" placeholder="שם הבחור…" autocomplete="off"><div class="chips" id="pfR" style="margin:6px 0"></div>'}<div id="pfB">${sid?`<b>${esc(stuName(sid))}</b> <span class="muted small">${esc((stuById(sid)||{}).cls||'')}</span>`:''}</div>
-   <div class="small" style="margin:10px 0 4px"><b>מה היה</b></div><div class="chips" id="pfC">${CL.map(c=>`<button type="button" class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+   <div class="small" style="margin:10px 0 4px"><b>מה היה</b></div><div id="pfC">${pfCatGroups(CL).map(([t,L])=>`<div class="small muted pfCg" style="margin:7px 0 3px">${esc(t)}</div><div class="chips">${L.map(c=>`<button type="button" class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`).join('')}</div>
    <div class="small" style="margin:10px 0 4px"><b>דרגת חומרה</b></div><div class="bar" id="pfS" style="gap:6px">${[1,2,3].map(n=>`<button type="button" class="btn sm" data-sv="${n}" style="${dSvCss(n,sv===n)}">${DPB_SV[n][0]}</button>`).join('')}</div>
    <div class="frm" style="margin-top:8px"><label class="fld"><span>תאריך</span><input type="date" id="pfD" value="${esc(cur?cur.d:(pre.d||t))}" max="${t}"></label><label class="fld"><span>איפה</span><span class="seg" id="pfSr">${Object.entries(PF_SRC).filter(([k])=>k!=='old'||src==='old').map(([k,n])=>`<button type="button" class="${src===k?'on':''}" data-s="${k}">${n}</button>`).join('')}</span></label></div>
    <div class="small muted" id="pfDh">${esc(cur&&!cur.d?'ללא תאריך · אפשר להשאיר ריק':hW(cur?cur.d:(pre.d||t)))}</div>
@@ -7805,9 +7829,9 @@ ACT.pfEd=el=>{const e=pfAll(1).find(x=>x.id===el.dataset.id&&x.doc===el.dataset.
 ACT.pfDel=async el=>{const e=pfAll(1).find(x=>x.id===el.dataset.id&&x.doc===el.dataset.doc);if(!e||!pfCanDel(e))return;if((await ask('מחיקת רישום מהתיק',esc(stuName(e.sid))+' · '+esc(e.c)+' · '+esc(pfDt(e))+'<br>הרישום יוסר מהתיק.',[{t:'לא',v:0},{t:'כן, למחוק',v:1,c:'bad'}])).v!==1)return;
   if(await pfPut(e.doc,e.id,{del:{by:myName()||'',at:Date.now()}},'תיקים אישיים · מחיקת רישום')){toast('נמחק');render()}};
 function pfCard(e,o){o=o||{};const st=stuById(e.sid)||{};return `<div class="it" style="align-items:flex-start;gap:8px${e.sv?';border-inline-start:5px solid '+DPB_SV[e.sv][3]:''}"><div style="flex:1;min-width:170px">${o.boy===false?'':`<b>${esc(st.name||'')}</b> <span class="muted small">${esc(st.cls||'')}</span> `}<span class="small muted">${o.boy===false?'':'· '}${esc(pfDt(e))}</span>
-   <div class="small">${dSvTag(e.sv)}<span class="dtag">${esc(e.c)}</span>${e.src==='old'&&e.c===PF_OLD?'':`<span class="dtag" style="background:#e7eefc;color:#1f3f7a">${PF_SRC[e.src]||PF_SRC.day}</span>`}${e.h1||e.mn!=null?`<span class="dtag">${e.h1?'מ־'+esc(e.h1):''}${e.h1&&e.mn!=null?' · ':''}${e.mn!=null?e.mn+' דק׳':''}</span>`:''}</div>
+   <div class="small">${dSvTag(e.sv)}<span class="dtag">${esc(e.c)}</span>${e.src==='old'?'':`<span class="dtag" style="background:#e7eefc;color:#1f3f7a">${PF_SRC[e.src]||PF_SRC.day}</span>`}${pfOld(e)&&e.c!==PF_OLD?`<span class="dtag" style="background:#eceff3;color:#4b5563">${PF_SRC.old}</span>`:''}${e.h1||e.mn!=null?`<span class="dtag">${e.h1?'מ־'+esc(e.h1):''}${e.h1&&e.mn!=null?' · ':''}${e.mn!=null?e.mn+' דק׳':''}</span>`:''}</div>
    ${e.x?`<div style="margin-top:3px;white-space:pre-line">${esc(e.x)}</div>`:''}${e.tr?`<div class="small" style="margin-top:3px"><b>הטיפול:</b> ${esc(e.tr)}</div>`:''}
-   <div class="small muted">${e.src==='old'?'הועתק מהתיק האישי הישן':'נרשם על ידי '+esc(e.by||'')}${e.ed?' · נערך על ידי '+esc(e.ed.by||''):''}</div></div>
+   <div class="small muted">${pfOld(e)?'הועתק מהתיק האישי הישן':'נרשם על ידי '+esc(e.by||'')}${e.ed?' · נערך על ידי '+esc(e.ed.by||''):''}</div></div>
    <span class="bar" style="gap:6px">${pfCanEd(e)?`<button class="btn sm" data-act="pfEd" data-id="${esc(e.id)}" data-doc="${esc(e.doc)}">עריכה</button>`:''}${pfCanDel(e)?`<button class="btn sm bad" data-act="pfDel" data-id="${esc(e.id)}" data-doc="${esc(e.doc)}">מחיקה</button>`:''}</span></div>`}
 /* what I wrote */
 function vPfMine(){pfSub();const L=pfAll().filter(e=>e.em===MYID),q=norm(V.pfmq||''),F=q?L.filter(e=>norm(stuName(e.sid)+' '+e.c+' '+(e.x||'')).includes(q)):L;
@@ -7822,12 +7846,12 @@ INP.pfmq=v=>{V.pfmq=v.value;render()};
 /* the range shown: the file of a boy who has entries of earlier years opens on every year */
 const pfRv=()=>V.pfR||(V.pfS&&pfAll(1).some(e=>e.sid===V.pfS&&e.yr!==activeY())?'a':'y');
 function pfRg(){const r=pfRv(),t=today();if(r==='c'){let a=V.pfA||addDays(t,-29),b=V.pfB||t;if(a>b){const x=a;a=b;b=x}return{a,b}}return{a:r==='m'?addDays(t,-29):'0000-00-00',b:t}}
-function pfFilt(L){const r=pfRv(),{a,b}=pfRg(),y=activeY(),C=new Set(V.pfC||[]),Sr=new Set(V.pfSc||[]),W=new Set(V.pfW||[]);return L.filter(e=>(r==='a'?true:r==='y'?e.yr===y:(!!e.d&&e.d>=a&&e.d<=b))&&(!C.size||C.has(e.c))&&(!Sr.size||Sr.has(e.src||'day'))&&(!W.size||W.has(e.by)))}
+function pfFilt(L){const r=pfRv(),{a,b}=pfRg(),y=activeY(),C=new Set(V.pfC||[]),Sr=new Set(V.pfSc||[]),W=new Set(V.pfW||[]);return L.filter(e=>(r==='a'?true:r==='y'?e.yr===y:(!!e.d&&e.d>=a&&e.d<=b))&&(!C.size||C.has(e.c))&&(!Sr.size||Sr.has(e.src||'day')||(Sr.has('old')&&pfOld(e)))&&(!W.size||W.has(e.by)))}
 const pfChips=(act,L,on,lab)=>L.map(k=>`<button class="chip ${on.has(k)?'on':''}" data-act="${act}" data-k="${esc(k)}">${esc(lab?lab(k):k)}</button>`).join('');
 function pfBars(all){const r=pfRv(),Sr=new Set(V.pfSc||[]),W=new Set(V.pfW||[]),writers=[...new Set(all.map(e=>e.by).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'he'));
   return `<div class="chips" style="margin:6px 0 4px">${[['m','30 יום'],['y','כל השנה'],...(pfMulti()?[['a','כל השנים']]:[]),['c','בין תאריכים']].map(([k,n])=>`<button class="chip ${r===k?'on':''}" data-act="pfR" data-k="${k}">${n}</button>`).join('')}</div>
    ${r==='c'?`<div class="bar" style="margin:4px 0;gap:8px"><label class="small">מ־ <input type="date" data-ch="pfDt" data-k="a" value="${esc(pfRg().a)}"></label><label class="small">עד <input type="date" data-ch="pfDt" data-k="b" value="${esc(pfRg().b)}"></label></div>`:''}
-   <div class="chips" style="margin:4px 0"><span class="small muted" style="align-self:center">מאיפה:</span>${pfChips('pfSc',Object.keys(PF_SRC).filter(k=>k!=='old'||all.some(e=>e.src==='old')),Sr,k=>PF_SRC[k])}</div>
+   <div class="chips" style="margin:4px 0"><span class="small muted" style="align-self:center">מאיפה:</span>${pfChips('pfSc',Object.keys(PF_SRC).filter(k=>k!=='old'||all.some(pfOld)),Sr,k=>PF_SRC[k])}</div>
    ${writers.length>1?`<div class="chips" style="margin:4px 0"><span class="small muted" style="align-self:center">מי רשם:</span>${pfChips('pfW',writers,W)}</div>`:''}`}
 const pfTog=(key,el)=>{const F=new Set(V[key]||[]),k=el.dataset.k;F.has(k)?F.delete(k):F.add(k);V[key]=[...F];render()};
 ACT.pfR=el=>{V.pfR=el.dataset.k;render()};CHG.pfDt=v=>{if(v.dataset.k==='a')V.pfA=v.value;else V.pfB=v.value;V.pfR='c';render()};
@@ -7849,14 +7873,14 @@ function vPfFiles(){pfSub();if(pfLv()<1)return '<div class="empty">אין הרש
   const F=pfFilt(all),M=new Map();F.forEach(e=>{const o=M.get(e.sid)||{sid:e.sid,n:0,s3:0,last:''};o.n++;if(e.sv===3)o.s3++;if(e.d>o.last)o.last=e.d;M.set(e.sid,o)});const q=norm(V.pfq||''),C=new Set(V.pfC||[]);
   const B=q?S.students.filter(s=>s.active!==false&&norm(s.name).includes(q)).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he')).slice(0,8):[];
   const L=[...M.values()].map(o=>Object.assign(o,{s:stuById(o.sid)})).filter(o=>o.s).sort((x,y)=>y.n-x.n||String(x.s.name).localeCompare(String(y.s.name),'he'));
-  return `${pfBtn()}<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">תיקים אישיים</h3><button class="btn sm" data-act="pfX" data-sid=""${F.length?'':' disabled'}>⬇ אקסל</button></div>
+  return `${pfBtn()}${pfNewsCard()}<div class="card"><div class="bar" style="justify-content:space-between"><h3 style="margin:0">תיקים אישיים</h3><button class="btn sm" data-act="pfX" data-sid=""${F.length?'':' disabled'}>⬇ אקסל</button></div>
    <input type="search" data-in="pfq" placeholder="חיפוש בחור: לפתוח את התיק שלו…" value="${esc(V.pfq||'')}" autocomplete="off" style="margin-top:8px">${q?`<div class="chips" style="margin:6px 0 0">${B.map(s=>`<button class="chip" data-act="pfOpen" data-sid="${esc(s.id)}">${esc(s.name)} <small>${esc(s.cls||'')}</small></button>`).join('')||'<span class="small muted">אין בחור בשם הזה</span>'}</div>`:''}
    ${pfBars(all)}<div class="chips" style="margin:4px 0"><span class="small muted" style="align-self:center">מה היה:</span>${pfChips('pfCt',[...new Set([...pfCats(),...all.map(e=>e.c)])],C)}</div>
    ${L.length?`<div class="tblwrap" style="overflow-x:auto;margin-top:8px"><table class="tbl" id="pfT"><thead><tr><th>בחור</th><th>רישומים</th><th>חמורים</th><th>אחרון</th></tr></thead><tbody>${L.map(o=>`<tr data-act="pfOpen" data-sid="${esc(o.sid)}" style="cursor:pointer"><td><b>${esc(o.s.name)}</b> <span class="muted small">${esc(o.s.cls||'')}</span></td><td>${o.n}</td><td${o.s3?' style="color:var(--bad);font-weight:700"':''}>${o.s3||''}</td><td class="small">${o.last?esc(hW(o.last).replace(/^יום \S+ /,'')):'ללא תאריך'}</td></tr>`).join('')}</tbody></table></div><div class="small muted" style="margin-top:6px">לחיצה על בחור פותחת את התיק שלו.</div>`:'<div class="empty">אין רישומים במה שנבחר.</div>'}
    ${S.pfErr?'<div class="small" style="color:var(--bad);margin-top:6px">לא הצלחתי לקרוא את התיקים מהשרת.</div>':''}</div>`}
 ACT.pfCtX=()=>{V.pfC=[];render()};
 ACT.pfX=el=>{if(pfLv()<1)return;const sid=el.dataset.sid||'',L=pfFilt(pfAll(1).filter(e=>!sid||e.sid===sid)),DW=['א','ב','ג','ד','ה','ו','ש'];if(!L.length){toast('אין מה לייצא','err');return}
-  const rows=L.map(e=>{const s=stuById(e.sid)||{};return[e.d?pd(e.d):'',e.d?DW[pd(e.d).getDay()]:'',pfDt(e),yLabel(e.yr),s.name||'',s.cls||'',e.c,e.sv?DPB_SV[e.sv][0]:'',PF_SRC[e.src]||PF_SRC.day,e.h1||'',e.mn!=null?e.mn:'',e.x||'',e.tr||'',e.by||'',e.ed?(e.ed.by||''):'']});
+  const rows=L.map(e=>{const s=stuById(e.sid)||{};return[e.d?pd(e.d):'',e.d?DW[pd(e.d).getDay()]:'',pfDt(e),yLabel(e.yr),s.name||'',s.cls||'',e.c,e.sv?DPB_SV[e.sv][0]:'',(e.src==='old'?PF_SRC.old:(PF_SRC[e.src]||PF_SRC.day)+(pfOld(e)?' · '+PF_SRC.old:'')),e.h1||'',e.mn!=null?e.mn:'',e.x||'',e.tr||'',e.by||'',e.ed?(e.ed.by||''):'']});
   const M=new Map();L.forEach(e=>{const k=e.sid+'|'+e.c;M.set(k,(M.get(k)||0)+1)});const cats=[...new Set(L.map(e=>e.c))],boys=[...new Set(L.map(e=>e.sid))].map(stuById).filter(Boolean).sort((a,b)=>String(a.name).localeCompare(String(b.name),'he'));
   xlsxSave([{name:'רישומים',rows:[['תאריך','יום','תאריך עברי','שנה','בחור','שיעור','מה היה','חומרה','איפה','משעה','דקות','פירוט','הטיפול שנעשה','נרשם על ידי','נערך על ידי'],...rows]},{name:'לפי בחור וקטגוריה',rows:[['בחור','שיעור','סה״כ',...cats],...boys.map(s=>[s.name,s.cls||'',L.filter(e=>e.sid===s.id).length,...cats.map(c=>M.get(s.id+'|'+c)||0)])]}],fname('תיקים אישיים'+(sid?' - '+stuName(sid):'')+' - '+today())+'.xlsx')};
 /* the settings of the area: the category buttons */
@@ -7868,17 +7892,23 @@ function vPfSet(){pfSub();if(pfLv()<3)return '<div class="empty">אין הרשא
 const pfImpCat=n=>typeof n.c==='string'&&n.c.trim()&&n.c.trim().length<=60?n.c.trim():PF_OLD;
 const pfOldDocs=()=>(S.pfDocs||[]).filter(D=>String(D.id).startsWith('old~'));
 function pfImpCard(){if(!IS_OWNER||pfRO())return '';const L=pfOldDocs().map(D=>[+D.id.split('~')[1]||0,Object.values(D.E||{}).filter(e=>e&&!e.del&&e.sid).length]).filter(x=>x[1]).sort((a,b)=>a[0]-b[0]);
-  return `<div class="card" id="pfImp"><h3>ייבוא מהתיקים הישנים</h3><div class="small muted">קובץ שהוכן מראש מקובצי הוורד של התיקים האישיים. כל הערה נכנסת לתיק של הבחור, בשנה שלה ובקטגוריה שנקבעה לה בקובץ, ומסומנת "${PF_SRC.old}". ייבוא חוזר של אותו קובץ לא מכפיל ולא דורס.</div>
+  return `<div class="card" id="pfImp"><h3>ייבוא מהתיקים הישנים</h3><div class="small muted">קובץ שהוכן מראש מקובצי הוורד של התיקים האישיים. כל הערה נכנסת לתיק של הבחור, בשנה שלה, בקטגוריה ובמקום (פנימייה או יום הלימודים) שנקבעו לה בקובץ, ומסומנת "${PF_SRC.old}". ייבוא חוזר של אותו קובץ לא מכפיל ולא דורס.</div>
    <div class="small" style="margin-top:6px" id="pfImpN">${L.length?'כבר יובאו: '+L.map(([y,n])=>'שנת '+esc(yLabel(y))+' · '+n).join(' | '):'עוד לא יובא דבר.'}</div>
    <div class="btnrow" style="justify-content:flex-start;margin-top:8px"><label class="btn" style="cursor:pointer">⬆ בחירת קובץ הייבוא<input type="file" id="pfImpF" accept=".json,application/json" data-ch="pfImpF" hidden></label></div></div>`}
+const pfImpSrc=n=>n.w==='dorm'||n.w==='day'?n.w:'old';
 CHG.pfImpF=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!IS_OWNER||pfRO())return;let J;try{J=JSON.parse(await f.text())}catch(e){toast('הקובץ לא נקרא','err');return}
   const N=J&&J.kind==='pfold'&&Array.isArray(J.notes)?J.notes:null;if(!N){toast('זה לא קובץ ייבוא של התיקים הישנים','err');return}
   const ok=N.filter(n=>n&&/^[A-Za-z0-9_]{3,40}$/.test(String(n.id||''))&&n.sid&&stuById(n.sid)&&+n.yr>5700&&+n.yr<=activeY()&&typeof n.x==='string'&&n.x.trim()&&(!n.d||/^\d{4}-\d\d-\d\d$/.test(n.d))),bad=N.length-ok.length;
-  const have=new Set();pfOldDocs().forEach(D=>Object.keys(D.E||{}).forEach(k=>have.add(D.id+'|'+k)));const neu=ok.filter(n=>!have.has('old~'+(+n.yr)+'|'+n.id)),ys=[...new Set(neu.map(n=>+n.yr))].sort();
-  if(!neu.length){toast(ok.length?'כל הרישומים שבקובץ כבר יובאו':'אין בקובץ רישומים תקינים',ok.length?'':'err');return}
-  if((await ask('ייבוא מהתיקים הישנים',`<b>${neu.length}</b> רישומים חדשים, של <b>${new Set(neu.map(n=>n.sid)).size}</b> בחורים.<br>${ys.map(y=>'שנת '+esc(yLabel(y))+': '+neu.filter(n=>+n.yr===y).length).join('<br>')}<br>${(k=>k===1?'קטגוריה אחת':k+' קטגוריות')(new Set(neu.map(pfImpCat)).size)}.${ok.length-neu.length?'<br>'+(ok.length-neu.length)+' כבר יובאו ולא ישתנו.':''}${bad?'<br><b>'+bad+' רישומים לא תקינים (בחור שלא נמצא, או חסר פרט) ידולגו.</b>':''}`,[{t:'ביטול',v:0},{t:'לייבא',v:1,c:'pri'}])).v!==1)return;
-  const now=Date.now(),W=ys.map(y=>{const E={};neu.filter(n=>+n.yr===y).forEach(n=>{E[String(n.id)]={sid:n.sid,d:n.d||'',c:pfImpCat(n),x:n.x.trim(),sv:null,src:'old',by:PF_SRC.old,at:now,n:+n.n||0,dq:n.d&&n.dq?1:null}});return{c:'pfile',id:'old~'+y,d:{em:'old',y,name:PF_SRC.old,E},merge:true}});
-  try{await FBX().batch(W);toast('יובאו '+neu.length+' רישומים ✓');try{logIt('תיקים אישיים · ייבוא מהתיקים הישנים ('+neu.length+' רישומים)')}catch(_){}render()}catch(e){toast('הייבוא נכשל: '+((e&&e.message)||''),'err')}};
+  const have=new Map();pfOldDocs().forEach(D=>Object.entries(D.E||{}).forEach(([k,e])=>have.set(D.id+'|'+k,e||{})));const kOf=n=>'old~'+(+n.yr)+'|'+n.id,neu=ok.filter(n=>!have.has(kOf(n))),
+    /* already there, and still without a place of its own: only the place is filled in. its text, category and whatever was edited here stay as they are */
+    upd=ok.filter(n=>have.has(kOf(n))&&pfImpSrc(n)!=='old'&&have.get(kOf(n)).src==='old'&&!have.get(kOf(n)).del),rest=ok.length-neu.length-upd.length,ys=[...new Set(neu.map(n=>+n.yr))].sort(),ya=[...new Set([...neu,...upd].map(n=>+n.yr))].sort();
+  if(!neu.length&&!upd.length){toast(ok.length?'כל הרישומים שבקובץ כבר יובאו':'אין בקובץ רישומים תקינים',ok.length?'':'err');return}
+  const cnt=(L,w)=>L.filter(n=>pfImpSrc(n)===w).length;
+  if((await ask('ייבוא מהתיקים הישנים',`${neu.length?`<b>${neu.length}</b> רישומים חדשים, של <b>${new Set(neu.map(n=>n.sid)).size}</b> בחורים.<br>${ys.map(y=>'שנת '+esc(yLabel(y))+': '+neu.filter(n=>+n.yr===y).length).join('<br>')}<br>${(k=>k===1?'קטגוריה אחת':k+' קטגוריות')(new Set(neu.map(pfImpCat)).size)}. פנימייה: ${cnt(neu,'dorm')}, יום הלימודים: ${cnt(neu,'day')}.`:''}${upd.length?`${neu.length?'<br>':''}<b>${upd.length}</b> רישומים שכבר יובאו יקבלו את המקום שלהם: פנימייה ${cnt(upd,'dorm')}, יום הלימודים ${cnt(upd,'day')}. שום דבר אחר בהם לא משתנה.`:''}${rest?'<br>'+rest+' כבר יובאו ולא ישתנו.':''}${bad?'<br><b>'+bad+' רישומים לא תקינים (בחור שלא נמצא, או חסר פרט) ידולגו.</b>':''}`,[{t:'ביטול',v:0},{t:neu.length?'לייבא':'לעדכן',v:1,c:'pri'}])).v!==1)return;
+  const now=Date.now(),W=ya.map(y=>{const E={};neu.filter(n=>+n.yr===y).forEach(n=>{E[String(n.id)]={sid:n.sid,d:n.d||'',c:pfImpCat(n),x:n.x.trim(),sv:null,src:pfImpSrc(n),old:1,by:PF_SRC.old,at:now,n:+n.n||0,dq:n.d&&n.dq?1:null}});
+    upd.filter(n=>+n.yr===y).forEach(n=>{E[String(n.id)]={src:pfImpSrc(n),old:1}});return{c:'pfile',id:'old~'+y,d:{em:'old',y,name:PF_SRC.old,E},merge:true}});
+  const msg=(neu.length?'יובאו '+neu.length+' רישומים':'')+(neu.length&&upd.length?', ':'')+(upd.length?'עודכן המקום של '+upd.length+' רישומים':'');
+  try{await FBX().batch(W);toast(msg+' ✓');try{logIt('תיקים אישיים · ייבוא מהתיקים הישנים ('+msg+')')}catch(_){}render()}catch(e){toast('הייבוא נכשל: '+((e&&e.message)||''),'err')}};
 CHG.pfCats=async v=>{if(pfLv()<3||pfRO())return;const L=[...new Set(v.value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!L.length){toast('צריך לפחות קטגוריה אחת','err');render();return}
   try{await FBX().batch([{c:'pfile',id:'_cfg',d:{cats:L},merge:true}]);toast('נשמר ✓');try{logIt('תיקים אישיים · עודכנו הקטגוריות')}catch(_){}}catch(e){toast('לא נשמר: '+((e&&e.message)||''),'err')}};
 /* the extra staff of a calendar event: written on its sessions, so that they can mark */
@@ -7913,8 +7943,11 @@ function vDormSet(){dormSub();const C=dCF(),w3=dSetW(2),w2=dSetW(2),T=C.times||[
     <label class="fld"><span>טיפולים בבעיות, לפי סדר ההחמרה (שורה לכל טיפול)</span><textarea rows="8" data-ch="dLs" data-k="treats" ${w2?'':'disabled'}>${esc(dTreats().join('\n'))}</textarea></label>
     <label class="fld"><span>סיבות לאישור חד־פעמי לאחר לכיבוי אורות (שורה לכל סיבה)</span><textarea rows="6" data-ch="dLs" data-k="pmWhy" ${w2?'':'disabled'}>${esc(dPmWhy().join('\n'))}</textarea></label></div></div>
    ${dNsCard()}${dFxCard()}${dRoomsCard()}`}
-function dRoomsCard(){const R=dRooms(),w=dSetW(2),act=S.students.filter(s=>s.active!==false),inR=new Set(R.flatMap(r=>r.b.filter(Boolean))),free=act.filter(s=>!inR.has(s.id)).length;
-  return `<div class="card"><h3>שיבוץ חדרים</h3><div class="small muted">שלד ראשוני: בכל חדר בוחרים כמה מיטות יש ומי ישן בכל מיטה. ברשימת כיבוי האורות הבחורים מוצגים לפי חדר ומיטה. שובצו ${act.filter(s=>inR.has(s.id)).length} מתוך ${act.length}${free?' · נשארו '+free:''}.</div>
+/* a boy who is away every night of the week by the fixed arrangement needs no bed */
+const dNsFull=sid=>{const o=dNsOf(sid);return !!o&&[0,1,2,3,4,5,6].every(n=>o.n.includes(n))};
+function dRoomsCard(){const R=dRooms(),w=dSetW(2),act=S.students.filter(s=>s.active!==false),inR=new Set(R.flatMap(r=>r.b.filter(Boolean))),ns=act.filter(s=>dNsFull(s.id)),need=act.filter(s=>!dNsFull(s.id)),free=need.filter(s=>!inR.has(s.id)),odd=ns.filter(s=>inR.has(s.id)),nm=L=>L.map(s=>esc(s.name)).join(', ');
+  return `<div class="card"><h3>שיבוץ חדרים</h3><div class="small muted">בכל חדר בוחרים כמה מיטות יש ומי ישן בכל מיטה. ברשימת כיבוי האורות הבחורים מוצגים לפי חדר ומיטה.</div>
+   <div class="small" id="dRmSt" style="margin-top:6px">שובצו <b>${need.filter(s=>inR.has(s.id)).length}</b> מתוך <b>${need.length}</b> שישנים בפנימייה.${free.length?` <b style="color:#b45309">בלי חדר (${free.length}): ${nm(free)}.</b>`:' כולם משובצים ✓'}${ns.length?`<br>לא ישנים בפנימייה בכל הלילות (${ns.length}), מהם בלי מיטה: ${nm(ns.filter(s=>!inR.has(s.id)))||'—'}.`:''}${odd.length?`<br>לא ישנים בלילה אבל יש להם מיטה (למנוחה ביום): ${odd.map(s=>esc(s.name)+' (חדר '+esc((R.find(r=>r.b.includes(s.id))||{}).n||'')+')').join(', ')}.`:''}</div>
    <div class="drms" style="margin-top:8px">${R.map((r,i)=>`<div class="drm"><div class="bar" style="justify-content:space-between;align-items:center"><b>חדר ${esc(r.n)}</b><label class="small">מיטות <select data-ch="dRk" data-i="${i}" ${w?'':'disabled'}>${[4,5,6].map(k=>`<option ${k===r.k?'selected':''}>${k}</option>`).join('')}</select></label></div>${r.b.map((sid,j)=>{const st=sid&&stuById(sid);return `<button class="btn sm dbed" data-act="dBed" data-i="${i}" data-j="${j}" ${w?'':'disabled'}>${j+1}. ${st?esc(st.name)+' <span class="muted small">'+esc(st.cls||'')+'</span>':'<span class="muted">פנוי</span>'}</button>`}).join('')}</div>`).join('')}</div></div>`}
 CHG.dT=v=>{if(!dSetW(2))return;const T=dTimes(),t=T[+v.dataset.i];if(!t)return;const k=v.dataset.k,val=String(v.value||'').trim();if(k==='n'){if(!val){toast('חסר שם','err');render();return}t.n=val}else if(val)t[k]=val;else if(k==='a')t.a='';else delete t[k];dCfgPut({times:T},'עודכנו הזמנים הקבועים של הפנימיה')};
 ACT.dTd=el=>{if(!dSetW(2))return;const T=dTimes(),t=T[+el.dataset.i],d=+el.dataset.d;if(!t)return;t.days=t.days.includes(d)?t.days.filter(x=>x!==d):[...t.days,d].sort();dCfgPut({times:T},'עודכנו הזמנים הקבועים של הפנימיה')};
@@ -7926,8 +7959,8 @@ CHG.dLo=v=>{if(!dSetW(2))return;const val=String(v.value||'').trim();if(!/^\d{1,
 ACT.dLd=el=>{if(!dSetW(2))return;const d=+el.dataset.d,L=dLoDays();dCfgPut({loDays:L.includes(d)?L.filter(x=>x!==d):[...L,d].sort()},'עודכנו הלילות של כיבוי האורות')};
 CHG.dLs=v=>{if(!dSetW(2))return;const k=v.dataset.k==='marks'?'marks':v.dataset.k==='treats'?'treats':v.dataset.k==='pmWhy'?'pmWhy':'places',L=[...new Set(String(v.value||'').split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);if(!L.length){toast('הרשימה ריקה','err');render();return}dCfgPut(Object.assign({[k]:L},k==='marks'?{mv:2}:{}),k==='treats'?'עודכנה רשימת הטיפולים בבעיות של הפנימיה':k==='pmWhy'?'עודכנה רשימת הסיבות לאישור לאחר לכיבוי אורות':k==='marks'?'עודכנה רשימת ההערות של כיבוי האורות':'עודכנה רשימת המקומות לאישורי יציאה')};
 CHG.dRk=v=>{if(!dSetW(2))return;const R=dRooms(),r=R[+v.dataset.i];if(!r)return;r.k=+v.value||6;r.b=Array.from({length:r.k},(_,j)=>r.b[j]||'');dCfgPut({rooms:R},'שיבוץ חדרים: מספר המיטות בחדר '+r.n)};
-ACT.dBed=el=>{if(!dSetW(2))return;const R=dRooms(),i=+el.dataset.i,j=+el.dataset.j,r=R[i];if(!r)return;const cur=r.b[j],inR=new Set(R.flatMap(x=>x.b.filter(Boolean))),L=dStu().filter(s=>!inR.has(s.id));
-  const b=modal(`<h3>חדר ${esc(r.n)} · מיטה ${j+1}</h3>${cur?`<div class="btnrow" style="justify-content:flex-start"><button class="btn sm" data-bed="">לפנות את המיטה (${esc((stuById(cur)||{}).name||'')})</button></div>`:''}<input type="search" id="dBq" placeholder="חיפוש בחור…" autocomplete="off" style="margin:8px 0"><div class="dml" id="dBl" style="max-height:50vh;overflow:auto">${L.map(s=>`<button class="btn sm dbed" data-bed="${s.id}" data-n="${esc(norm(s.name))}">${esc(s.name)} <span class="muted small">${esc(s.cls||'')}</span></button>`).join('')||'<div class="muted small">כל הבחורים כבר שובצו.</div>'}</div>`,'sm');
+ACT.dBed=el=>{if(!dSetW(2))return;const R=dRooms(),i=+el.dataset.i,j=+el.dataset.j,r=R[i];if(!r)return;const cur=r.b[j],inR=new Set(R.flatMap(x=>x.b.filter(Boolean))),L=dStu().filter(s=>!inR.has(s.id)).sort((a,b)=>(dNsFull(a.id)?1:0)-(dNsFull(b.id)?1:0));
+  const b=modal(`<h3>חדר ${esc(r.n)} · מיטה ${j+1}</h3>${cur?`<div class="btnrow" style="justify-content:flex-start"><button class="btn sm" data-bed="">לפנות את המיטה (${esc((stuById(cur)||{}).name||'')})</button></div>`:''}<input type="search" id="dBq" placeholder="חיפוש בחור…" autocomplete="off" style="margin:8px 0"><div class="dml" id="dBl" style="max-height:50vh;overflow:auto">${L.map(s=>`<button class="btn sm dbed" data-bed="${s.id}" data-n="${esc(norm(s.name))}">${esc(s.name)} <span class="muted small">${esc(s.cls||'')}${dNsFull(s.id)?' · לא ישן בפנימייה':''}</span></button>`).join('')||'<div class="muted small">כל הבחורים כבר שובצו.</div>'}</div>`,'sm');
   b.querySelector('#dBq').addEventListener('input',e=>{const q=norm(e.target.value);b.querySelectorAll('#dBl [data-bed]').forEach(x=>{x.style.display=!q||x.dataset.n.includes(q)?'':'none'})});
   b.addEventListener('click',e=>{const c=e.target.closest('[data-bed]');if(!c)return;r.b[j]=c.dataset.bed;closeEl(b);dCfgPut({rooms:R},'שיבוץ חדרים: חדר '+r.n+' מיטה '+(j+1))})};
 
@@ -8040,8 +8073,9 @@ function alertsRaw(){
   if(IS_OWNER){const nn=S.team.filter(x=>x.role!=='owner'&&!x.name).length;if(nn)add('info','admin',nn+' משתמשים בלי שם תצוגה','users');
     const sy=schoolYear(t);if(sy>activeY())add('warn','admin','התחילה שנת '+yLabel(sy)+'. כדאי לבצע מעבר שנה','bak')}
   if(typeof v7MeOpen==='function'&&v7MeOpen())add('warn','moe','התבקשת להזין מידע על הבחורים שלך','v07me','v7');
+  if(typeof pfLv==='function'&&pfLv()>=1){pfSub();const pn=pfNews().length;if(pn)add('warn','pf',(pn===1?'רישום חדש אחד':pn+' רישומים חדשים')+' בתיקים האישיים','pfnews','pf')}
   return A}
-const AREA_N={moe:'משרד החינוך',late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',core:'נתוני בסיס',admin:'ניהול'};
+const AREA_N={pf:'תיקים אישיים',moe:'משרד החינוך',late:'מעקב איחורים',study:'לימודים והערכה',trip:'יציאה לבריכה',core:'נתוני בסיס',admin:'ניהול'};
 /* ---- a new thing that waits for me pops up at the top of the screen, on any screen of the app, on the computer and on the phone, as long as the app is open.
    the first seconds after the app opens only learn what is already waiting (that is on the overview and in the bell); after that, every rise in a number pops up once.
    not while the app is shown as someone else, and not in a demo ---- */
@@ -8067,12 +8101,12 @@ function alertBar(A){const w=A.filter(a=>a.lv==='warn').length;let seen='';try{s
   return `<div class="alertbar"><span>⚠ ${w===1?'דבר אחד דורש':w+' דברים דורשים'} תשומת לב</span><button class="btn sm" data-act="alerts">הצג</button><button class="x" data-act="alDismiss" title="הסתר עד מחר">✕</button></div>`}
 ACT.alDismiss=()=>{try{localStorage.setItem('alDay',today())}catch(e){}render()};
 ACT.alerts=()=>{const A=alerts();try{localStorage.setItem('alDay',today())}catch(e){}
-  const by=['late','study','trip','core','admin'].map(k=>[k,A.filter(a=>a.area===k)]).filter(([,L])=>L.length);
-  const m=modal(`<h3>בקרה: מה דורש תשומת לב</h3>${by.length?by.map(([k,L])=>`<div class="sec" style="margin-top:10px"><h2 style="font-size:15px">${esc(AREA_N[k])}</h2></div><div class="tl">${L.map(a=>a.pk==='tk'&&studyAdm()&&taskCard()?taskCard():`<div class="it al ${a.lv}"><span class="ai">${a.lv==='warn'?'⚠':'ℹ'}</span><span style="flex:1">${esc(a.text)}</span>${a.wa?`<a class="btn sm" href="${esc(a.wa)}" target="_blank" rel="noopener" title="תזכורת למורה בוואטסאפ">💬</a>`:''}<button class="btn sm" data-go="${esc(a.go)}">לטיפול</button>${a.pk==='pq'||a.go==='att:m'?'':`<button class="btn sm" data-al="${esc(alKey(a))}" title="להוריד מהפעמון">✓ טופל</button>`}</div>`).join('')}</div>`).join(''):'<div class="empty">הכול תקין ✓</div>'}
+  const by=['pf','late','study','trip','core','admin'].map(k=>[k,A.filter(a=>a.area===k)]).filter(([,L])=>L.length);
+  const m=modal(`<h3>בקרה: מה דורש תשומת לב</h3>${by.length?by.map(([k,L])=>`<div class="sec" style="margin-top:10px"><h2 style="font-size:15px">${esc(AREA_N[k])}</h2></div><div class="tl">${L.map(a=>a.pk==='tk'&&studyAdm()&&taskCard()?taskCard():`<div class="it al ${a.lv}"><span class="ai">${a.lv==='warn'?'⚠':'ℹ'}</span><span style="flex:1">${esc(a.text)}</span>${a.wa?`<a class="btn sm" href="${esc(a.wa)}" target="_blank" rel="noopener" title="תזכורת למורה בוואטסאפ">💬</a>`:''}<button class="btn sm" data-go="${esc(a.go)}">לטיפול</button>${a.pk==='pq'||a.pk==='pf'||a.go==='att:m'?'':`<button class="btn sm" data-al="${esc(alKey(a))}" title="להוריד מהפעמון">✓ טופל</button>`}</div>`).join('')}</div>`).join(''):'<div class="empty">הכול תקין ✓</div>'}
   ${alHidHtml()}<div class="btnrow"><button class="btn" data-close>סגור</button></div>`,'wide');
   m.addEventListener('click',e=>{if(alClick(e,m))return;const b=e.target.closest('[data-go]');if(!b)return;alGo(b.dataset.go);closeEl(m);render();window.scrollTo(0,0)})};
 /* open the screen an alert points to */
-function alGo(go){go=String(go||'');
+function alGo(go){go=String(go||'');if(go==='pfnews'){V.mod='pf';V.tab='pffiles';V.pfS='';V.pfNw=1;return}
   /* a gap without attendance: the cancelling window, with the range already filled in */
   if(go.startsWith('offgap:')){const[d,a,b]=go.slice(7).split('|');V.mod='study';V.tab='dash';setTimeout(()=>{if(ACT.offEd)ACT.offEd({dataset:{d,a:a||'',b:b||'',gap:'1'}})},150);return}
   if(go==='set:tr'){V.mod='late';V.tab='set';V.setSec='tr';return}
@@ -8692,7 +8726,11 @@ ACT.tmDel=async el=>{if(!canTeamW())return;const t=S.team.find(z=>z.id===el.data
    logins/{username} -> {e: internal address}; team/{internal address} -> {name, un, uid, tid, mods, blk, adm};
    pw/{internal address} -> {u, p, at, by} (owners and the users manager only).
    A Google address can be added to a username account: team/{gmail} -> {link: internal address, same mods}. */
-function FBX(){return window.__FB||null}
+/* a direct save (not through W) that set a log text: the text is written to the change log when the save succeeds, and never left waiting for the next save.
+   when W took the text meanwhile (W(FBX().batch(...))) nothing is written here */
+let _fbx=null;
+function FBX(){const F=window.__FB;if(!F)return null;if(!_fbx||_fbx.__f!==F){_fbx=Object.create(F);_fbx.__f=F;_fbx.batch=ops=>{const lm=NEXTLOG;
+  return F.batch(ops).then(r=>{if(lm&&NEXTLOG!==''){if(NEXTLOG===lm)NEXTLOG='';try{logIt(lm)}catch(_){}}return r},e=>{if(lm&&NEXTLOG===lm)NEXTLOG='';throw e})}}return _fbx}
 function isIntId(id){const X=FBX();return !!X&&String(id||'').endsWith('@'+X.intDom)}
 function isAdmU(){if(IS_OWNER)return true;const t=myTeam();return !!(t&&t.adm&&!t.blk)}
 const unOk=u=>u.length>=2&&u.length<=40&&!/^\.\.?$/.test(u)&&!/^__.*__$/.test(u);
