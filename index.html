@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta name="app-build" content="1.1 11:50">
+<head><meta name="app-build" content="1.1 13:25">
 <meta charset="utf-8">
 <title>מערכת הישיבה</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1491,7 +1491,7 @@ function vDrawer(okm){
   ${okm.map(m=>`<button class="mi ${V.mod===m.k?'on':''}" data-act="mod" data-v="${m.k}"><span class="ic">${m.ic}</span>${esc(m.t)}</button>`).join('')}
   ${allYears().length>1?`<div class="dh2">שנת לימודים</div>${allYears().map(y=>`<button class="mi ${V.year===y?'on':''}" data-act="yearSet" data-v="${y}"><span class="ic">📅</span>${yLabel(y)}${y===activeY()?' <span class="muted small">(נוכחית)</span>':''}</button>`).join('')}`:''}
   ${window.__FB&&typeof shdRow==='function'?`<div class="dh2">המכשיר הזה</div>${shdRow()}`:''}
-  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 1.1 11:50</div></div></nav></div>`}
+  <div class="ft"><b>${esc(typeof AS!=='undefined'&&AS.id?AS.nm:myName())}</b>${window.__FB?`${typeof AS!=='undefined'&&AS.id?`<div class="small" style="opacity:.8">רק צפייה. בפועל אתה מחובר כ:</div><div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div><button class="btn sm" data-act="fbOut" style="margin-top:10px">חזרה אליי</button>`:`${window.__FB.pw?`<div>שם משתמש: <b dir="auto">${esc((myTeam()||{}).un||window.__FB.un||'')}</b></div>`:`<div dir="ltr" style="text-align:right">${esc(window.__FB.email)}</div>`}<button class="btn sm" data-act="fbOut" style="margin-top:10px">יציאה מהחשבון</button>`}`:''}<div class="small muted" style="margin-top:10px;font-size:11px">גרסה 1.1 13:25</div></div></nav></div>`}
 ACT.drawer=()=>{V.drawer=!V.drawer;render()};
 ACT.mod=el=>{V.mod=el.dataset.v;V.tab=modTabs(V.mod)[0][0];V.drawer=false;try{localStorage.setItem('yMod',V.mod)}catch(e){}render();window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&V.drawer){V.drawer=false;render()}});
@@ -7865,9 +7865,10 @@ function vPfSet(){pfSub();if(pfLv()<3)return '<div class="empty">אין הרשא
    <div class="small muted" style="margin-top:8px">מי רואה את התיקים, מי עורך ומי מוחק קובעים בניהול, במשתמשים והרשאות, בעמודה "תיקים אישיים".</div></div>${pfImpCard()}`}
 /* the old files of the boys (Word): the owner imports a file that was prepared from them. the entries go to the documents old~<year>, one for each school year.
    an entry that is already there is never overwritten, so importing the same file again changes nothing and what was edited or deleted here stays so */
+const pfImpCat=n=>typeof n.c==='string'&&n.c.trim()&&n.c.trim().length<=60?n.c.trim():PF_OLD;
 const pfOldDocs=()=>(S.pfDocs||[]).filter(D=>String(D.id).startsWith('old~'));
 function pfImpCard(){if(!IS_OWNER||pfRO())return '';const L=pfOldDocs().map(D=>[+D.id.split('~')[1]||0,Object.values(D.E||{}).filter(e=>e&&!e.del&&e.sid).length]).filter(x=>x[1]).sort((a,b)=>a[0]-b[0]);
-  return `<div class="card" id="pfImp"><h3>ייבוא מהתיקים הישנים</h3><div class="small muted">קובץ שהוכן מראש מקובצי הוורד של התיקים האישיים. כל הערה נכנסת לתיק של הבחור, בשנה שלה, תחת "${PF_OLD}". ייבוא חוזר של אותו קובץ לא מכפיל ולא דורס.</div>
+  return `<div class="card" id="pfImp"><h3>ייבוא מהתיקים הישנים</h3><div class="small muted">קובץ שהוכן מראש מקובצי הוורד של התיקים האישיים. כל הערה נכנסת לתיק של הבחור, בשנה שלה ובקטגוריה שנקבעה לה בקובץ, ומסומנת "${PF_SRC.old}". ייבוא חוזר של אותו קובץ לא מכפיל ולא דורס.</div>
    <div class="small" style="margin-top:6px" id="pfImpN">${L.length?'כבר יובאו: '+L.map(([y,n])=>'שנת '+esc(yLabel(y))+' · '+n).join(' | '):'עוד לא יובא דבר.'}</div>
    <div class="btnrow" style="justify-content:flex-start;margin-top:8px"><label class="btn" style="cursor:pointer">⬆ בחירת קובץ הייבוא<input type="file" id="pfImpF" accept=".json,application/json" data-ch="pfImpF" hidden></label></div></div>`}
 CHG.pfImpF=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!IS_OWNER||pfRO())return;let J;try{J=JSON.parse(await f.text())}catch(e){toast('הקובץ לא נקרא','err');return}
@@ -7875,8 +7876,8 @@ CHG.pfImpF=async v=>{const f=v.files&&v.files[0];v.value='';if(!f||!IS_OWNER||pf
   const ok=N.filter(n=>n&&/^[A-Za-z0-9_]{3,40}$/.test(String(n.id||''))&&n.sid&&stuById(n.sid)&&+n.yr>5700&&+n.yr<=activeY()&&typeof n.x==='string'&&n.x.trim()&&(!n.d||/^\d{4}-\d\d-\d\d$/.test(n.d))),bad=N.length-ok.length;
   const have=new Set();pfOldDocs().forEach(D=>Object.keys(D.E||{}).forEach(k=>have.add(D.id+'|'+k)));const neu=ok.filter(n=>!have.has('old~'+(+n.yr)+'|'+n.id)),ys=[...new Set(neu.map(n=>+n.yr))].sort();
   if(!neu.length){toast(ok.length?'כל הרישומים שבקובץ כבר יובאו':'אין בקובץ רישומים תקינים',ok.length?'':'err');return}
-  if((await ask('ייבוא מהתיקים הישנים',`<b>${neu.length}</b> רישומים חדשים, של <b>${new Set(neu.map(n=>n.sid)).size}</b> בחורים.<br>${ys.map(y=>'שנת '+esc(yLabel(y))+': '+neu.filter(n=>+n.yr===y).length).join('<br>')}${ok.length-neu.length?'<br>'+(ok.length-neu.length)+' כבר יובאו ולא ישתנו.':''}${bad?'<br><b>'+bad+' רישומים לא תקינים (בחור שלא נמצא, או חסר פרט) ידולגו.</b>':''}`,[{t:'ביטול',v:0},{t:'לייבא',v:1,c:'pri'}])).v!==1)return;
-  const now=Date.now(),W=ys.map(y=>{const E={};neu.filter(n=>+n.yr===y).forEach(n=>{E[String(n.id)]={sid:n.sid,d:n.d||'',c:PF_OLD,x:n.x.trim(),sv:null,src:'old',by:PF_SRC.old,at:now,n:+n.n||0,dq:n.d&&n.dq?1:null}});return{c:'pfile',id:'old~'+y,d:{em:'old',y,name:PF_SRC.old,E},merge:true}});
+  if((await ask('ייבוא מהתיקים הישנים',`<b>${neu.length}</b> רישומים חדשים, של <b>${new Set(neu.map(n=>n.sid)).size}</b> בחורים.<br>${ys.map(y=>'שנת '+esc(yLabel(y))+': '+neu.filter(n=>+n.yr===y).length).join('<br>')}<br>${(k=>k===1?'קטגוריה אחת':k+' קטגוריות')(new Set(neu.map(pfImpCat)).size)}.${ok.length-neu.length?'<br>'+(ok.length-neu.length)+' כבר יובאו ולא ישתנו.':''}${bad?'<br><b>'+bad+' רישומים לא תקינים (בחור שלא נמצא, או חסר פרט) ידולגו.</b>':''}`,[{t:'ביטול',v:0},{t:'לייבא',v:1,c:'pri'}])).v!==1)return;
+  const now=Date.now(),W=ys.map(y=>{const E={};neu.filter(n=>+n.yr===y).forEach(n=>{E[String(n.id)]={sid:n.sid,d:n.d||'',c:pfImpCat(n),x:n.x.trim(),sv:null,src:'old',by:PF_SRC.old,at:now,n:+n.n||0,dq:n.d&&n.dq?1:null}});return{c:'pfile',id:'old~'+y,d:{em:'old',y,name:PF_SRC.old,E},merge:true}});
   try{await FBX().batch(W);toast('יובאו '+neu.length+' רישומים ✓');try{logIt('תיקים אישיים · ייבוא מהתיקים הישנים ('+neu.length+' רישומים)')}catch(_){}render()}catch(e){toast('הייבוא נכשל: '+((e&&e.message)||''),'err')}};
 CHG.pfCats=async v=>{if(pfLv()<3||pfRO())return;const L=[...new Set(v.value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!L.length){toast('צריך לפחות קטגוריה אחת','err');render();return}
   try{await FBX().batch([{c:'pfile',id:'_cfg',d:{cats:L},merge:true}]);toast('נשמר ✓');try{logIt('תיקים אישיים · עודכנו הקטגוריות')}catch(_){}}catch(e){toast('לא נשמר: '+((e&&e.message)||''),'err')}};
